@@ -54,6 +54,7 @@ import FHQM
 #check @FHQM.residual_cocycle
 #check @FHQM.residual_cross
 #check @FHQM.residual_same_sector
+#check @FHQM.residual_not_sl2_invariant
 #check @FHQM.sStep_eq
 #check @FHQM.scheme_change
 #check @FHQM.shiftRef_logMass

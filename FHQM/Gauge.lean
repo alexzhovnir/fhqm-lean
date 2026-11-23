@@ -125,4 +125,20 @@ theorem sl2_not_absorbable :
   have := log_phi_pos
   linarith
 
+/-- Counterexample to the invariance clauses of `core.tex` `prop:inv` (1) and
+`subsec:calib-refs`: relabelling quantum numbers by `T = !![0,-1;1,0]` (masses fixed) turns an
+in-sector residual `R₀₁ = 0` into `R₀₁ = -2 log φ ≠ 0`. -/
+theorem residual_not_sl2_invariant :
+    ∃ (T : SL2Z) (nS : Fin 2 → ℤ × ℤ),
+      residual (SectorModel.ofInt nS 0 (fun _ => 0)).logMass (fun i => ((nS i).1 : ℚ))
+          (fun i => ((nS i).2 : ℚ)) 0 1 = 0 ∧
+        residual (SectorModel.ofInt nS 0 (fun _ => 0)).logMass
+          (fun i => ((sl2Act T (nS i)).1 : ℚ)) (fun i => ((sl2Act T (nS i)).2 : ℚ)) 0 1 ≠ 0 := by
+  refine ⟨⟨!![0, -1; 1, 0], by decide⟩, ![(0, 0), (1, 1)], ?_, ?_⟩
+  · exact residual_same_sector (SectorModel.ofInt _ 0 _) rfl
+  · have := log_phi_pos
+    simp [residual, logMass, ofInt, sl2Act]
+    intro h
+    linarith
+
 end FHQM

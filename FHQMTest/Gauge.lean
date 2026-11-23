@@ -31,3 +31,11 @@ example : ∃ (T : SL2Z) (nS : Fin 2 → ℤ × ℤ) (l0 : ℝ) (C : Unit → �
 #guard_msgs in #print axioms sl2_not_absorbable
 /-- info: 'FHQM.residual_cross' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms residual_cross
+
+-- prop:inv (1) invariance under T ∈ SL(2,ℤ) is false
+example : ∃ (T : SL2Z) (nS : Fin 2 → ℤ × ℤ),
+    residual (SectorModel.ofInt nS 0 (fun _ => 0)).logMass (fun i => ((nS i).1 : ℚ))
+        (fun i => ((nS i).2 : ℚ)) 0 1 = 0 ∧
+      residual (SectorModel.ofInt nS 0 (fun _ => 0)).logMass
+        (fun i => ((sl2Act T (nS i)).1 : ℚ)) (fun i => ((sl2Act T (nS i)).2 : ℚ)) 0 1 ≠ 0 :=
+  residual_not_sl2_invariant

@@ -22,3 +22,7 @@ example : nStep mEx = 2 :=
 info: 'FHQM.LogAdditive.exp_form_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in #print axioms LogAdditive.exp_form_unique
+
+-- fermion point (1/2, 3/2) with the concrete model
+example : mEx (1/2, 3/2) = mEx 0 * nStep mEx ^ ((1/2 : ℚ) : ℝ) * sStep mEx ^ ((3/2 : ℚ) : ℝ) :=
+  mEx_logAdditive.exp_form _ (Fer_subset_Lam ⟨⟨0, by norm_num⟩, ⟨1, by norm_num⟩⟩)
