@@ -15,3 +15,4 @@ import FHQMTest.CoherentStates
 import FHQMTest.E8Ising
 import FHQMTest.Koide
 import FHQMTest.E8Icosahedron
+import FHQMTest.KoideMatrix
