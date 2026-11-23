@@ -25,3 +25,9 @@ example : zam 0 = 1 := rfl
 #guard_msgs in #print axioms e8_eigen_unique
 /-- info: 'FHQM.zam_ratio_phi' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms zam_ratio_phi
+
+-- the whole E₈ spectrum is four masses times {1, φ}
+example : zam 1 = phi * zam 0 ∧ zam 5 = phi * zam 2 ∧ zam 6 = phi * zam 3 ∧ zam 7 = phi * zam 4 :=
+  zam_golden_pairs
+/-- info: 'FHQM.zam_golden_pairs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms zam_golden_pairs

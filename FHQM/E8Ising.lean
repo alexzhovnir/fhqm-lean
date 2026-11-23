@@ -25,7 +25,8 @@ eigenvector of the `E₈` Cartan matrix.
 * `zam_pos`: all eight masses are positive;
 * `e8_eigen_unique`: **every** eigenvector for this eigenvalue is a multiple of `zam` — the
   symmetry fixes all seven mass ratios, with no free parameter and no fitted integer;
-* `zam_ratio_phi`: `m₂ / m₁ = φ`.
+* `zam_ratio_phi`: `m₂ / m₁ = φ`;
+* `zam_golden_pairs`: the spectrum is four masses times `{1, φ}`.
 
 Not proved in Lean: that `2cos(π/30)` is the largest eigenvalue (Perron–Frobenius; it follows
 from positivity of the eigenvector by the general theorem), and the field theory itself.
@@ -210,5 +211,24 @@ theorem zam_ratio_phi : zam 1 / zam 0 = phi := by
   show 2 * cos (π / 5) / 1 = phi
   rw [cos_pi_div_five]
   ring
+
+theorem two_cos_pi_div_five : 2 * cos (π / 5) = phi := by
+  rw [cos_pi_div_five]; ring
+
+/-- Golden pairing: the eight `E₈` masses are four masses `m₁, m₃, m₄, m₅` together with their
+`φ`-multiples `m₂ = φ m₁`, `m₆ = φ m₃`, `m₇ = φ m₄`, `m₈ = φ m₅`. This reflects the folding of
+`E₈` onto the icosahedral (non-crystallographic) system `H₄`. -/
+theorem zam_golden_pairs :
+    zam 1 = phi * zam 0 ∧ zam 5 = phi * zam 2 ∧ zam 6 = phi * zam 3 ∧ zam 7 = phi * zam 4 := by
+  have h := two_cos_pi_div_five
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · show 2 * cos (π / 5) = phi * 1
+    rw [h, mul_one]
+  · show 4 * cos (π / 5) * cos (π / 30) = phi * (2 * cos (π / 30))
+    rw [← h]; ring
+  · show 8 * cos (π / 5) ^ 2 * cos (7 * π / 30) = phi * (4 * cos (π / 5) * cos (7 * π / 30))
+    rw [← h]; ring
+  · show 8 * cos (π / 5) ^ 2 * cos (2 * π / 15) = phi * (4 * cos (π / 5) * cos (2 * π / 15))
+    rw [← h]; ring
 
 end FHQM
