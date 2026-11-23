@@ -9,3 +9,4 @@ import FHQM.Gauge
 import FHQM.Uniqueness
 import FHQM.MainTheorem
 import FHQM.HeatKernel
+import FHQM.SStepFreedom
