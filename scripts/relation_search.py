@@ -12,6 +12,8 @@ Classes:
   theta      : three-fold angle of a triple, sqrt m_k = M (1 + a cos(theta + 2 pi k/3)),
                theta = p/q (q <= 12) or theta = pi p/q (q <= 24)
   koide_and_theta: both of the above for the SAME triple (score = the weaker of the two)
+  power_product: m_i^a * m_j^b * m_k^c = 1 with small integers, a + b + c = 0, |a|,|b|,|c| <= 3
+               (e.g. geometric means)
   sum_rule   : m_i + m_j = m_k   or   m_i^2 + m_j^2 = m_k^2
   dimless_frac / dimless_const: a dimensionless observable (mixing angles, couplings,
                neutrino Delta m^2 ratio) = p/q  or  = phi^a pi^b 2^c 3^d
@@ -52,6 +54,9 @@ MIX_SIN = {  # sines of the six mixing angles: (value, sigma)
     "PMNS s13": (math.sqrt(0.02195), 0.0006 / (2 * math.sqrt(0.02195))),
 }
 PHI = (1 + 5 ** 0.5) / 2
+POWER_COEFS = [c for c in itertools.product(range(-3, 4), repeat=3)
+               if sum(c) == 0 and 0 not in c and c[0] > 0
+               and math.gcd(math.gcd(abs(c[0]), abs(c[1])), abs(c[2])) == 1]
 THETA_CONSTS = sorted(
     {(float(Fraction(p, q)), f"{Fraction(p, q)}") for q in range(1, 13) for p in range(1, 2 * q)
      if 0 < p / q < math.pi / 3} |
@@ -131,7 +136,7 @@ def search(masses, frac_c, alg_c, dimless=None, mix=None):
     mix = MIX_SIN if mix is None else mix
     names = list(masses)
     lrange = 2 * math.log(max(v for v, _ in masses.values()) / min(v for v, _ in masses.values()))
-    out = {"ratio_frac": [], "ratio_const": [], "koide": [], "theta": [], "koide_and_theta": [], "sum_rule": [],
+    out = {"ratio_frac": [], "ratio_const": [], "koide": [], "theta": [], "koide_and_theta": [], "power_product": [], "sum_rule": [],
            "dimless_frac": [], "dimless_const": [], "mix_mass": []}
     fk = [k for k, _ in frac_c]; ak = [k for k, _ in alg_c]
     for i, j in itertools.combinations(names, 2):
@@ -154,6 +159,11 @@ def search(masses, frac_c, alg_c, dimless=None, mix=None):
                 gain = math.log2((2 / 3) / max(d, sq))
                 own.append((gain, d / sq, f"Q({','.join(trip)}) = {KOIDE_FRACS[j]}"))
         out["koide"].extend(own)
+        for c in POWER_COEFS:
+            x = sum(ci * math.log(v) for ci, v in zip(c, vals))
+            sx = math.sqrt(sum((ci * sg / v) ** 2 for ci, v, sg in zip(c, vals, sigs)))
+            out["power_product"].append((math.log2(lrange / max(abs(x), sx)), abs(x) / sx,
+                                         " * ".join(f"{n}^{ci}" for n, ci in zip(trip, c)) + " = 1"))
         th = brannen_theta(vals); st = theta_sigma(vals, sigs)
         d, label = nearest(THETA_CONSTS, THETA_KEYS, th)
         g_th = math.log2((math.pi / 3) / max(d, st))
