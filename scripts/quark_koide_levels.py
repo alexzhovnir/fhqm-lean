@@ -62,5 +62,22 @@ def main(n=100000, seed=4):
     print(f"chance that two random ratios both sit this close to a fraction with denominator <= 9: {hits / 200000:.3f}")
 
 
+def flag_check(n=200000, seed=8):
+    """Down-type ratio from lattice mass RATIOS (FLAG 2024, arXiv:2411.04268, read 2026-11-23).
+    Ratios of down-type masses at a common scale do not run in QCD+QED, so no rescaling is needed."""
+    sets = {"Nf=2+1+1": ((0.465, 0.024), (27.227, 0.081), (11.766, 0.030), (4.578, 0.008)),
+            "Nf=2+1  ": ((0.485, 0.019), (27.42, 0.12), (11.82, 0.16), (4.578, 0.008))}
+    rng = random.Random(seed)
+    print("down quarks from FLAG 2024 mass ratios (mu/md, ms/mud, mc/ms, mb/mc):")
+    for name, (r, sud, cs, bc) in sets.items():
+        qs = []
+        for _ in range(n):
+            rr, a, b, c = (rng.gauss(*x) for x in (r, sud, cs, bc))
+            qs.append(koide((2 / (1 + rr), a, a * b * c)))
+        m, sd = statistics.fmean(qs), statistics.pstdev(qs)
+        print(f"   {name}: Q(d,s,b) = {m:.5f} +/- {sd:.5f}   (3/4: {(m - 0.75) / sd:+.1f} sigma)")
+
+
 if __name__ == "__main__":
     main()
+    flag_check()
