@@ -17,8 +17,9 @@ Classes:
                neutrino Delta m^2 ratio) = p/q  or  = phi^a pi^b 2^c 3^d
   mix_mass   : sin(mixing angle) = (m_i / m_j)^(1/2)  or  = m_i / m_j
 
-Masses in MeV. Central values and uncertainties are PDG-2024-like numbers entered from memory:
-VERIFY against the PDG tables before quoting. Quark masses are MS-bar at their conventional
+Masses in MeV. Masses, CKM parameters, 1/alpha, sin^2(theta_W) and alpha_s were checked on
+2026-11-23 against the PDG 2024 summary tables and reviews (pdg.lbl.gov/2024). The neutrino
+(PMNS, Delta m^2) numbers are still NuFIT-like values entered from memory: verify before quoting. Quark masses are MS-bar at their conventional
 scales (not a common scale). Standard library only.
 
 Run:  python3 scripts/relation_search.py [--trials 300] [--seed 1] [--selftest]
@@ -33,14 +34,14 @@ MASSES = {  # name: (value, sigma)
     "W": (80369.2, 13.3), "Z": (91188.0, 2.0), "H": (125200.0, 110.0),
 }
 # Dimensionless observables: name: (value, sigma, prior_lo, prior_hi)  (log-uniform prior).
-# From memory (PDG 2024 / NuFIT-like, normal ordering): VERIFY before quoting.
+# CKM, 1/alpha, sin2 thetaW, alpha_s: PDG 2024 (checked). PMNS and dm^2: from memory (NuFIT-like).
 DIMLESS = {
     "CKM s12": (0.22501, 0.00068, 1e-3, 1.0), "CKM s23": (0.04183, 0.00079, 1e-3, 1.0),
     "CKM s13": (0.003732, 0.000090, 1e-3, 1.0), "CKM delta/pi": (1.147 / math.pi, 0.026 / math.pi, 1e-2, 2.0),
     "PMNS s12^2": (0.307, 0.012, 1e-3, 1.0), "PMNS s23^2": (0.56, 0.02, 1e-3, 1.0),
     "PMNS s13^2": (0.02195, 0.0006, 1e-3, 1.0),
     "dm21/dm31": (7.49e-5 / 2.534e-3, 0.0008, 1e-3, 1.0),
-    "1/alpha": (137.035999, 2e-8, 10.0, 1000.0), "sin2 thetaW": (0.23122, 0.00004, 1e-3, 1.0),
+    "1/alpha": (137.035999084, 2.1e-8, 10.0, 1000.0), "sin2 thetaW": (0.23129, 0.00004, 1e-3, 1.0),
     "alpha_s(MZ)": (0.1180, 0.0009, 1e-3, 1.0),
 }
 MIX_SIN = {  # sines of the six mixing angles: (value, sigma)

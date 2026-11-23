@@ -5,7 +5,7 @@
   (B) three-fold angle: theta(e, mu, tau) = 2/9,
       where sqrt(m_k) = M (1 + a cos(theta + 2 pi k / 3)).
 
-Inputs: m_e, m_mu (PDG-2024-like values entered from memory -- VERIFY before quoting).
+Inputs: m_e, m_mu (PDG 2024 summary table, checked 2026-11-23).
 Standard library only.  Run: python3 scripts/koide_predictions.py
 """
 import math

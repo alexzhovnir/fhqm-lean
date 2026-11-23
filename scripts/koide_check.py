@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Numerical check of the Koide relation for charged leptons, with experimental errors.
 
-Masses in MeV (PDG 2024 central values and uncertainties). Standard library only.
+Masses in MeV (PDG 2024 summary table, checked 2026-11-23). Standard library only.
 Run: python3 scripts/koide_check.py
 """
 import math
