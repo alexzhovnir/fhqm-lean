@@ -101,7 +101,7 @@ theorem exp_form (h : LogAdditive m) :
   field_simp
 
 /-- Uniqueness of the constants in `th:exp`. -/
-theorem exp_form_unique (h : LogAdditive m) {m₀ u w : ℝ} (hm₀ : 0 < m₀) (hu : 0 < u)
+theorem exp_form_unique (_h : LogAdditive m) {m₀ u w : ℝ} (hm₀ : 0 < m₀) (hu : 0 < u)
     (hw : 0 < w) (hrep : ∀ x ∈ Lam, m x = m₀ * u ^ (x.1 : ℝ) * w ^ (x.2 : ℝ)) :
     m₀ = m 0 ∧ u = nStep m ∧ w = sStep m := by
   have h0 : m 0 = m₀ := by simpa using hrep 0 Lam.zero_mem
