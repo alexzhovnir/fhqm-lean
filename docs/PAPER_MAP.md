@@ -1,4 +1,4 @@
-# Соответствие `core.tex` ↔ Lean (этап A)
+# Соответствие `core.tex` ↔ Lean (этапы A и C)
 
 Источник: `fhuft@53bb0de1:1PAPERS/FHQM/core/core.tex`.
 Все имена Lean — в пространстве имён `FHQM`. Проверка существования имён: `FHQMTest/PaperMap.lean`.
@@ -11,7 +11,9 @@
 - **доказано** — теорема Lean без `sorry`, только стандартные аксиомы Lean;
 - **постулат** — явная гипотеза (структура/определение `Prop`), видна в сигнатурах;
 - **ложно → исправлено** — исходное утверждение опровергнуто теоремой Lean; доказана верная форма;
-- **вне этапа A** — не формализовано (РГ, операторы, статистика, тета-функция — этап C).
+- **не выводится** — доказано, что утверждение не следует из заявленных посылок: построены
+  модели, в которых посылки выполнены, а утверждение — нет;
+- **вне этапа A** — не формализовано (РГ, операторы, статистика).
 
 | Утверждение `core.tex` | Lean | Статус |
 |---|---|---|
@@ -22,14 +24,26 @@
 | `ax:hyper` минимальная гиперболическая симметрия | `IsHyperbolic`, `MinimalEntropy`, `M0`, `M0_minimal` | определение + доказано |
 | `prop:min-entropy` `\|tr\| ≥ 3`, монотонность, минимум при `t = 3` | `three_le_abs_tr`, `lamPlus_strictMonoOn`, `minimal_iff_abs_tr_three` | доказано (без конечности классов сопряжённости) |
 | `ax:hyper` собственные числа `φ^{±2}` | `lamPlus_three`, `lam_of_minimal`, `lam_eigen`, `M0_eigenvector` | доказано |
-| `ax:sstep` шаг по `S` = `√π` | `SStepNormalization`, `sStep_eq` | постулат |
+| `ax:sstep` шаг по `S` = `√π` | `SStepNormalization`, `sStep_eq` | постулат (эквивалентные формы: `HeatStep π`, `GaussianModes 1`; из остальных постулатов не следует — `sStep_not_determined`) |
 | `ax:rg`, `th:RG`, `prop:cohom`, пороги | — | вне этапа A |
 | `ax:massless`, `th:operator`, приложение B | — | вне этапа A |
 | `th:exp` гомоморфизм ⇒ экспоненциальная форма | `LogAdditive.exp_form`, `LogAdditive.exp_form_unique`, `LogAdditive.of_rep` | доказано (на `Lam`, вещественные степени) |
 | `lem:units` совместимость с `M` ⇒ `u` — единица `K_t` | `HyperbolicCompatible` (входит в `MinimalStep`) | постулат (в статье нет доказательства); в главной теореме используется в составе `MinimalStep` |
 | `th:phi` минимальная энтропия ⇒ `u = φ` | `phi_le_of_unit`, `unit_pos_eq_zpow`, `eq_phi_of_minimalStep` | доказано (элементарно, без теоремы Дирихле) |
 | Принцип минимального шага (`subsec:min-step`) | `MinimalStep`, `minimalStep_phi` | постулат |
-| `def:S-scale`, `lem:theta`, `th:pi`, приложение C | — | вне этапа A (этап C) |
+| `def:S-scale` шкала `S` как спектральный шаг | `SStepNormalization` | постулат (то же, что `ax:sstep`) |
+| `lem:theta` тождество Якоби `θ(t) = t^{−d/2} θ(1/t)` | `thetaR_jacobi` | доказано (`d = 1`) |
+| `def:appC-theta`, `th:pi` (первая часть): `K(t) = (4πt)^{−d/2} Σ e^{−‖n‖²/(4t)}` | `heatTrace_poisson` | доказано (`d = 1`, окружность `ℝ/ℤ`) |
+| `lem:appC-leading` ведущий множитель `(4πt)^{−d/2}(1 + O(e^{−c/t}))` | `heatTrace_leading`, `tendsto_heatTrace_leading` | доказано (`d = 1`) с явным остатком, `c = 1/4`; «универсальность по метрике» — вне |
+| `th:pi` «при `ax:sstep` неизбежно `v = π`» | `sStep_eq` | доказано, но тривиально: это сама аксиома |
+| `lem:theta` «следовательно, нормировка единственна и приводит к `v = π`» | `heatStep_consistent`, `sStep_not_determined` | не выводится: для любого `c > 0` остальные постулаты совместны с шагом `√c` |
+| `th:appC-unique` правило «`S ↦ S+1` ↔ `t ↦ t/π`» | `HeatStep`, `heatStep_iff`, `heatStep_pi_iff`, `heatLead_rescale` | круговое: в самом благожелательном прочтении (`d = 1`) правило с константой `c` равносильно «шаг = `√c`», а при `c = π` — аксиоме `ax:sstep` |
+| `th:appC-unique` «любая иная константа нарушила бы модульную эквивариантность и инвариантность `R_ij`» | `heatStep_consistent`, `residualAB_cross`, `mass_law_general` | не выводится: тождество Якоби (`thetaR_jacobi`) не содержит константы; алгебра `R_ij` верна для любых оснований; закон с шагом `√c` есть `m₀·φⁿ·c^{S/2}` |
+| — (новый постулат, в `fhuft` его нет) «`S` считает гауссовы квадратуры веса `α`» | `GaussianModes`, `gaussVol_eq`, `gaussianModes_iff` | постулат; равносилен «шаг = `√(π/α)`» |
+| — связь нового постулата со старым | `canonicalModes_iff` | доказано: `GaussianModes 1 ⇔ SStepNormalization` (логически эквивалентны) |
+| — закон масс из нового постулата | `mass_law_of_modes`, `mass_law_of_modes_general`, `gaussianModes_consistent` | доказано: `π^{S/2}` при `α = 1`, `(π/α)^{S/2}` в общем случае |
+| — почему `α = 1`: фоковское представление | `ccr`, `vacuum_overlap_of_eigen`, `vacuum_overlap_of_eigen_scaled` | доказано: `[a,a†] = 1`; любой нормированный собственный вектор `a` имеет `\|c₀\|² = e^{−\|z\|²}`; для `λa` вес `1/\|λ\|²` |
+| — когерентные состояния и фазовый объём | `coh_annihilation`, `coh_normalized`, `vacuum_phase_volume`, `vacuum_phase_volume_eq_gaussVol` | доказано: `∫_ℂ \|⟨0\|z⟩\|² = π = gaussVol 1 2` |
 | `lem:primitive` примитивность `f, g` | `f_primitive`, `g_primitive` | доказано |
 | `lem:primitive` свидетель `e₁ − e₂` | `paper_primitive_witness_wrong` | ложно → исправлено (`f(e₁−e₂) = 0`; свидетель `e₁+e₃`) |
 | `cor:surj-even` `q: E₈^(0) → ℤ²` сюръективно на `L` | `Bos_subset_q_D8`, `q_D8_eq` | частично: доказано только `L ⊆ q(D₈)`; образ — весь `ℤ²`, а не `L` |

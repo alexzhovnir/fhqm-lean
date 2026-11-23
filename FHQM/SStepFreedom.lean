@@ -3,6 +3,7 @@ Copyright (c) 2026 Oleksandr Zhovnirovych. All rights reserved.
 -/
 import FHQM.HeatKernel
 import FHQM.MainTheorem
+import FHQM.Gauge
 
 /-!
 # The step in `S` is not fixed by the heat kernel
@@ -23,7 +24,9 @@ one `S`-step equals the ratio of leading factors `heatLead (t/c) / heatLead t`).
   other postulates — nothing in the heat kernel or the Jacobi identity (`thetaR_jacobi`, which
   does not involve `c`) prefers `c = π`;
 * `sStep_not_determined`: the `S`-step is independent of `LogAdditive` and `MinimalStep`;
-* `mass_law_general`: with step `√c` the law reads `m = m₀ · φⁿ · c^{S/2}`.
+* `mass_law_general`: with step `√c` the law reads `m = m₀ · φⁿ · c^{S/2}`;
+* `residualAB_cross`: the invariants `R_ij` of `prop:inv` work for any bases, so they do not
+  prefer `π` either.
 
 So `π` in the mass law is a normalization choice, as `fhuft`'s own `FHQM_ALL_IN_ONE.tex` states
 ("fixed by a convention"). For a physically readable form of that choice see
@@ -111,5 +114,33 @@ theorem sStep_not_determined :
     (mModelC_spec (by norm_num)).1, (mModelC_spec (by norm_num)).2.1, ?_⟩
   rw [sStep_mModelC, sStep_mModelC, Ne, Real.sqrt_inj (by norm_num) (by norm_num)]
   norm_num
+
+/-! ### The invariants `R_ij` do not depend on the value of the bases
+
+`core.tex` `th:appC-unique` claims that a constant other than `π` "would break the
+scheme and gauge invariance of the residuals `R_ij`". The residual algebra of `prop:inv` is a
+polynomial identity valid for arbitrary bases `A = log u`, `B = log v`. -/
+
+section AnyBase
+
+variable {ι σ : Type*}
+
+/-- Log-mass with arbitrary bases: `log mᵢ = log m₀ + nᵢ·A + (Sᵢ/2)·B + C_{σ(i)}`. -/
+noncomputable def SectorModel.logMassAB (A B : ℝ) (M : SectorModel ι σ) (i : ι) : ℝ :=
+  M.logm0 + (M.n i : ℝ) * A + (M.S i : ℝ) / 2 * B + M.C (M.sector i)
+
+/-- Residual `R_ij` with arbitrary bases. -/
+noncomputable def residualAB (A B : ℝ) (logm : ι → ℝ) (n S : ι → ℚ) (i j : ι) : ℝ :=
+  (logm i - logm j) - (((n i : ℝ) - n j) * A + ((S i : ℝ) - S j) / 2 * B)
+
+theorem logMassAB_canonical (M : SectorModel ι σ) :
+    M.logMassAB (Real.log phi) (Real.log π) = M.logMass := rfl
+
+/-- `prop:inv` holds verbatim for any bases: `R_ij = C_σ - C_τ`. -/
+theorem residualAB_cross (A B : ℝ) (M : SectorModel ι σ) (i j : ι) :
+    residualAB A B (M.logMassAB A B) M.n M.S i j = M.C (M.sector i) - M.C (M.sector j) := by
+  unfold residualAB SectorModel.logMassAB; ring
+
+end AnyBase
 
 end FHQM

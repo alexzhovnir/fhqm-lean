@@ -34,3 +34,12 @@ example : ∃ m m' : ℚ × ℚ → ℝ, LogAdditive m ∧ MinimalStep (nStep m)
 #guard_msgs in #print axioms sStep_not_determined
 /-- info: 'FHQM.mass_law_general' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms mass_law_general
+
+-- the residual algebra (prop:inv) holds for any pair of bases, not only (log φ, log π)
+example {ι σ : Type*} (A B : ℝ) (M : SectorModel ι σ) (i j : ι) :
+    residualAB A B (M.logMassAB A B) M.n M.S i j = M.C (M.sector i) - M.C (M.sector j) :=
+  residualAB_cross A B M i j
+example {ι σ : Type*} (M : SectorModel ι σ) :
+    M.logMassAB (Real.log phi) (Real.log Real.pi) = M.logMass := logMassAB_canonical M
+/-- info: 'FHQM.residualAB_cross' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms residualAB_cross
