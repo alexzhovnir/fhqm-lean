@@ -20,3 +20,4 @@ import FHQM.KoideOverlap
 import FHQM.KoideInvariants
 import FHQM.KoideDesign
 import FHQM.KoideCircles
+import FHQM.KoideFlux
