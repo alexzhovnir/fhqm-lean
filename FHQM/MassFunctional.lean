@@ -69,7 +69,7 @@ theorem log_linear (h : LogAdditive m) (x : ℚ × ℚ) (hx : x ∈ Lam) :
   have hdec : (⟨x, ⟨⟨k, hk⟩, ⟨j, hj⟩⟩⟩ : Lam) = j • e1 + (k - 2 * j) • hh := by
     apply Subtype.ext
     simp only [AddSubgroup.coe_add, AddSubgroup.coe_zsmul, e1, hh]
-    ext <;> simp <;> push_cast <;> linarith
+    ext <;> simp <;> linarith
   have he2 : e2 = (2 : ℤ) • hh - e1 := by
     apply Subtype.ext
     simp only [AddSubgroup.coe_sub, AddSubgroup.coe_zsmul, e1, e2, hh]
