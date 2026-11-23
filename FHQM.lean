@@ -13,3 +13,5 @@ import FHQM.SStepFreedom
 import FHQM.GaussianModes
 import FHQM.CoherentStates
 import FHQM.E8Ising
+import FHQM.Koide
+import FHQM.E8Icosahedron
