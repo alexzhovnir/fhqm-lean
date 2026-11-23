@@ -11,10 +11,13 @@ A physically readable replacement for the bare postulate "the step in `S` is `�
 `gaussVol α d = ∫_{ℝ^d} e^{-α|x|²} dx = (π/α)^{d/2}` is the volume of a `d`-dimensional Gaussian
 of weight `α`.
 
-**New postulate** `GaussianModes α m` (introduced by this formalization; it is *not* in `fhuft`,
-whose closest ideas are the Gaussian-integral remarks in `torus_spectral_law.tex` and
-`FORMULAS_E8_SYMMETRIES.md`): adding `d` units of `S` multiplies the mass by `gaussVol α d`,
-i.e. `S` counts real Gaussian quadratures of weight `α`.
+**Postulate** `GaussianModes α m`: adding `d` units of `S` multiplies the mass by
+`gaussVol α d`, i.e. `S` counts real Gaussian quadratures of weight `α`.
+The underlying observation is the author's own: current `fhuft`,
+`CODE/FHQM-ORG/FHQM_v3/FORMULAS_E8_SYMMETRIES.md` §8, already states
+`∫_{ℝ^S} e^{-α‖x‖²} dx = (π/α)^{S/2}` and "the factor `π^{S/2}` appears from Gaussian integrals".
+What this formalization adds: posing it as an explicit postulate, the equivalence proofs, and
+the analysis of the weight `α`.
 
 Results:
 * `gaussianModes_iff`: the postulate says exactly that the `S`-step is `√(π/α)`;
@@ -24,12 +27,15 @@ Results:
 * `mass_law_of_modes`: `m = m₀ · φⁿ · π^{S/2}` from `GaussianModes 1`;
 * `mass_law_of_modes_general`: `m = m₀ · φⁿ · (π/α)^{S/2}` for any weight.
 
-Why `α = 1` is canonical: see `FHQM.CoherentStates` (vacuum overlap of coherent states in the
-Fock representation is `e^{-|z|²}`, and its phase-space volume is `π = gaussVol 1 2`, i.e. `π`
-per complex mode = two quadratures; this also explains the exponent `S/2`).
+Which `α`? See `FHQM.CoherentStates`: in the complex amplitude coordinate `z` (eigenvalue of
+the Fock annihilation operator) the vacuum overlap of coherent states is `e^{-|z|²}`, weight
+`α = 1`, phase-space volume `π = gaussVol 1 2` per complex mode (two quadratures — hence the
+exponent `S/2`). In the textbook real quadratures `q, p` the same cell has weight `1/2` and
+volume `2π` (`gaussVol_half_two`). So `α = 1` is a natural normalization, **not** a forced one:
+the choice `π` versus `2π` is the choice of quadrature normalization.
 
-Limits of the interpretation: "number of quadratures" is literal for integer `S`; half-integer
-(fermion) values are reached by log-additivity, as before.
+Limits of the interpretation: "number of quadratures" is literal for non-negative integer
+increments of `S`; other values (negative, half-integer/fermion) are reached by log-additivity.
 -/
 
 namespace FHQM
@@ -53,6 +59,10 @@ theorem gaussVol_zero {α : ℝ} (hα : 0 < α) : gaussVol α 0 = 1 := by
 theorem gaussVol_one_two : gaussVol 1 2 = π := by
   rw [gaussVol_eq one_pos]; norm_num
 
+/-- With weight `1/2` (textbook real quadratures `q, p`) one complex mode has volume `2π`. -/
+theorem gaussVol_half_two : gaussVol (1 / 2) 2 = 2 * π := by
+  rw [gaussVol_eq (by norm_num)]; norm_num; ring
+
 theorem gaussVol_succ {α : ℝ} (hα : 0 < α) (d : ℕ) :
     gaussVol α (d + 1) = gaussVol α d * Real.sqrt (π / α) := by
   have hp : 0 < π / α := by positivity
@@ -65,9 +75,10 @@ theorem gaussVol_one {α : ℝ} (hα : 0 < α) : gaussVol α 1 = Real.sqrt (π /
   have := gaussVol_succ hα 0
   simpa [gaussVol_zero hα] using this
 
-/-- **Postulate** (new, not in `fhuft`): `S` counts real Gaussian quadratures of weight `α`;
-adding `d` units of `S` multiplies the mass by the Gaussian volume `gaussVol α d`.
-The canonical weight is `α = 1` (see `FHQM.CoherentStates`). -/
+/-- **Postulate** (idea from `fhuft` `FORMULAS_E8_SYMMETRIES.md` §8, posed as an axiom here):
+`S` counts real Gaussian quadratures of weight `α`; adding `d` units of `S` multiplies the mass
+by the Gaussian volume `gaussVol α d`. The weight `α = 1` is the complex-amplitude
+normalization (see `FHQM.CoherentStates`); it is a choice. -/
 structure GaussianModes (α : ℝ) (m : ℚ × ℚ → ℝ) : Prop where
   count : ∀ x ∈ Lam, ∀ d : ℕ, m (x + (0, (d : ℚ))) = m x * gaussVol α d
 

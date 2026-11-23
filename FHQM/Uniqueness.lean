@@ -10,15 +10,16 @@ import FHQM.GoldenUnits
 `core.tex`: axiom `ax:sstep`, theorems `th:pi` (as a postulate), `th:unique`.
 
 The constant `u = φ` is **derived** (from `MinimalStep`, via `Hyperbolic` and `GoldenUnits`).
-The constant `√π` per step in `S` is the postulate `SStepNormalization`; deriving it from the
-heat kernel on the torus is stage C.
+The constant `√π` per step in `S` is the postulate `SStepNormalization`. Stage C showed that
+the heat kernel on the torus does **not** fix it (`FHQM.SStepFreedom`); an equivalent, physically
+readable form is `GaussianModes 1` (`FHQM.GaussianModes`).
 -/
 
 namespace FHQM
 
 /-- **Postulate** (`core.tex` `ax:sstep`): one step in `S` multiplies the mass by `√π`.
-Its motivation in the paper (heat-kernel normalization, `th:pi`) is not formalized yet
-(stage C). -/
+The paper's motivation (heat-kernel normalization, `th:pi`) does not fix this constant: see
+`FHQM.SStepFreedom`. It remains a postulate (a normalization choice). -/
 structure SStepNormalization (m : ℚ × ℚ → ℝ) : Prop where
   step : ∀ x ∈ Lam, m (x + (0, 1)) = m x * Real.sqrt Real.pi
 

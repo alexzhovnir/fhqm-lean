@@ -39,3 +39,7 @@ example (α : ℝ) (hα : 0 < α) :
 #guard_msgs in #print axioms mass_law_of_modes
 /-- info: 'FHQM.canonicalModes_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms canonicalModes_iff
+/--
+info: 'FHQM.gaussianModes_consistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in #print axioms gaussianModes_consistent

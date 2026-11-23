@@ -28,3 +28,12 @@ example (t : ℝ) (ht : 0 < t) : heatLead (t / 4) = 2 * heatLead t := by
 info: 'FHQM.tendsto_heatTrace_leading' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in #print axioms tendsto_heatTrace_leading
+
+-- on a d-torus the leading factor is heatLead ^ d: the same rule gives (√c)^d, which depends on d
+example (c t : ℝ) (hc : 0 < c) (ht : 0 < t) (d : ℕ) :
+    heatLead (t / c) ^ d = Real.sqrt c ^ d * heatLead t ^ d := heatLead_rescale_pow hc ht d
+-- d = 2, c = π: the step would be π, not √π
+example (t : ℝ) (ht : 0 < t) : heatLead (t / Real.pi) ^ 2 = Real.pi * heatLead t ^ 2 := by
+  rw [heatLead_rescale_pow Real.pi_pos ht, Real.sq_sqrt Real.pi_pos.le]
+/-- info: 'FHQM.thetaR_jacobi' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms thetaR_jacobi

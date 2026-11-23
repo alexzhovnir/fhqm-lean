@@ -43,3 +43,5 @@ example {ι σ : Type*} (M : SectorModel ι σ) :
     M.logMassAB (Real.log phi) (Real.log Real.pi) = M.logMass := logMassAB_canonical M
 /-- info: 'FHQM.residualAB_cross' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms residualAB_cross
+/-- info: 'FHQM.heatStep_consistent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms heatStep_consistent

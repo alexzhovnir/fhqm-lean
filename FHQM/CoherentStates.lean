@@ -4,23 +4,35 @@ Copyright (c) 2026 Oleksandr Zhovnirovych. All rights reserved.
 import FHQM.GaussianModes
 
 /-!
-# Why the Gaussian weight is `α = 1`: coherent states in the Fock representation
+# Which Gaussian weight? Coherent states in the Fock representation
 
 Sequences `c : ℕ → ℂ` are amplitudes in the number basis. The ladder operators
 `(a c)_n = √(n+1) c_{n+1}` (`ann`) and `(a† c)_n = √n c_{n-1}` (`cre`) satisfy the canonical
 commutation relation `[a, a†] = 1` (`ccr`).
 
-* `vacuum_overlap_of_eigen`: **any** normalized eigenvector of `a` with eigenvalue `z` has
-  vacuum overlap `|c₀|² = e^{-|z|²}` — a Gaussian in the phase-space label `z` with weight
-  exactly `1`. Only the eigen-equation and the normalization are assumed.
-* `vacuum_overlap_of_eigen_scaled`: for rescaled operators `λ·a` (commutator `|λ|²`) the weight
-  becomes `1/|λ|²`. So the Gaussian weight `α` of `FHQM.GaussianModes` is the normalization of
-  the commutation relation, and `α = 1` is the canonical one.
+* `vacuum_overlap_of_eigen`: **any** normalized eigenvector of this `a` with eigenvalue `z` has
+  vacuum overlap `|c₀|² = e^{-|z|²}` — a Gaussian in the label `z` with weight exactly `1`.
+  Only the eigen-equation and the normalization are assumed.
+* `vacuum_overlap_of_eigen_scaled`: if states are labelled by the eigenvalue `w` of `λ·a`
+  instead (`w = λz`), the weight becomes `1/|λ|²`.
+* `vacuum_overlap_real_quadratures`: for the textbook real quadratures `w = q + ip`
+  (`λ = √2`, `[q, p] = i`) the weight is `1/2`, and the cell volume is `2π`
+  (`gaussVol_half_two`), not `π`.
+* `ccr_rescaled`: the relation `[a, a†] = 1` alone does not fix the normalization — the pair
+  `(μ a, μ⁻¹ a†)` satisfies it for every `μ ≠ 0`. What singles out `ann` is that `cre` is its
+  adjoint (not formalized here).
+
+**Conclusion (honest scope).** The weight `α` of `FHQM.GaussianModes` is the normalization of
+the phase-space label. `α = 1` (volume `π` per complex mode) is the complex-amplitude
+convention `z`; `α = 1/2` (volume `2π`) is the real-quadrature convention `q, p`. Both are
+standard. So this module explains what the choice `α = 1` *means*; it does not prove that
+nature, or the theory, must make it.
 * `coh`: the coherent state `c_n(z) = e^{-|z|²/2} zⁿ/√(n!)` exists (`coh_annihilation`,
   `coh_normalized`).
-* `vacuum_phase_volume`: `∫_ℂ |⟨0|z⟩|² d²z = π = gaussVol 1 2` — the phase-space volume per
-  complex mode (two real quadratures) is `π`; equivalently, the resolution of identity carries
-  the factor `1/π`, i.e. one quantum state per phase-space cell `h = 2πħ`.
+* `vacuum_phase_volume`: `∫_ℂ |⟨0|z⟩|² d²z = π = gaussVol 1 2` in the coordinate `z`.
+  Physical reading (interpretation, not a Lean theorem): with `z = (q + ip)/√(2ħ)` one has
+  `d²z = dq dp/(2ħ)`, so "`π` per mode in `z`" is the same statement as "one quantum state per
+  phase-space cell `h = 2πħ`" in `(q, p)`.
 
 Not formalized: uniqueness of the Fock representation (Stone–von Neumann), Hilbert-space
 structure beyond square-summability of the amplitudes.
@@ -110,7 +122,7 @@ theorem vacuum_overlap_of_eigen {c : ℕ → ℂ} {z : ℂ} (heig : ∀ n, ann c
   rw [Real.exp_neg]
   exact eq_inv_of_mul_eq_one_left h1
 
-/-- For rescaled ladder operators `λ·a` (commutator `|λ|²`) the Gaussian weight is `1/|λ|²`. -/
+/-- If states are labelled by the eigenvalue `w` of `λ·a`, the Gaussian weight is `1/|λ|²`. -/
 theorem vacuum_overlap_of_eigen_scaled {c : ℕ → ℂ} {lam w : ℂ} (hlam : lam ≠ 0)
     (heig : ∀ n, lam * ann c n = w * c n) (hnorm : HasSum (fun n => ‖c n‖ ^ 2) 1) :
     ‖c 0‖ ^ 2 = Real.exp (-(‖w‖ ^ 2 / ‖lam‖ ^ 2)) := by
@@ -120,6 +132,30 @@ theorem vacuum_overlap_of_eigen_scaled {c : ℕ → ℂ} {lam w : ℂ} (hlam : l
     field_simp
     linear_combination this
   rw [vacuum_overlap_of_eigen h hnorm, norm_div, div_pow]
+
+/-- Textbook real quadratures `w = q + ip`, i.e. `w = √2·z`: the weight is `1/2`. -/
+theorem vacuum_overlap_real_quadratures {c : ℕ → ℂ} {w : ℂ}
+    (heig : ∀ n, (Real.sqrt 2 : ℂ) * ann c n = w * c n)
+    (hnorm : HasSum (fun n => ‖c n‖ ^ 2) 1) : ‖c 0‖ ^ 2 = Real.exp (-‖w‖ ^ 2 / 2) := by
+  have h2 : (Real.sqrt 2 : ℂ) ≠ 0 := by
+    have : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.2 (by norm_num)
+    exact_mod_cast this.ne'
+  rw [vacuum_overlap_of_eigen_scaled h2 heig hnorm, Complex.norm_real,
+    Real.norm_of_nonneg (Real.sqrt_nonneg _), Real.sq_sqrt (by norm_num)]
+  congr 1
+  ring
+
+/-- The commutation relation alone does not fix the normalization of the ladder operators:
+`(μ a, μ⁻¹ a†)` satisfies `[·,·] = 1` for every `μ ≠ 0`. -/
+theorem ccr_rescaled {μ : ℂ} (hμ : μ ≠ 0) (c : ℕ → ℂ) (n : ℕ) :
+    μ * ann (fun k => μ⁻¹ * cre c k) n - μ⁻¹ * cre (fun k => μ * ann c k) n = c n := by
+  have key : μ * ann (fun k => μ⁻¹ * cre c k) n - μ⁻¹ * cre (fun k => μ * ann c k) n =
+      ann (cre c) n - cre (ann c) n := by
+    cases n with
+    | zero => simp only [ann, cre, mul_zero, sub_zero]; field_simp
+    | succ k => simp only [ann, cre]; field_simp
+  rw [key]
+  exact ccr c n
 
 /-- Fock amplitudes of the coherent state `|z⟩`: `c_n(z) = e^{-|z|²/2} zⁿ / √(n!)`. -/
 noncomputable def coh (z : ℂ) (n : ℕ) : ℂ :=

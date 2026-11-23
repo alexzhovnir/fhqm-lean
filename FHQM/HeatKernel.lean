@@ -130,4 +130,11 @@ theorem heatLead_rescale {c t : ℝ} (hc : 0 < c) (ht : 0 < t) :
   rw [show 4 * π * (t / c) = (4 * π * t) / c by ring, Real.div_rpow h4.le hc.le,
     Real.rpow_neg hc.le, Real.sqrt_eq_rpow, div_inv_eq_mul, mul_comm]
 
+/-- On the `d`-torus the leading factor is `heatLead t ^ d`, so the same rescaling multiplies
+it by `(√c)^d = c^{d/2}` — a factor that depends on `d` (for `d = 2`, `c = π` it is `π`, not
+`√π`), contrary to the "independent of `d`" remark in `core.tex` `th:appC-unique`. -/
+theorem heatLead_rescale_pow {c t : ℝ} (hc : 0 < c) (ht : 0 < t) (d : ℕ) :
+    heatLead (t / c) ^ d = Real.sqrt c ^ d * heatLead t ^ d := by
+  rw [heatLead_rescale hc ht, mul_pow]
+
 end FHQM

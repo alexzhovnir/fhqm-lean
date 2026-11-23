@@ -32,3 +32,18 @@ example (c : ℕ → ℂ) (lam w : ℂ) (hlam : lam ≠ 0)
   vacuum_overlap_of_eigen_scaled hlam heig hnorm
 /-- info: 'FHQM.ccr' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms ccr
+
+-- In the textbook real quadratures w = q + i p (w = √2 z) the weight is 1/2, not 1 …
+example (c : ℕ → ℂ) (w : ℂ) (heig : ∀ n, (Real.sqrt 2 : ℂ) * ann c n = w * c n)
+    (hnorm : HasSum (fun n => ‖c n‖ ^ 2) 1) : ‖c 0‖ ^ 2 = Real.exp (-‖w‖ ^ 2 / 2) :=
+  vacuum_overlap_real_quadratures heig hnorm
+-- … and the same phase-space cell has volume 2π, not π.
+example : gaussVol (1 / 2) 2 = 2 * Real.pi := gaussVol_half_two
+-- The commutation relation alone does not fix the normalization: (μ a, μ⁻¹ a†) satisfies it too.
+example (μ : ℂ) (hμ : μ ≠ 0) (c : ℕ → ℂ) (n : ℕ) :
+    μ * ann (fun k => μ⁻¹ * cre c k) n - μ⁻¹ * cre (fun k => μ * ann c k) n = c n :=
+  ccr_rescaled hμ c n
+/--
+info: 'FHQM.vacuum_overlap_of_eigen_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in #print axioms vacuum_overlap_of_eigen_scaled
