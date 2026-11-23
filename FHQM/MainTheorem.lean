@@ -41,7 +41,7 @@ theorem postulates_consistent :
   have hla : LogAdditive mModel :=
     LogAdditive.of_rep one_pos phi_pos hsp (fun _ _ => rfl)
   refine ⟨mModel, hla, ⟨fun x _ => ?_⟩, ?_⟩
-  · simp only [mModel, Prod.fst_add, Prod.snd_add, Rat.cast_add, Rat.cast_zero, Rat.cast_one,
+  · simp only [mModel, Prod.fst_add, Prod.snd_add, Rat.cast_add, Rat.cast_one,
       add_zero]
     rw [Real.rpow_add hsp, Real.rpow_one]; ring
   · have : nStep mModel = phi := by simp [nStep, mModel]

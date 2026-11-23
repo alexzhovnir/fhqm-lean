@@ -7,3 +7,4 @@ import FHQMTest.E8
 import FHQMTest.E8Alt
 import FHQMTest.Gauge
 import FHQMTest.MainTheorem
+import FHQMTest.PaperMap
