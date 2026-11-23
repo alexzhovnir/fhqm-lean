@@ -10,3 +10,4 @@ import FHQM.Uniqueness
 import FHQM.MainTheorem
 import FHQM.HeatKernel
 import FHQM.SStepFreedom
+import FHQM.GaussianModes
