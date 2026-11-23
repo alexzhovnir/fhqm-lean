@@ -24,3 +24,14 @@ example (x y z : ℤ) (h : 3 * (x ^ 2 + y ^ 2 + z ^ 2) = 2 * (x + y + z) ^ 2) :
 #guard_msgs in #print axioms koide_no_integer_points
 /-- info: 'FHQM.threefold_koide_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms threefold_koide_iff
+
+-- on the Koide circle the lightest mass vanishes exactly at θ = π/12 (15°) …
+example : 1 + Real.sqrt 2 * Real.cos (Real.pi / 12 + 2 * Real.pi / 3) = 0 := koide_massless_point
+-- … and for 0 ≤ θ < π/12 all three square roots are positive
+example (θ : ℝ) (h0 : 0 ≤ θ) (h1 : θ < Real.pi / 12) :
+    0 < 1 + Real.sqrt 2 * Real.cos θ ∧ 0 < 1 + Real.sqrt 2 * Real.cos (θ + 2 * Real.pi / 3) ∧
+      0 < 1 + Real.sqrt 2 * Real.cos (θ + 4 * Real.pi / 3) := koide_all_pos h0 h1
+-- the lepton angle 2/9 lies inside this window
+example : (2 : ℝ) / 9 < Real.pi / 12 := two_ninths_lt_pi_div_twelve
+/-- info: 'FHQM.koide_all_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms koide_all_pos

@@ -20,6 +20,9 @@ So three-fold symmetry (cyclic, `S₃`, or triality) fixes the *form* of the spe
 `Q` free in `[1/3, 1]`: the Koide value needs one extra condition, "symmetric part and
 symmetry-breaking part have equal weight", which the symmetry itself does not supply.
 
+* `koide_massless_point`, `koide_all_pos`: on the Koide circle the lightest mass vanishes exactly at
+  `θ = π/12` (15°) and all three are positive for `0 ≤ θ < π/12`; the lepton angle `≈ 2/9`
+  (12.7°) lies just inside, so "why `2/9`" and "why is the electron so light" are one question.
 * `koide_no_integer_points`: the cone `Q = 2/3` contains no non-zero integer (hence no rational)
   point: the square roots of three masses obeying Koide exactly are never commensurable. In
   particular no model with integer "charges" for `√m` can satisfy it exactly.
@@ -58,6 +61,42 @@ theorem threefold_koide_iff (a c θ : ℝ) (ha : a ≠ 0) :
   · intro h
     rw [h, div_self (by positivity)]
     norm_num
+
+theorem cos_three_pi_div_four : cos (3 * π / 4) = -(√2 / 2) := by
+  rw [show 3 * π / 4 = π - π / 4 by ring, cos_pi_sub, cos_pi_div_four]
+
+/-- On the Koide circle the lightest mass vanishes exactly at `θ = π/12` (15°). -/
+theorem koide_massless_point : 1 + √2 * cos (π / 12 + 2 * π / 3) = 0 := by
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  rw [show π / 12 + 2 * π / 3 = 3 * π / 4 by ring, cos_three_pi_div_four]
+  linear_combination (-1 / 2 : ℝ) * h2
+
+/-- For `0 ≤ θ < π/12` all three square roots of the masses are positive. -/
+theorem koide_all_pos {θ : ℝ} (h0 : 0 ≤ θ) (h1 : θ < π / 12) :
+    0 < 1 + √2 * cos θ ∧ 0 < 1 + √2 * cos (θ + 2 * π / 3) ∧
+      0 < 1 + √2 * cos (θ + 4 * π / 3) := by
+  have hpi := pi_pos
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hs : 0 < (√2 : ℝ) := Real.sqrt_pos.2 (by norm_num)
+  have hs2 : (√2 : ℝ) < 2 := by nlinarith
+  refine ⟨?_, ?_, ?_⟩
+  · have : 0 < cos θ := cos_pos_of_mem_Ioo ⟨by linarith, by linarith⟩
+    positivity
+  · have hc : cos (3 * π / 4) < cos (θ + 2 * π / 3) :=
+      cos_lt_cos_of_nonneg_of_le_pi (by positivity) (by linarith) (by linarith)
+    rw [cos_three_pi_div_four] at hc
+    nlinarith
+  · have e : cos (θ + 4 * π / 3) = -cos (θ + π / 3) := by
+      rw [show θ + 4 * π / 3 = θ + π / 3 + π by ring, cos_add_pi]
+    have hc : cos (θ + π / 3) ≤ cos (π / 3) :=
+      cos_le_cos_of_nonneg_of_le_pi (by positivity) (by linarith) (by linarith)
+    rw [cos_pi_div_three] at hc
+    rw [e]
+    nlinarith
+
+theorem two_ninths_lt_pi_div_twelve : (2 : ℝ) / 9 < π / 12 := by
+  have := pi_gt_three
+  linarith
 
 theorem sq_sum_mod_four : ∀ a b c : ZMod 4, a ^ 2 + b ^ 2 + c ^ 2 = 0 →
     2 * a = 0 ∧ 2 * b = 0 ∧ 2 * c = 0 := by decide
