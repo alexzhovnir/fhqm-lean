@@ -8,3 +8,4 @@ import FHQMTest.E8Alt
 import FHQMTest.Gauge
 import FHQMTest.MainTheorem
 import FHQMTest.PaperMap
+import FHQMTest.HeatKernel

@@ -8,3 +8,4 @@ import FHQM.E8Alt
 import FHQM.Gauge
 import FHQM.Uniqueness
 import FHQM.MainTheorem
+import FHQM.HeatKernel
