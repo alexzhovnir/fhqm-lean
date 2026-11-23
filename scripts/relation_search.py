@@ -9,6 +9,13 @@ Classes:
   ratio_frac : m_i / m_j = p / q,                 1 <= p, q <= 20
   ratio_const: m_i / m_j = phi^a * pi^b * 2^c * 3^d,  |a|,|b|,|c|,|d| <= 3 (half-integer steps)
   koide      : (m_i+m_j+m_k) / (sqrt m_i + sqrt m_j + sqrt m_k)^2 = p / q,  q <= 12
+  theta      : three-fold angle of a triple, sqrt m_k = M (1 + a cos(theta + 2 pi k/3)),
+               theta = p/q (q <= 12) or theta = pi p/q (q <= 24)
+  koide_and_theta: both of the above for the SAME triple (score = the weaker of the two)
+  sum_rule   : m_i + m_j = m_k   or   m_i^2 + m_j^2 = m_k^2
+  dimless_frac / dimless_const: a dimensionless observable (mixing angles, couplings,
+               neutrino Delta m^2 ratio) = p/q  or  = phi^a pi^b 2^c 3^d
+  mix_mass   : sin(mixing angle) = (m_i / m_j)^(1/2)  or  = m_i / m_j
 
 Masses in MeV. Central values and uncertainties are PDG-2024-like numbers entered from memory:
 VERIFY against the PDG tables before quoting. Quark masses are MS-bar at their conventional
@@ -25,7 +32,47 @@ MASSES = {  # name: (value, sigma)
     "c": (1273.0, 4.6), "b": (4183.0, 7.0), "t": (172570.0, 290.0),
     "W": (80369.2, 13.3), "Z": (91188.0, 2.0), "H": (125200.0, 110.0),
 }
+# Dimensionless observables: name: (value, sigma, prior_lo, prior_hi)  (log-uniform prior).
+# From memory (PDG 2024 / NuFIT-like, normal ordering): VERIFY before quoting.
+DIMLESS = {
+    "CKM s12": (0.22501, 0.00068, 1e-3, 1.0), "CKM s23": (0.04183, 0.00079, 1e-3, 1.0),
+    "CKM s13": (0.003732, 0.000090, 1e-3, 1.0), "CKM delta/pi": (1.147 / math.pi, 0.026 / math.pi, 1e-2, 2.0),
+    "PMNS s12^2": (0.307, 0.012, 1e-3, 1.0), "PMNS s23^2": (0.56, 0.02, 1e-3, 1.0),
+    "PMNS s13^2": (0.02195, 0.0006, 1e-3, 1.0),
+    "dm21/dm31": (7.49e-5 / 2.534e-3, 0.0008, 1e-3, 1.0),
+    "1/alpha": (137.035999, 2e-8, 10.0, 1000.0), "sin2 thetaW": (0.23122, 0.00004, 1e-3, 1.0),
+    "alpha_s(MZ)": (0.1180, 0.0009, 1e-3, 1.0),
+}
+MIX_SIN = {  # sines of the six mixing angles: (value, sigma)
+    "CKM s12": (0.22501, 0.00068), "CKM s23": (0.04183, 0.00079), "CKM s13": (0.003732, 0.000090),
+    "PMNS s12": (math.sqrt(0.307), 0.012 / (2 * math.sqrt(0.307))),
+    "PMNS s23": (math.sqrt(0.56), 0.02 / (2 * math.sqrt(0.56))),
+    "PMNS s13": (math.sqrt(0.02195), 0.0006 / (2 * math.sqrt(0.02195))),
+}
 PHI = (1 + 5 ** 0.5) / 2
+THETA_CONSTS = sorted(
+    {(float(Fraction(p, q)), f"{Fraction(p, q)}") for q in range(1, 13) for p in range(1, 2 * q)
+     if 0 < p / q < math.pi / 3} |
+    {(math.pi * p / q, f"pi*{Fraction(p, q)}") for q in range(1, 25) for p in range(1, q)
+     if 0 < p / q < 1 / 3})
+THETA_KEYS = [c[0] for c in THETA_CONSTS]
+
+
+def brannen_theta(vals):
+    """Three-fold angle in [0, pi/3] of sqrt-masses: x_k = M (1 + a cos(theta + 2 pi k/3))."""
+    x = [math.sqrt(v) for v in vals]
+    m = sum(x) / 3
+    d = [xi / m - 1 for xi in x]
+    a = math.sqrt(2 / 3 * sum(di * di for di in d))
+    return math.acos(max(-1.0, min(1.0, max(d) / a)))
+
+
+def theta_sigma(vals, sigs):
+    s = 0.0
+    for i in range(3):
+        hi = list(vals); hi[i] += sigs[i]
+        s += (brannen_theta(hi) - brannen_theta(vals)) ** 2
+    return math.sqrt(s)
 
 
 def build_frac_consts(nmax=20):
@@ -76,11 +123,14 @@ KOIDE_FRACS = sorted({Fraction(p, q) for q in range(2, 13) for p in range(1, q)
 KOIDE_KEYS = [float(f) for f in KOIDE_FRACS]
 
 
-def search(masses, frac_c, alg_c):
+def search(masses, frac_c, alg_c, dimless=None, mix=None):
     """Return {class: sorted list of (gain_bits, pull, description)}."""
+    dimless = DIMLESS if dimless is None else dimless
+    mix = MIX_SIN if mix is None else mix
     names = list(masses)
     lrange = 2 * math.log(max(v for v, _ in masses.values()) / min(v for v, _ in masses.values()))
-    out = {"ratio_frac": [], "ratio_const": [], "koide": []}
+    out = {"ratio_frac": [], "ratio_const": [], "koide": [], "theta": [], "koide_and_theta": [], "sum_rule": [],
+           "dimless_frac": [], "dimless_const": [], "mix_mass": []}
     fk = [k for k, _ in frac_c]; ak = [k for k, _ in alg_c]
     for i, j in itertools.combinations(names, 2):
         (mi, si), (mj, sj) = masses[i], masses[j]
@@ -100,9 +150,52 @@ def search(masses, frac_c, alg_c):
                 d = abs(q - KOIDE_KEYS[j])
                 gain = math.log2((2 / 3) / max(d, sq))
                 out["koide"].append((gain, d / sq, f"Q({','.join(trip)}) = {KOIDE_FRACS[j]}"))
+        th = brannen_theta(vals); st = theta_sigma(vals, sigs)
+        d, label = nearest(THETA_CONSTS, THETA_KEYS, th)
+        g_th = math.log2((math.pi / 3) / max(d, st))
+        out["theta"].append((g_th, d / st, f"theta({','.join(trip)}) = {label}"))
+        g_q, pull_q, desc_q = max(out["koide"][-2:]) if len(KOIDE_KEYS) > 1 else out["koide"][-1]
+        out["koide_and_theta"].append((min(g_q, g_th), max(pull_q, d / st),
+                                       f"{desc_q}  and  theta = {label}"))
+        order = sorted(range(3), key=lambda k: vals[k])
+        (a, sa), (b, sb), (c, sc) = [(vals[k], sigs[k]) for k in order]
+        na, nb, nc = [trip[k] for k in order]
+        for pw, tag in ((1, ""), (2, "^2")):
+            x = math.log((a ** pw + b ** pw) / c ** pw)
+            sx = pw * math.sqrt((sa * a ** (pw - 1)) ** 2 + (sb * b ** (pw - 1)) ** 2) / (a ** pw + b ** pw)
+            sx = math.hypot(sx, pw * sc / c)
+            out["sum_rule"].append((math.log2(lrange / max(abs(x), sx)), abs(x) / sx,
+                                    f"{na}{tag} + {nb}{tag} = {nc}{tag}"))
+    for name, (val, sig, lo, hi) in dimless.items():
+        x = math.log(val); sx = sig / val; rng_ = math.log(hi / lo)
+        for cls, consts, keys in (("dimless_frac", frac_c, fk), ("dimless_const", alg_c, ak)):
+            d, label = nearest(consts, keys, x)
+            out[cls].append((math.log2(rng_ / max(d, sx)), d / sx, f"{name} = {label}"))
+    for name, (val, sig) in mix.items():
+        x = math.log(val)
+        for i, j in itertools.permutations(names, 2):
+            (mi, si), (mj, sj) = masses[i], masses[j]
+            if mi >= mj:
+                continue
+            for pw, tag in ((0.5, "sqrt"), (1.0, "")):
+                y = pw * math.log(mi / mj)
+                sx = math.hypot(sig / val, pw * math.hypot(si / mi, sj / mj))
+                d = abs(x - y)
+                out["mix_mass"].append((math.log2(math.log(1e3) / max(d, sx)), d / sx,
+                                        f"{name} = {tag}({i}/{j})"))
     for v in out.values():
         v.sort(reverse=True)
     return out
+
+
+def random_dimless(rng):
+    return {n: ((v := math.exp(rng.uniform(math.log(lo), math.log(hi)))), v * s / val, lo, hi)
+            for n, (val, s, lo, hi) in DIMLESS.items()}
+
+
+def random_mix(rng):
+    return {n: ((v := math.exp(rng.uniform(math.log(1e-3), 0.0))), v * s / val)
+            for n, (val, s) in MIX_SIN.items()}
 
 
 def random_masses(rng):
@@ -133,7 +226,7 @@ def main():
     rng = random.Random(args.seed)
     null = {k: [] for k in real}
     for _ in range(args.trials):
-        r = search(random_masses(rng), frac_c, alg_c)
+        r = search(random_masses(rng), frac_c, alg_c, random_dimless(rng), random_mix(rng))
         for k in r:
             null[k].append(r[k][0][0])
     print(f"constants: {len(frac_c)} fractions, {len(alg_c)} phi/pi/2/3 monomials, "
