@@ -19,3 +19,4 @@ import FHQMTest.KoideMatrix
 import FHQMTest.KoideOverlap
 import FHQMTest.KoideInvariants
 import FHQMTest.KoideDesign
+import FHQMTest.KoideCircles
