@@ -6,3 +6,5 @@ import FHQM.GoldenUnits
 import FHQM.E8
 import FHQM.E8Alt
 import FHQM.Gauge
+import FHQM.Uniqueness
+import FHQM.MainTheorem
