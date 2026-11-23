@@ -18,3 +18,4 @@ import FHQM.E8Icosahedron
 import FHQM.KoideMatrix
 import FHQM.KoideOverlap
 import FHQM.KoideInvariants
+import FHQM.KoideDesign
