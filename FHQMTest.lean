@@ -11,3 +11,4 @@ import FHQMTest.PaperMap
 import FHQMTest.HeatKernel
 import FHQMTest.SStepFreedom
 import FHQMTest.GaussianModes
+import FHQMTest.CoherentStates

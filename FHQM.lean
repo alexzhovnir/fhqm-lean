@@ -11,3 +11,4 @@ import FHQM.MainTheorem
 import FHQM.HeatKernel
 import FHQM.SStepFreedom
 import FHQM.GaussianModes
+import FHQM.CoherentStates
