@@ -12,3 +12,4 @@ import FHQM.HeatKernel
 import FHQM.SStepFreedom
 import FHQM.GaussianModes
 import FHQM.CoherentStates
+import FHQM.E8Ising
