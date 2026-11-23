@@ -6,14 +6,17 @@ import FHQM.Koide
 /-!
 # Koide relation and three-fold symmetry: what symmetry does and does not fix
 
-A real symmetric circulant `3 × 3` matrix (three-fold cyclic symmetry, as for the three legs of
-the `D₄` diagram permuted by triality) has eigenvalues `λₖ = a + c·cos(θ + 2πk/3)`, where `a` is
-the diagonal entry and `c, θ` are twice the modulus and the phase of the off-diagonal entry.
-Reading `λₖ = √mₖ`:
+Background (not formalized here): a Hermitian circulant `3 × 3` matrix (three-fold cyclic
+symmetry, as for the three legs of the `D₄` diagram permuted by triality) has eigenvalues
+`λₖ = a + c·cos(θ + 2πk/3)`, where `a` is the diagonal entry and `c, θ` are twice the modulus and
+the phase of the complex off-diagonal entry. (A *real symmetric* circulant has no phase and two
+equal eigenvalues.) The theorems below are scalar identities about three numbers of this form;
+no matrix or eigenvalue is formalized. Reading `λₖ = √mₖ`:
 
 * `koideQ_threefold`: `Q = (1 + c²/(2a²)) / 3` — it depends only on the ratio `c/a`, not on `θ`;
-* `threefold_koide_iff`: `Q = 2/3 ⇔ c² = 2a²`, i.e. the Frobenius norm of the off-diagonal part
-  (`3c²/2`) equals that of the diagonal part (`3a²`);
+* `threefold_koide_iff`: `Q = 2/3 ⇔ c² = 2a²` (for the Hermitian circulant this says that the
+  squared Frobenius norm of the off-diagonal part, `3c²/2`, equals that of the diagonal part,
+  `3a²` — an interpretation, not a Lean statement);
 * unbroken symmetry (`c = 0`) gives `Q = 1/3` (equal masses), not `2/3`.
 
 So three-fold symmetry (cyclic, `S₃`, or triality) fixes the *form* of the spectrum but leaves

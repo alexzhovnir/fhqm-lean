@@ -146,16 +146,18 @@ def search(masses, frac_c, alg_c, dimless=None, mix=None):
         vals = [masses[n][0] for n in trip]; sigs = [masses[n][1] for n in trip]
         q = koide_q(*vals); sq = koide_sigma(vals, sigs)
         i = bisect.bisect(KOIDE_KEYS, q)
+        own = []
         for j in (i - 1, i):
             if 0 <= j < len(KOIDE_KEYS):
                 d = abs(q - KOIDE_KEYS[j])
                 gain = math.log2((2 / 3) / max(d, sq))
-                out["koide"].append((gain, d / sq, f"Q({','.join(trip)}) = {KOIDE_FRACS[j]}"))
+                own.append((gain, d / sq, f"Q({','.join(trip)}) = {KOIDE_FRACS[j]}"))
+        out["koide"].extend(own)
         th = brannen_theta(vals); st = theta_sigma(vals, sigs)
         d, label = nearest(THETA_CONSTS, THETA_KEYS, th)
         g_th = math.log2((math.pi / 3) / max(d, st))
         out["theta"].append((g_th, d / st, f"theta({','.join(trip)}) = {label}"))
-        g_q, pull_q, desc_q = max(out["koide"][-2:]) if len(KOIDE_KEYS) > 1 else out["koide"][-1]
+        g_q, pull_q, desc_q = max(own)
         out["koide_and_theta"].append((min(g_q, g_th), max(pull_q, d / st),
                                        f"{desc_q}  and  theta = {label}"))
         order = sorted(range(3), key=lambda k: vals[k])

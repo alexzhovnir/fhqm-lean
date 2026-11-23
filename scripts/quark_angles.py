@@ -10,7 +10,9 @@ Inputs (read from the sources, not from memory):
   PDG 2024 summary tables: m_u, m_d, m_s (MS-bar, 2 GeV), m_c(m_c), m_b(m_b), m_t (direct).
   Huang & Zhou, PRD 103 (2021) 016010 / arXiv:2009.04851, Tables 2-3: running masses at M_Z
   (full SM). Their light-quark inputs are older; we therefore take only their running FACTORS
-  m(M_Z)/m(input scale) and apply them to the PDG 2024 inputs, with a running-factor uncertainty.
+  m(M_Z)/m(input scale) and apply them to the PDG 2024 inputs, with a running-factor uncertainty
+  (their top-quark input is the pole mass M_t = 172.4 GeV).
+  theta here is computed with the fitted amplitude a (not assuming a = sqrt 2).
 Monte Carlo error propagation; standard library only.
 """
 import math, random, statistics
@@ -19,7 +21,7 @@ PDG = {"u": (2.16, 0.07), "d": (4.70, 0.07), "s": (93.5, 0.8),
        "c": (1273.0, 4.6), "b": (4183.0, 7.0), "t": (172570.0, 290.0)}
 # Huang-Zhou: value at M_Z (full SM) / their input value, and assumed relative uncertainty of the factor
 HZ_FACTOR = {"u": (1.23 / 2.16, 0.015), "d": (2.67 / 4.67, 0.015), "s": (53.16 / 93.0, 0.015),
-             "c": (620.0 / 1270.0, 0.022), "b": (2839.0 / 4180.0, 0.008), "t": (168260.0 / 173100.0, 0.0045)}
+             "c": (620.0 / 1270.0, 0.022), "b": (2839.0 / 4180.0, 0.008), "t": (168260.0 / 172400.0, 0.0045)}
 HZ_LEPTONS_MZ = {"e": (0.48307, 0.00045), "mu": (101.766, 0.023), "tau": (1728.56, 0.28)}
 PDG_LEPTONS = {"e": (0.51099895, 1.5e-10), "mu": (105.6583755, 2.3e-6), "tau": (1776.93, 0.09)}
 

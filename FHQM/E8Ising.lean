@@ -216,8 +216,9 @@ theorem two_cos_pi_div_five : 2 * cos (π / 5) = phi := by
   rw [cos_pi_div_five]; ring
 
 /-- Golden pairing: the eight `E₈` masses are four masses `m₁, m₃, m₄, m₅` together with their
-`φ`-multiples `m₂ = φ m₁`, `m₆ = φ m₃`, `m₇ = φ m₄`, `m₈ = φ m₅`. This reflects the folding of
-`E₈` onto the icosahedral (non-crystallographic) system `H₄`. -/
+`φ`-multiples `m₂ = φ m₁`, `m₆ = φ m₃`, `m₇ = φ m₄`, `m₈ = φ m₅`. In the literature this is attributed
+to the folding of `E₈` onto the icosahedral (non-crystallographic) system `H₄`; that link is not
+proved here. -/
 theorem zam_golden_pairs :
     zam 1 = phi * zam 0 ∧ zam 5 = phi * zam 2 ∧ zam 6 = phi * zam 3 ∧ zam 7 = phi * zam 4 := by
   have h := two_cos_pi_div_five

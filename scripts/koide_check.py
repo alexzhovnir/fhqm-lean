@@ -39,7 +39,8 @@ def main():
     # angle with the diagonal (1,1,1): Q = 2/3  <=>  45 degrees
     cos2 = 1 / (3 * q)
     print(f"angle with (1,1,1)   = {math.degrees(math.acos(math.sqrt(cos2))):.5f} deg")
-    # three-fold form sqrt(m_k) = M (1 + sqrt2 cos(theta + 2 pi k / 3))
+    # three-fold form sqrt(m_k) = M (1 + sqrt2 cos(theta + 2 pi k / 3)); here the amplitude is
+    # fixed to sqrt2 (Koide assumed exact), unlike quark_angles.py, which fits it
     roots = [math.sqrt(x) for x in (ME, MMU, MTAU)]
     m = sum(roots) / 3
     theta = math.acos((roots[2] / m - 1) / math.sqrt(2))
