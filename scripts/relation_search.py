@@ -19,7 +19,8 @@ Classes:
 
 Masses in MeV. Masses, CKM parameters, 1/alpha, sin^2(theta_W) and alpha_s were checked on
 2026-11-23 against the PDG 2024 summary tables and reviews (pdg.lbl.gov/2024). The neutrino
-(PMNS, Delta m^2) numbers are still NuFIT-like values entered from memory: verify before quoting. Quark masses are MS-bar at their conventional
+(PMNS, Delta m^2) numbers were checked against NuFIT 6.0 (arXiv:2410.05380, Table 1, NO, IC19
+without SK-atm variant; the other variant has sin^2 theta23 = 0.470). Quark masses are MS-bar at their conventional
 scales (not a common scale). Standard library only.
 
 Run:  python3 scripts/relation_search.py [--trials 300] [--seed 1] [--selftest]
@@ -34,7 +35,7 @@ MASSES = {  # name: (value, sigma)
     "W": (80369.2, 13.3), "Z": (91188.0, 2.0), "H": (125200.0, 110.0),
 }
 # Dimensionless observables: name: (value, sigma, prior_lo, prior_hi)  (log-uniform prior).
-# CKM, 1/alpha, sin2 thetaW, alpha_s: PDG 2024 (checked). PMNS and dm^2: from memory (NuFIT-like).
+# CKM, 1/alpha, sin2 thetaW, alpha_s: PDG 2024 (checked). PMNS and dm^2: NuFIT 6.0 (checked).
 DIMLESS = {
     "CKM s12": (0.22501, 0.00068, 1e-3, 1.0), "CKM s23": (0.04183, 0.00079, 1e-3, 1.0),
     "CKM s13": (0.003732, 0.000090, 1e-3, 1.0), "CKM delta/pi": (1.147 / math.pi, 0.026 / math.pi, 1e-2, 2.0),

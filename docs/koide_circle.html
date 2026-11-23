@@ -2,22 +2,23 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
 <style>
-/* Layout: one diagram (cube seen along its diagonal) beside a short reading column; stacks on phones. */
+/* Layout: two diagrams of the same point (cube seen along its diagonal; hexagon against a 45° pair),
+   one shared slider, a short reading column; stacks on phones. */
 :root {
   --bg: #f2f4f8; --panel: #ffffff; --fg: #18202c; --muted: #5b6676; --line: #c9d0db;
-  --koide: #b07a00; --lepton: #0f8f86; --zero: #c0392b; --tri: #40506a;
+  --koide: #b07a00; --lepton: #0f8f86; --zero: #c0392b; --tri: #40506a; --ref: #6a4fb3;
   --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --body: "Inter", "Segoe UI", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0f131a; --panel: #171c26; --fg: #e7eaf0; --muted: #98a2b3; --line: #2c3545;
-    --koide: #e6b53c; --lepton: #4fd1c5; --zero: #ff7b6b; --tri: #9fb0cc; color-scheme: dark;
+    --koide: #e6b53c; --lepton: #4fd1c5; --zero: #ff7b6b; --tri: #9fb0cc; --ref: #b39cf0; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0f131a; --panel: #171c26; --fg: #e7eaf0; --muted: #98a2b3; --line: #2c3545;
-  --koide: #e6b53c; --lepton: #4fd1c5; --zero: #ff7b6b; --tri: #9fb0cc; color-scheme: dark;
+  --koide: #e6b53c; --lepton: #4fd1c5; --zero: #ff7b6b; --tri: #9fb0cc; --ref: #b39cf0; color-scheme: dark;
 }
 body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.55; }
 .wrap { max-width: 1080px; margin: 0 auto; padding-block: 28px 40px;
@@ -25,21 +26,24 @@ body { background: var(--bg); color: var(--fg); font-family: var(--body); font-s
 h1 { font-family: var(--display); font-weight: 600; font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.15; margin: 0 0 8px; text-wrap: balance; }
 h2 { font-family: var(--display); font-weight: 600; font-size: 1.15rem; margin: 0 0 6px; text-wrap: balance; }
 .lede { color: var(--muted); max-width: 62ch; margin: 0 0 22px; }
-.grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start; }
-@media (max-width: 800px) { .grid { grid-template-columns: minmax(0, 1fr); } }
-.figure { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; min-width: 0; }
+.figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 22px; }
+@media (max-width: 800px) { .figs, .grid { grid-template-columns: minmax(0, 1fr); } }
+figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; min-width: 0; }
+figcaption { font-size: 0.9rem; color: var(--muted); padding: 4px 6px 2px; }
+figcaption b { color: var(--fg); font-weight: 600; }
 svg { display: block; width: 100%; height: auto; }
-.col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .col p { margin: 0; max-width: 60ch; }
 .note { color: var(--muted); font-size: 0.92rem; }
 .legend { display: flex; flex-direction: column; gap: 6px; font-size: 0.92rem; margin: 0; padding: 0; list-style: none; }
 .legend li { display: flex; gap: 10px; align-items: baseline; }
 .sw { flex: none; width: 22px; height: 0; border-top: 3px solid var(--fg); transform: translateY(-4px); }
 .sw.koide { border-color: var(--koide); } .sw.tri { border-color: var(--tri); border-top-width: 2px; }
+.sw.ref { border-color: var(--ref); } .sw.gen { border-color: var(--lepton); }
 .sw.zero { border-top: none; width: 10px; height: 10px; border-radius: 50%; background: var(--zero); transform: none; margin: 0 6px; }
-.sw.lep { border-top: none; width: 10px; height: 10px; border-radius: 50%; background: var(--lepton); transform: none; margin: 0 6px; }
-.tool { border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 10px; }
-.row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.tool { display: flex; flex-direction: column; gap: 10px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
 input[type=range] { flex: 1 1 180px; min-width: 0; accent-color: var(--lepton); }
 button { font: inherit; font-size: 0.9rem; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line);
   background: var(--panel); color: var(--fg); cursor: pointer; }
@@ -48,115 +52,141 @@ table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size
 th, td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--line); }
 th:first-child, td:first-child { text-align: left; }
 th { font-weight: 500; color: var(--muted); font-size: 0.85rem; }
+td.neg { color: var(--zero); }
 .angle { font-family: var(--display); font-size: 1.05rem; font-variant-numeric: tabular-nums; min-width: 6.5ch; }
-/* SVG parts take colours from tokens */
 .s-tri { fill: none; stroke: var(--tri); stroke-width: 1.6; }
 .s-thin { fill: none; stroke: var(--line); stroke-width: 1.2; }
 .s-axis { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 4; }
 .s-koide-out { fill: none; stroke: var(--koide); stroke-width: 1.4; stroke-dasharray: 2 6; opacity: .7; }
 .s-koide { fill: none; stroke: var(--koide); stroke-width: 4.5; stroke-linecap: round; }
-.s-zero { fill: var(--zero); } .s-ghost { fill: var(--lepton); opacity: .28; }
-.s-lep { fill: var(--lepton); stroke: var(--panel); stroke-width: 2; }
+.s-zero { fill: var(--zero); } .s-lep { fill: var(--lepton); stroke: var(--panel); stroke-width: 2; }
 .s-ray { stroke: var(--lepton); stroke-width: 1.4; }
+.s-ref { stroke: var(--ref); stroke-width: 3; stroke-linecap: round; }
+.s-perp { stroke: var(--zero); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.s-gen { stroke: var(--lepton); stroke-width: 2.6; stroke-linecap: round; }
+.s-gen.neg { stroke: var(--zero); }
 .t { fill: var(--fg); font-family: var(--body); font-size: 13px; }
 .t.m { fill: var(--muted); font-size: 11.5px; } .t.k { fill: var(--koide); font-weight: 600; }
 .t.z { fill: var(--zero); font-size: 11.5px; } .t.l { fill: var(--lepton); font-weight: 600; }
+.t.r { fill: var(--ref); font-weight: 600; }
 </style>
 
 <div class="wrap">
-  <h1>Три массы лептонов как одна точка на круге</h1>
-  <p class="lede">Куб, если смотреть вдоль его диагонали. Каждая точка рисунка — это тройка чисел
-    (√m₁, √m₂, √m₃) с точностью до общего масштаба. Чем дальше от центра, тем сильнее массы отличаются друг от друга.</p>
+  <h1>Три массы как одна точка на круге</h1>
+  <p class="lede">Две картинки одного и того же. Слева куб, если смотреть вдоль диагонали: каждая точка — это тройка
+    чисел (√m₁, √m₂, √m₃). Справа те же три числа как произведения проекций: три направления шестиугольника
+    против двух опорных направлений под углом 45°.</p>
+
+  <div class="figs">
+    <figure><svg id="fig" viewBox="-270 -262 540 500" role="img"
+      aria-label="Треугольник допустимых масс, вписанная и описанная окружности и круг Койде между ними; точка движется по кругу Койде"></svg>
+      <figcaption><b>Круг в кубе.</b> Точка на золотом круге задаёт все три массы. За красной границей один корень отрицателен.</figcaption></figure>
+    <figure><svg id="fig2" viewBox="-270 -262 540 500" role="img"
+      aria-label="Три направления поколений под углами 60 градусов и два опорных направления под углом 45 градусов"></svg>
+      <figcaption><b>Шестиугольник и квадрат.</b> Корень из массы равен произведению проекций бирюзовой стрелки на обе фиолетовые.</figcaption></figure>
+  </div>
 
   <div class="grid">
-    <div class="figure"><svg id="fig" viewBox="-270 -262 540 500" role="img"
-      aria-label="Треугольник допустимых масс, вписанная и описанная окружности и круг Койде между ними; точка лептонов стоит на круге Койде в 12,7 градуса от оси тау"></svg></div>
+    <div class="tool">
+      <h2>Подвигайте точку</h2>
+      <div class="row">
+        <label for="theta" class="note">Угол θ</label>
+        <input id="theta" type="range" min="0" max="30" step="0.01" value="12.73">
+        <span class="angle" id="thetaOut">12,73°</span>
+      </div>
+      <div class="row">
+        <button id="bLep" type="button">Лептоны: 2/9 рад</button>
+        <button id="bZero" type="button">Граница: 15°</button>
+        <button id="bNu" type="button">Нейтрино (гипотеза): +15°</button>
+      </div>
+      <table>
+        <thead><tr><th>Величина</th><th>на круге</th><th>измерено</th></tr></thead>
+        <tbody>
+          <tr><td>√m: тяжёлая, средняя, лёгкая</td><td id="roots">—</td><td></td></tr>
+          <tr><td>средняя / лёгкая (массы)</td><td id="r1">—</td><td>206,77 (μ/e)</td></tr>
+          <tr><td>тяжёлая / средняя (массы)</td><td id="r2">—</td><td>16,817 (τ/μ)</td></tr>
+          <tr><td>Δm²₂₁ / Δm²₃₁</td><td id="r3">—</td><td>0,0298 ± 0,0008 (ν)</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Корни даны в единицах среднего. Для лептонов сравнивайте вторую и третью строки, для нейтрино — четвёртую.</p>
+    </div>
 
     <div class="col">
       <div>
         <h2>Что нарисовано</h2>
         <ul class="legend">
-          <li><span class="sw tri"></span><span>Треугольник: внутри все три массы положительны. В вершинах остаётся одна масса, на сторонах одна из масс равна нулю.</span></li>
-          <li><span class="sw koide"></span><span>Круг Койде: угол 45° к диагонали куба. Толстые дуги лежат внутри треугольника.</span></li>
-          <li><span class="sw zero"></span><span>Граница: ровно 15° от оси. Здесь самая лёгкая масса обращается в ноль.</span></li>
-          <li><span class="sw lep"></span><span>Электрон, мюон и тау: 12,73° от оси тау. До границы остаётся 2,27°.</span></li>
+          <li><span class="sw tri"></span><span>Треугольник: внутри все три корня положительны; на сторонах один равен нулю.</span></li>
+          <li><span class="sw koide"></span><span>Круг Койде: 45° к диагонали куба, ровно между вписанным (1/√2) и описанным (√2) кругами.</span></li>
+          <li><span class="sw zero"></span><span>Граница 15°: самая лёгкая масса равна нулю. Справа это момент, когда стрелка перпендикулярна опорному направлению.</span></li>
+          <li><span class="sw ref"></span><span>Два опорных направления под углом 45°. Только при таком угле получается круг Койде.</span></li>
+          <li><span class="sw gen"></span><span>Три направления поколений, 60° друг от друга. Красная стрелка: проекция сменила знак.</span></li>
         </ul>
       </div>
-      <p>Малый и большой круги проходят через середины сторон и через вершины. Их радиусы 1/√2 и √2,
-        а радиус круга Койде равен 1, то есть ровно посередине в геометрическом смысле.</p>
-
-      <div class="tool">
-        <h2>Подвигайте точку по кругу</h2>
-        <div class="row">
-          <label for="theta" class="note">Угол от оси тау</label>
-          <input id="theta" type="range" min="0" max="15" step="0.01" value="12.73">
-          <span class="angle" id="thetaOut">12,73°</span>
-          <button id="reset" type="button">Лептоны</button>
-        </div>
-        <table>
-          <thead><tr><th>Отношение масс</th><th>на круге</th><th>измерено</th></tr></thead>
-          <tbody>
-            <tr><td>средняя / лёгкая</td><td id="r1">—</td><td>206,77</td></tr>
-            <tr><td>тяжёлая / средняя</td><td id="r2">—</td><td>16,817</td></tr>
-          </tbody>
-        </table>
-        <p class="note">При 15° лёгкая масса равна нулю и первое отношение уходит в бесконечность.
-          При 0° две лёгкие массы равны.</p>
-      </div>
-
-      <p class="note">Круг и граница 15° доказаны в Lean (<code>koide_iff_angle</code>,
-        <code>koide_massless_point</code>). Почему лептоны стоят именно на этом круге и именно в этой точке,
-        неизвестно: это эмпирический факт, а не вывод.</p>
+      <p class="note">Лептоны (12,73°) проверены точно. Нейтрино со сдвигом на 15° — гипотеза Бреннена (2006):
+        сейчас она согласуется с данными на уровне 1,3σ, решающее измерение впереди.
+        Геометрия доказана в Lean (<code>koide_iff_angle</code>, <code>koide_massless_point</code>,
+        <code>overlap_koide_iff</code>). Почему углы именно такие, неизвестно.</p>
     </div>
   </div>
 </div>
 
 <script>
 (function () {
-  const S = 150, NS = "http://www.w3.org/2000/svg", svg = document.getElementById("fig");
+  const S = 150, NS = "http://www.w3.org/2000/svg";
   const rad = d => d * Math.PI / 180;
-  // polar angle a (degrees) measured from the tau axis (up), turning towards the mu axis (lower left)
+  // angle a (degrees) measured from "up", turning to the left
   const P = (r, a) => [-r * S * Math.sin(rad(a)), -r * S * Math.cos(rad(a))];
-  function el(name, attrs, text) {
-    const e = document.createElementNS(NS, name);
-    for (const k in attrs) e.setAttribute(k, attrs[k]);
-    if (text !== undefined) e.textContent = text;
-    svg.appendChild(e); return e;
+  function maker(svg) {
+    return function el(name, attrs, text) {
+      const e = document.createElementNS(NS, name);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      if (text !== undefined) e.textContent = text;
+      svg.appendChild(e); return e;
+    };
   }
-  function arc(r, a0, a1, cls) {
-    const [x0, y0] = P(r, a0), [x1, y1] = P(r, a1);
-    el("path", { d: `M${x0} ${y0} A${r * S} ${r * S} 0 0 0 ${x1} ${y1}`, class: cls });
-  }
-  const R_OUT = Math.SQRT2, R_IN = Math.SQRT1_2;
-  const axes = [0, 120, 240], names = ["√m тау", "√m мюона", "√m электрона"];
-  // circles through the vertices and through the edge midpoints
+  const LEP = 2 / 9 * 180 / Math.PI, NU = LEP + 15;
+
+  // ---------- figure 1: the Koide circle in the cube seen along its diagonal ----------
+  const el = maker(document.getElementById("fig"));
+  const R_OUT = Math.SQRT2, R_IN = Math.SQRT1_2, axes = [0, 120, 240];
   el("circle", { cx: 0, cy: 0, r: R_OUT * S, class: "s-thin" });
   el("circle", { cx: 0, cy: 0, r: R_IN * S, class: "s-thin" });
-  // axes and triangle of the positive octant
   axes.forEach(a => { const [x, y] = P(R_OUT, a); el("line", { x1: 0, y1: 0, x2: x, y2: y, class: "s-axis" }); });
   el("polygon", { points: axes.map(a => P(R_OUT, a).join(",")).join(" "), class: "s-tri" });
-  // Koide circle: dashed outside the triangle, thick inside (within 15 degrees of each axis)
   el("circle", { cx: 0, cy: 0, r: S, class: "s-koide-out" });
-  axes.forEach(a => arc(1, a - 15, a + 15, "s-koide"));
+  axes.forEach(a => { const [x0, y0] = P(1, a - 15), [x1, y1] = P(1, a + 15);
+    el("path", { d: `M${x0} ${y0} A${S} ${S} 0 0 0 ${x1} ${y1}`, class: "s-koide" }); });
   axes.forEach(a => [-15, 15].forEach(d => { const [x, y] = P(1, a + d); el("circle", { cx: x, cy: y, r: 4.5, class: "s-zero" }); }));
-  // the five mirror images of the lepton point (same masses, relabelled)
-  const LEP = 2 / 9 * 180 / Math.PI;
-  axes.forEach(a => [-LEP, LEP].forEach(d => { if (!(a === 0 && d > 0)) { const [x, y] = P(1, a + d); el("circle", { cx: x, cy: y, r: 4, class: "s-ghost" }); } }));
-  // labels
-  const lab = (r, a, txt, cls, anchor, dx, dy) => { const [x, y] = P(r, a); el("text", { x: x + (dx || 0), y: y + (dy || 0), class: "t " + (cls || ""), "text-anchor": anchor || "middle" }, txt); };
-  lab(R_OUT, 0, names[0], "", "middle", 0, -10);
-  lab(R_OUT, 120, names[1], "", "start", -34, 22);
-  lab(R_OUT, 240, names[2], "", "end", 34, 22);
-  lab(1, 60, "круг Койде, 45°", "k", "end", -10, -4);
-  lab(R_IN, 180, "1/√2", "m", "middle", 0, 16);
-  lab(R_OUT, 180, "√2", "m", "middle", 0, 16);
-  lab(1, 15, "15°: масса электрона = 0", "z", "end", -9, -8);
-  lab(0, 0, "равные массы", "m", "middle", 0, 18);
-  el("circle", { cx: 0, cy: 0, r: 2.5, class: "s-zero", style: "fill: var(--muted)" });
-  // movable point
+  const lab = (mk, r, a, txt, cls, anchor, dx, dy) => { const [x, y] = P(r, a);
+    mk("text", { x: x + (dx || 0), y: y + (dy || 0), class: "t " + (cls || ""), "text-anchor": anchor || "middle" }, txt); };
+  lab(el, R_OUT, 0, "√m тяжёлой", "", "middle", 0, -10);
+  lab(el, R_OUT, 120, "√m средней", "", "start", -34, 22);
+  lab(el, R_OUT, 240, "√m лёгкой", "", "end", 34, 22);
+  lab(el, 1, 62, "круг Койде, 45°", "k", "end", -10, -4);
+  lab(el, R_IN, 180, "1/√2", "m", "middle", 0, 16);
+  lab(el, R_OUT, 180, "√2", "m", "middle", 0, 16);
+  lab(el, 1, 15, "15°", "z", "end", -9, -8);
+  lab(el, 0, 0, "равные массы", "m", "middle", 0, 18);
   const ray = el("line", { x1: 0, y1: 0, x2: 0, y2: 0, class: "s-ray" });
   const dot = el("circle", { r: 7, class: "s-lep" });
   const dotLab = el("text", { class: "t l", "text-anchor": "start" }, "");
+
+  // ---------- figure 2: three generation directions against a 45° pair ----------
+  const e2 = maker(document.getElementById("fig2"));
+  e2("circle", { cx: 0, cy: 0, r: S * 1.25, class: "s-thin" });
+  [22.5, -22.5].forEach((a, i) => { const [x, y] = P(1.25, a), [u, v] = P(-1.25, a);
+    e2("line", { x1: u, y1: v, x2: x, y2: y, class: "s-ref" });
+    lab(e2, 1.25, a, i === 0 ? "L" : "R", "r", "middle", i === 0 ? -8 : 8, -8); });
+  { const [x, y] = P(1.25, 67.5), [u, v] = P(-1.25, 67.5);
+    e2("line", { x1: u, y1: v, x2: x, y2: y, class: "s-perp" });
+    lab(e2, 1.25, 67.5, "перпендикуляр к R", "z", "start", -6, -10); }
+  lab(e2, 0.42, 0, "45°", "r", "middle", 0, 0);
+  const gens = [0, 1, 2].map(() => e2("line", { x1: 0, y1: 0, class: "s-gen" }));
+  const gLabs = [0, 1, 2].map(() => e2("text", { class: "t l", "text-anchor": "middle" }, ""));
+  e2("circle", { cx: 0, cy: 0, r: 3, class: "s-zero", style: "fill: var(--muted)" });
+  const gNames = ["тяжёлая", "лёгкая", "средняя"];
+
+  // ---------- shared state ----------
   const slider = document.getElementById("theta"), out = document.getElementById("thetaOut");
   const fmt = (v, d) => isFinite(v) ? v.toLocaleString("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d }) : "∞";
   let cur = LEP;
@@ -166,14 +196,27 @@ th { font-weight: 500; color: var(--muted); font-size: 0.85rem; }
     ray.setAttribute("x2", x); ray.setAttribute("y2", y);
     dot.setAttribute("cx", x); dot.setAttribute("cy", y);
     dotLab.setAttribute("x", x + 12); dotLab.setAttribute("y", y - 10);
-    dotLab.textContent = Math.abs(deg - LEP) < 0.006 ? "e, μ, τ" : "";
+    dotLab.textContent = Math.abs(deg - LEP) < 0.006 ? "e, μ, τ" : Math.abs(deg - NU) < 0.006 ? "ν (гипотеза)" : "";
     out.textContent = fmt(deg, 2) + "°";
-    const m = [0, 1, 2].map(k => Math.pow(1 + Math.SQRT2 * Math.cos(th + 2 * Math.PI * k / 3), 2)).sort((a, b) => a - b);
+    const x3 = [0, 1, 2].map(k => 1 + Math.SQRT2 * Math.cos(th + 2 * Math.PI * k / 3)); // heavy, light, middle
+    gens.forEach((g, k) => { const a = deg / 2 + 60 * k, [gx, gy] = P(1.12, a);
+      g.setAttribute("x2", gx); g.setAttribute("y2", gy);
+      g.setAttribute("class", "s-gen" + (x3[k] < -1e-9 ? " neg" : ""));
+      const [lx, ly] = P(1.36, a); gLabs[k].setAttribute("x", lx); gLabs[k].setAttribute("y", ly + 4);
+      gLabs[k].textContent = gNames[k]; });
+    const roots = document.getElementById("roots");
+    roots.textContent = [x3[0], x3[2], x3[1]].map(v => fmt(v, 3)).join("  ·  ");
+    roots.className = x3[1] < -1e-9 ? "neg" : "";
+    const m = x3.map(v => v * v).sort((a, b) => a - b);
     document.getElementById("r1").textContent = m[0] < 1e-12 ? "∞" : fmt(m[1] / m[0], m[1] / m[0] < 1000 ? 2 : 0);
     document.getElementById("r2").textContent = fmt(m[2] / m[1], 3);
+    document.getElementById("r3").textContent = fmt((m[1] * m[1] - m[0] * m[0]) / (m[2] * m[2] - m[0] * m[0]), 4);
   }
+  const setTo = v => { cur = v; slider.value = v.toFixed(2); draw(); };
   slider.addEventListener("input", () => { cur = parseFloat(slider.value); draw(); });
-  document.getElementById("reset").addEventListener("click", () => { cur = LEP; slider.value = LEP.toFixed(2); draw(); });
-  slider.value = LEP.toFixed(2); draw();
+  document.getElementById("bLep").addEventListener("click", () => setTo(LEP));
+  document.getElementById("bZero").addEventListener("click", () => setTo(15));
+  document.getElementById("bNu").addEventListener("click", () => setTo(NU));
+  setTo(LEP);
 })();
 </script>
