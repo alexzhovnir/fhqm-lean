@@ -22,3 +22,4 @@ import FHQMTest.KoideDesign
 import FHQMTest.KoideCircles
 import FHQMTest.KoideFlux
 import FHQMTest.PhiPiSoftmax
+import FHQMTest.SynLife
