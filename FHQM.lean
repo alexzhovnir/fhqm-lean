@@ -25,3 +25,4 @@ import FHQM.PhiPiSoftmax
 import FHQM.SynLife
 import FHQM.FlavourGeometry
 import FHQM.FlavourAxes
+import FHQM.FlavourColumn
