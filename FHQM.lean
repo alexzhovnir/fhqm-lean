@@ -23,3 +23,4 @@ import FHQM.KoideCircles
 import FHQM.KoideFlux
 import FHQM.PhiPiSoftmax
 import FHQM.SynLife
+import FHQM.FlavourGeometry
