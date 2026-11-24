@@ -26,3 +26,4 @@ import FHQMTest.SynLife
 import FHQMTest.FlavourGeometry
 import FHQMTest.FlavourAxes
 import FHQMTest.FlavourColumn
+import FHQMTest.FlavourCP

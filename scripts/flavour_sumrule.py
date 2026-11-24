@@ -45,6 +45,38 @@ def cos_delta(s12, s23, s13, s12nu):
             * ((1 - 2 * s12nu) + (s12 - (1 - s12nu)) * (1 - s13 / math.tan(t23) ** 2)))
 
 
+# ---- residual symmetries G_e = Z_k, G_nu = Z_2 (Petcov, Titov, arXiv:2511.19408, eqs. (2)-(3), (6)-(7))
+# B1: the second column is fixed, |U_e2|^2 = a;  B2: the first column is fixed, |U_e1|^2 = b.
+# (name, type, sin^2 th12°, sin^2 th23° or sin^2 th13°)
+RESIDUAL = [("B1  = TM2, cube (1,1,1)-(1,0,0)", "B1", 1 / 3, 1 / 2),
+            ("B1A5, icosahedron (0,1,phi)-(0,1,0)", "B1", 1 / (2 + PHI), 1 / 2),
+            ("B2S4 = TM1, cube (1,1,1)-(0,1,1)", "B2", 1 / 6, 1 / 5)]
+
+
+def residual(kind, s12o, other, s13, s23):
+    """Returns (sin^2 th12, cos delta) for measured sin^2 th13, sin^2 th23."""
+    c13, c23 = 1 - s13, 1 - s23
+    root = 2 * math.sqrt(s23 * c23 * s13)
+    if kind == "B1":
+        num = c13 * ((1 - s12o) * (1 - other) - c23) + s12o * (c23 - s13 * s23)
+        return s12o / c13, -num / (root * math.sqrt(s12o * (c13 - s12o)))
+    b = (1 - s12o) * (1 - other)
+    num = c13 * (s12o - c23) + b * (c23 - s13 * s23)
+    return 1 - b / c13, num / (root * math.sqrt(b * (c13 - b)))
+
+
+def selftest_residual():
+    # Table 2 of arXiv:2511.19408, normal ordering (NuFIT 6.0 with SK: sin^2 th13 = 0.02215, sin^2 th23 = 0.470)
+    want = [(0.341, 0.278), (0.283, 0.319), (0.318, -0.131)]
+    ok = True
+    for (name, kind, s12o, other), (w12, wcd) in zip(RESIDUAL, want):
+        g12, gcd = residual(kind, s12o, other, 0.02215, 0.470)
+        good = abs(g12 - w12) < 0.001 and abs(gcd - wcd) < 0.001
+        ok &= good
+        print(f"   {name:38s} paper {w12:.3f}, {wcd:+.3f}   here {g12:.3f}, {gcd:+.3f}   {'ok' if good else 'MISMATCH'}")
+    return ok
+
+
 def draw(rng, x):
     best, up, down = x
     z = rng.gauss(0, 1)
@@ -67,6 +99,9 @@ def selftest():
 def main():
     print("self-test against arXiv:1405.6006:")
     if not selftest():
+        sys.exit(1)
+    print("self-test against arXiv:2511.19408 (sin^2 theta12, cos delta):")
+    if not selftest_residual():
         sys.exit(1)
     if "--selftest" in sys.argv:
         return
@@ -94,6 +129,20 @@ def main():
                 angles = "no solution"
             print(f"   {name:24s} cos(delta) = {best:+.3f}  (68 %: {lo:+.2f} .. {hi:+.2f});  {angles};"
                   f"  allowed in {100 * physical:.0f} % of draws")
+
+    print("\n=== residual symmetries: both sin^2 theta12 and cos(delta) are predicted ===")
+    print("measured sin^2 theta12 with JUNO: 0.3084 +- 0.0069")
+    for label in ("IC19, without SK atmospheric", "IC24, with SK atmospheric"):
+        d = NUFIT[label]
+        dm = d["delta"]
+        print(f"\nNuFIT 6.0, normal ordering, {label}  (sin^2 th23 = {d['s23'][0]}, measured cos delta = "
+              f"{math.cos(math.radians(dm[0])):+.2f}):")
+        for name, kind, s12o, other in RESIDUAL:
+            b12, bcd = residual(kind, s12o, other, d["s13"][0], d["s23"][0])
+            mc = sorted(residual(kind, s12o, other, draw(rng, d["s13"]), draw(rng, d["s23"]))[1] for _ in range(20000))
+            lo, hi = mc[int(0.16 * len(mc))], mc[int(0.84 * len(mc))]
+            print(f"   {name:38s} sin^2 th12 = {b12:.4f} ({(b12 - 0.3084) / 0.0069:+.1f} sigma);"
+                  f"  cos(delta) = {bcd:+.3f}  (68 %: {lo:+.2f} .. {hi:+.2f})")
 
 
 if __name__ == "__main__":
