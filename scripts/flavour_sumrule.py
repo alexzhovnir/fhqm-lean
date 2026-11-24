@@ -32,6 +32,10 @@ NUFIT = {
                                      "s13": (0.02195, 0.00054, 0.00058), "delta": (177, 19, 20)},
     "IC24, with SK atmospheric": {"s12": (0.308, 0.012, 0.011), "s23": (0.470, 0.017, 0.013),
                                   "s13": (0.02215, 0.00056, 0.00058), "delta": (212, 26, 41)},
+    # theta12 from the first JUNO result (arXiv:2511.14593, sin^2 th12 = 0.3092 +- 0.0087) combined
+    # by inverse-variance weighting with the NuFIT 6.0 value; the other inputs as in the first set
+    "IC19 + JUNO theta12": {"s12": (0.3084, 0.0069, 0.0069), "s23": (0.561, 0.012, 0.015),
+                            "s13": (0.02195, 0.00054, 0.00058), "delta": (177, 19, 20)},
 }
 
 
@@ -67,10 +71,12 @@ def main():
     if "--selftest" in sys.argv:
         return
     rng = random.Random(7)
-    print("\nsin^2 theta12 of each form vs measurement 0.307 (+0.012 -0.011):")
+    print("\nsin^2 theta12 of each form before the charged-lepton correction, against the measurement")
+    print("   (NuFIT 6.0: 0.307 +0.012 -0.011;  with JUNO: 0.3084 +- 0.0069):")
     for name, s in FORMS.items():
         sig = (s - 0.307) / (0.012 if s > 0.307 else 0.011)
-        print(f"   {name:24s} {s:.4f}  ({math.degrees(math.asin(math.sqrt(s))):.2f} deg)  {sig:+.1f} sigma before correction")
+        sigj = (s - 0.3084) / 0.0069
+        print(f"   {name:24s} {s:.4f}  ({math.degrees(math.asin(math.sqrt(s))):.2f} deg)  {sig:+.1f} sigma;  with JUNO {sigj:+.1f} sigma")
     for label, d in NUFIT.items():
         print(f"\nNuFIT 6.0, normal ordering, {label}:")
         dm = d["delta"]
