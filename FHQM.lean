@@ -21,3 +21,4 @@ import FHQM.KoideInvariants
 import FHQM.KoideDesign
 import FHQM.KoideCircles
 import FHQM.KoideFlux
+import FHQM.PhiPiSoftmax
