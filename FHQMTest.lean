@@ -28,3 +28,4 @@ import FHQMTest.FlavourAxes
 import FHQMTest.FlavourColumn
 import FHQMTest.FlavourCP
 import FHQMTest.FlavourMerkaba
+import FHQMTest.FlavourNoether
