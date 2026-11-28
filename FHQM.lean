@@ -29,3 +29,6 @@ import FHQM.FlavourColumn
 import FHQM.FlavourCP
 import FHQM.FlavourMerkaba
 import FHQM.FlavourNoether
+import FHQM.KoideTriality
+import FHQM.FlavourTBM
+import FHQM.KoidePotential
