@@ -27,3 +27,4 @@ import FHQM.FlavourGeometry
 import FHQM.FlavourAxes
 import FHQM.FlavourColumn
 import FHQM.FlavourCP
+import FHQM.FlavourMerkaba
