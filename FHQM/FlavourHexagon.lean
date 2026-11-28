@@ -37,10 +37,11 @@ columns are points of the plane of `KoideHexagon`:
 
 **A number to be tested, not a result.** In the pattern with the first column fixed (TM1) the
 other two states are the tribimaximal ones rotated by an angle `θ`, and `|U_e3|² = sin²θ / 3`
-(`tm1_rotation`). The measured value corresponds to `θ = 14.87° ± 0.19°`; `π/12 = 15°` is the
-angle at which the electron would be massless on the Koide circle (`koide_massless_point`).
-`tm1_pi_div_twelve`: for `θ = π/12` the value is `(2 - √3)/12 ≈ 0.02233`.
-Nothing here derives `θ = π/12`; see `docs/PREDICTIONS.md`.
+(`tm1_rotation`). The measured value corresponds to `θ = 14.87° ± 0.19°`.
+`tm1_pi_div_twelve`: for `θ = π/12` the value is `(2 - √3)/12 ≈ 0.02233`. This value is the
+prediction of a published `S₄` model (R. Krishnan, arXiv:1912.02451); `π/12` is also the angle at
+which the electron would be massless on the Koide circle (`koide_massless_point`). Nothing here
+derives `θ = π/12` or relates the two occurrences; see `docs/PREDICTIONS.md`.
 -/
 
 namespace FHQM

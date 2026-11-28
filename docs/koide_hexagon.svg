@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 860" font-family="sans-serif" font-size="15">
-<rect width="1500" height="860" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 884" font-family="sans-serif" font-size="15">
+<rect width="1500" height="884" fill="#ffffff"/>
 <text x="375" y="34" text-anchor="middle" font-size="19" fill="#111827">Звезда из двух треугольников и окружность Коиде</text>
 <polygon points="468.3,253.3 281.7,253.3 188.3,415.0 281.7,576.7 468.3,576.7 561.7,415.0" fill="#fde9c8" stroke="#b7791f" stroke-width="2"/>
 <polygon points="95.0,576.7 655.0,576.7 375.0,91.7" fill="none" stroke="#1f6feb" stroke-width="2"/>
@@ -13,6 +13,18 @@
 <text x="385.0" y="97.7" fill="#1f6feb" font-size="20">&#964;</text>
 <text x="73.0" y="584.7" fill="#1f6feb" font-size="20">e</text>
 <text x="665.0" y="584.7" fill="#1f6feb" font-size="20">&#956;</text>
+<circle cx="235.0" cy="495.8" r="6.5" fill="#7c3aed" stroke="#ffffff" stroke-width="1.5"/>
+<text x="201.0" y="515.8" fill="#7c3aed" font-size="15">&#957;&#8321;</text>
+<circle cx="375.0" cy="415.0" r="6.5" fill="#7c3aed" stroke="#ffffff" stroke-width="1.5"/>
+<text x="387.0" y="437.0" fill="#7c3aed" font-size="15">&#957;&#8322;</text>
+<circle cx="515.0" cy="334.2" r="6.5" fill="#7c3aed" stroke="#ffffff" stroke-width="1.5"/>
+<text x="481.0" y="360.2" fill="#7c3aed" font-size="15">&#957;&#8323;</text>
+<path d="M 201.4 452.0 L 211.4 462.0 M 201.4 462.0 L 211.4 452.0" stroke="#7c3aed" stroke-width="2"/>
+<path d="M 391.1 414.5 L 401.1 424.5 M 391.1 424.5 L 401.1 414.5" stroke="#7c3aed" stroke-width="2"/>
+<path d="M 517.5 363.4 L 527.5 373.4 M 517.5 373.4 L 527.5 363.4" stroke="#7c3aed" stroke-width="2"/>
+<path d="M 211.0 474.3 L 223.0 474.3 M 217.0 468.3 L 217.0 480.3" stroke="#7c3aed" stroke-width="2"/>
+<path d="M 404.5 445.4 L 416.5 445.4 M 410.5 439.4 L 410.5 451.4" stroke="#7c3aed" stroke-width="2"/>
+<path d="M 491.5 325.3 L 503.5 325.3 M 497.5 319.3 L 497.5 331.3" stroke="#7c3aed" stroke-width="2"/>
 <text x="438.3" y="275.3" text-anchor="middle" fill="#92400e" font-size="13">(0,1,2)</text>
 <text x="311.7" y="275.3" text-anchor="middle" fill="#92400e" font-size="13">(1,0,2)</text>
 <text x="529.0" y="330.2" text-anchor="start" fill="#1f6feb" font-size="14">m&#8337; = 0</text>
@@ -778,4 +790,6 @@
 <text x="802" y="783" fill="#111827" font-size="14">жёлтый шестиугольник — правильный, все углы прямые; вершины — перестановки (0, 1, 2)</text>
 <rect x="780" y="795" width="14" height="14" fill="#16a34a"/>
 <text x="802" y="807" fill="#111827" font-size="14">зелёные дуги — тройки Коиде с тремя положительными корнями;  красная точка — электрон, мюон, тау</text>
+<rect x="780" y="819" width="14" height="14" fill="#7c3aed"/>
+<text x="802" y="831" fill="#111827" font-size="14">фиолетовое — состояния нейтрино: кружки — три-бимаксимальные, крестики — измеренные</text>
 </svg>

@@ -18,6 +18,12 @@ from collections import Counter, deque
 
 M_E, M_MU, M_TAU, M_TAU_ERR = 0.51099895, 105.6583755, 1776.93, 0.09
 
+# PDG 2024 masses in MeV with uncertainties (same values as scripts/relation_search.py)
+MASSES = {"e": (0.51099895, 1.5e-10), "mu": (105.6583755, 2.3e-6), "tau": (1776.93, 0.09),
+          "u": (2.16, 0.07), "d": (4.70, 0.07), "s": (93.5, 0.8),
+          "c": (1273.0, 4.6), "b": (4183.0, 7.0), "t": (172570.0, 290.0),
+          "W": (80369.2, 13.3), "Z": (91188.0, 2.0), "H": (125200.0, 110.0)}
+
 
 # ---------------------------------------------------------------- form and reflections
 def K(v):
@@ -133,6 +139,155 @@ def field_of_trace(tr3):
     return c + math.sqrt(c * c - 1)
 
 
+# ---------------------------------------------------------------- family and quadruples
+def family_check():
+    """K_n = 2 (sum x)^2 - n sum x^2: jumps x_k -> c (others) - x_k, flips, with c = 4/(n-2)."""
+    from fractions import Fraction
+    rnd = random.Random(3)
+    res = []
+    for n in (3, 4, 6):
+        c = Fraction(4, n - 2)
+        kn = lambda v: 2 * sum(v) ** 2 - n * sum(a * a for a in v)
+        def jmp(k, v):
+            s_ = sum(v) - v[k]
+            return tuple(c * s_ - v[k] if i == k else v[i] for i in range(n))
+        def flp(k, v):
+            return tuple(-v[k] if i == k else v[i] + c * v[k] for i in range(n))
+        for _ in range(50):
+            v = tuple(Fraction(rnd.randint(-9, 9)) for _ in range(n))
+            for k in range(n):
+                assert kn(jmp(k, v)) == kn(v) and kn(flp(k, v)) == kn(v)
+                for l in range(n):
+                    if l != k:
+                        assert flp(k, jmp(l, v)) == jmp(l, flp(k, v))
+        res.append((n, c))
+    return res
+
+
+def q_ratio(ms):
+    return sum(ms) / sum(math.sqrt(m) for m in ms) ** 2
+
+
+def best_tuple(masses, size, target):
+    """Closest value of Q to the target over all subsets of the given size."""
+    best = None
+    for combo in itertools.combinations(sorted(masses), size):
+        q = q_ratio([masses[c] for c in combo])
+        if best is None or abs(q - target) < abs(best[0] - target):
+            best = (q, combo)
+    return best
+
+
+def random_masses(rnd, n, lo, hi):
+    return {str(i): math.exp(rnd.uniform(math.log(lo), math.log(hi))) for i in range(n)}
+
+
+def tuple_test(size, target, n_random=2000, seed=5):
+    central = {k: v[0] for k, v in MASSES.items()}
+    q, combo = best_tuple(central, size, target)
+    # error of Q from the mass uncertainties (linear propagation)
+    var = 0.0
+    for c in combo:
+        up = dict(central)
+        up[c] = central[c] + MASSES[c][1]
+        var += (q_ratio([up[x] for x in combo]) - q) ** 2
+    rnd = random.Random(seed)
+    lo, hi = min(central.values()), max(central.values())
+    hits = 0
+    for _ in range(n_random):
+        qr, _ = best_tuple(random_masses(rnd, len(central), lo, hi), size, target)
+        if abs(qr - target) <= abs(q - target):
+            hits += 1
+    return q, combo, math.sqrt(var), hits / n_random
+
+
+# ---------------------------------------------------------------- mixing on the same stage
+NUFIT = {"NuFIT 6.0, NO, without SK": (0.307, 0.02195, 0.00056, 0.561, 177.0),
+         "NuFIT 6.0, NO, with SK": (0.308, 0.02215, 0.00057, 0.470, 212.0)}
+TBM_COLUMNS = ((2 / 3, 1 / 6, 1 / 6), (1 / 3, 1 / 3, 1 / 3), (0.0, 1 / 2, 1 / 2))
+
+
+def pmns_columns(s12, s13, s23, delta_deg):
+    """Columns (|U_e i|^2, |U_mu i|^2, |U_tau i|^2) in the standard parametrization."""
+    import cmath
+    c12, c13, c23 = math.sqrt(1 - s12), math.sqrt(1 - s13), math.sqrt(1 - s23)
+    a12, a13, a23 = math.sqrt(s12), math.sqrt(s13), math.sqrt(s23)
+    e = cmath.exp(1j * math.radians(delta_deg))
+    u = [[c12 * c13, a12 * c13, a13 / e],
+         [-a12 * c23 - c12 * a23 * a13 * e, c12 * c23 - a12 * a23 * a13 * e, a23 * c13],
+         [a12 * a23 - c12 * c23 * a13 * e, -c12 * a23 - a12 * c23 * a13 * e, c23 * c13]]
+    return [tuple(abs(u[a][i]) ** 2 for a in range(3)) for i in range(3)]
+
+
+def tbm_components(x):
+    """Components of the vector x along nu1 = (2,-1,-1)/sqrt6, nu2 = (1,1,1)/sqrt3, nu3 = (0,-1,1)/sqrt2."""
+    return ((2 * x[0] - x[1] - x[2]) / math.sqrt(6), sum(x) / math.sqrt(3),
+            (x[2] - x[1]) / math.sqrt(2))
+
+
+SPECIAL_ANGLES = {"pi/12": 15.0, "pi/10": 18.0, "pi/8": 22.5, "pi/9": 20.0, "pi/16": 11.25,
+                  "2/9 rad": math.degrees(2 / 9), "arctan(1/sqrt2)/2": math.degrees(math.atan(1 / math.sqrt(2))) / 2,
+                  "pi/24": 7.5, "pi/6": 30.0, "pi/14": 180 / 14}
+
+
+def stage_report():
+    print("\n8. Masses and mixing on one stage (basis where the charged leptons are diagonal)")
+    x = [math.sqrt(m) for m in (M_E, M_MU, M_TAU)]
+    norm = math.sqrt(sum(c * c for c in x))
+    comp = tbm_components([c / norm for c in x])
+    print("   components of the unit vector (sqrt m_e, sqrt m_mu, sqrt m_tau) along the tribimaximal")
+    print(f"   neutrino states nu1, nu2, nu3: {comp[0]:+.6f}, {comp[1]:+.6f}, {comp[2]:+.6f}")
+    print(f"   weights: {comp[0] ** 2:.6f}, {comp[1] ** 2:.6f}, {comp[2] ** 2:.6f}"
+          "   (Koide: the middle one is 1/2; massless electron: 1/4, 1/2, 1/4)")
+    print("   the three tribimaximal columns as points of the hexagon plane: (2/3,1/6,1/6) = midpoint")
+    print("   of the side x_e = 2(x_mu+x_tau); (1/3,1/3,1/3) = centre; (0,1/2,1/2) = midpoint of x_e = 0")
+    for name, (s12, s13, _, s23, d) in NUFIT.items():
+        cols = pmns_columns(s12, s13, s23, d)
+        print(f"   measured columns, {name}:")
+        for i, c in enumerate(cols):
+            print(f"      nu{i + 1}: ({c[0]:.4f}, {c[1]:.4f}, {c[2]:.4f})")
+
+    print("\n9. A number to test (NOT a result, and not ours): rotation angle of the pattern TM1")
+    print("   In TM1 |U_e3|^2 = sin^2(theta)/3, theta = rotation of nu2, nu3 away from tribimaximal.")
+    print("   theta = pi/12 is the prediction of the S4 model of R. Krishnan, arXiv:1912.02451;")
+    print("   pi/12 is also the angle at which the electron is massless on the Koide circle.")
+    for name, (_, s13, err, _, _) in NUFIT.items():
+        th = math.degrees(math.asin(math.sqrt(3 * s13)))
+        dth = math.degrees(0.5 * 3 * err / math.sqrt(3 * s13 * (1 - 3 * s13)))
+        print(f"   {name}: theta = {th:.3f} +- {dth:.3f} deg;  15 deg = pi/12 is {(15 - th) / dth:+.2f} sigma away")
+    pred = (2 - math.sqrt(3)) / 12
+    print(f"   if theta = pi/12 exactly: sin^2 theta13 = (2 - sqrt3)/12 = {pred:.6f},"
+          f"  sin^2 theta12 = {1 - 2 / (3 * (1 - pred)):.5f}")
+    th = math.degrees(math.asin(math.sqrt(3 * 0.02195)))
+    obs = min(abs(th - v) for v in SPECIAL_ANGLES.values())
+    rnd = random.Random(7)
+    n, hit = 200000, 0
+    for _ in range(n):
+        t = rnd.uniform(0, 35)
+        if min(abs(t - v) for v in SPECIAL_ANGLES.values()) <= obs:
+            hit += 1
+    print(f"   control: a random angle in [0, 35] deg lies this close ({obs:.2f} deg) to one of"
+          f" {len(SPECIAL_ANGLES)} 'special' angles in {100 * hit / n:.1f} % of cases")
+
+    print("\n10. Where the families sit relative to the Koide circle (Q = sum m / (sum sqrt m)^2)")
+    fam = {"charged leptons (e, mu, tau)": ("e", "mu", "tau"), "down quarks (d, s, b)": ("d", "s", "b"),
+           "up quarks (u, c, t)": ("u", "c", "t")}
+    for name, keys in fam.items():
+        ms = [MASSES[k][0] for k in keys]
+        q = q_ratio(ms)
+        var = 0.0
+        for i, k in enumerate(keys):
+            up = list(ms)
+            up[i] += MASSES[k][1]
+            var += (q_ratio(up) - q) ** 2
+        where = "on the circle" if abs(q - 2 / 3) < 3 * math.sqrt(var) else ("outside" if q > 2 / 3 else "inside")
+        print(f"   {name}: Q = {q:.5f} +- {math.sqrt(var):.5f}  -> {where}")
+    m2, m3 = math.sqrt(7.49e-5), math.sqrt(2.513e-3)
+    print(f"   neutrinos, normal ordering, positive roots: Q <= {q_ratio([0.0, m2, m3]):.3f}"
+          " (lightest mass zero), tends to 1/3 for heavier ones  -> inside")
+    print("   (quark masses are in different schemes and scales, so their Q is only indicative)")
+
+
 # ---------------------------------------------------------------- report
 def report():
     print("1. Checks")
@@ -209,7 +364,8 @@ def report():
         if is_periodic(address(brannen(th), stable)):
             hits += 1
     lep = is_periodic(base[:stable])
-    print(f"   periodic within the first {stable} symbols (pre-period <= 2, period <= 3):")
+    print(f"   periodic within the first {stable} symbols (pre-period <= 2, period <= 3; this can only")
+    print("   detect the simplest special points - the golden triple above has period 6):")
     print(f"   lepton point: {'yes' if lep else 'no'};   random points: {hits}/{n_trials}"
           f" = {100 * hits / n_trials:.1f} %")
 
@@ -227,6 +383,24 @@ def report():
     print(f"   growth factor of a chain: (5+sqrt21)/2 = {(5 + math.sqrt(21)) / 2:.5f}"
           f" in sqrt(m), {((5 + math.sqrt(21)) / 2) ** 2:.3f} in m")
 
+    print("\n6. The same construction for n numbers: K_n = 2(sum x)^2 - n sum x^2")
+    for n, c in family_check():
+        what = {3: "Koide (hexagram)", 4: "Descartes: four tangent circles (star tetrahedron)",
+                6: "six numbers"}[n]
+        print(f"   n = {n}: jump x_k -> {c} * (sum of the others) - x_k; flips and jumps preserve "
+              f"the form and commute for different k: ok   [{what}]")
+
+    print("\n7. Control against numerology: is some set of known masses on the cone?")
+    print("   (12 masses: e, mu, tau, six quarks, W, Z, H; positive roots only; the null model is")
+    print("   the same search on 12 random masses, log-uniform over the same range)")
+    for size, target, name in ((3, 2 / 3, "triple,     Q = 2/3 (Koide)"),
+                               (4, 1 / 2, "quadruple,  Q = 1/2 (Descartes / star tetrahedron)")):
+        q, combo, err, p = tuple_test(size, target)
+        print(f"   {name}: best {'-'.join(combo)}: Q = {q:.6f} +- {err:.6f}, "
+              f"|Q - target| = {abs(q - target):.2e};")
+        print(f"      random masses give an equally close or closer set in {100 * p:.1f} % of cases")
+    stage_report()
+
 
 # ---------------------------------------------------------------- figure
 def plane(v):
@@ -239,7 +413,7 @@ def plane(v):
 def svg(path):
     """Two panels: the hexagram (Klein model, straight lines) and the tiling (Poincare model)."""
     rad = math.sqrt(3)                      # radius of the Koide circle in plane coordinates
-    w, h = 1500, 860
+    w, h = 1500, 884
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" '
            f'font-family="sans-serif" font-size="15">',
            f'<rect width="{w}" height="{h}" fill="#ffffff"/>']
@@ -280,6 +454,23 @@ def svg(path):
                             ((0, 3, 0), "&#956;", 10, 8)):
         x, y = kl(v)
         out.append(f'<text x="{x + dx:.1f}" y="{y + dy:.1f}" fill="#1f6feb" font-size="20">{name}</text>')
+    # neutrino states as mixtures of e, mu, tau: tribimaximal points and measured columns
+    for i, c in enumerate(TBM_COLUMNS):
+        x, y = kl(c)
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6.5" fill="#7c3aed" stroke="#ffffff" '
+                   'stroke-width="1.5"/>')
+        dx, dy = ((-34, 20), (12, 22), (-34, 26))[i]
+        out.append(f'<text x="{x + dx:.1f}" y="{y + dy:.1f}" fill="#7c3aed" font-size="15">'
+                   f'&#957;{"&#8321;&#8322;&#8323;".split(";")[i]};</text>')
+    for mark, (s12, s13, _, s23, dlt) in zip(("x", "+"), NUFIT.values()):
+        for c in pmns_columns(s12, s13, s23, dlt):
+            x, y = kl(c)
+            if mark == "x":
+                out.append(f'<path d="M {x - 5:.1f} {y - 5:.1f} L {x + 5:.1f} {y + 5:.1f} M {x - 5:.1f} '
+                           f'{y + 5:.1f} L {x + 5:.1f} {y - 5:.1f}" stroke="#7c3aed" stroke-width="2"/>')
+            else:
+                out.append(f'<path d="M {x - 6:.1f} {y:.1f} L {x + 6:.1f} {y:.1f} M {x:.1f} {y - 6:.1f} '
+                           f'L {x:.1f} {y + 6:.1f}" stroke="#7c3aed" stroke-width="2"/>')
     for v, name, dx in (((0, 1, 2), "(0,1,2)", -30), ((1, 0, 2), "(1,0,2)", 30)):
         x, y = kl(v)
         out.append(f'<text x="{x + dx:.1f}" y="{y + 22:.1f}" text-anchor="middle" fill="#92400e" '
@@ -355,7 +546,9 @@ def svg(path):
              ("#b7791f", "жёлтый шестиугольник — правильный, все углы прямые; вершины — "
                          "перестановки (0, 1, 2)"),
              ("#16a34a", "зелёные дуги — тройки Коиде с тремя положительными корнями;  "
-                         "красная точка — электрон, мюон, тау")]
+                         "красная точка — электрон, мюон, тау"),
+             ("#7c3aed", "фиолетовое — состояния нейтрино: кружки — три-бимаксимальные, "
+                         "крестики — измеренные")]
     for n, (col, text) in enumerate(items):
         xx = 40 if n < 3 else 780
         yy = y0 + 24 * (n if n < 3 else n - 3)
