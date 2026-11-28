@@ -40,6 +40,10 @@ example (a s t : ℝ) :
 /-- info: 'FHQM.herm_circ_omega' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms herm_circ_omega
 
+example (x0 x1 x2 : ℝ) :
+    ∃ a s t : ℝ, a + 2 * s = x0 ∧ a - s - √3 * t = x1 ∧ a - s + √3 * t = x2 :=
+  herm_circ_any_spectrum x0 x1 x2
+
 /-! The Koide condition for a circulant. -/
 
 example (a s t : ℝ) (ha : a ≠ 0) :

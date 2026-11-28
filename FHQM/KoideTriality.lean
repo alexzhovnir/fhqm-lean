@@ -31,6 +31,8 @@ rotation is written as a matrix `cycP` and the following is proved.
 * `herm_circ_axis`, `herm_circ_omega`, `herm_circ_omega_sq`: the eigenvalues are `a + 2s` (the
   state on the axis, charge `1`) and `a - s ∓ √3 t` (charges `ω`, `ω²`);
 * `circ_spectrum_angle`: with `s = r cos δ`, `t = r sin δ` these are `a + 2r cos(δ + 2πk/3)`;
+* `circ_any_spectrum`, `herm_circ_any_spectrum`: any three numbers occur as the spectrum — the
+  symmetry fixes the eigenvectors and puts no constraint at all on the eigenvalues;
 * `koideQ_circ`, `circ_koide_iff`: `Q = (1 + 2(s²+t²)/a²)/3`, so `Q = 2/3 ⇔ a² = 2(s² + t²)`;
 * `circ_trace`, `circ_sq_trace`, `circ_koide_trace`, `trace_sq_split`: in invariant form the Koide
   condition is `3 tr X² = 2 (tr X)²`, i.e. the multiple of the identity and the traceless part of
@@ -223,6 +225,29 @@ theorem circ_spectrum_angle (a r δ : ℝ) :
   rw [Real.cos_add, Real.cos_add, cos_two_pi_div_three, sin_two_pi_div_three,
     cos_four_pi_div_three, sin_four_pi_div_three]
   constructor <;> ring
+
+/-- The symmetry puts no constraint on the eigenvalues: any three numbers are the spectrum of a
+circulant (the inverse discrete Fourier transform). -/
+theorem circ_any_spectrum (l0 l1 l2 : ℂ) :
+    ∃ a b c : ℂ, a + b * 1 + c * 1 ^ 2 = l0 ∧ a + b * omega + c * omega ^ 2 = l1 ∧
+      a + b * omega ^ 2 + c * (omega ^ 2) ^ 2 = l2 := by
+  refine ⟨(l0 + l1 + l2) / 3, (l0 + omega ^ 2 * l1 + omega * l2) / 3,
+    (l0 + omega * l1 + omega ^ 2 * l2) / 3, ?_, ?_, ?_⟩
+  · linear_combination ((l1 + l2) / 3) * omega_sq_add
+  · linear_combination (l0 / 3 + l2 / 3) * omega_sq_add +
+      (2 * l1 / 3 + l2 * omega / 3) * omega_cube
+  · linear_combination (l0 / 3 + l1 / 3) * omega_sq_add +
+      (l0 * omega / 3 + l1 * (omega + omega ^ 2) / 3 + l2 * (omega ^ 3 + 2) / 3) * omega_cube
+
+/-- The same for a Hermitian circulant: any three real numbers are its spectrum. In particular
+the three-fold symmetry alone says nothing about the masses. -/
+theorem herm_circ_any_spectrum (x0 x1 x2 : ℝ) :
+    ∃ a s t : ℝ, a + 2 * s = x0 ∧ a - s - √3 * t = x1 ∧ a - s + √3 * t = x2 := by
+  have h3 : (√3 : ℝ) ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
+  refine ⟨(x0 + x1 + x2) / 3, (2 * x0 - x1 - x2) / 6, (x2 - x1) / (2 * √3), ?_, ?_, ?_⟩
+  · ring
+  · field_simp; ring
+  · field_simp; ring
 
 /-! ### The Koide condition -/
 

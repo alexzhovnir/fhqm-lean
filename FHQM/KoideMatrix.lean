@@ -6,12 +6,12 @@ import FHQM.Koide
 /-!
 # Koide relation and three-fold symmetry: what symmetry does and does not fix
 
-Background (formalized in `KoideTriality`, not here): a Hermitian circulant `3 × 3` matrix (three-
-fold cyclic symmetry, as for the three legs of the `D₄` diagram permuted by triality) has
+Background (formalized in `KoideTriality`, not here): a Hermitian circulant `3 × 3` matrix
+(three-fold cyclic symmetry, as for the three legs of the `D₄` diagram permuted by triality) has
 eigenvalues `λₖ = a + c·cos(θ + 2πk/3)`, where `a` is the diagonal entry and `c, θ` are twice the
-modulus and the phase of the complex off-diagonal entry. (A *real symmetric* circulant has no phase
-and two equal eigenvalues.) The theorems below are scalar identities about three numbers of this form;
-the matrices and their eigenvectors are formalized in `KoideTriality`. Reading `λₖ = √mₖ`:
+modulus and the phase of the complex off-diagonal entry. (A *real symmetric* circulant has no
+phase and two equal eigenvalues.) The theorems below are scalar identities about three numbers of
+this form; the matrices and their eigenvectors are in `KoideTriality`. Reading `λₖ = √mₖ`:
 
 * `koideQ_threefold`: `Q = (1 + c²/(2a²)) / 3` — it depends only on the ratio `c/a`, not on `θ`;
 * `threefold_koide_iff`: `Q = 2/3 ⇔ c² = 2a²` (for the Hermitian circulant this says that the
