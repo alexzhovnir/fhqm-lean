@@ -55,6 +55,10 @@ planes `x = 0`, `y = 0`, `z = 0` where a mass vanishes are three of its lines.
 satisfy the Koide relation obeys `x₊ = 4(b + c) - a`; its characteristic polynomial is
 `(λ + 1)(λ² - 5λ + 1)`.
 
+**Distances.** `hexagon_sides_equal`: all six sides have `cosh = 2`;
+`kB_reverse_cauchy_schwarz`: inside the cone `kB v w ^ 2 ≥ kform v · kform w` and `kB v w ≥ 0`, so
+`cosh d = kB v w / √(kform v · kform w)` defines a distance.
+
 **The cone is self-dual.** `koide_cone_self_dual`: a vector has non-negative scalar product with
 every vector of the cone `{Σ ≥ 0, Q ≤ 2/3}` iff it lies in that cone. Together with the positive
 octant this is the complete list of self-dual homogeneous cones in dimension three (a known
@@ -411,5 +415,83 @@ theorem koide_cone_self_dual (w : ℝ × ℝ × ℝ) :
     have hid : x1 * u1 + x2 * u2 + x3 * u3 = S * T / 3 + P := by
       rw [hP, hSdef, hTdef]; ring
     linarith
+
+/-! ### The form really measures distances: the reversed Cauchy–Schwarz inequality -/
+
+/-- All six sides of the hexagon have the same length: for neighbouring vertices `kB = 6` while
+`kform = 3`, i.e. `cosh = 2` for every side. -/
+theorem hexagon_sides_equal :
+    kB (0, 1, 2) (0, 2, 1) = 6 ∧ kB (0, 2, 1) (1, 2, 0) = 6 ∧ kB (1, 2, 0) (2, 1, 0) = 6 ∧
+      kB (2, 1, 0) (2, 0, 1) = 6 ∧ kB (2, 0, 1) (1, 0, 2) = 6 ∧ kB (1, 0, 2) (0, 1, 2) = 6 := by
+  simp only [kB]
+  norm_num
+
+/-- The reversed Cauchy–Schwarz inequality in abstract form: `S`, `T` are the components along
+the axis, `Dx`, `Du` the squared lengths across it, `P` the cross term. -/
+theorem reverse_cs_core {S T Dx Du P : ℝ} (hS : 0 ≤ S) (hT : 0 ≤ T) (hDx : 0 ≤ Dx) (hDu : 0 ≤ Du)
+    (hx : 3 * Dx ≤ S ^ 2) (hu : 3 * Du ≤ T ^ 2) (hCS : P ^ 2 ≤ Dx * Du) :
+    0 ≤ S * T - 3 * P ∧ (S ^ 2 - 3 * Dx) * (T ^ 2 - 3 * Du) ≤ (S * T - 3 * P) ^ 2 := by
+  have hα0 : 0 ≤ √(3 * Dx) := Real.sqrt_nonneg _
+  have hβ0 : 0 ≤ √(3 * Du) := Real.sqrt_nonneg _
+  have hα2 : √(3 * Dx) ^ 2 = 3 * Dx := Real.sq_sqrt (by positivity)
+  have hβ2 : √(3 * Du) ^ 2 = 3 * Du := Real.sq_sqrt (by positivity)
+  generalize √(3 * Dx) = α at hα0 hα2
+  generalize √(3 * Du) = β at hβ0 hβ2
+  have hαS : α ≤ S := (abs_le_of_sq_le_sq' (by rw [hα2]; exact hx) hS).2
+  have hβT : β ≤ T := (abs_le_of_sq_le_sq' (by rw [hβ2]; exact hu) hT).2
+  have h3P : (3 * P) ^ 2 ≤ (α * β) ^ 2 := by
+    have e : (α * β) ^ 2 = 9 * (Dx * Du) := by rw [mul_pow, hα2, hβ2]; ring
+    rw [e]; nlinarith
+  have hP' := abs_le_of_sq_le_sq' h3P (mul_nonneg hα0 hβ0)
+  have h1 : 0 ≤ S * T - α * β := by
+    have := mul_le_mul hαS hβT hβ0 hS
+    linarith
+  have h2 : S * T - α * β ≤ S * T - 3 * P := by linarith [hP'.2]
+  refine ⟨by linarith, ?_⟩
+  have h3 : (S * T - α * β) ^ 2 ≤ (S * T - 3 * P) ^ 2 := pow_le_pow_left₀ h1 h2 2
+  have h4 : (S ^ 2 - 3 * Dx) * (T ^ 2 - 3 * Du) ≤ (S * T - α * β) ^ 2 := by
+    rw [← hα2, ← hβ2]
+    nlinarith [sq_nonneg (S * β - α * T)]
+  linarith
+
+/-- For two vectors of the solid Koide cone the polar form is non-negative and
+`kB v w ^ 2 ≥ kform v * kform w`. This is what makes `cosh d = kB v w / √(kform v · kform w)` a
+legitimate definition of a distance (the model of the hyperbolic plane). -/
+theorem kB_reverse_cauchy_schwarz {v w : ℝ × ℝ × ℝ} (hv : inKoideCone v) (hw : inKoideCone w) :
+    0 ≤ kB v w ∧ kform v * kform w ≤ kB v w ^ 2 := by
+  obtain ⟨x1, x2, x3⟩ := v
+  obtain ⟨u1, u2, u3⟩ := w
+  obtain ⟨hS, hKx⟩ := hv
+  obtain ⟨hT, hK⟩ := hw
+  simp only at hS hT
+  rw [kform_eq] at hK hKx
+  have key := @reverse_cs_core (x1 + x2 + x3) (u1 + u2 + u3)
+    ((x1 - (x1 + x2 + x3) / 3) ^ 2 + (x2 - (x1 + x2 + x3) / 3) ^ 2 + (x3 - (x1 + x2 + x3) / 3) ^ 2)
+    ((u1 - (u1 + u2 + u3) / 3) ^ 2 + (u2 - (u1 + u2 + u3) / 3) ^ 2 + (u3 - (u1 + u2 + u3) / 3) ^ 2)
+    ((x1 - (x1 + x2 + x3) / 3) * (u1 - (u1 + u2 + u3) / 3) +
+      (x2 - (x1 + x2 + x3) / 3) * (u2 - (u1 + u2 + u3) / 3) +
+      (x3 - (x1 + x2 + x3) / 3) * (u3 - (u1 + u2 + u3) / 3))
+    hS hT (by positivity) (by positivity) (by nlinarith) (by nlinarith) (by
+      nlinarith [sq_nonneg ((x1 - (x1 + x2 + x3) / 3) * (u2 - (u1 + u2 + u3) / 3) -
+          (x2 - (x1 + x2 + x3) / 3) * (u1 - (u1 + u2 + u3) / 3)),
+        sq_nonneg ((x1 - (x1 + x2 + x3) / 3) * (u3 - (u1 + u2 + u3) / 3) -
+          (x3 - (x1 + x2 + x3) / 3) * (u1 - (u1 + u2 + u3) / 3)),
+        sq_nonneg ((x2 - (x1 + x2 + x3) / 3) * (u3 - (u1 + u2 + u3) / 3) -
+          (x3 - (x1 + x2 + x3) / 3) * (u2 - (u1 + u2 + u3) / 3))])
+  have ekB : kB (x1, x2, x3) (u1, u2, u3) = (x1 + x2 + x3) * (u1 + u2 + u3) -
+      3 * ((x1 - (x1 + x2 + x3) / 3) * (u1 - (u1 + u2 + u3) / 3) +
+        (x2 - (x1 + x2 + x3) / 3) * (u2 - (u1 + u2 + u3) / 3) +
+        (x3 - (x1 + x2 + x3) / 3) * (u3 - (u1 + u2 + u3) / 3)) := by
+    simp only [kB]; ring
+  have ekx : kform (x1, x2, x3) = (x1 + x2 + x3) ^ 2 -
+      3 * ((x1 - (x1 + x2 + x3) / 3) ^ 2 + (x2 - (x1 + x2 + x3) / 3) ^ 2 +
+        (x3 - (x1 + x2 + x3) / 3) ^ 2) := by
+    rw [kform_eq]; ring
+  have eku : kform (u1, u2, u3) = (u1 + u2 + u3) ^ 2 -
+      3 * ((u1 - (u1 + u2 + u3) / 3) ^ 2 + (u2 - (u1 + u2 + u3) / 3) ^ 2 +
+        (u3 - (u1 + u2 + u3) / 3) ^ 2) := by
+    rw [kform_eq]; ring
+  rw [ekB, ekx, eku]
+  exact key
 
 end FHQM

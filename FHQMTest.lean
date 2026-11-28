@@ -36,3 +36,4 @@ import FHQMTest.FlavourPMNS
 import FHQMTest.KoideHexagon
 import FHQMTest.KoideJordan
 import FHQMTest.DescartesStar
+import FHQMTest.FlavourHexagon

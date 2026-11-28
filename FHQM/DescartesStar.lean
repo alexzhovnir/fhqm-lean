@@ -15,12 +15,16 @@ Everything in `KoideHexagon` has its counterpart, one dimension higher, and the 
 star tetrahedron.
 
 * `dform_family`: `2·dform = 2(Σk)² - 4Σk²`;
-* `dJump1`, `dJump2`: Vieta jumps `a ↦ 2(b+c+d) - a` — the generators of the *Apollonian group*
-  that produces Apollonian circle packings (`dform_jump`, `descartes_example`);
-* `dFlip1`, `dFlip2`: change the sign of one curvature and add twice it to the others — inversion
+* `dJump1`–`dJump4`: Vieta jumps `a ↦ 2(b+c+d) - a` — the generators of the *Apollonian group*
+  that produces Apollonian circle packings (`dform_jump`, `descartes_example`,
+  `descartes_soddy`: the inner and outer circles tangent to three unit circles);
+* `dFlip1`–`dFlip4`: change the sign of one curvature and add twice it to the others — inversion
   in one of the circles, the generators of the *dual Apollonian group* (`dform_flip`);
-* `dFlip_dJump_comm`: a flip and a jump of different circles commute — right angles again
-  (the relations of the super-Apollonian group of Graham, Lagarias, Mallows, Wilks and Yan);
+* `dFlip_dJump_comm`: a flip and a jump of different circles commute, all twelve pairs — right
+  angles again (the relations of the super-Apollonian group of Graham, Lagarias, Mallows, Wilks
+  and Yan);
+* `octahedron_vertices`: the six permutations of `(2,2,0,0)` are zeros of the form and each lies
+  on four of the eight mirrors;
 * `descartes_gram`: two mirrors of the same kind are tangent at infinity (`cosh = 1`), opposite
   mirrors have `cosh = 2`.
 
@@ -76,6 +80,14 @@ def dJump1 (k : ℝ × ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ × ℝ :=
 def dJump2 (k : ℝ × ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ × ℝ :=
   (k.1, 2 * (k.1 + k.2.2.1 + k.2.2.2) - k.2.1, k.2.2.1, k.2.2.2)
 
+/-- Vieta jump of the third curvature. -/
+def dJump3 (k : ℝ × ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ × ℝ :=
+  (k.1, k.2.1, 2 * (k.1 + k.2.1 + k.2.2.2) - k.2.2.1, k.2.2.2)
+
+/-- Vieta jump of the fourth curvature. -/
+def dJump4 (k : ℝ × ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ × ℝ :=
+  (k.1, k.2.1, k.2.2.1, 2 * (k.1 + k.2.1 + k.2.2.1) - k.2.2.2)
+
 /-- Inversion in the first circle. -/
 def dFlip1 (k : ℝ × ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ × ℝ :=
   (-k.1, k.2.1 + 2 * k.1, k.2.2.1 + 2 * k.1, k.2.2.2 + 2 * k.1)
@@ -84,29 +96,46 @@ def dFlip1 (k : ℝ × ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ × ℝ :=
 def dFlip2 (k : ℝ × ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ × ℝ :=
   (k.1 + 2 * k.2.1, -k.2.1, k.2.2.1 + 2 * k.2.1, k.2.2.2 + 2 * k.2.1)
 
+/-- Inversion in the third circle. -/
+def dFlip3 (k : ℝ × ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ × ℝ :=
+  (k.1 + 2 * k.2.2.1, k.2.1 + 2 * k.2.2.1, -k.2.2.1, k.2.2.2 + 2 * k.2.2.1)
+
+/-- Inversion in the fourth circle. -/
+def dFlip4 (k : ℝ × ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ × ℝ :=
+  (k.1 + 2 * k.2.2.2, k.2.1 + 2 * k.2.2.2, k.2.2.1 + 2 * k.2.2.2, -k.2.2.2)
+
 theorem dform_jump (k : ℝ × ℝ × ℝ × ℝ) :
-    dform (dJump1 k) = dform k ∧ dform (dJump2 k) = dform k := by
-  refine ⟨?_, ?_⟩ <;> simp only [dform, dJump1, dJump2] <;> ring
+    dform (dJump1 k) = dform k ∧ dform (dJump2 k) = dform k ∧ dform (dJump3 k) = dform k ∧
+      dform (dJump4 k) = dform k := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> simp only [dform, dJump1, dJump2, dJump3, dJump4] <;> ring
 
 theorem dform_flip (k : ℝ × ℝ × ℝ × ℝ) :
-    dform (dFlip1 k) = dform k ∧ dform (dFlip2 k) = dform k := by
-  refine ⟨?_, ?_⟩ <;> simp only [dform, dFlip1, dFlip2] <;> ring
+    dform (dFlip1 k) = dform k ∧ dform (dFlip2 k) = dform k ∧ dform (dFlip3 k) = dform k ∧
+      dform (dFlip4 k) = dform k := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> simp only [dform, dFlip1, dFlip2, dFlip3, dFlip4] <;> ring
 
 theorem descartes_involutive (k : ℝ × ℝ × ℝ × ℝ) :
-    dJump1 (dJump1 k) = k ∧ dJump2 (dJump2 k) = k ∧ dFlip1 (dFlip1 k) = k ∧
-      dFlip2 (dFlip2 k) = k := by
+    dJump1 (dJump1 k) = k ∧ dJump2 (dJump2 k) = k ∧ dJump3 (dJump3 k) = k ∧
+      dJump4 (dJump4 k) = k ∧ dFlip1 (dFlip1 k) = k ∧ dFlip2 (dFlip2 k) = k ∧
+      dFlip3 (dFlip3 k) = k ∧ dFlip4 (dFlip4 k) = k := by
   obtain ⟨a, b, c, d⟩ := k
-  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_)) <;>
-    simp only [dJump1, dJump2, dFlip1, dFlip2] <;> ring
+    simp only [dJump1, dJump2, dJump3, dJump4, dFlip1, dFlip2, dFlip3, dFlip4] <;> ring
 
-/-- An inversion and a Vieta jump of different circles commute. -/
+/-- An inversion and a Vieta jump of different circles commute: all twelve pairs. Each of the
+eight mirrors is perpendicular to three mirrors of the other kind — the faces of an octahedron. -/
 theorem dFlip_dJump_comm (k : ℝ × ℝ × ℝ × ℝ) :
-    dFlip1 (dJump2 k) = dJump2 (dFlip1 k) ∧ dFlip2 (dJump1 k) = dJump1 (dFlip2 k) := by
+    dFlip1 (dJump2 k) = dJump2 (dFlip1 k) ∧ dFlip1 (dJump3 k) = dJump3 (dFlip1 k) ∧
+    dFlip1 (dJump4 k) = dJump4 (dFlip1 k) ∧ dFlip2 (dJump1 k) = dJump1 (dFlip2 k) ∧
+    dFlip2 (dJump3 k) = dJump3 (dFlip2 k) ∧ dFlip2 (dJump4 k) = dJump4 (dFlip2 k) ∧
+    dFlip3 (dJump1 k) = dJump1 (dFlip3 k) ∧ dFlip3 (dJump2 k) = dJump2 (dFlip3 k) ∧
+    dFlip3 (dJump4 k) = dJump4 (dFlip3 k) ∧ dFlip4 (dJump1 k) = dJump1 (dFlip4 k) ∧
+    dFlip4 (dJump2 k) = dJump2 (dFlip4 k) ∧ dFlip4 (dJump3 k) = dJump3 (dFlip4 k) := by
   obtain ⟨a, b, c, d⟩ := k
-  refine ⟨?_, ?_⟩ <;>
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_)) <;>
-    simp only [dJump1, dJump2, dFlip1, dFlip2] <;> ring
+    simp only [dJump1, dJump2, dJump3, dJump4, dFlip1, dFlip2, dFlip3, dFlip4] <;> ring
 
 /-- Gram numbers: two jumps (or two flips) have `cosh² = 1`, a flip and the jump of the same
 circle `cosh² = 4`, a flip and a jump of different circles are perpendicular. -/
@@ -125,6 +154,28 @@ of the first curvature gives `(15, 2, 2, 3)`. -/
 theorem descartes_example :
     dform (-1, 2, 2, 3) = 0 ∧ dJump1 (-1, 2, 2, 3) = (15, 2, 2, 3) ∧ dform (15, 2, 2, 3) = 0 := by
   simp only [dform, dJump1]
+  norm_num
+
+/-- Three mutually tangent unit circles: the inner and the outer circle touching all three have
+curvatures `3 + 2√3` and `3 - 2√3`, and the Vieta jump takes one to the other. -/
+theorem descartes_soddy :
+    dform (1, 1, 1, 3 + 2 * √3) = 0 ∧ dJump4 (1, 1, 1, 3 + 2 * √3) = (1, 1, 1, 3 - 2 * √3) ∧
+      dform (1, 1, 1, 3 - 2 * √3) = 0 := by
+  have h3 : (√3 : ℝ) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  refine ⟨?_, ?_, ?_⟩
+  · simp only [dform]; linear_combination (-4 : ℝ) * h3
+  · simp only [dJump4, Prod.mk.injEq, true_and]; ring
+  · simp only [dform]; linear_combination (-4 : ℝ) * h3
+
+/-- The six vertices of the octahedron — the permutations of `(2, 2, 0, 0)`, where an edge of one
+tetrahedron crosses an edge of the other — are zeros of the form, and each lies on four of the
+eight mirrors (two inversions and two jumps). -/
+theorem octahedron_vertices :
+    dform (2, 2, 0, 0) = 0 ∧ dform (2, 0, 2, 0) = 0 ∧ dform (2, 0, 0, 2) = 0 ∧
+    dform (0, 2, 2, 0) = 0 ∧ dform (0, 2, 0, 2) = 0 ∧ dform (0, 0, 2, 2) = 0 ∧
+    dFlip3 (2, 2, 0, 0) = (2, 2, 0, 0) ∧ dFlip4 (2, 2, 0, 0) = (2, 2, 0, 0) ∧
+    dJump1 (2, 2, 0, 0) = (2, 2, 0, 0) ∧ dJump2 (2, 2, 0, 0) = (2, 2, 0, 0) := by
+  simp only [dform, dFlip3, dFlip4, dJump1, dJump2]
   norm_num
 
 /-! ### The star tetrahedron -/
@@ -159,11 +210,12 @@ theorem dSwap_dform (k : ℝ × ℝ × ℝ × ℝ) : dform (dSwap k) = dform k :
 
 /-- The half-turn exchanges inversions and Vieta jumps. -/
 theorem dSwap_flip (k : ℝ × ℝ × ℝ × ℝ) :
-    dSwap (dFlip1 (dSwap k)) = dJump1 k ∧ dSwap (dFlip2 (dSwap k)) = dJump2 k := by
+    dSwap (dFlip1 (dSwap k)) = dJump1 k ∧ dSwap (dFlip2 (dSwap k)) = dJump2 k ∧
+      dSwap (dFlip3 (dSwap k)) = dJump3 k ∧ dSwap (dFlip4 (dSwap k)) = dJump4 k := by
   obtain ⟨a, b, c, d⟩ := k
-  refine ⟨?_, ?_⟩ <;>
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
     refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_)) <;>
-    simp only [dSwap, dFlip1, dFlip2, dJump1, dJump2] <;> ring
+    simp only [dSwap, dFlip1, dFlip2, dFlip3, dFlip4, dJump1, dJump2, dJump3, dJump4] <;> ring
 
 /-- The second tetrahedron of the star: the half-turn images of the vertices. An edge of the
 first tetrahedron and an edge of the second cross at `(2, 2, 0, 0)`. -/
@@ -177,10 +229,10 @@ theorem star_edge_crossing :
       | (simp only [dSwap, Prod.mk.injEq]; norm_num)
       | norm_num
 
-/-- The vertices of the second tetrahedron are the poles of the faces `k₁ = 0`, `k₂ = 0` of the
-first. -/
+/-- The vertices of the second tetrahedron are the poles of the four faces of the first. -/
 theorem star_polar (k : ℝ × ℝ × ℝ × ℝ) :
-    dB k (-2, 2, 2, 2) = 8 * k.1 ∧ dB k (2, -2, 2, 2) = 8 * k.2.1 := by
-  refine ⟨?_, ?_⟩ <;> simp only [dB] <;> ring
+    dB k (-2, 2, 2, 2) = 8 * k.1 ∧ dB k (2, -2, 2, 2) = 8 * k.2.1 ∧
+      dB k (2, 2, -2, 2) = 8 * k.2.2.1 ∧ dB k (2, 2, 2, -2) = 8 * k.2.2.2 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> simp only [dB] <;> ring
 
 end FHQM

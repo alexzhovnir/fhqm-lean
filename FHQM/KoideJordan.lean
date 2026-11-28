@@ -31,7 +31,11 @@ Link with the masses:
 
 * `koideW_eq_spin`: Koide's `Z₂`-even superpotential is `(3μ/2)·τ(X∘X) + (3κ/2)·τ(X∘X∘X)`, the
   cubic Jordan polynomial of the spin factor (`τ` is the first component; `spin_sq_fst`,
-  `spin_cube_fst`). Its stationarity condition is `μ X + κ X∘X = 0`;
+  `spin_cube_fst`);
+* `specOf`, `koideF_eq_spin`, `koide_vacuum_iff_spin`: under the linear map from `(a, u, v)` to
+  the three eigenvalues, the three vacuum equations of `KoidePotential` are exactly the equation
+  `μ X + (3κ/2) X∘X = 0` of the spin factor;
+* `kform_specOf`: the Koide form of the spectrum is `9(a² - u² - v²)`;
 * `koide_of_two_vector`: for every real two-vector `(p, q) ≠ 0` the three numbers
   `a + 2s`, `a - s ∓ √3 t` with `a = (p²+q²)/2`, `s = (p²-q²)/(2√2)`, `t = pq/√2` satisfy the
   Koide relation.
@@ -207,6 +211,75 @@ theorem koide_of_two_vector (p q : ℝ) (h : p ≠ 0 ∨ q ≠ 0) :
   rw [circ_koide_iff _ _ _ ha]
   field_simp
   linear_combination ((p ^ 2 + q ^ 2) ^ 2) * h2
+
+/-! ### The eigenvalue equations are the spin-factor equation -/
+
+/-- From the spin-factor coordinates `(a, u, v)` to the three eigenvalues:
+`(a + √2 u, a - u/√2 - √(3/2) v, a - u/√2 + √(3/2) v)`. -/
+noncomputable def specOf (X : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
+  (X.1 + √2 * X.2.1, X.1 - √2 / 2 * X.2.1 - √6 / 2 * X.2.2,
+    X.1 - √2 / 2 * X.2.1 + √6 / 2 * X.2.2)
+
+/-- The map is injective: the three eigenvalues determine `(a, u, v)`. -/
+theorem specOf_eq_zero {X : ℝ × ℝ × ℝ} (h : specOf X = 0) : X = 0 := by
+  obtain ⟨a, u, v⟩ := X
+  simp only [specOf, Prod.mk_eq_zero] at h ⊢
+  obtain ⟨h1, h2, h3⟩ := h
+  have h2' : (√2 : ℝ) ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
+  have h6' : (√6 : ℝ) ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
+  have ha : a = 0 := by
+    have : 3 * a = 0 := by linear_combination h1 + h2 + h3
+    linarith
+  subst ha
+  have hu : u = 0 := by
+    have : √2 * u = 0 := by linarith
+    exact (mul_eq_zero.mp this).resolve_left h2'
+  subst hu
+  have hv : v = 0 := by
+    have : √6 * v = 0 := by linarith
+    exact (mul_eq_zero.mp this).resolve_left h6'
+  exact ⟨rfl, rfl, hv⟩
+
+/-- The three partial derivatives of Koide's superpotential at the spectrum of `X` are the three
+eigenvalues of `μ X + (3κ/2) X∘X`. -/
+theorem koideF_eq_spin (μ κ : ℝ) (X : ℝ × ℝ × ℝ) :
+    koideF μ κ (specOf X).1 (specOf X).2.1 (specOf X).2.2 =
+        (specOf (μ • X + (3 * κ / 2) • spinMul X X)).1 ∧
+    koideF μ κ (specOf X).2.1 (specOf X).1 (specOf X).2.2 =
+        (specOf (μ • X + (3 * κ / 2) • spinMul X X)).2.1 ∧
+    koideF μ κ (specOf X).2.2 (specOf X).2.1 (specOf X).1 =
+        (specOf (μ • X + (3 * κ / 2) • spinMul X X)).2.2 := by
+  obtain ⟨a, u, v⟩ := X
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have h6 : (√6 : ℝ) ^ 2 = 6 := Real.sq_sqrt (by norm_num)
+  simp only [koideF, specOf, spinMul, Prod.smul_mk, smul_eq_mul, Prod.mk_add_mk]
+  refine ⟨?_, ?_, ?_⟩ <;>
+    linear_combination (3 * κ * u ^ 2 / 4) * h2 + (κ * v ^ 2 / 4) * h6
+
+/-- Hence the vacuum equations for the three eigenvalues hold iff `μ X + (3κ/2) X∘X = 0`: the
+field is a multiple of an idempotent of the spin factor. -/
+theorem koide_vacuum_iff_spin (μ κ : ℝ) (X : ℝ × ℝ × ℝ) :
+    (koideF μ κ (specOf X).1 (specOf X).2.1 (specOf X).2.2 = 0 ∧
+      koideF μ κ (specOf X).2.1 (specOf X).1 (specOf X).2.2 = 0 ∧
+      koideF μ κ (specOf X).2.2 (specOf X).2.1 (specOf X).1 = 0) ↔
+      μ • X + (3 * κ / 2) • spinMul X X = 0 := by
+  obtain ⟨e1, e2, e3⟩ := koideF_eq_spin μ κ X
+  rw [e1, e2, e3]
+  constructor
+  · rintro ⟨h1, h2, h3⟩
+    exact specOf_eq_zero (Prod.ext h1 (Prod.ext h2 h3))
+  · intro h
+    rw [h]
+    simp [specOf]
+
+/-- The spectrum of `(a, u, v)` satisfies the Koide relation iff the vector is null. -/
+theorem kform_specOf (X : ℝ × ℝ × ℝ) :
+    kform (specOf X) = 9 * (X.1 ^ 2 - X.2.1 ^ 2 - X.2.2 ^ 2) := by
+  obtain ⟨a, u, v⟩ := X
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have h6 : (√6 : ℝ) ^ 2 = 6 := Real.sq_sqrt (by norm_num)
+  simp only [kform, specOf]
+  linear_combination (-9 * u ^ 2 / 2) * h2 + (-3 * v ^ 2 / 2) * h6
 
 /-! ### The matrix product, for comparison -/
 

@@ -49,3 +49,9 @@ example (w : ℝ × ℝ × ℝ) :
 
 /-- info: 'FHQM.koide_cone_self_dual' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms koide_cone_self_dual
+
+example {v w : ℝ × ℝ × ℝ} (hv : inKoideCone v) (hw : inKoideCone w) :
+    0 ≤ kB v w ∧ kform v * kform w ≤ kB v w ^ 2 := kB_reverse_cauchy_schwarz hv hw
+
+/-- info: 'FHQM.kB_reverse_cauchy_schwarz' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms kB_reverse_cauchy_schwarz

@@ -38,3 +38,12 @@ example (p q : ℝ) (h : p ≠ 0 ∨ q ≠ 0) :
 
 example {x y z : ℝ} (hx : x ^ 2 = x) (hy : y ^ 2 = y) (hz : z ^ 2 = z) :
     x = y ∨ x = z ∨ y = z := idempotent_spectrum_degenerate hx hy hz
+
+example (μ κ : ℝ) (X : ℝ × ℝ × ℝ) :
+    (koideF μ κ (specOf X).1 (specOf X).2.1 (specOf X).2.2 = 0 ∧
+      koideF μ κ (specOf X).2.1 (specOf X).1 (specOf X).2.2 = 0 ∧
+      koideF μ κ (specOf X).2.2 (specOf X).2.1 (specOf X).1 = 0) ↔
+      μ • X + (3 * κ / 2) • spinMul X X = 0 := koide_vacuum_iff_spin μ κ X
+
+/-- info: 'FHQM.koide_vacuum_iff_spin' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms koide_vacuum_iff_spin
