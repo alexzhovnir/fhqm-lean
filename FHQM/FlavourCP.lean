@@ -14,7 +14,8 @@ Sum rules of Petcov–Titov (arXiv:2511.19408, eqs. (3) and (7)), with `s13 = si
 * pattern B2 with `|U_e1|² = 2/3` (TM1, cube): `cosDeltaTM1 s13 s23`.
 
 The formulas are quoted from the paper (and checked numerically against its Table 2 in
-`scripts/flavour_sumrule.py`); what is proved here is their structure:
+`scripts/flavour_sumrule.py`); they are derived from the geometry in `FlavourPMNS`. What is proved
+here is their structure:
 
 * `b1_num`, `tm1_num`: the numerators factor through `(2 s23 - 1)`;
 * `cosDeltaB1_eq`, `cosDeltaTM1_eq`: closed forms;

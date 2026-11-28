@@ -32,3 +32,4 @@ import FHQMTest.FlavourNoether
 import FHQMTest.KoideTriality
 import FHQMTest.FlavourTBM
 import FHQMTest.KoidePotential
+import FHQMTest.FlavourPMNS
