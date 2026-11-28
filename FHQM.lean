@@ -33,3 +33,5 @@ import FHQM.KoideTriality
 import FHQM.FlavourTBM
 import FHQM.KoidePotential
 import FHQM.FlavourPMNS
+import FHQM.KoideHexagon
+import FHQM.KoideJordan
