@@ -33,6 +33,15 @@ and `τ` entries) this closes the chain from the geometry to the phase:
 * `cosDelta_TM2_of_cube`: the face axis `(1,0,0)` of the cube;
 * `cosDelta_TM1_of_cube`: the edge axis `(0,1,1)` of the cube.
 
+The same holds for any rotation in place of the three-fold one, because its two non-real states
+are complex conjugates of each other:
+
+* `real_matrix_conj_eigen`: a real matrix sends the conjugate of an eigenvector to an eigenvector
+  with the conjugate eigenvalue;
+* `conj_pair_weight`: a real direction has equal weights on a state and on its conjugate;
+* `cosDelta_of_conj_pair`: hence the B1 sum rule for any such pattern;
+* `cosDelta_golden_of_icosahedron`: the icosahedral case, `|U_e2|² = 1/(2+φ)`.
+
 The angles are taken in the first quadrant, as usual. The electron is the generation on the axis
 `(1,1,1)`; which of `μ`, `τ` carries `ω` and which `ω²` does not matter, the two weights are equal.
 -/
@@ -330,5 +339,56 @@ theorem cosDelta_TM1_of_cube {t12 t13 t23 δ : ℝ}
   rw [tbm_column_one.2.1] at hμ
   rw [tbm_column_one.2.2] at hτ
   exact ⟨theta12_of_col1 h13 he, cosDelta_TM1_of_mu_tau h12 h13 h23 he (by rw [hμ, hτ])⟩
+
+/-! ### Any rotation: the conjugate pair -/
+
+/-- For a real direction `n`, a state `e` and its complex conjugate get the same weight. -/
+theorem conj_pair_weight (e : Fin 3 → ℂ) (n : Fin 3 → ℝ) :
+    Complex.normSq (∑ i, (starRingEnd ℂ) (e i) * (n i : ℂ)) =
+      Complex.normSq (∑ i, e i * (n i : ℂ)) := by
+  have h : ∑ i, (starRingEnd ℂ) (e i) * (n i : ℂ) = (starRingEnd ℂ) (∑ i, e i * (n i : ℂ)) := by
+    simp [map_sum]
+  rw [h, Complex.normSq_conj]
+
+/-- A real matrix sends the conjugate of an eigenvector to an eigenvector with the conjugate
+eigenvalue: the two non-real states of a rotation form a complex-conjugate pair. -/
+theorem real_matrix_conj_eigen (M : Matrix (Fin 3) (Fin 3) ℝ) (e : Fin 3 → ℂ) (c : ℂ)
+    (h : ∀ i, ∑ j, (M i j : ℂ) * e j = c * e i) (i : Fin 3) :
+    ∑ j, (M i j : ℂ) * (starRingEnd ℂ) (e j) = (starRingEnd ℂ) c * (starRingEnd ℂ) (e i) := by
+  have := congrArg (starRingEnd ℂ) (h i)
+  simpa [map_sum] using this
+
+/-- General form of the B1 sum rule: the charged leptons are the axis state and a
+complex-conjugate pair `e`, `conj e` of any rotation, the neutrino state is a real direction `n`
+(`N` is the common normalization). -/
+theorem cosDelta_of_conj_pair {t12 t13 t23 δ a N : ℝ} (e : Fin 3 → ℂ) (n : Fin 3 → ℝ)
+    (h12 : t12 ∈ Set.Ioo 0 (Real.pi / 2)) (h13 : t13 ∈ Set.Ioo 0 (Real.pi / 2))
+    (h23 : t23 ∈ Set.Ioo 0 (Real.pi / 2))
+    (he : Complex.normSq (pmns t12 t13 t23 δ 0 1) = a)
+    (hμ : Complex.normSq (pmns t12 t13 t23 δ 1 1) =
+      N * Complex.normSq (∑ i, e i * (n i : ℂ)))
+    (hτ : Complex.normSq (pmns t12 t13 t23 δ 2 1) =
+      N * Complex.normSq (∑ i, (starRingEnd ℂ) (e i) * (n i : ℂ))) :
+    Real.sin t12 ^ 2 = a / (1 - Real.sin t13 ^ 2) ∧
+      Real.cos δ = cosDeltaB1 a (Real.sin t13 ^ 2) (Real.sin t23 ^ 2) :=
+  ⟨theta12_of_col2 h13 he,
+    cosDelta_B1_of_mu_tau h12 h13 h23 he (by rw [hμ, hτ, conj_pair_weight])⟩
+
+/-- The icosahedral (golden ratio) pattern: five-fold axis `(0,1,φ)`, two-fold axis `(0,1,0)`,
+`|U_e2|² = 1/(2+φ)`. -/
+theorem cosDelta_golden_of_icosahedron {t12 t13 t23 δ N : ℝ} (e : Fin 3 → ℂ) (n : Fin 3 → ℝ)
+    (h12 : t12 ∈ Set.Ioo 0 (Real.pi / 2)) (h13 : t13 ∈ Set.Ioo 0 (Real.pi / 2))
+    (h23 : t23 ∈ Set.Ioo 0 (Real.pi / 2))
+    (he : Complex.normSq (pmns t12 t13 t23 δ 0 1) =
+      ((0 : ℝ) * 0 + 1 * 1 + phi * 0) ^ 2 / ((0 ^ 2 + 1 ^ 2 + phi ^ 2) * (0 ^ 2 + 1 ^ 2 + 0 ^ 2)))
+    (hμ : Complex.normSq (pmns t12 t13 t23 δ 1 1) =
+      N * Complex.normSq (∑ i, e i * (n i : ℂ)))
+    (hτ : Complex.normSq (pmns t12 t13 t23 δ 2 1) =
+      N * Complex.normSq (∑ i, (starRingEnd ℂ) (e i) * (n i : ℂ))) :
+    Real.sin t12 ^ 2 = 1 / (2 + phi) / (1 - Real.sin t13 ^ 2) ∧
+      Real.cos δ = cosDeltaB1 (1 / (2 + phi)) (Real.sin t13 ^ 2) (Real.sin t23 ^ 2) := by
+  rw [ico_cos_sq_y] at he
+  exact cosDelta_of_conj_pair e n h12 h13 h23 he hμ hτ
+
 
 end FHQM

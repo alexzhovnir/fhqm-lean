@@ -57,3 +57,25 @@ example {t12 t13 t23 δ : ℝ}
 
 /-- info: 'FHQM.cosDelta_TM1_of_cube' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms cosDelta_TM1_of_cube
+
+/-! Any rotation: the two non-real states are a conjugate pair, so the same sum rule holds. -/
+
+example (e : Fin 3 → ℂ) (n : Fin 3 → ℝ) :
+    Complex.normSq (∑ i, (starRingEnd ℂ) (e i) * (n i : ℂ)) =
+      Complex.normSq (∑ i, e i * (n i : ℂ)) := conj_pair_weight e n
+
+example {t12 t13 t23 δ N : ℝ} (e : Fin 3 → ℂ) (n : Fin 3 → ℝ)
+    (h12 : t12 ∈ Set.Ioo 0 (Real.pi / 2)) (h13 : t13 ∈ Set.Ioo 0 (Real.pi / 2))
+    (h23 : t23 ∈ Set.Ioo 0 (Real.pi / 2))
+    (he : Complex.normSq (pmns t12 t13 t23 δ 0 1) =
+      ((0 : ℝ) * 0 + 1 * 1 + phi * 0) ^ 2 / ((0 ^ 2 + 1 ^ 2 + phi ^ 2) * (0 ^ 2 + 1 ^ 2 + 0 ^ 2)))
+    (hμ : Complex.normSq (pmns t12 t13 t23 δ 1 1) =
+      N * Complex.normSq (∑ i, e i * (n i : ℂ)))
+    (hτ : Complex.normSq (pmns t12 t13 t23 δ 2 1) =
+      N * Complex.normSq (∑ i, (starRingEnd ℂ) (e i) * (n i : ℂ))) :
+    Real.sin t12 ^ 2 = 1 / (2 + phi) / (1 - Real.sin t13 ^ 2) ∧
+      Real.cos δ = cosDeltaB1 (1 / (2 + phi)) (Real.sin t13 ^ 2) (Real.sin t23 ^ 2) :=
+  cosDelta_golden_of_icosahedron e n h12 h13 h23 he hμ hτ
+
+/-- info: 'FHQM.cosDelta_golden_of_icosahedron' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms cosDelta_golden_of_icosahedron
