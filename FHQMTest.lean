@@ -35,3 +35,4 @@ import FHQMTest.KoidePotential
 import FHQMTest.FlavourPMNS
 import FHQMTest.KoideHexagon
 import FHQMTest.KoideJordan
+import FHQMTest.DescartesStar
