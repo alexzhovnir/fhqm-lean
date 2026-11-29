@@ -139,7 +139,8 @@ def exact_objects():
     x, t = 0.37, 1.3
     lhs = 1j * (prop(x, t + h) - prop(x, t - h)) / (2 * h)
     rhs = -(prop(x + h, t) - 2 * prop(x, t) + prop(x - h, t)) / h**2 + x * prop(x, t)
-    print(f"propagator (Feynman-Hibbs, problem 3-10) satisfies i dK/dT = -K'' + x K (residual {abs(lhs - rhs) / abs(lhs):.0e});")
+    print(f"propagator (Feynman-Hibbs, problem 3-9: constant force; from memory) satisfies i dK/dT = -K'' + x K"
+          f" (residual {abs(lhs - rhs) / abs(lhs):.0e});")
     k, kf = prop(0.0, 2.0), prop(0.0, 2.0, free=True)
     print(f"   return to the start after the classical time T = 2:  phase of K = {cmath.phase(k):.12f}"
           f"  = -(2/3 + pi/4) = {-(2 / 3 + PI / 4):.12f}")
@@ -472,22 +473,29 @@ def pole_vs_running():
 
 def generations():
     section("F. Third pass: the lepton numbers as functions of the number of generations N")
-    print("polynomial t^N/N - t (N points in the fibre): critical value (N-1)/N, Hessian N-1;")
+    print("polynomial t^N/N - t (N points in the fibre over C; over R at most three, so N >= 4 is formal):")
+    print("critical value (N-1)/N, Hessian N-1;")
     print("three-fold symmetric (Chebyshev) family: critical value 2/N; SU(N) gauge theory in two dimensions:")
     print("exactly linear potential with tension C_F/2 = (N^2-1)/(4N) in units of g^2 (from memory).")
     print("    N   hop prob 1/(N-1)   flux (N-1)/N   Chebyshev 2/N   Casimir C_F/2   Q_N = (1 + 2/(N-1))/N   angle per hop (N-1)/N^2")
     for n in (2, 3, 4, 5):
+        qn = f"{(1 + 2 / (n - 1)) / n:.4f}" if n >= 3 else "  n/a "   # for N = 2 the formula gives 3/2 > 1: not a Koide ratio
         print(f"    {n}      {1 / (n - 1):.4f}            {(n - 1) / n:.4f}         {2 / n:.4f}          {(n * n - 1) / (4 * n):.4f}"
-              f"            {(1 + 2 / (n - 1)) / n:.4f}                 {(n - 1) / n**2:.4f}")
-    print("  -> only for N = 3 do all columns agree (1/2; 2/3, 2/3, 2/3, 2/3; 2/9).  Each coincidence is the equation N - 1 = 2:")
-    print("     the '2' of sqrt2, of 2/3 and of 2/9 is the number of generations minus one.")
+              f"            {qn}                 {(n - 1) / n**2:.4f}")
+    print("  -> only for N = 3 do all columns agree (1/2; 2/3, 2/3, 2/3, 2/3; 2/9).  Not one equation, and not all independent:")
+    print("     hop probability, 'flux = Q' and the Chebyshev value reduce to N - 1 = 2; the Casimir value to N + 1 = 4;")
+    print("     and at N = 3 the Chebyshev polynomial IS this cubic, t^3/3 - t = (2/3) T_3(t/2).")
     x = sorted((1 + R2 * math.cos(D29 + 2 * PI * k / 3)) ** 2 for k in range(3))
     print("model with both numbers exact (one free scale):")
-    print(f"   m_mu/m_e  = {x[1] / x[0]:.6f}   measured {MMU / ME:.7f}   ({(x[1] / x[0]) / (MMU / ME) - 1:+.2e}: the size of a two-loop QED term)")
+    rel = (x[1] / x[0]) / (MMU / ME) - 1
+    alpha = 1 / 137.035999084
+    print(f"   m_mu/m_e  = {x[1] / x[0]:.6f}   measured {MMU / ME:.7f}   ({rel:+.2e} = {rel / (alpha / PI) ** 2:.2f} (alpha/pi)^2,"
+          f" i.e. {rel / (2.3e-6 / MMU):.0f} sigma of the measured ratio:")
+    print("                the two fractions cannot both be exact; a correction of that size is required, none is computed)")
     print(f"   m_tau/m_mu = {x[2] / x[1]:.6f}   measured {MTAU / MMU:.6f} +- {DMTAU / MMU:.6f}   ({(x[2] / x[1] - MTAU / MMU) / (DMTAU / MMU):+.2f} sigma)")
     print("virial theorem, V ~ r^n: action per period / (energy x period) = 2n/(n+2): 2/3 for the linear potential only.")
-    print("the same cubic in gauge theory (from memory: the Chern-Simons number along the straight path between two")
-    print("neighbouring vacua is 3t^2 - 2t^3; the 2/3 is the one in tr(A dA + (2/3) A^3)):")
+    print("a dictionary, not evidence (every cubic with two critical points is affinely equivalent to t^3/3 - t): the Chern-Simons")
+    print("number along the straight path between two neighbouring vacua is 3t^2 - 2t^3 (derived from tr(A dA + (2/3) A^3)):")
     worst = max(abs((3 * ((1 + s_) / 2) ** 2 - 2 * ((1 + s_) / 2) ** 3) - (0.5 - 0.75 * (s_**3 / 3 - s_))) for s_ in (-1.7, -0.3, 0.4, 1.9))
     print(f"   3t^2 - 2t^3 = 1/2 - (3/4) f(s), s = 2t - 1   (max error {worst:.0e});  on the level of the generations N_CS = sin^2(Phi/2):")
     for name, phi in (("m_e = m_mu", 0.0), ("leptons", 2 / 3), ("massless electron", PI / 4), ("Phi = pi/2", PI / 2)):
@@ -495,7 +503,7 @@ def generations():
 
 
 def unit_cell():
-    section("G. Fourth pass: one exact amplitude (no free number) and two more closed doors")
+    section("G. Fourth pass: one exact amplitude (two parameters set to one, see section J) and two more closed doors")
     print("canonical pair [q,k] = i with H = k^2 + q, vacuum psi0(k) = pi^(-1/4) exp(-k^2/2).  One leg: boost by k0,")
     print("evolve to the turning point (time k0), translate back by k0^2.  Amplitude to find the vacuum again:")
 
@@ -515,8 +523,9 @@ def unit_cell():
     b = a1 * a1
     print(f"two independent unit legs: A1^2 = {abs(b):.12f} exp(i {cmath.phase(b):+.12f})")
     print(f"                           1/sqrt2 = {1 / R2:.12f},  -(2/3 + pi/4) = {-(2 / 3 + PI / 4):+.12f}")
-    print("   -> modulus (1 + k0^2)^(-1/2), phase (2/3) k0^3 + atan(k0): Koide's 1/sqrt2 forces k0 = 1, and then the phase is")
-    print("      2/3 + pi/4 (Brannen's neutrino flux); without the pi/4 of the free spreading it is 2/3 (charged leptons).")
+    print("   -> for the unit packet (f = 1): modulus (1 + k0^2)^(-1/2), phase (2/3) k0^3 + atan(k0): Koide's 1/sqrt2 means k0 = 1,")
+    print("      and then the phase is 2/3 + pi/4 (the flux of Brannen's conjectured neutrino formula); with the pi/4 of the free")
+    print("      spreading removed by hand it is 2/3 (charged leptons).")
     rng = random.Random(9)
     km, kp = [], []
     for _ in range(20000):
@@ -525,6 +534,7 @@ def unit_cell():
         kp.append((4.5 * d) ** (1 / 3))
     print(f"   leptons: k0 from the modulus = {statistics.fmean(km):.7f} +- {statistics.pstdev(km):.7f};"
           f"  from the phase = {statistics.fmean(kp):.7f} +- {statistics.pstdev(kp):.7f}")
+    print("            (not independent: both are functions of m_tau alone, see section J)")
     print("the same relation for quark triples at M_Z (exploratory): flux predicted from the modulus, (2/3)(4/r^2 - 1)^(3/2)")
     rngq = random.Random(4)
     for name, keys in (("u,c,t", ("u", "c", "t")), ("d,s,b", ("d", "s", "b"))):
@@ -537,8 +547,17 @@ def unit_cell():
         sd = statistics.pstdev(v[0] - v[1] for v in vals)
         print(f"   {name}: predicted {pr:.4f}, measured {ob:.4f}  ({(pr - ob) / sd:+.1f} sigma)")
     print("   -> not obeyed by the quarks either.")
-    print("closed door 1: quantized numbers of the same system.  39312 simple combinations of the first zeros of Ai and Ai'")
-    print("   (powers +-1/2 ... +-2, simple prefactors, pi): none reproduces delta within 3 sigma (2 expected by chance).")
+    dl = [brannen((ME, MMU, rng.gauss(MTAU, DMTAU)))[2] for _ in range(4000)]
+    dmean, dsd = statistics.fmean(dl), statistics.pstdev(dl)
+    zs, ncand, nhit, nexp, fmean_, ffrac, best = airy_zero_scan(dmean, dsd)
+    print("closed door 1: quantized numbers of the same system.  First zeros of Ai: " + ", ".join(f"{-z:.6f}" for z in zs[:3])
+          + ";  of Ai': " + ", ".join(f"{-z:.6f}" for z in zs[3:]))
+    print(f"   {ncand} combinations c z^p, c z_i^p z_j^q, c (z_i - z_j)^p (space fixed before the run, see airy_zero_scan):")
+    print(f"   within 3 sigma of delta = {dmean:.7f} +- {dsd:.7f}: {nhit} (expected from the local density {nexp:.1f};"
+          f" random targets: {fmean_:.1f} on average, {100 * ffrac:.0f} % have at least one)")
+    for v, desc in best:
+        print(f"      nearest: {desc} = {v:.7f}  ({(v - dmean) / dsd:+.1f} sigma)")
+    print("   -> the number of hits is what chance gives: no quantized number of this system is singled out.")
     print("closed door 2: a radiative potential along the flat direction, sum |x_k|^n ln x_k^2 on the Koide circle:")
 
     def xs(dd):
@@ -581,25 +600,9 @@ def spin_and_spread():
     print("two identical legs, and two legs with opposite geometric phases but the same force phase (assumed):")
     print(f"   identical legs (neutrino number):        {abs(al * al):.9f} e^(i {cmath.phase(al * al):+.9f})   [-(2/3 + pi/4) = {-(2 / 3 + PI / 4):+.9f}]")
     print(f"   opposite geometric phases (charged):     {abs(al * ar):.9f} e^(i {cmath.phase(al * ar):+.9f})   [-2/3]")
-    print("which 'assumptions' reduce to standard facts:")
-    # (a) mirror symmetry of the leg: H' = k^2 - q, boost by -k0, translate back by +k0^2 gives the same amplitude
-
-    def leg_generic(k0, sign, n=60001, big=12.0):
-        tot, hstep = 0j, 2 * big / (n - 1)
-        for i in range(n):
-            k = -big + i * hstep
-            p0 = math.pi**-0.25 * math.exp(-k * k / 2)
-            # state after boost by sign*k0 and evolution for time k0 under H = k^2 + sign*q:
-            # psi(k) = psi0(k) exp(-i sign [ (sign k + k0)^3 - (sign k)^3 ]/3) ; then translation cancels the linear term
-            kk = sign * k
-            after = p0 * cmath.exp(-1j * ((kk + k0) ** 3 - kk**3) / 3) * cmath.exp(1j * kk * k0 * k0)
-            tot += p0 * after * hstep
-        return tot
-
-    a_plus, a_minus = leg_generic(1.0, 1), leg_generic(1.0, -1)
-    print(f"   mirror image of the leg (force and boost reversed): {a_minus:.8f}  vs  {a_plus:.8f}"
-          "  -> the whole leg amplitude,")
-    print("   spreading phase included, is mirror-symmetric; so mirror symmetry alone does NOT cancel the pi/4.")
+    print("remarks on the assumptions:")
+    print("   the leg amplitude is unchanged by the mirror image (k -> -k, q -> -q, force reversed): this is a relabelling of the")
+    print("   integration variable, nothing to compute; so mirror symmetry alone does NOT cancel the pi/4.")
     print("   the geometric phase of spin 1/2 is a pseudoscalar: it flips with the handedness of the triad (octant_phase_parity)")
     print("   reading (assumed, with a tension): a mass term is built of two fields - the same field twice (Majorana, 3 x 3) or a")
     print("   field and the conjugate of its partner (Dirac, 3 x 3bar, triads of opposite orientation); geometric phases add or")
@@ -632,13 +635,208 @@ def quark_sector():
             mu = [statistics.fmean(col) for col in zip(*acc)]
             sd = [statistics.pstdev(col) for col in zip(*acc)]
             lab = "mixed scales (PDG)" if scale == "PDG" else "common scale M_Z   "
-            print(f"   {lab} {name}: |b| = {mu[0]:.4f}, flux = {mu[1]:.4f}, force phase = {mu[2]:.4f}, c = {mu[3]:+.4f} +- {sd[3]:.4f}")
+            print(f"   {lab} {name}: |b| = {mu[0]:.4f}, flux = {mu[1]:.4f}, force phase = {mu[2]:.4f}, c = {mu[3]:+.4f} +- {sd[3]:.4f}"
+                  f"  ({mu[3] / sd[3]:+.1f} sigma from 0)")
     print("   for comparison: charged leptons c = 0 (to 1e-5), neutrinos (Brannen fit) c = 0.982 +- 0.010.")
-    print("   -> down-type quarks sit near c = 0 like the charged leptons (the flux is 5-11 % below the force phase, depending on")
-    print("      the scale convention); up-type quarks keep c = 0.22-0.24.  In SU(5) language the masses of e and d come from two")
+    print("   -> down-type quarks: c is small but NOT zero (many sigma, see above; the flux is 5-11 % below the force phase, depending")
+    print("      on the scale convention); up-type quarks keep c = 0.22-0.24.  In SU(5) language the masses of e and d come from two")
     print("      different multiplets (10 x 5bar), those of u from one multiplet twice (10 x 10), Majorana neutrinos from 5bar x 5bar:")
     print("      the same split.  But quark moduli are not Koide's, quark masses are not pole masses, and c_u is not 1:")
     print("      this is an observation, not a test passed.")
+
+
+def leg_position_space(k0, hermite=False, step=0.03, big=8.4):
+    """<psi| translate(-k0^2) U(k0) boost(k0) |psi> in the POSITION representation, through the exact propagator
+    K(x, x'; T) = (4 pi i T)^(-1/2) exp(i[(x - x')^2/4T - T(x + x')/2 - T^3/12]) of section A''.
+    Boost = multiplication by exp(i k0 q), translation = shift of q: nothing of the momentum-space reduction is used."""
+    n = int(round(2 * big / step)) + 1
+    xs = [-big + i * step for i in range(n)]
+    psi = [(x if hermite else 1.0) * math.exp(-x * x / 2) for x in xs]
+    norm = sum(p * p for p in psi) * step
+    t, d = k0, k0 * k0
+    src = [(xs[j], psi[j] * cmath.exp(1j * (k0 - t / 2) * xs[j])) for j in range(n) if psi[j] * psi[j] > 1e-26]
+    tot = 0j
+    for i in range(n):
+        if psi[i] * psi[i] < 1e-26:
+            continue
+        x = xs[i] + d
+        acc = 0j
+        for xp, sv in src:
+            acc += cmath.exp(1j * (x - xp) ** 2 / (4 * t)) * sv
+        tot += psi[i] * cmath.exp(-1j * t * x / 2) * acc
+    return cmath.sqrt(1 / (4j * PI * t)) * cmath.exp(-1j * t**3 / 12) * tot * step * step / norm
+
+
+def leg_geometric_phase(k0, c=0.0, steps=240, big=9.0, n=901):
+    """Total and noncyclic geometric (Pancharatnam) phase of one leg for H = k^2 + q + c:
+    geometric = arg<start|end> - sum of arg<psi_j|psi_(j+1)> along the path (boost, evolution, translation back)."""
+    ks = [-big + 2 * big * i / (n - 1) for i in range(n)]
+
+    def states():
+        for i in range(steps + 1):
+            lam = k0 * i / steps
+            yield [math.exp(-(k - lam) ** 2 / 2) + 0j for k in ks]
+        last = None
+        for i in range(1, steps + 1):
+            t = k0 * i / steps
+            last = [math.exp(-(k + t - k0) ** 2 / 2) * cmath.exp(-1j * (((k + t) ** 3 - k**3) / 3 + c * t)) for k in ks]
+            yield last
+        for i in range(1, steps + 1):
+            mu = k0 * k0 * i / steps
+            yield [cmath.exp(1j * mu * k) * v for k, v in zip(ks, last)]
+
+    ip = lambda a, b: sum(x.conjugate() * y for x, y in zip(a, b))
+    first, prev, dyn = None, None, 0.0
+    for st in states():
+        if first is None:
+            first = st
+        else:
+            dyn += cmath.phase(ip(prev, st))
+        prev = st
+    total = cmath.phase(ip(first, prev))
+    return total, total - dyn
+
+
+def airy_zero(deriv, lo, hi):
+    f = lambda z: airy_series(complex(z))[1 if deriv else 0].real
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if f(lo) * f(mid) <= 0:
+            hi = mid
+        else:
+            lo = mid
+    return (lo + hi) / 2
+
+
+def airy_zero_scan(target, sigma):
+    """Explicit search space (fixed before the run): the first three zeros of Ai and of Ai' (absolute values);
+    c z^p, c z_i^p z_j^q (i < j), c (z_i - z_j)^p; p, q in {+-1/2, +-1, +-3/2, +-2}; c = (simple fraction) x {1, pi, 1/pi}."""
+    zs = [abs(airy_zero(False, *br)) for br in ((-2.5, -2.2), (-4.2, -3.9), (-5.6, -5.4))]
+    zs += [abs(airy_zero(True, *br)) for br in ((-1.2, -0.9), (-3.4, -3.1), (-4.9, -4.7))]
+    names = ["|a1|", "|a2|", "|a3|", "|a1'|", "|a2'|", "|a3'|"]
+    powers = (-2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2)
+    fracs = ((1, 1), (2, 1), (3, 1), (4, 1), (6, 1), (8, 1), (9, 1), (12, 1), (1, 2), (1, 3), (1, 4), (1, 6), (1, 8),
+             (1, 9), (1, 12), (2, 3), (3, 2), (3, 4), (4, 3), (2, 9), (9, 2))
+    pref = [(a / b * f, (f"{a}" if b == 1 else f"{a}/{b}") + fn) for a, b in fracs for f, fn in ((1.0, ""), (PI, " pi"), (1 / PI, "/pi"))]
+    cand = []
+    for i, z in enumerate(zs):
+        for p in powers:
+            base = z**p
+            cand += [(c * base, f"{cn} {names[i]}^{p}") for c, cn in pref]
+    for i in range(6):
+        for j in range(i + 1, 6):
+            for p in powers:
+                for q in powers:
+                    base = zs[i] ** p * zs[j] ** q
+                    cand += [(c * base, f"{cn} {names[i]}^{p} {names[j]}^{q}") for c, cn in pref]
+            hi_, lo_ = max(zs[i], zs[j]), min(zs[i], zs[j])
+            for p in powers:
+                base = (hi_ - lo_) ** p
+                cand += [(c * base, f"{cn} ({names[i]},{names[j]} difference)^{p}") for c, cn in pref]
+    cand.sort()
+    vals = [v for v, _ in cand]
+    import bisect
+
+    def hits(tg, half):
+        return bisect.bisect_right(vals, tg + half) - bisect.bisect_left(vals, tg - half)
+
+    n_hit = hits(target, 3 * sigma)
+    wide = bisect.bisect_right(vals, target * math.exp(0.2)) - bisect.bisect_left(vals, target * math.exp(-0.2))
+    expected = wide * (6 * sigma / target) / 0.4
+    rng = random.Random(77)
+    fake = [hits(tg, 3 * sigma * tg / target) for tg in (target * math.exp(rng.uniform(-0.7, 0.7)) for _ in range(2000))]
+    best = sorted(cand, key=lambda cv: abs(cv[0] - target))[:3]
+    return zs, len(cand), n_hit, expected, statistics.fmean(fake), sum(1 for h in fake if h > 0) / len(fake), best
+
+
+def review():
+    section("J. After an independent review: what the numbers of the model depend on")
+    print("1. the leg in the POSITION representation (exact propagator, double integral; boost = exp(i k0 q), translation = shift):")
+    for k0, herm in ((0.5, False), (1.0, False), (1.7, False), (1.0, True)):
+        num = leg_position_space(k0, herm)
+        ex = (1 + 1j * k0) ** (-1.5 if herm else -0.5) * cmath.exp(-1j * k0**3 / 3)
+        lab = "first Hermite state, (1 + i k0)^(-3/2) e^(-i k0^3/3)" if herm else "Gaussian, (1 + i k0)^(-1/2) e^(-i k0^3/3)"
+        print(f"   k0 = {k0}: {num:.7f}   {lab} = {ex:.7f}   (difference {abs(num - ex):.1e})")
+    print("   -> the reduction 'leg = e^(-i k0^3/3) x free evolution' holds independently of the momentum-space formula")
+    print("      (Lean: legEvolve_schrodinger, leg_operator, leg_overlap).  A non-Gaussian state gives another exponent.")
+
+    print("2. parameter count: a packet of width s gives (1 + i k0/s^2)^(-1/2) e^(-i k0^3/3); with kappa = k0/s^2 and the force")
+    print("   in the packet's own units f = s^3:  two-leg modulus^2 = 1/(1 + kappa^2), force phase = (2/3) f^2 kappa^3.")
+    rng = random.Random(9)
+    ka, fk, ff = [], [], []
+    for _ in range(20000):
+        _, r, d = brannen((ME, MMU, rng.gauss(MTAU, DMTAU)))
+        kap = math.sqrt(4 / (r * r) - 1)
+        ka.append(kap)
+        fk.append(4.5 * d)
+        ff.append(4.5 * d / kap**3)
+    mk, mf = statistics.fmean(ka), statistics.fmean(fk)
+    corr = sum((a - mk) * (b - mf) for a, b in zip(ka, fk)) / (len(ka) * statistics.pstdev(ka) * statistics.pstdev(fk))
+    print(f"   lepton data: kappa = {mk:.7f} +- {statistics.pstdev(ka):.7f};  f^2 kappa^3 = {mf:.7f} +- {statistics.pstdev(fk):.7f};"
+          f"  f^2 = {statistics.fmean(ff):.7f} +- {statistics.pstdev(ff):.7f}")
+    print(f"   correlation of the two = {corr:+.4f}: both are functions of m_tau alone (m_e, m_mu are known far better).")
+    print("   -> two measured numbers, two parameters set to one.  'No free number' was wrong.")
+
+    def q_of(mt):
+        return (ME + MMU + mt) / (math.sqrt(ME) + math.sqrt(MMU) + math.sqrt(mt)) ** 2
+
+    def bis(fun, lo, hi):
+        for _ in range(100):
+            mid = (lo + hi) / 2
+            if fun(lo) * fun(mid) <= 0:
+                hi = mid
+            else:
+                lo = mid
+        return (lo + hi) / 2
+
+    m_a = bis(lambda m: q_of(m) - 2 / 3, 1776.0, 1778.0)
+    m_b = bis(lambda m: brannen((ME, MMU, m))[2] - D29, 1776.0, 1778.0)
+    x = sorted((1 + R2 * math.cos(D29 + 2 * PI * k / 3)) ** 2 for k in range(3))
+    for m, lab in ((m_a, "kappa = 1 (Q = 2/3)"), (m_b, "f^2 kappa^3 = 1 (delta = 2/9)")):
+        _, r, d = brannen((ME, MMU, m))
+        print(f"   {lab:30s} at m_tau = {m:.5f} MeV: there kappa - 1 = {math.sqrt(4 / (r * r) - 1) - 1:+.2e}, (4.5 delta)^(1/3) - 1 = {(4.5 * d) ** (1 / 3) - 1:+.2e}")
+    print(f"   -> no value of m_tau makes both equal to one (the {((x[1] / x[0]) / (MMU / ME) - 1) / (2.3e-6 / MMU):.0f} sigma of m_mu/m_e in other words).")
+    print(f"   the literally exact model gives m_tau = {MMU * x[2] / x[1]:.4f} MeV normalised to m_mu and {ME * x[2] / x[0]:.4f} MeV normalised to m_e:")
+    print("   its own ambiguity is 0.018 MeV, larger than the registered band 1776.964 +- 0.005 of docs/PREDICTIONS.md.")
+
+    print("3. the zero of energy.  For H = k^2 + q + c the leg amplitude is multiplied by exp(-i c k0):")
+    for c in (0.0, 0.7):
+        tot, g1 = leg_geometric_phase(1.0, c, steps=120)
+        _, g2 = leg_geometric_phase(1.0, c, steps=240)
+        geo = (4 * g2 - g1) / 3   # the discretization error is quadratic in the step
+        print(f"   c = {c}: total phase of one unit leg = {tot:+.6f} (formula {-1 / 3 - PI / 8 - c:+.6f});"
+              f"  geometric (Pancharatnam) phase = {geo:+.6f}")
+    print(f"   -> the total phase is convention-dependent (V = 0 at the centre of the packet gives -1/3 per leg; V = 0 at the turning")
+    print(f"      point gives +2/3 per leg).  Convention-free: the geometric phase (2/3) k0^3 + k0/2 - atan(k0)/2 = {2 / 3 + 0.5 - PI / 8:.6f} at k0 = 1,")
+    print("      whose classical part is the phase-space area of the leg, (2/3) k0^3 (Archimedes' parabola; Lean: leg_area).")
+
+    print("4. neighbouring constructions: free factor (1 + ik)^(-p) together with the spin-1/2 condition 1 - 3n + 2n Re W = 0:")
+
+    def solve(p):
+        fun = lambda k: (lambda w: 1 - 3 * abs(w) ** 2 + 2 * abs(w) ** 2 * w.real)((1 + 1j * k) ** (-p))
+        lo = 1e-3
+        while fun(lo) * fun(lo + 1e-3) > 0:
+            lo += 1e-3
+        k = bis(fun, lo, lo + 1e-3)
+        w = (1 + 1j * k) ** (-p)
+        return k, abs(w) ** 2, -cmath.phase(w)
+
+    for lab, p in (("one leg in 1-D, or two consecutive legs", 0.5), ("two separate legs in 1-D (the model); one leg in 2-D", 1.0),
+                   ("three legs in 1-D; one leg in 3-D", 1.5), ("two legs in 2-D", 2.0), ("two legs in 3-D", 3.0)):
+        k, n2, ph = solve(p)
+        print(f"   p = {p}: {lab:52s} k = {k:.4f}, |b|^2 = {n2:.4f}, phase = {ph:.4f}")
+    print("   -> Koide's 1/2 is selected only by p = 1; the choice of the construction decides the number.")
+    print("      (for a spin-1/2 triple |W|^2 - Re W = (n - 1)(2n - 1)/(2n): 'on the spreading circle' IS 'n = 1/2 or 1'; Lean: circle_defect)")
+
+    print("5. the final numbers of the model are not spin-1/2 weak values: Gram determinant (sqrt2/2) cos(Phi) - 1/2")
+    for lab, phi in (("free part (cube)", PI / 4), ("charged leptons", 2 / 3), ("neutrino number", 2 / 3 + PI / 4)):
+        ev = sorted(1 + R2 * math.cos(phi / 3 + 2 * PI * k / 3) for k in range(3))
+        print(f"   {lab:18s} Phi = {phi:.4f}: det = {R2 / 2 * math.cos(phi) - 0.5:+.4f};  eigenvalues of circ(1, b, bbar): "
+              + ", ".join(f"{e:+.4f}" for e in ev))
+    print("   -> with the force phase the triple is no longer a spin-1/2 triple; for the neutrino number the circulant has a negative")
+    print("      eigenvalue (the negative root of Brannen's formula) and is not a Gram matrix of any states.")
+    print("6. tests named in the model (tau mass, JUNO, double beta decay) test Koide's and Brannen's FORMULAS, which are inputs;")
+    print("   the conditional m_bb = 1.3-4.0 meV is below the reach of the planned experiments (LEGEND-1000: 9-21 meV, nEXO: 4.7-20 meV).")
 
 
 def summary():
@@ -647,6 +845,8 @@ def summary():
     print("   H-Airy   Airy family curve for quarks            rejected (+10 and -26 sigma)")
     print("   H-AiryX  exact Airy phase for neutrinos          rejected (-7.9 sigma); leading term +1.8 sigma")
     print("   H-zero   electron = critical value + zero point  rejected (+0.22%, 70 x the precision)")
+    print("   Independent review (section J): calculations confirmed; the model has two parameters set to one, a convention")
+    print("   for the zero of energy and discrete choices (two separate legs, Gaussian, one dimension, pi/4 kept or removed).")
     print("   What survives: the lepton numbers (1/sqrt2, 2/3) and Brannen's neutrino shift pi/4 are exactly the")
     print("   stationary-phase data (Hessian, action, Maslov phase) of the cubic whose fibre is the three")
     print("   generations.  That is a statement about WHERE to look (a semiclassical phase), not a derivation.")
@@ -747,4 +947,5 @@ if __name__ == "__main__":
     unit_cell()
     spin_and_spread()
     quark_sector()
+    review()
     summary()

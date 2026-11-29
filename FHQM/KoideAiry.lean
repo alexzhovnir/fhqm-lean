@@ -53,16 +53,25 @@ elementary objects for a particle in a uniform field (units `ħ = 1`, `2m = 1`, 
   the phase `(2/3) p₀³` — exactly `2/3` at unit energy (the full propagator adds the `π/4` of the
   free prefactor);
 * `field_lepton_numbers`: amplitude `1/√(2p₀)` and phase `(2/3)p₀³` at `p₀ = 1` are the two lepton
-  numbers. What is not explained is why exactly one natural unit of energy.
+  numbers (in this family flux × hopping probability is `p₀²/3`). What is not explained is why
+  exactly one natural unit of energy.
 
 **Second pass.**
 * `propPhase`, `propPhase_round`, `propPhase_oneway`, `round_trip_modulus`: the exact amplitude of
   "there and back" against "one way" has modulus `1/√2` for every energy (spreading `T^{-1/2}` in
-  one dimension at doubled time) — Koide's number as a kinematic fact; `spread_koide`: in two
-  dimensions the same count gives `Q = 1/2`;
-* `field_family_invariant`, `field_family_koide`, `field_family_flux_eq_Q`: in the stationary-phase
-  reading flux × hopping probability `= 1/3`, and Koide's value, `Λ = 1`, flux `2/3` and
-  "flux `= Q`" are one and the same condition.
+  one dimension at doubled time); `spread_koide`: in two dimensions the same count gives `Q = 1/2`.
+  This is a *different* reading of Koide's number from the one of `FHQM.KoideUnitCell`, where the
+  modulus is `1/√2` only at `k₀ = 1`; the two cannot both be its origin. The phases `−(2/3)p₀³` and
+  `−p₀³/3` assume that the potential vanishes at the starting point.
+* `field_family_invariant`, `field_family_koide`, `field_family_flux_eq_Q`: a second family, in the
+  variable `t = p/p₀` with the large parameter `Λ = p₀³` — hopping probability `1/(2Λ)`, flux
+  `2Λ/3`, product `1/3`; there Koide's value, `Λ = 1`, flux `2/3` and "flux `= Q`" are one and the
+  same condition. It differs from the family of `field_lepton_numbers` by the Jacobian `p₀`, so
+  "flux × hopping probability `= 1/3`" depends on the normalization of the integration variable.
+
+The two families of this file and the one of `FHQM.KoideUnitCell` (modulus squared `1/(1 + k₀²)`,
+phase `(2/3) k₀³`) are three different curves through the lepton point; none of them describes the
+quarks (`docs/KOIDE_BRIDGES.md`).
 
 **Koide as three-phase current.**
 * `three_phase_rms`: the alternating parts `√2 a cos(θ + 2πk/3)` have root-mean-square `a`, equal
@@ -346,7 +355,8 @@ theorem propPhase_oneway (p₀ : ℝ) (h : p₀ ≠ 0) : propPhase (p₀ ^ 2) 0 
   simp only [propPhase]; field_simp; ring
 
 /-- The modulus of "there and back" against "one way" is `1/√2` for every energy: the prefactor
-`(4πT)^{-1/2}` at doubled time. This is Koide's `1/√2`. -/
+`(4πT)^{-1/2}` at doubled time. Numerically this is Koide's `1/√2` (one of two different readings,
+see the module docstring). -/
 theorem round_trip_modulus (t : ℝ) (ht : 0 < t) :
     √(4 * Real.pi * t) / √(4 * Real.pi * (2 * t)) = 1 / √2 := by
   have h : √(4 * Real.pi * t) ≠ 0 := Real.sqrt_ne_zero'.2 (by positivity)
