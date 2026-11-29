@@ -412,7 +412,7 @@
 `FHQM/KoideUnitCell.lean`: `leg_amplitude`, `inv_one_add_I_mul`, `leg_sq_modulus`,
 `leg_koide_iff`, `leg_phase_of_koide`, `leg_sq_unit`, `leg_sq_unit_charged`, `weak_value_loop`,
 `cube_weak_value`, `spreading_circle`, `spin_spread_unique`, `cube_on_both`, `gram_det_weak`,
-`koide_from_spin_and_spread`, `free_majorana`, `free_dirac`.
+`koide_from_spin_and_spread`, `quadrature_iff`, `free_majorana`, `free_dirac`.
 
 Не формализовано (в Mathlib нет функций Эйри и нужных тождеств для модулярных форм): само
 соотношение `Ai(z) + ω Ai(ωz) + ω² Ai(ω²z) = 0`, формула стационарной фазы, `cos Φ = E₆/E₄^{3/2}`,

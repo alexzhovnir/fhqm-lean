@@ -63,3 +63,5 @@ example (b W : ℂ) (hb : b ≠ 0) (hW : conj b * conj b = W * b)
 
 /-- info: 'FHQM.koide_from_spin_and_spread' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms koide_from_spin_and_spread
+
+example (c : ℝ) (h : c ≠ -1) : (1 + 3 * c) / (1 + c) ^ 2 = 1 ↔ c = 0 ∨ c = 1 := quadrature_iff c h

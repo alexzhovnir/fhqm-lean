@@ -33,7 +33,9 @@ projector between the other two (`weak_value_loop`). For spin ½ along the axes 
 determinant (three kets in two dimensions) — is `|W|² = 1/2` or the trivial `1`
 (`spin_spread_unique`, `cube_on_both`; in terms of the states themselves: `gram_det_weak`,
 `koide_from_spin_and_spread`). So Koide's value and the unit boost are the only point
-where the spin-½ reading and the wave-packet reading agree.
+where the spin-½ reading and the wave-packet reading agree. In the language of the spin alone
+(`quadrature_iff`): the perpendicular axes are the only three-fold symmetric ones for which the
+path through the third state and the path through its complement are a quarter-turn out of phase.
 
 **Dirac against Majorana.** The phase of the free factor changes sign with handedness, the phase
 of the field does not. One handedness twice keeps `e^{-iπ/4}` (`free_majorana`); both handednesses
@@ -203,6 +205,22 @@ theorem koide_from_spin_and_spread (b W : ℂ) (hb : b ≠ 0) (hW : conj b * con
     exact_mod_cast h2.symm
   rw [← hnW] at h3 ⊢
   exact spin_spread_unique W hcircle h3
+
+/-- The same uniqueness in the language of the spin alone. For three spin-½ states along axes with
+pairwise cosine `c` (three-fold symmetric), `Re(1/W) = (1 + 3c)/(1 + c)²`. The condition
+`Re(1/W) = 1` — the path through the third state and the path through its orthogonal complement
+are a quarter-turn out of phase, exactly the form `1 + ik` of a spreading wave packet — holds
+only for perpendicular axes (`c = 0`, the cube) or coinciding ones (`c = 1`). -/
+theorem quadrature_iff (c : ℝ) (h : c ≠ -1) : (1 + 3 * c) / (1 + c) ^ 2 = 1 ↔ c = 0 ∨ c = 1 := by
+  have hne : (1 + c) ^ 2 ≠ 0 := pow_ne_zero 2 (by intro h0; exact h (by linarith))
+  constructor
+  · intro e
+    rw [div_eq_iff hne] at e
+    have e2 : c * (c - 1) = 0 := by linear_combination (-1 : ℝ) * e
+    rcases mul_eq_zero.1 e2 with h1 | h1
+    · left; exact h1
+    · right; linarith
+  · rintro (rfl | rfl) <;> norm_num
 
 /-! ## Dirac against Majorana -/
 
