@@ -158,6 +158,8 @@ def exact_objects():
     print(f"   from the amplitude (Koide's sqrt2):  p0 = {mr:.7f} +- {statistics.pstdev(pr):.7f}")
     print(f"   from the phase (the angle delta):    p0 = {md:.7f} +- {statistics.pstdev(pd):.7f}")
     print("   both equal 1 within errors: the two lepton numbers are the amplitude and the phase of one object at")
+    print("   in convention-free words: (momentum at the bottom) x (height of the turning point) = hbar,")
+    print("   equivalently (energy) x (classical return time) = 2 hbar, one-way action = (2/3) hbar.")
     print("   exactly one natural unit of energy.  WHY one unit is not explained (the quantized energies of the")
     print(f"   linear well are 1.0188, 2.3381, ...; with 1.0188 the angle would be {2 / 9 * 1.018793 ** 1.5:.5f}, excluded).")
 
@@ -181,6 +183,11 @@ def airy_family():
     print("  -> the curve lands in the right region only because hierarchical spectra hug the massless")
     print("     line (which is the spin-1/2 family: three kets in C^2 at any cone angle); as a prediction")
     print("     it fails for both quark sectors.  H-Airy is rejected.")
+    print("  second natural variant (momentum measured in units of the classical momentum): delta r^2 = 4/9")
+    for name, v in acc.items():
+        r, d = statistics.fmean(x[0] for x in v), statistics.fmean(x[1] for x in v)
+        sd = statistics.pstdev(x[1] - 4 / (9 * x[0] ** 2) for x in v)
+        print(f"  {name}: curve gives {4 / (9 * r * r):.4f} vs {d:.4f}  ({(d - 4 / (9 * r * r)) / sd:+.0f} sigma)  -> also rejected")
 
 
 # ---------------------------------------------------------------------------------------------
