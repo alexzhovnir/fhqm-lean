@@ -140,3 +140,16 @@ example :
 
 /-- info: 'FHQM.massless_cartan_pair' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms massless_cartan_pair
+
+example (x : ℝ) : 1 / (1 + Real.sinh x ^ 2) = 1 / Real.cosh x ^ 2 := leg_modulus_lobachevsky x
+
+example (k₀ x : ℝ) (h : Real.cosh (2 * x) = 1 + 2 * k₀ ^ 2) : Real.cosh x ^ 2 = 1 + k₀ ^ 2 :=
+  shear_half_distance k₀ x h
+
+example (x : ℝ) (h : Real.sinh x = 1) :
+    1 / Real.cosh x ^ 2 = 1 / 2 ∧ Real.arctan (Real.sinh x) = Real.pi / 4 := koide_gudermannian x h
+
+example : Real.arsinh 1 = Real.log (1 + √2) := koide_distance
+
+/-- info: 'FHQM.koide_gudermannian' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms koide_gudermannian

@@ -73,6 +73,15 @@ vectors orthogonal to `(1, 1, 1)`, and Koide's relation holds iff they make 45°
 (`massless_cartan_pair`, `spin_one_zeeman_koide`), and for the measured leptons it is `1.13°` away
 from it.
 
+**The Lobachevsky plane of packet shapes.** The free factor of a leg is a statement of hyperbolic
+geometry: the shapes of Gaussian packets form the upper half-plane, free spreading is a horocyclic
+motion, `k₀ = sinh(d/2)`, the modulus is `1/cosh(d/2)` and the spreading phase is the Gudermannian
+of `d/2` (`leg_modulus_lobachevsky`, `shear_half_distance`). Koide's value is `sinh(d/2) = 1`:
+Lobachevsky's angle of parallelism equals 45° (`koide_gudermannian`, `koide_distance`). The
+convention-free geometric phase of one leg is the area under the parabola in the phase plane plus
+a quarter of the area of the horocyclic segment, `(2/3)k₀³ + (k₀ − arctan k₀)/2` (numerical,
+`scripts/koide_bridges.py`).
+
 **What this does not give.** The extremum is Koide's value *together with a massless electron*
 (`Φ = π/4`). The measured leptons keep Koide's value but have `Φ = 2/3`; they sit at
 `√2 sin(2/3) ≈ 87.5 %` of the maximal discriminant (`lepton_imaginarity_below`). Nothing in this
@@ -546,5 +555,36 @@ theorem spin_one_zeeman_koide :
   have h3p : (√3 : ℝ) ≠ 0 := by positivity
   field_simp
   linear_combination (-2 : ℝ) * h3
+
+/-! ## The Lobachevsky plane of packet shapes -/
+
+/-- Gaussian packets of all widths and chirps form the Lobachevsky (upper half) plane; free
+spreading moves the shape along a horocycle, and the boost of the leg is `k₀ = sinh(d/2)`, where
+`d` is the Lobachevsky distance between the initial and the final shape. The two-leg modulus
+squared `1/(1 + k₀²)` is `1/cosh²(d/2)`. -/
+theorem leg_modulus_lobachevsky (x : ℝ) : 1 / (1 + Real.sinh x ^ 2) = 1 / Real.cosh x ^ 2 := by
+  rw [Real.cosh_sq]
+  ring_nf
+
+/-- For the shear by `2k₀` along the horocycle `Im τ = 1` (`cosh d = 1 + 2k₀²`): `cosh²(d/2) = 1 + k₀²`. -/
+theorem shear_half_distance (k₀ x : ℝ) (h : Real.cosh (2 * x) = 1 + 2 * k₀ ^ 2) :
+    Real.cosh x ^ 2 = 1 + k₀ ^ 2 := by
+  have h1 := Real.cosh_two_mul x
+  have h2 := Real.cosh_sq x
+  nlinarith
+
+/-- Koide's value in this plane: `sinh(d/2) = 1`. Then the modulus squared is `1/2` and the
+spreading phase — the Gudermannian of `d/2`, the complement of Lobachevsky's angle of parallelism —
+is `π/4`: the angle of parallelism is exactly 45°. -/
+theorem koide_gudermannian (x : ℝ) (h : Real.sinh x = 1) :
+    1 / Real.cosh x ^ 2 = 1 / 2 ∧ Real.arctan (Real.sinh x) = Real.pi / 4 := by
+  refine ⟨?_, ?_⟩
+  · rw [← leg_modulus_lobachevsky, h]; norm_num
+  · rw [h, Real.arctan_one]
+
+/-- … and half the distance is `arsinh 1 = ln(1 + √2)`, the logarithm of the silver ratio. -/
+theorem koide_distance : Real.arsinh 1 = Real.log (1 + √2) := by
+  simp [Real.arsinh]
+  norm_num
 
 end FHQM

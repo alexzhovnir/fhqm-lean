@@ -1228,6 +1228,27 @@ def outside_claims():
     print("   no reason for either).   -> no natural mass definition makes both fractions exact; the pole masses come closest.")
 
 
+def lobachevsky_shapes():
+    section("P. The Lobachevsky plane of packet shapes: the free factor and the rest of the geometric phase")
+    print("Gaussian packets of all widths and chirps form the upper half-plane (vacuum at tau = i).  Free spreading moves the shape")
+    print("along the horocycle Im tau = 1 by the Euclidean length 2 k0; d = Lobachevsky distance between the two shapes:")
+    for k0 in (0.5, 1.0, 1.7):
+        d = math.acosh(1 + 2 * k0 * k0)
+        n = 100000
+        area = sum((1 - 1 / math.sqrt(1 + k0 * k0 - ((i + 0.5) * 2 * k0 / n - k0) ** 2)) for i in range(n)) * 2 * k0 / n
+        _, g1 = leg_geometric_phase(k0, 0.0, steps=60)
+        _, g2 = leg_geometric_phase(k0, 0.0, steps=120)
+        geo = (4 * g2 - g1) / 3
+        print(f"   k0 = {k0}: d = {d:.5f}, sinh(d/2) = {math.sinh(d / 2):.5f};  |<0|leg|0>|^2 = {1 / math.sqrt(1 + k0 * k0):.6f} = 1/cosh(d/2) = {1 / math.cosh(d / 2):.6f};")
+        print(f"            spreading phase atan(k0) = {math.atan(k0):.6f} = Gudermannian of d/2;  angle of parallelism of d/2 = "
+              f"{math.degrees(PI / 2 - math.atan(k0)):.3f} deg")
+        print(f"            horocyclic segment area = {area:.6f} (= 2 k0 - 2 atan k0 = {2 * k0 - 2 * math.atan(k0):.6f});"
+              f"  parabola area + segment/4 = {2 / 3 * k0 ** 3 + area / 4:.6f};  geometric phase of the leg = {geo:.6f}")
+    print(f"   -> geometric phase of one leg = (area under the parabola in the phase plane) + (1/4)(area of the horocyclic segment)")
+    print(f"      = 2/3 k0^3 + (k0 - atan k0)/2;  at k0 = 1: 2/3 + (2 - pi/2)/4 = {2 / 3 + (2 - PI / 2) / 4:.6f}.")
+    print(f"      Koide's modulus (k0 = 1): sinh(d/2) = 1, d = 2 ln(1 + sqrt2) = {2 * math.log(1 + R2):.6f}, angle of parallelism exactly 45 degrees.")
+
+
 def summary():
     section("Summary of the tests")
     print("   H-CM     complex-multiplication point            rejected (nearest candidate 85 sigma away)")
@@ -1452,4 +1473,5 @@ if __name__ == "__main__":
     unit_cell_geometry()
     one_qubit()
     outside_claims()
+    lobachevsky_shapes()
     summary()
