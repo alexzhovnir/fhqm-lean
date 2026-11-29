@@ -26,9 +26,9 @@ Brannen's parametrisation: `√m_k = a (1 + r cos(δ + 2πk/3))`, `k = 0, 1, 2`.
 `Q = Σm / (Σ√m)² = (1 + r²/2)/3`, so `Q = 2/3` is `r = √2`. With
 `m_e = 0.51099895`, `m_μ = 105.6583755`, `m_τ = 1776.93 ± 0.09` MeV:
 
-| quantity | value | simple value | difference |
+| quantity | value | simple value | difference (absolute) |
 |---|---|---|---|
-| `Q` | `0.6666645` | `2/3` | `−3.3·10⁻⁶` (uncertainty `≈ 7·10⁻⁶`) |
+| `Q` | `0.6666645` | `2/3` | `−2.2·10⁻⁶` (`1σ = 5.1·10⁻⁶`, i.e. `−0.4σ`) |
 | `δ` | `0.2222248 ± 0.0000063` | `2/9` | `+0.4σ` |
 
 Both uncertainties come from `m_τ`. For running masses the relations fail (`Q = 0.66782`,
@@ -37,15 +37,16 @@ Both uncertainties come from `m_τ`. For running masses the relations fail (`Q =
 ## 3. Why an exact 2/9 rad is hard
 
 **Statement.** For `r = √2` the three numbers `x_k = 1 + √2 cos(δ + 2πk/3)` are the roots of
-`t³ − 3t² + (3/2)t − e₃ = 0` with `e₃ = (√2 cos 3δ − 1)/2`. The first two coefficients are Koide's
+`t³ − 3t² + (3/2)t − e₃ = 0` with `e₃ = (√2 cos 3δ − 1)/2`. The coefficient `3` is the normalisation, `3/2` is Koide's
 relation; the phase enters only through `cos 3δ`. For `δ = 2/9` this is `cos(2/3)`, which is
 transcendental by the Lindemann–Weierstrass theorem. Hence `e₃` is transcendental and at least
 one `x_k` is transcendental.
 
 **Consequence.** No mechanism in which the `√m_k` (in units of their mean) are roots of a
 polynomial with rational or algebraic coefficients — a polynomial potential or superpotential
-with such couplings, a finite flavour group with algebraic Clebsch–Gordan coefficients — can give
-`δ = 2/9` exactly. It can only approximate it. Likewise `e^{2i/9}` is not a root of unity, so the
+with such couplings, a finite flavour group with all couplings algebraic — can give
+`δ = 2/9` exactly. It can only approximate it. (The argument does not use `r = √2`: any algebraic
+`r` gives the same conclusion.) Likewise `e^{2i/9}` is not a root of unity, so the
 phase is not a character of a finite group.
 
 Lean: `lepton_cubic`, `lepton_product_transcendental`, `lepton_root_transcendental`
@@ -66,10 +67,14 @@ of one open question — why exactly one radian — not as independent evidence.
 
 ## 4. How likely are two such coincidences by chance?
 
-The procedure was written down before the computation (`docs/PREDICTIONS.md`, section 11).
+The procedure was written down and committed before the computation (`docs/PREDICTIONS.md`,
+section 11), but with the lepton coincidences already known: the family is built around them.
+Thresholds declared in advance: above `10⁻²` chance is plausible, below `10⁻⁴` unlikely.
 
 * Level 1: the ten ratios `R = Σm^p / (Σm^q)^{p/q}`, `p > q`, exponents in
-  `{1/4, 1/3, 1/2, 1, 2}`; targets: fractions with denominator `≤ 12`; tolerance `7·10⁻⁶`.
+  `{1/4, 1/3, 1/2, 1, 2}`; targets: fractions with denominator `≤ 12`; tolerance `7·10⁻⁶` (absolute; about `1.4σ` of
+  the lepton value, which makes `P₁` slightly too large). `P₁` is the fraction of triples for which
+  at least one formula hits at least one target.
 * Level 2: Brannen's phase of the triple; targets: fractions with denominator `≤ 12` in radians,
   in units of `π`, and in turns; tolerance `6.3·10⁻⁶`.
 * Ensemble: three masses uniform in the logarithm, largest/smallest between `10` and `10⁵`,
@@ -78,8 +83,8 @@ The procedure was written down before the computation (`docs/PREDICTIONS.md`, se
 | family | `P₁` | `P₂` | `P₁·P₂` |
 |---|---|---|---|
 | base (10 formulas, denominators `≤ 12`) | `5.9·10⁻³` | `6.0·10⁻⁴` | `3.5·10⁻⁶` |
-| 3 formulas | `1.9·10⁻³` | `6.0·10⁻⁴` | `1.2·10⁻⁶` |
-| 36 formulas | `1.8·10⁻²` | `6.0·10⁻⁴` | `1.1·10⁻⁵` |
+| 3 formulas (exponents `1/2, 1, 2`) | `1.9·10⁻³` | `6.0·10⁻⁴` | `1.2·10⁻⁶` |
+| 36 formulas (nine exponents, `1/6 … 3`) | `1.8·10⁻²` | `6.0·10⁻⁴` | `1.1·10⁻⁵` |
 | denominators `≤ 8` | `2.9·10⁻³` | `2.3·10⁻⁴` | `6.6·10⁻⁷` |
 | denominators `≤ 16` | `1.0·10⁻²` | `1.0·10⁻³` | `1.0·10⁻⁵` |
 
@@ -103,8 +108,11 @@ a conic of eccentricity `e`. Charged leptons: `√m_k ∝ u` at three points `12
 `Q₃ = (1 + e²/2)/3`. Neutrinos with a massless lightest state: the two vertex values `e + 1` and
 `e − 1`, giving `(m₃ + m₂)/(m₃ − m₂) = e` and `Q₂ = (1 + 1/e²)/2`. Koide's `2/3` and Alikhanov's
 `3/4` are then the same condition `e² = 2` (Lean: `conic_ratio`, `alikhanov_conic`,
-`alikhanov_ratio`, `koide_alikhanov_same`). We did not find this form in the three papers above;
-we have not searched for it systematically. It explains nothing by itself. The phase `2/9` does
+`alikhanov_ratio`, `koide_alikhanov_same`). Note that the quantity on the conic differs: `√m` for the charged
+leptons, `m` itself (with `|u|` at the far vertex, where `u = 1 − e < 0`) for the neutrinos; the
+common element is the eccentricity, not a common mass formula. We did not find this form in the
+parts of the three papers that we read (the third in full, the first two in part); we have not
+searched for it systematically. It explains nothing by itself. The phase `2/9` does
 not enter the neutrino relation, and Brannen's own neutrino formula is disfavoured by the same
 JUNO data at `3.2σ`.
 
@@ -117,28 +125,31 @@ arXiv:0812.2090, eq. (2)), so to first order `m → m^{1+κ}`. Numerically `dQ/d
 `α = α_F/4`; then `κ = 0`, *all* mass ratios are preserved, and therefore `δ` is protected together
 with `Q`. This is an immediate consequence of Sumino's formulas rather than a new result; we note
 it because we did not find the second invariant mentioned explicitly
-(Lean: `koide_scale_invariant`, `brannen_scale_invariant`, `sumino_cancellation`).
+(Lean, bookkeeping identities only: `koide_scale_invariant`, `brannen_scale_invariant`,
+`sumino_cancellation`).
 
 ## 7. A testable number
 
 `m_e/m_μ` is known to `2·10⁻⁸`, so the two relations cannot both be exact: with `Q = 2/3` and
-`δ = 2/9` imposed, the predicted `m_μ/m_e` differs from the measured one by
-`−9.83·10⁻⁶` (about `450σ`). Each single relation predicts `m_τ` from `m_e, m_μ`:
+`δ = 2/9` imposed, the predicted `m_μ/m_e` exceeds the measured one by a relative
+`9.83·10⁻⁶` (about `450σ`). Each single relation predicts `m_τ` from `m_e, m_μ`:
 `1776.9690` MeV (`Q` exact) or `1776.9665` MeV (`δ` exact), indistinguishable in practice.
 If instead both are exact for some corrected masses `m_k(1 + ε_k)`, the answer depends on how the
 correction acts on the τ:
 
 | assumption | `m_τ` (MeV) |
 |---|---|
-| `ε_τ = ε_e` | `1776.985` |
-| `ε_τ = ε_μ` | `1776.968` |
-| equal steps `e → μ → τ` | `1776.950` |
+| `ε_τ = ε_e` | `1776.9850` |
+| `ε_τ = ε_μ` | `1776.9675` |
+| equal steps `e → μ → τ` | `1776.9500` |
 
-Measured: `1776.93 ± 0.09` MeV. A measurement to `≈ 0.01` MeV would separate the three.
+Measured: `1776.93 ± 0.09` MeV. The values are `0.0175` MeV apart; separating
+neighbours clearly needs a precision of about `0.005` MeV.
 
 An observation, not a result: the required shift is `ε_μ − ε_e = −1.8223(41)·(α/π)²`. Of twenty
-candidate forms fixed in advance, `−(1 + π²/12)(α/π)²` fits at `0.05σ`; mass-dependent forms fail.
-The probability of so close a fit by chance within our list is about `1 %`. We know no origin for
+candidate forms fixed in advance, `−(1 + π²/12)(α/π)²` fits at `0.05σ` (and `−11/6` lies at `−2.7σ`); mass-dependent forms
+fail. In a crude model (eight coefficients drawn uniformly from `[−2.1, −1.6]`) a fit this close
+occurs by chance in about `1 %` of cases. We know no origin for
 this coefficient (two-loop mass relations do contain `π²/12`, with other rational parts).
 
 ## 8. What is not claimed, and what is already known
@@ -149,9 +160,9 @@ this coefficient (two-loop mass relations do contain `π²/12`, with other ratio
   normalisation are in arXiv:2605.10245 (Shulga), where the unit factor `λ_B = 1` is explicitly
   called a normalisation. Our "one radian" is the same open factor.
 * Lepton mixing from a circulant charged-lepton matrix and the silver neutrino texture was
-  studied by Strumia (arXiv:2610.10696) and catalogued in arXiv:2610.28143; with free phases it can
-  be fitted. Our version without free phases (108 variants fixed in advance) gives no acceptable
-  variant, consistent with those papers. The eigenvectors of a circulant do not depend on its
+  studied by Strumia (arXiv:2610.10696), where with two free phases it is fitted; a catalogue of
+  such textures is arXiv:2610.28143 (we read only its abstract). Our version without free phases
+  (108 variants fixed in advance) gives no acceptable variant, which does not contradict Strumia. The eigenvectors of a circulant do not depend on its
   entries, so the phase `δ` cannot enter the mixing (Lean: `circulant_fourier_row₁`–`₃`).
 * No second instance of the angle `2/9` was found (quarks, neutrinos).
 * "Not found" in this note means not found in a limited search, not a claim of novelty.
@@ -159,7 +170,7 @@ this coefficient (two-loop mass relations do contain `π²/12`, with other ratio
 ## 9. Reproducibility
 
 ```
-python3 scripts/koide_bridges.py     # all numbers of sections 2, 3, 5–8
+python3 scripts/koide_bridges.py     # the numbers of sections 2, 3, 5–8
 python3 scripts/koide_chance.py      # section 4
 lake build && bash scripts/check_forbidden.sh
 ```
@@ -174,6 +185,7 @@ sources contain no `sorry`, no added axioms and no `native_decide`.
 * C. Brannen, "The lepton masses" (2006, unpublished note).
 * Y. Sumino, arXiv:0812.2090, arXiv:0812.2103.
 * I. Alikhanov, arXiv:2601.18781, arXiv:2610.06738.
-* A. Strumia, arXiv:2610.10696; texture catalogue arXiv:2610.28143.
-* Shulga, arXiv:2605.10245.
+* A. Strumia, arXiv:2610.10696.
+* "A Catalog of Lepton Mass Textures from Koide and Alikhanov Relations", arXiv:2610.28143.
+* K. Shulga, arXiv:2605.10245.
 * Running masses at `M_Z`: arXiv:2009.04851.
