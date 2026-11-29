@@ -44,3 +44,4 @@ import FHQM.FlowerE8
 import FHQM.KoideSecond
 import FHQM.KoideAiry
 import FHQM.KoideModular
+import FHQM.KoideGenerations

@@ -470,6 +470,24 @@ def pole_vs_running():
     print("      the angle 2/9 is a property of the physical propagation frequencies, not of Lagrangian parameters.")
 
 
+def generations():
+    section("F. Third pass: the lepton numbers as functions of the number of generations N")
+    print("polynomial t^N/N - t (N points in the fibre): critical value (N-1)/N, Hessian N-1;")
+    print("three-fold symmetric (Chebyshev) family: critical value 2/N; SU(N) gauge theory in two dimensions:")
+    print("exactly linear potential with tension C_F/2 = (N^2-1)/(4N) in units of g^2 (from memory).")
+    print("    N   hop prob 1/(N-1)   flux (N-1)/N   Chebyshev 2/N   Casimir C_F/2   Q_N = (1 + 2/(N-1))/N   angle per hop (N-1)/N^2")
+    for n in (2, 3, 4, 5):
+        print(f"    {n}      {1 / (n - 1):.4f}            {(n - 1) / n:.4f}         {2 / n:.4f}          {(n * n - 1) / (4 * n):.4f}"
+              f"            {(1 + 2 / (n - 1)) / n:.4f}                 {(n - 1) / n**2:.4f}")
+    print("  -> only for N = 3 do all columns agree (1/2; 2/3, 2/3, 2/3, 2/3; 2/9).  Each coincidence is the equation N - 1 = 2:")
+    print("     the '2' of sqrt2, of 2/3 and of 2/9 is the number of generations minus one.")
+    x = sorted((1 + R2 * math.cos(D29 + 2 * PI * k / 3)) ** 2 for k in range(3))
+    print("model with both numbers exact (one free scale):")
+    print(f"   m_mu/m_e  = {x[1] / x[0]:.6f}   measured {MMU / ME:.7f}   ({(x[1] / x[0]) / (MMU / ME) - 1:+.2e}: the size of a two-loop QED term)")
+    print(f"   m_tau/m_mu = {x[2] / x[1]:.6f}   measured {MTAU / MMU:.6f} +- {DMTAU / MMU:.6f}   ({(x[2] / x[1] - MTAU / MMU) / (DMTAU / MMU):+.2f} sigma)")
+    print("virial theorem, V ~ r^n: action per period / (energy x period) = 2n/(n+2): 2/3 for the linear potential only.")
+
+
 def summary():
     section("Summary of the tests")
     print("   H-CM     complex-multiplication point            rejected (nearest candidate 85 sigma away)")
@@ -572,4 +590,5 @@ if __name__ == "__main__":
     mckay()
     archimedes()
     pole_vs_running()
+    generations()
     summary()

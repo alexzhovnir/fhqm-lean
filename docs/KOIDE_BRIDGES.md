@@ -317,6 +317,16 @@
 
 Решающим остаётся измерение: масса тау с точностью `0,01` МэВ (`docs/PREDICTIONS.md`).
 
+## Третий заход: числа через число поколений и модель целиком
+
+Для `N` поколений особая точка многочлена `t^N/N − t` даёт вероятность перескока `1/(N−1)` и
+поток `(N−1)/N`; при `N = 3` это `1/2` и `2/3`, угол на шаг `2/9`. Совпадения между числами
+лептонов («поток равен `Q`», значение Коиде, значение симметричного семейства `2/N`, коэффициент
+`C_F/2` точно линейного потенциала двумерной теории `SU(N)`) равносильны одному: `N = 3`
+(`FHQM/KoideGenerations.lean`). Найденные точные факты собраны в одну модель с четырьмя
+допущениями, предсказаниями и способами её опровергнуть: `docs/KOIDE_MECHANISM.md`. Одно
+допущение (клетка движения равна `ħ`) остаётся невыведенным.
+
 ## Что доказано в Lean
 
 `FHQM/KoideAiry.lean`: `airyW_cheb`, `airyW_generations`, `brannen_airy`, `airyW_fibre_bound`,
@@ -334,6 +344,10 @@
 `eisenstein_jacobi`, `koide_theta_form`, `theta_legendre`, `modA_cube`, `conj_spinEta_cube`,
 `smul_mat_cube`, `modST_cube`, `modA_cycle`, `level3_conic`, `level3_eigen`, `conicG_normSq`,
 `conicG_le`, `conicG_sum`, `conicG_triangle`.
+
+`FHQM/KoideGenerations.lean`: `polyW_three`, `polyW_one`, `polyW_hasDerivAt`, `polyW_second`,
+`generations_koide`, `generations_flux_eq_Q`, `generations_casimir`, `generations_chebyshev`,
+`virial_linear`.
 
 Не формализовано (в Mathlib нет функций Эйри и нужных тождеств для модулярных форм): само
 соотношение `Ai(z) + ω Ai(ωz) + ω² Ai(ω²z) = 0`, формула стационарной фазы, `cos Φ = E₆/E₄^{3/2}`,
