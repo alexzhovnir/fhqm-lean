@@ -30,6 +30,20 @@ example : (1 - Real.cos (π / 4)) / (1 + Real.cos (π / 4)) = 3 - 2 * √2 := sa
 
 example (N : ℝ) (hN : N ≠ 0) : (1 / N + 1) / 2 = (N + 1) / (2 * N) := midpoint_rule N hN
 
+example (N : ℝ) (hN : N ≠ 0) : (N + N * (N - 1) * (1 / 2)) / N ^ 2 = (N + 1) / (2 * N) :=
+  gram_midpoint N hN
+
+example (c : ℝ) :
+    (1 + c) ^ 2 - 2 * (1 + c) + (1 - c ^ 2) = 0 ∧ (1 - c) ^ 2 - 2 * (1 - c) + (1 - c ^ 2) = 0 :=
+  gram_two_eigen c
+
+example : (1 - 1 / √2) / (1 + 1 / √2) = 3 - 2 * √2 := gram_two_unbiased
+
+example (N : ℝ) (hN : N ≠ 0) : 1 / N + (1 - 1 / N) * (1 / 2) = (N + 1) / (2 * N) :=
+  bloch_midpoint N hN
+
+example (n : ℝ) (hn : n ≠ 0) : (1 + 10 / n / 2) / 3 = (n + 5) / (3 * n) := overlap_tenths n hn
+
 /-- info: 'FHQM.koide_alikhanov_same' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms koide_alikhanov_same
 

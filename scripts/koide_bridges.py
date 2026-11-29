@@ -1750,6 +1750,33 @@ def neutrino_conic():
     print("   The angle 2/9 does not enter the neutrino relation at all: it stays a property of the charged leptons.")
 
 
+def half_overlap():
+    section("W. Eighteenth pass: one rule for both sectors (pairwise transition probability 1/2); an observation on the quarks")
+    print("Gram matrix of N unit vectors with every squared overlap equal to 1/2: tr G^2/(tr G)^2 = (N + 1)/(2N) (Lean: gram_midpoint).")
+    print("   N = 2: eigenvalues 1 +- 1/sqrt2, ratio 3 - 2 sqrt2: Alikhanov (the sum of the two projectors whose product gives the")
+    print("   charged roots);  N = 3: eigenvalues 1 + sqrt2 cos(delta + 2 pi k/3): Koide, with one extra invariant, the phase of the")
+    print("   triple product (2/3 for the leptons, pi/4 for three mutually unbiased states of a spin 1/2).")
+    print("   Equivalent: the matrix divided by its trace is a density matrix whose Bloch vector has squared length 1/2.")
+    print("Quarks at the common scale M_Z: the squared overlap 1/e^2 that reproduces Koide's ratio of each triple")
+    rng = random.Random(18)
+    acc = {"u,c,t": [], "d,s,b": []}
+    for _ in range(40000):
+        m = sample(rng, "MZ")
+        for name, keys in (("u,c,t", ("u", "c", "t")), ("d,s,b", ("d", "s", "b"))):
+            _, r, _ = brannen(tuple(m[k] for k in keys))
+            acc[name].append(1 / (r * r))
+    prob = 1.0
+    for name, target in (("u,c,t", 0.3), ("d,s,b", 0.4)):
+        mu, sd = statistics.fmean(acc[name]), statistics.pstdev(acc[name])
+        prob *= min(1.0, 2 * abs(mu - target) / 0.1)
+        print(f"   {name}: 1/e^2 = {mu:.4f} +- {sd:.4f}   (nearest tenth {target}: {(mu - target) / sd:+.1f} sigma;  Q = {(1 + 1 / (2 * mu)) / 3:.4f}"
+              f" against {(1 + 1 / (2 * target)) / 3:.4f})")
+    print("   charged leptons (pole masses): 1/e^2 = 0.5000 to 1e-5;  so the three values are close to 3/10, 4/10, 5/10.")
+    print(f"   chance for two random values to fall this close to tenths: {100 * prob:.2f} %; with other grids and variables to choose from,")
+    print("   a few per cent.  The quark values depend on the scale (for mixed PDG scales: 0.323, 0.419) and on the running factors;")
+    print("   the lepton value is for pole masses.  An observation, not a test passed.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -2095,4 +2122,5 @@ if __name__ == "__main__":
     algebraic_no_go()
     conic_reading()
     neutrino_conic()
+    half_overlap()
     summary()

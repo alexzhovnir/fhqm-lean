@@ -126,4 +126,44 @@ theorem midpoint_rule (N : ℝ) (hN : N ≠ 0) : (1 / N + 1) / 2 = (N + 1) / (2 
   field_simp
   ring
 
+/-! ## One rule for both sectors: every pair of states has transition probability `1/2` -/
+
+/-- The Gram matrix of `N` unit vectors, every pair with squared overlap `1/2` (diagonal `1`,
+`N(N − 1)` off-diagonal entries of squared modulus `1/2`): `tr G²/(tr G)² = (N + 1)/(2N)`, the
+midpoint rule, for every `N`. `N = 2`: Alikhanov's `3/4`; `N = 3`: Koide's `2/3`. -/
+theorem gram_midpoint (N : ℝ) (hN : N ≠ 0) :
+    (N + N * (N - 1) * (1 / 2)) / N ^ 2 = (N + 1) / (2 * N) := by
+  field_simp
+  ring
+
+/-- Two unit vectors with overlap `c`: their Gram matrix `[[1, c],[c, 1]]` (equivalently the sum of
+the two projectors) has eigenvalues `1 ± c`, the roots of `λ² − 2λ + (1 − c²)`. -/
+theorem gram_two_eigen (c : ℝ) :
+    (1 + c) ^ 2 - 2 * (1 + c) + (1 - c ^ 2) = 0 ∧ (1 - c) ^ 2 - 2 * (1 - c) + (1 - c ^ 2) = 0 := by
+  constructor <;> ring
+
+/-- For mutually unbiased states, `c = 1/√2`, the ratio of the two eigenvalues is Alikhanov's
+`3 − 2√2`: the neutrino masses are the eigenvalues of the sum of the two projectors whose product
+gives the charged roots (`dirac_plane_mass`). -/
+theorem gram_two_unbiased : (1 - 1 / √2) / (1 + 1 / √2) = 3 - 2 * √2 := by
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hs : (√2 : ℝ) ≠ 0 := by positivity
+  have hpos : (1 : ℝ) + 1 / √2 ≠ 0 := by positivity
+  rw [div_eq_iff hpos]
+  field_simp
+  linear_combination 2 * h2
+
+/-- The same in terms of purity: a density matrix whose (generalized) Bloch vector has squared
+length `1/2` has purity `1/N + (1 − 1/N)/2 = (N + 1)/(2N)`. -/
+theorem bloch_midpoint (N : ℝ) (hN : N ≠ 0) :
+    1 / N + (1 - 1 / N) * (1 / 2) = (N + 1) / (2 * N) := by
+  field_simp
+  ring
+
+/-- If the squared overlap is `n/10` (eccentricity `e² = 10/n`), Koide's ratio of three roots is
+`(n + 5)/(3n)`: `2/3` for `n = 5`, `3/4` for `n = 4`, `8/9` for `n = 3`. -/
+theorem overlap_tenths (n : ℝ) (hn : n ≠ 0) : (1 + 10 / n / 2) / 3 = (n + 5) / (3 * n) := by
+  field_simp
+  ring
+
 end FHQM
