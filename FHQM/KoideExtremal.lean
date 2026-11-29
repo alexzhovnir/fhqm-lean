@@ -44,6 +44,14 @@ Brannen's formulas place the charged leptons and the neutrinos at the same dista
 before the two extrema `π/4` and `π/2` (`brannen_common_deficit`) — a restatement of his shift
 `π/12`.
 
+**The unit cell.** The two parameters of `FHQM.KoideUnitCell` that are set to one are a single
+geometric condition: the parabola of a leg passes through the two turning points of the zero-point
+circle `q² + k² = 1` of the Gaussian (`leg_trajectory`, `leg_inscribed_iff`, `leg_inside_circle`).
+In that quadrant the area under the parabola is `2/3`, the lepton flux, and the area under the
+circle is `π/4`, the flux of the extremum (`cell_area_parabola`, `cell_area_circle`, `cell_lune`).
+Brannen's neutrino flux `2/3 + π/4` is the sum of the two. This states the two unexplained units
+as one picture; it does not explain why the path is a parabola.
+
 **What this does not give.** The extremum is Koide's value *together with a massless electron*
 (`Φ = π/4`). The measured leptons keep Koide's value but have `Φ = 2/3`; they sit at
 `√2 sin(2/3) ≈ 87.5 %` of the maximal discriminant (`lepton_imaginarity_below`). Nothing in this
@@ -52,7 +60,7 @@ file fixes `2/3`, and nothing explains why Koide's relation survives away from t
 
 namespace FHQM
 
-open Complex ComplexConjugate
+open Complex ComplexConjugate MeasureTheory
 
 /-- For non-negative `a, c`: `6√3 · a c (c − a) ≤ (a + c)³`; the difference is
 `(√3(c − a) − (a + c))² (√3(c − a) + 2(a + c))/2`. -/
@@ -302,5 +310,66 @@ positive extremum `π/4`, and the neutrinos (`Φ = 2/3 + π/4`) stop short of th
 extremum `π/2`, by the same amount `π/4 − 2/3`. A restatement of the shift `π/12`, not evidence. -/
 theorem brannen_common_deficit :
     Real.pi / 2 - (2 / 3 + Real.pi / 4) = Real.pi / 4 - 2 / 3 := by ring
+
+/-! ## The unit cell as one geometric condition: circle against parabola -/
+
+/-- A leg with boost `k₀` under `H = k² + f q`: `k(t) = k₀ − f t`, `q(t) = 2 k₀ t − f t²`. Eliminating
+the time gives the parabola `f q = k₀² − k²` in the plane (coordinate, momentum). -/
+theorem leg_trajectory (k₀ f t : ℝ) :
+    f * (2 * k₀ * t - f * t ^ 2) = k₀ ^ 2 - (k₀ - f * t) ^ 2 := by ring
+
+/-- **Both units from one condition.** The Gaussian `e^{-k²/2}` is the ground state of the
+oscillator `(k² + q²)/2`; its classical orbit is the circle `q² + k² = 1` with turning points
+`(q, k) = (0, 1)` and `(1, 0)`. The parabola of a leg passes through these two points iff
+`k₀ = 1` and `f = 1`. -/
+theorem leg_inscribed_iff (k₀ f : ℝ) (hk : 0 < k₀) :
+    (f * 0 = k₀ ^ 2 - 1 ^ 2 ∧ f * 1 = k₀ ^ 2 - 0 ^ 2) ↔ (k₀ = 1 ∧ f = 1) := by
+  constructor
+  · rintro ⟨h1, h2⟩
+    have hk1 : k₀ = 1 := by nlinarith
+    refine ⟨hk1, ?_⟩
+    rw [hk1] at h2
+    linarith
+  · rintro ⟨rfl, rfl⟩
+    norm_num
+
+/-- The inscribed parabola `q = 1 − k²` lies inside the zero-point circle on the quadrant. -/
+theorem leg_inside_circle (k : ℝ) (h0 : 0 ≤ k) (h1 : k ≤ 1) : (1 - k ^ 2) ^ 2 + k ^ 2 ≤ 1 := by
+  nlinarith [mul_nonneg h0 h0, mul_nonneg (mul_nonneg h0 h0) (sub_nonneg.2 h1), sq_nonneg k]
+
+/-- Area of the quadrant under the parabola: `2/3` — the lepton flux (Archimedes). -/
+theorem cell_area_parabola : ∫ k in (0 : ℝ)..1, (1 - k ^ 2) = 2 / 3 := by
+  have hderiv : ∀ x ∈ Set.uIcc (0 : ℝ) 1,
+      HasDerivAt (fun k : ℝ => k - k ^ 3 / 3) (1 - x ^ 2) x := by
+    intro x _
+    have h := (hasDerivAt_id' x).sub ((hasDerivAt_pow 3 x).div_const 3)
+    convert h using 1
+    norm_num
+  have hint : IntervalIntegrable (fun k : ℝ => 1 - k ^ 2) volume 0 1 := by
+    apply Continuous.intervalIntegrable
+    fun_prop
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
+  norm_num
+
+/-- Area of the quadrant of the circle: `π/4` — the flux of the extremal (massless) point. -/
+theorem cell_area_circle : ∫ k in (0 : ℝ)..1, √(1 - k ^ 2) = Real.pi / 4 := by
+  have hfull : ∫ x in (-1 : ℝ)..1, √(1 - x ^ 2) = Real.pi / 2 := integral_sqrt_one_sub_sq
+  have hint : ∀ a b : ℝ, IntervalIntegrable (fun x : ℝ => √(1 - x ^ 2)) volume a b := by
+    intro a b
+    apply Continuous.intervalIntegrable
+    fun_prop
+  have hsplit := intervalIntegral.integral_add_adjacent_intervals (hint (-1) 0) (hint 0 1)
+  have hneg : ∫ x in (-1 : ℝ)..0, √(1 - x ^ 2) = ∫ x in (0 : ℝ)..1, √(1 - x ^ 2) := by
+    have h := intervalIntegral.integral_comp_neg (a := (0 : ℝ)) (b := 1) (fun x : ℝ => √(1 - x ^ 2))
+    simp only [neg_sq, neg_zero] at h
+    rw [h]
+  rw [hneg, hfull] at hsplit
+  linarith
+
+/-- The lune between the circle and the parabola: `π/4 − 2/3`, the amount by which the leptons stop
+short of the extremum. -/
+theorem cell_lune :
+    (∫ k in (0 : ℝ)..1, √(1 - k ^ 2)) - ∫ k in (0 : ℝ)..1, (1 - k ^ 2) = Real.pi / 4 - 2 / 3 := by
+  rw [cell_area_circle, cell_area_parabola]
 
 end FHQM

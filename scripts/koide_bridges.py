@@ -1026,6 +1026,112 @@ def extremal():
     print("      differences of sqrt(m) at fixed sum of sqrt(m) does.")
 
 
+def unit_cell_geometry():
+    section("M. The unit cell as one geometric condition: circle against parabola (Archimedes)")
+    print("The Gaussian exp(-k^2/2) is the ground state of the oscillator (k^2 + q^2)/2; its classical orbit is the circle")
+    print("q^2 + k^2 = 1 with turning points (q, k) = (0, 1) and (1, 0).  A leg with boost k0 under H = k^2 + f q is the parabola")
+    print("f q = k0^2 - k^2; it passes through both turning points iff k0 = 1 and f = 1 (Lean: leg_inscribed_iff).")
+    n = 200000
+    quad = lambda fun: sum(fun((i + 0.5) / n) for i in range(n)) / n
+    a_par, a_cir = quad(lambda k: 1 - k * k), quad(lambda k: math.sqrt(1 - k * k))
+    print(f"   areas in the quadrant: chord 1/2;  parabola {a_par:.6f} = 2/3;  circle {a_cir:.6f} = pi/4 = {PI / 4:.6f};  square 1")
+    print(f"   lune between circle and parabola: {a_cir - a_par:.6f} = pi/4 - 2/3;  parabola/circle = {a_par / a_cir:.6f} = 8/(3 pi)")
+    rng = random.Random(8)
+    fl = [3 * brannen((ME, MMU, rng.gauss(MTAU, DMTAU)))[2] for _ in range(4000)]
+    print(f"   charged leptons: flux = {statistics.fmean(fl):.6f} +- {statistics.pstdev(fl):.6f}  (parabola 2/3);"
+          f"  extremal (massless) point: pi/4 (circle);")
+    print(f"   Brannen's neutrino flux: 2/3 + pi/4 = {2 / 3 + PI / 4:.4f}  (fit 1.4382 +- 0.0075): parabola + circle.")
+    print("what turns the circle into the parabola: one of the two terms of the Hamiltonian becomes linear.  Relativistic")
+    print("oscillator sqrt(k^2 + mu^2) - mu + c q^2 in the same cell (k = 1 at q = 0, k = 0 at q = 1):")
+    for mu in (0.0, 0.3, 1.0, 3.0, 10.0, 100.0):
+        t1 = math.sqrt(1 + mu * mu) - mu
+        area = quad(lambda q: math.sqrt(max(0.0, (mu + t1 * (1 - q * q)) ** 2 - mu * mu)))
+        print(f"     mu = {mu:6.1f}: area = {area:.6f}" + ("   (massless: 2/3)" if mu == 0 else "   (heavy: pi/4)" if mu == 100 else ""))
+    print("   -> the two numbers set to one are ONE geometric condition, and the three fluxes are areas of one picture.")
+    print("      Not explained: why the path is the parabola (and why the cell is the zero-point circle).")
+
+
+def write_svg_cell(path):
+    """The zero-point circle with the inscribed parabola; the three fluxes as areas."""
+    W_, H_ = 1500, 760
+    ink, grey, blue, red, green, gold = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f"
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
+           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
+    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
+    line = lambda x1, y1, x2, y2, col=grey, w=1.2, dash="": out.append(
+        f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col}" stroke-width="{w}"'
+        + (f' stroke-dasharray="{dash}"' if dash else "") + '/>')
+    dot = lambda x, y, col, r=7: out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{col}" stroke="#ffffff" stroke-width="1.5"/>')
+    poly = lambda pts, fill, stroke="none", w=0: out.append(
+        '<polygon points="%s" fill="%s" stroke="%s" stroke-width="%s"/>' % (" ".join(f"{x:.1f},{y:.1f}" for x, y in pts), fill, stroke, w))
+    curve = lambda pts, col, w=3.5: out.append(
+        '<polyline fill="none" stroke="%s" stroke-width="%s" points="%s"/>' % (col, w, " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)))
+    txt(60, 44, "Клетка нулевых колебаний: круг против параболы", 21, weight="bold")
+    txt(60, 72, "Плоскость «координата — импульс»; единицы — размах покоящегося пакета", 15, grey)
+    # ---- left: the cell
+    ox, oy, sc = 120.0, 650.0, 500.0
+    X, Y = lambda q: ox + sc * q, lambda k: oy - sc * k
+    arc_c = [(X(math.sin(PI / 2 * i / 120)), Y(math.cos(PI / 2 * i / 120))) for i in range(121)]      # circle from (0,1) to (1,0)
+    arc_p = [(X(1 - (1 - i / 120) ** 2), Y(1 - i / 120)) for i in range(121)]                           # parabola q = 1 - k^2
+    poly([(X(0), Y(0))] + arc_p, "#d9f0e1")
+    poly(arc_c + arc_p[::-1], "#fbe3d6")
+    poly([(X(0), Y(0)), (X(1), Y(0)), (X(1), Y(1)), (X(0), Y(1))], "none", grey, 1)
+    line(X(0), Y(0), X(1.08), Y(0), ink, 1.6)
+    line(X(0), Y(0), X(0), Y(1.08), ink, 1.6)
+    line(X(0), Y(1), X(1), Y(0), grey, 1.2, "5 5")
+    curve(arc_c, red)
+    curve(arc_p, green)
+    dot(X(0), Y(1), ink, 6)
+    dot(X(1), Y(0), ink, 6)
+    dot(X(0), Y(0), ink, 5)
+    txt(X(1.08) + 6, Y(0) + 5, "координата", 14, ink)
+    txt(X(0) - 8, Y(1.08) - 8, "импульс", 14, ink, "middle")
+    txt(X(0) - 12, Y(1) + 5, "1", 14, ink, "end")
+    txt(X(1), Y(0) + 22, "1", 14, ink, "middle")
+    txt(X(0.20), Y(0.36), "2/3", 44, green, "start", "bold")
+    txt(X(0.20), Y(0.36) + 26, "под параболой:", 15, green)
+    txt(X(0.20), Y(0.36) + 46, "поток заряженных лептонов", 15, green)
+    txt(X(0.66), Y(0.93), "между параболой и дугой круга:", 14, red)
+    txt(X(0.66), Y(0.93) + 20, "π/4 − 2/3 = 0,119", 14, red)
+    line(X(0.74), Y(0.93) + 28, X(0.63), Y(0.69), red, 1)
+    txt(X(0.44), Y(0.20), "хорда: 1/2", 13, grey)
+    txt(X(1.0) + 10, Y(1.0) + 5, "квадрат: 1", 13, grey)
+    txt(X(0.02), Y(1) - 14, "толчок", 14, ink)
+    txt(X(1) + 10, Y(0) - 12, "остановка", 14, ink)
+    txt(X(0.5), Y(0) + 44, "сдвиг назад", 13, grey, "middle")
+    txt(60, 714, "Путь одного «плеча»: толчок вверх, свободное падение по параболе, сдвиг назад в начало.", 14, grey)
+    txt(60, 734, "Дуга круга — движение того же пакета в его собственной яме (нулевые колебания).", 14, grey)
+    # ---- right: three tiles
+    tx, ty, ts = 800.0, 130.0, 105.0
+
+    def tile(y0, parts, col, head, l1, l2):
+        cx_, cy_ = tx + ts, y0 + ts
+        line(cx_ - ts - 6, cy_, cx_ + ts + 6, cy_, grey, 1)
+        line(cx_, cy_ + 6, cx_, cy_ - ts - 6, grey, 1)
+        for kind, sign in parts:
+            if kind == "circle":
+                pts = [(cx_ + sign * ts * math.sin(PI / 2 * i / 60), cy_ - ts * math.cos(PI / 2 * i / 60)) for i in range(61)]
+            else:
+                pts = [(cx_ + sign * ts * (1 - (1 - i / 60) ** 2), cy_ - ts * (1 - i / 60)) for i in range(61)]
+            poly([(cx_, cy_)] + pts, "#fbe3d6" if kind == "circle" else "#d9f0e1")
+            curve(pts, red if kind == "circle" else green, 2.5)
+        txt(tx + 2 * ts + 40, y0 + 34, head, 24, col, "start", "bold")
+        txt(tx + 2 * ts + 40, y0 + 62, l1, 15, ink)
+        txt(tx + 2 * ts + 40, y0 + 84, l2, 15, grey)
+
+    tile(ty, [("circle", 1)], red, "π/4 = 0,785", "четверть круга: наибольшее произведение", "разностей, электрон без массы")
+    tile(ty + 190, [("parabola", 1)], green, "2/3 = 0,667", "под параболой: заряженные лептоны", "измерено 0,66667 ± 0,00002")
+    tile(ty + 380, [("circle", -1), ("parabola", 1)], gold, "π/4 + 2/3 = 1,452", "круг и парабола: нейтрино у Бреннена",
+         "подгонка 1,438 ± 0,008")
+    txt(tx, 714, "Два числа модели, положенные равными единице, — одно условие: парабола соединяет", 14, grey)
+    txt(tx, 734, "две крайние точки круга. Почему путь — парабола, а не дуга круга, не объяснено.", 14, grey)
+    out.append("</svg>")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(out))
+    print("wrote", path)
+
+
 def summary():
     section("Summary of the tests")
     print("   H-CM     complex-multiplication point            rejected (nearest candidate 85 sigma away)")
@@ -1227,6 +1333,9 @@ if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "--svg-extremal":
         write_svg_extremal(sys.argv[2])
         sys.exit(0)
+    if len(sys.argv) > 2 and sys.argv[1] == "--svg-cell":
+        write_svg_cell(sys.argv[2])
+        sys.exit(0)
     three_phase()
     airy()
     exact_objects()
@@ -1244,4 +1353,5 @@ if __name__ == "__main__":
     review()
     orbit_constructions()
     extremal()
+    unit_cell_geometry()
     summary()

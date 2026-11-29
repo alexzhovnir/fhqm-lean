@@ -1,5 +1,5 @@
 import FHQM.KoideExtremal
-open FHQM Complex ComplexConjugate
+open FHQM Complex ComplexConjugate MeasureTheory
 
 /-! Koide's value as an extremum: maximal imaginarity, maximal discriminant. -/
 
@@ -68,3 +68,21 @@ example : Real.pi / 2 - (2 / 3 + Real.pi / 4) = Real.pi / 4 - 2 / 3 := brannen_c
 
 /-- info: 'FHQM.koide_equal_spacing' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms koide_equal_spacing
+
+example (k₀ f t : ℝ) : f * (2 * k₀ * t - f * t ^ 2) = k₀ ^ 2 - (k₀ - f * t) ^ 2 :=
+  leg_trajectory k₀ f t
+
+example (k₀ f : ℝ) (hk : 0 < k₀) :
+    (f * 0 = k₀ ^ 2 - 1 ^ 2 ∧ f * 1 = k₀ ^ 2 - 0 ^ 2) ↔ (k₀ = 1 ∧ f = 1) := leg_inscribed_iff k₀ f hk
+
+example (k : ℝ) (h0 : 0 ≤ k) (h1 : k ≤ 1) : (1 - k ^ 2) ^ 2 + k ^ 2 ≤ 1 := leg_inside_circle k h0 h1
+
+example : ∫ k in (0 : ℝ)..1, (1 - k ^ 2) = 2 / 3 := cell_area_parabola
+
+example : ∫ k in (0 : ℝ)..1, √(1 - k ^ 2) = Real.pi / 4 := cell_area_circle
+
+/-- info: 'FHQM.cell_area_circle' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms cell_area_circle
+
+/-- info: 'FHQM.leg_inscribed_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms leg_inscribed_iff
