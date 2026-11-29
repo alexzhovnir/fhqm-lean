@@ -97,3 +97,32 @@ example : Irrational (1 / (2 * Real.pi)) := unit_cell_not_commensurate
 
 /-- info: 'FHQM.rational_radian_infinite_order' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms rational_radian_infinite_order
+
+example (θ φ₀ : ℝ) (h : Real.cos φ₀ ≠ 0) :
+    1 + Real.cos θ / Real.cos φ₀ =
+      2 * Real.cos ((θ + φ₀) / 2) * Real.cos ((θ - φ₀) / 2) / Real.cos φ₀ :=
+  brannen_weak_value θ φ₀ h
+
+example (θ : ℝ) :
+    1 + √2 * Real.cos θ =
+      2 * √2 * Real.cos (Real.pi / 8 + θ / 2) * Real.cos (Real.pi / 8 - θ / 2) :=
+  koide_product_form θ
+
+example (θ φ₀ : ℝ) (h : Real.cos φ₀ ≠ 0) :
+    (Real.cos (-φ₀ / 2) * Real.cos (θ / 2) + Real.sin (-φ₀ / 2) * Real.sin (θ / 2)) *
+        (Real.cos (θ / 2) * Real.cos (φ₀ / 2) + Real.sin (θ / 2) * Real.sin (φ₀ / 2)) /
+      (Real.cos (-φ₀ / 2) * Real.cos (φ₀ / 2) + Real.sin (-φ₀ / 2) * Real.sin (φ₀ / 2)) =
+      (1 + Real.cos θ / Real.cos φ₀) / 2 := trine_weak_value θ φ₀ h
+
+example (c : ℝ) (hc : c ≠ 0) : (1 + (1 / c) ^ 2 / 2) / 3 = 2 / 3 ↔ c ^ 2 = 1 / 2 :=
+  weak_koide_iff c hc
+
+example (θ φ₀ : ℝ) :
+    (1 + Real.cos θ / Real.cos φ₀) / 3 + (1 + Real.cos (θ + 2 * Real.pi / 3) / Real.cos φ₀) / 3 +
+      (1 + Real.cos (θ + 4 * Real.pi / 3) / Real.cos φ₀) / 3 = 1 := trine_weak_sum θ φ₀
+
+/-- info: 'FHQM.trine_weak_value' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms trine_weak_value
+
+/-- info: 'FHQM.weak_koide_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms weak_koide_iff

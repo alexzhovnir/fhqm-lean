@@ -58,6 +58,16 @@ is never a root-of-unity angle (`rational_radian_infinite_order`, from the irrat
 so the lepton twist has infinite order (`lepton_twist_infinite_order`) and the unit cell is
 incommensurate with the Planck cell (`unit_cell_not_commensurate`).
 
+**One qubit, any angle.** Brannen's formula itself is a statement about one spin ½: the three
+generations are a trine (three coplanar directions at 120°), and `√m_k / Σ√m` are the weak values
+of the trine measurement between a pre-selected and a post-selected state in the same plane
+(`trine_weak_value`, `trine_weak_sum`, `brannen_weak_value`, `koide_product_form`). Koide's
+relation holds iff those two states are unbiased, `|⟨A|B⟩|² = 1/2`, for every orientation `δ` of
+the trine (`weak_koide_iff`): here Koide's value does survive away from the extremum. A massless
+electron is an orthogonality (`band_zero`); the negative root of Brannen's neutrino formula is an
+anomalous (negative) weak value (`neutrino_root_negative`). The angle `δ` is the orientation of the
+trine relative to the bisector of the two states and remains free.
+
 **What this does not give.** The extremum is Koide's value *together with a massless electron*
 (`Φ = π/4`). The measured leptons keep Koide's value but have `Φ = 2/3`; they sit at
 `√2 sin(2/3) ≈ 87.5 %` of the maximal discriminant (`lepton_imaginarity_below`). Nothing in this
@@ -417,5 +427,78 @@ theorem unit_cell_not_commensurate : Irrational (1 / (2 * Real.pi)) := by
     have := irrational_pi.natCast_mul (m := 2) (by norm_num)
     simpa using this
   simpa [one_div] using h.inv
+
+/-! ## One qubit: the roots of the masses as weak values of the trine -/
+
+/-- Brannen's form with a general amplitude `r = 1/cos φ₀` as a product of two cosines. -/
+theorem brannen_weak_value (θ φ₀ : ℝ) (h : Real.cos φ₀ ≠ 0) :
+    1 + Real.cos θ / Real.cos φ₀ =
+      2 * Real.cos ((θ + φ₀) / 2) * Real.cos ((θ - φ₀) / 2) / Real.cos φ₀ := by
+  have e := Real.cos_add_cos θ φ₀
+  rw [← e]
+  field_simp
+  ring
+
+/-- Koide's amplitude `√2 = 1/cos(π/4)`: `1 + √2 cos θ = 2√2 cos(π/8 + θ/2) cos(π/8 − θ/2)`. -/
+theorem koide_product_form (θ : ℝ) :
+    1 + √2 * Real.cos θ =
+      2 * √2 * Real.cos (Real.pi / 8 + θ / 2) * Real.cos (Real.pi / 8 - θ / 2) := by
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have e := Real.cos_add_cos θ (Real.pi / 4)
+  rw [Real.cos_pi_div_four] at e
+  have e1 : (θ + Real.pi / 4) / 2 = Real.pi / 8 + θ / 2 := by ring
+  have e2 : Real.cos ((θ - Real.pi / 4) / 2) = Real.cos (Real.pi / 8 - θ / 2) := by
+    rw [← Real.cos_neg]; congr 1; ring
+  rw [e1, e2] at e
+  linear_combination (√2) * e - (1 / 2 : ℝ) * h2
+
+/-- **The roots of the masses as weak values.** For planar spin-½ kets `(cos(φ/2), sin(φ/2))` — a
+pre-selected state `B` at angle `+φ₀`, a post-selected state `A` at `−φ₀`, and a generation state
+at angle `θ` — the weak value of the generation projector, `⟨A|k⟩⟨k|B⟩/⟨A|B⟩`, is
+`(1 + cos θ / cos φ₀)/2`. With the three generation states at `θ_k = δ + 2πk/3` (a trine) this is
+Brannen's formula with `r = 1/cos φ₀`, for every `δ`. -/
+theorem trine_weak_value (θ φ₀ : ℝ) (h : Real.cos φ₀ ≠ 0) :
+    (Real.cos (-φ₀ / 2) * Real.cos (θ / 2) + Real.sin (-φ₀ / 2) * Real.sin (θ / 2)) *
+        (Real.cos (θ / 2) * Real.cos (φ₀ / 2) + Real.sin (θ / 2) * Real.sin (φ₀ / 2)) /
+      (Real.cos (-φ₀ / 2) * Real.cos (φ₀ / 2) + Real.sin (-φ₀ / 2) * Real.sin (φ₀ / 2)) =
+      (1 + Real.cos θ / Real.cos φ₀) / 2 := by
+  have i1 : Real.cos (-φ₀ / 2) * Real.cos (θ / 2) + Real.sin (-φ₀ / 2) * Real.sin (θ / 2) =
+      Real.cos ((θ + φ₀) / 2) := by
+    rw [← Real.cos_sub]; rw [← Real.cos_neg]; congr 1; ring
+  have i2 : Real.cos (θ / 2) * Real.cos (φ₀ / 2) + Real.sin (θ / 2) * Real.sin (φ₀ / 2) =
+      Real.cos ((θ - φ₀) / 2) := by
+    rw [← Real.cos_sub]; congr 1; ring
+  have i3 : Real.cos (-φ₀ / 2) * Real.cos (φ₀ / 2) + Real.sin (-φ₀ / 2) * Real.sin (φ₀ / 2) =
+      Real.cos φ₀ := by
+    rw [← Real.cos_sub]; rw [← Real.cos_neg]; congr 1; ring
+  rw [i1, i2, i3, brannen_weak_value θ φ₀ h]
+  ring
+
+/-- Koide's relation holds iff the pre- and post-selected states are unbiased:
+`(1 + r²/2)/3 = 2/3` with `r = 1/c`, `c = ⟨A|B⟩`, iff `|⟨A|B⟩|² = 1/2` — whatever the orientation
+`δ` of the trine. -/
+theorem weak_koide_iff (c : ℝ) (hc : c ≠ 0) : (1 + (1 / c) ^ 2 / 2) / 3 = 2 / 3 ↔ c ^ 2 = 1 / 2 := by
+  have hc2 : c ^ 2 ≠ 0 := pow_ne_zero 2 hc
+  constructor
+  · intro e
+    have e1 : (1 / c) ^ 2 = 2 := by linarith
+    rw [one_div, inv_pow] at e1
+    have : c ^ 2 * (c ^ 2)⁻¹ = 1 := mul_inv_cancel₀ hc2
+    rw [e1] at this
+    linarith
+  · intro e
+    rw [one_div, inv_pow, e]
+    norm_num
+
+/-- The three weak values of the trine measurement `{(2/3)|k⟩⟨k|}` add up to one: they are
+quasi-probabilities, equal to `√m_k / Σ√m`. -/
+theorem trine_weak_sum (θ φ₀ : ℝ) :
+    (1 + Real.cos θ / Real.cos φ₀) / 3 + (1 + Real.cos (θ + 2 * Real.pi / 3) / Real.cos φ₀) / 3 +
+      (1 + Real.cos (θ + 4 * Real.pi / 3) / Real.cos φ₀) / 3 = 1 := by
+  have h := design_sum θ
+  have e : Real.cos θ / Real.cos φ₀ + Real.cos (θ + 2 * Real.pi / 3) / Real.cos φ₀ +
+      Real.cos (θ + 4 * Real.pi / 3) / Real.cos φ₀ = 0 := by
+    rw [← add_div, ← add_div, h, zero_div]
+  linarith
 
 end FHQM

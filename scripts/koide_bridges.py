@@ -1132,6 +1132,51 @@ def write_svg_cell(path):
     print("wrote", path)
 
 
+def one_qubit():
+    section("N. One qubit, any angle: sqrt(m_k)/sum sqrt(m) as weak values of the trine measurement")
+    print("spin-1/2 kets in one plane, |phi> = (cos(phi/2), sin(phi/2)).  Generations: a trine at theta_k = delta + 2 pi k/3,")
+    print("E_k = (2/3)|k><k| (sum = 1).  Pre-selected state B at +phi0, post-selected state A at -phi0.")
+    ket = lambda ph: (math.cos(ph / 2), math.sin(ph / 2))
+    ip = lambda u, v: u[0].conjugate() * v[0] + u[1].conjugate() * v[1]
+    x = sorted(math.sqrt(m) for m in (ME, MMU, MTAU))
+    p_meas = [v / sum(x) for v in x]
+    _, r, d = brannen((ME, MMU, MTAU))
+    phi0 = math.acos(1 / r)
+    a_, b_ = ket(-phi0), ket(phi0)
+    w = sorted((2 / 3 * ip(a_, ket(d + 2 * PI * k / 3)) * ip(ket(d + 2 * PI * k / 3), b_) / ip(a_, b_)).real for k in range(3))
+    print(f"   measured sqrt(m)/sum: " + ", ".join(f"{v:.7f}" for v in p_meas))
+    print(f"   weak values <A|E_k|B>/<A|B> with phi0 = acos(1/r) = {phi0:.7f} (pi/4 = {PI / 4:.7f}), delta = {d:.7f}: "
+          + ", ".join(f"{v:.7f}" for v in w))
+    print("   -> identical: Brannen's parametrization IS this statement (r = 1/cos(phi0)).  Lean: trine_weak_value.")
+    print("   mass = scale x P(A -> k) x P(k -> B): e, mu, tau transition probabilities")
+    for name, th in (("tau", d), ("e", d + 2 * PI / 3), ("mu", d + 4 * PI / 3)):
+        print(f"      {name:3s}: P(A->k) = {abs(ip(a_, ket(th))) ** 2:.6f},  P(k->B) = {abs(ip(ket(th), b_)) ** 2:.6f}")
+    print("Koide's ratio depends only on the angle between the two states, not on the orientation of the trine:")
+    for ang in (60, 80, 90, 100, 120):
+        ph = math.radians(ang) / 2
+        qs = []
+        for dd in (0.05, 2 / 9, 0.5, 0.9):
+            xs = [1 + math.cos(dd + 2 * PI * k / 3) / math.cos(ph) for k in range(3)]
+            qs.append(sum(v * v for v in xs) / sum(xs) ** 2)
+        print(f"      angle between A and B = {ang:3d} deg: Q = {qs[0]:.6f} for every delta (spread {max(qs) - min(qs):.0e}),"
+              f"  |<A|B>|^2 = {math.cos(ph) ** 2:.4f}")
+    print("   -> Q = 2/3 exactly when the two states are unbiased (90 degrees between the spin axes), for any delta:")
+    print("      here Koide's relation survives away from the extremum.  Lean: weak_koide_iff.")
+    dn = 2 / 9 + PI / 12
+    wn = [(2 / 3 * ip(ket(-PI / 4), ket(dn + 2 * PI * k / 3)) * ip(ket(dn + 2 * PI * k / 3), ket(PI / 4)) / ip(ket(-PI / 4), ket(PI / 4))).real
+          for k in range(3)]
+    print("   Brannen's neutrino angle 2/9 + pi/12: weak values " + ", ".join(f"{v:+.5f}" for v in wn)
+          + "  -> one is negative: an anomalous weak value.")
+    print("   massless electron: one trine axis exactly opposite to A (orthogonal state); the measured axis is "
+          f"{math.degrees(PI / 12 - d):.3f} deg away from it.")
+    tilt = 0.3
+    a3 = (math.cos(-PI / 8), math.sin(-PI / 8) * cmath.exp(1j * tilt))
+    wc = [2 / 3 * ip(a3, ket(d + 2 * PI * k / 3)) * ip(ket(d + 2 * PI * k / 3), b_) / ip(a3, b_) for k in range(3)]
+    print("   if A is tilted out of the plane of the trine the weak values become complex: "
+          + ", ".join(f"{v.real:+.4f}{v.imag:+.4f}i" for v in wc))
+    print("   -> not explained: the orientation delta = 2/9 of the trine relative to the bisector of A and B (a rotation angle).")
+
+
 def summary():
     section("Summary of the tests")
     print("   H-CM     complex-multiplication point            rejected (nearest candidate 85 sigma away)")
@@ -1354,4 +1399,5 @@ if __name__ == "__main__":
     orbit_constructions()
     extremal()
     unit_cell_geometry()
+    one_qubit()
     summary()
