@@ -2188,6 +2188,47 @@ def lepton_mixing():
     print("   The eigenvectors of the circulant do not depend on b: the angle 2/9 does not enter the mixing at all.")
 
 
+def small_discrepancy():
+    section("CC. Twenty-fourth pass: the 1e-5 discrepancy against a list of forms fixed before computing")
+    alpha = 1 / 137.035999084
+    ap = alpha / PI
+    xs = sorted((1 + R2 * math.cos(D29 + 2 * PI * k / 3)) ** 2 for k in range(3))
+    need = (MMU / ME) / (xs[1] / xs[0]) - 1
+    sig = 2.2e-8
+    print(f"required: eps_mu - eps_e = {need:.5e} = {need / ap ** 2:+.4f} (alpha/pi)^2   (one sigma of the coefficient: {sig / ap ** 2:.4f})")
+    z3, lg = 1.2020569031595942, math.log(MMU / ME)
+    cands = [("A  -11/6", -11 / 6 * ap**2), ("A  -2", -2 * ap**2), ("A  -pi^2/6", -PI**2 / 6 * ap**2), ("A  -7/4", -7 / 4 * ap**2),
+             ("A  -9/5", -9 / 5 * ap**2), ("A  -3 zeta(3)/2", -1.5 * z3 * ap**2), ("A  -ln 6", -math.log(6) * ap**2),
+             ("A  -(1 + pi^2/12)", -(1 + PI**2 / 12) * ap**2),
+             ("B  kappa = -(1/3)(alpha/pi)^2", -ap**2 / 3 * lg), ("B  kappa = -(3/8)(alpha/pi)^2", -3 * ap**2 / 8 * lg),
+             ("B  kappa = -(1/4)(alpha/pi)^2", -ap**2 / 4 * lg), ("B  kappa = -alpha^2/(4 pi)", -alpha**2 / (4 * PI) * lg),
+             ("B  kappa = -alpha^3", -alpha**3 * lg),
+             ("C  -(1/2)(m_e/m_mu)^2", -0.5 * (ME / MMU) ** 2), ("C  -(2/5)(m_e/m_mu)^2", -0.4 * (ME / MMU) ** 2),
+             ("C  -(3/7)(m_e/m_mu)^2", -3 / 7 * (ME / MMU) ** 2), ("C  -(1/4) alpha m_e/m_mu", -0.25 * alpha * ME / MMU),
+             ("C  -(2/7) alpha m_e/m_mu", -2 / 7 * alpha * ME / MMU), ("C  -(3/4)(m_mu/m_tau)^4", -0.75 * (MMU / MTAU) ** 4),
+             ("C  -(4/5)(m_mu/m_tau)^4", -0.8 * (MMU / MTAU) ** 4)]
+    hits = 0
+    for name, v in cands:
+        d = (v - need) / sig
+        hits += abs(d) < 3
+        if abs(d) < 12:
+            print(f"   {name:32s}: {v:+.4e}   {d:+6.1f} sigma" + ("   <- within 3 sigma" if abs(d) < 3 else ""))
+    print(f"   {hits} of {len(cands)} candidates within 3 sigma (the others are 4.7 to 580 sigma away).")
+    rng = random.Random(1)
+    n, h3, h01 = 100000, 0, 0
+    for _ in range(n):
+        dmin = min(abs(rng.uniform(-2.1, -1.6) - need / ap**2) for _ in range(8)) / (sig / ap**2)
+        h3 += dmin < 3
+        h01 += dmin < 0.1
+    print(f"   chance (8 numbers of form A drawn uniformly from [-2.1, -1.6]): some within 3 sigma {h3 / n:.2f}; some within 0.1 sigma {h01 / n:.3f}")
+    print("   -> -(1 + pi^2/12)(alpha/pi)^2 fits at 0.05 sigma; a fit this close by chance: about 1 %.  No origin is known for this")
+    print("      coefficient (two-loop QED terms do contain pi^2/12, but with other rational parts).  A lead, not a finding.")
+    rt = xs[2] / xs[0]
+    for lab, et in (("the tau shifted like the electron", 0.0), ("the tau shifted like the muon", need), ("equal steps e -> mu -> tau", 2 * need)):
+        print(f"   tau mass if {lab:34s}: {ME * rt * (1 + et):.4f} MeV")
+    print(f"   measured {MTAU} +- {DMTAU} MeV: the three differ by 0.035 MeV; a measurement to 0.01 MeV would tell them apart.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -2757,4 +2798,5 @@ if __name__ == "__main__":
     one_triangle()
     one_radian()
     lepton_mixing()
+    small_discrepancy()
     summary()
