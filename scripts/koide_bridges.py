@@ -1088,9 +1088,116 @@ def write_svg(path):
     print("wrote", path)
 
 
+def write_svg_extremal(path):
+    """Left: the triangle of all triples with fixed sum, shaded by the product of differences, with the Koide circle.
+    Right: the same product along the Koide circle as a function of the flux."""
+    W_, H_ = 1500, 760
+    ink, grey, blue, red, green, gold = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f"
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
+           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
+    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
+    line = lambda x1, y1, x2, y2, col=grey, w=1.2, dash="": out.append(
+        f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col}" stroke-width="{w}"'
+        + (f' stroke-dasharray="{dash}"' if dash else "") + '/>')
+    dot = lambda x, y, col, r=7: out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{col}" stroke="#ffffff" stroke-width="1.5"/>')
+    # ---- left panel: the simplex
+    side, cx, top = 540.0, 370.0, 150.0
+    A, B, C = (cx, top), (cx - side / 2, top + side * R3 / 2), (cx + side / 2, top + side * R3 / 2)
+    P = lambda x: ((x[0] * A[0] + x[1] * B[0] + x[2] * C[0]) / 3, (x[0] * A[1] + x[1] * B[1] + x[2] * C[1]) / 3)
+    vmax = 3 * R3 / 2
+    val = lambda x: abs((x[0] - x[1]) * (x[1] - x[2]) * (x[2] - x[0])) / vmax
+    txt(60, 44, "Все тройки неотрицательных чисел с заданной суммой", 21, weight="bold")
+    txt(60, 72, "Цвет — произведение разностей трёх чисел: чем темнее, тем оно больше", 15, grey)
+    n = 54
+    cells = []
+    for i in range(n):
+        for j in range(n - i):
+            k = n - 1 - i - j
+            cells.append(((i + 1, j, k), (i, j + 1, k), (i, j, k + 1)))
+            if k >= 1:
+                cells.append(((i, j + 1, k), (i + 1, j, k), (i + 1, j + 1, k - 1)))
+    for tri in cells:
+        pts = [tuple(3 * c / n for c in v) for v in tri]
+        cen = tuple(sum(p[m] for p in pts) / 3 for m in range(3))
+        t = val(cen) ** 0.85
+        col = "#%02x%02x%02x" % (round(255 - t * (255 - 0x2b)), round(255 - t * (255 - 0x6c)), round(255 - t * (255 - 0xb0)))
+        out.append('<polygon points="%s" fill="%s" stroke="%s" stroke-width="0.6"/>'
+                   % (" ".join("%.1f,%.1f" % P(p) for p in pts), col, col))
+    out.append('<polygon points="%s" fill="none" stroke="%s" stroke-width="2"/>' % (" ".join("%.1f,%.1f" % v for v in (A, B, C)), ink))
+    G = P((1, 1, 1))
+    for v, m in ((A, P((0, 1.5, 1.5))), (B, P((1.5, 0, 1.5))), (C, P((1.5, 1.5, 0)))):
+        line(v[0], v[1], m[0], m[1], grey, 1, "5 5")
+    rk = side / math.sqrt(6)
+    out.append('<clipPath id="tri"><polygon points="%s"/></clipPath>' % " ".join("%.1f,%.1f" % v for v in (A, B, C)))
+    out.append(f'<circle cx="{G[0]:.1f}" cy="{G[1]:.1f}" r="{rk:.1f}" fill="none" stroke="{gold}" stroke-width="1.5" stroke-dasharray="4 5"/>')
+    out.append(f'<circle cx="{G[0]:.1f}" cy="{G[1]:.1f}" r="{rk:.1f}" fill="none" stroke="{gold}" stroke-width="3.5" clip-path="url(#tri)"/>')
+    lo, hi = (3 - R3) / 2, (3 + R3) / 2
+    for perm in ((hi, 0, lo), (hi, lo, 0), (0, hi, lo), (lo, hi, 0), (0, lo, hi), (lo, 0, hi)):
+        q = P(perm)
+        dot(q[0], q[1], red, 6)
+    lep = sorted((1 + R2 * math.cos(D29 + 2 * PI * k / 3)) for k in range(3))   # e, mu, tau in units of the mean
+    ql = P((lep[2], lep[0], lep[1]))
+    dot(ql[0], ql[1], green, 5)
+    txt(A[0], A[1] - 14, "вся сумма в √m_τ", 14, ink, "middle")
+    txt(B[0] - 6, B[1] + 24, "вся сумма в √m_e", 14, ink, "middle")
+    txt(C[0] + 6, C[1] + 24, "вся сумма в √m_μ", 14, ink, "middle")
+    txt(G[0] + 18, G[1] + 5, "все три равны", 13, grey)
+    dot(G[0], G[1], grey, 4)
+    qm = P((hi, 0, lo))
+    line(qm[0] + 8, qm[1] - 6, 652, 262, red, 1)
+    txt(656, 250, "наибольшее произведение", 14, red)
+    txt(656, 268, "разностей: 0 : 0,63 : 2,37", 14, red)
+    txt(656, 286, "(шесть таких точек)", 14, red)
+    line(ql[0] + 7, ql[1] + 4, 652, 338, green, 1)
+    txt(656, 334, "измеренные лептоны:", 14, green)
+    txt(656, 352, "0,04 : 0,58 : 2,38", 14, green)
+    txt(60, 228, "окружность Коиде", 14, gold)
+    line(150, 234, G[0] - rk * 0.78, G[1] - rk * 0.62, gold, 1)
+    txt(60, top + side * R3 / 2 + 104, "Пунктир внутри — линии, где два числа равны (произведение разностей равно нулю).", 14, grey)
+    # ---- right panel: along the Koide circle
+    x0, x1, yb, yt = 900, 1440, 600, 170
+    X = lambda ph: x0 + (x1 - x0) * ph / 0.95
+    Y = lambda v: yb - (yb - yt) * v / 1.1
+    txt(x0 - 40, 44, "Вдоль окружности Коиде", 21, weight="bold")
+    txt(x0 - 40, 72, "Произведение разностей в долях наибольшего, в зависимости от потока Φ", 15, grey)
+    out.append(f'<rect x="{X(PI / 4):.1f}" y="{yt:.1f}" width="{x1 - X(PI / 4):.1f}" height="{yb - yt:.1f}" fill="#f1f3f5"/>')
+    line(x0, yb, x1, yb, ink, 1.4)
+    line(x0, yb, x0, yt, ink, 1.4)
+    for v in (0.25, 0.5, 0.75, 1.0):
+        line(x0, Y(v), X(PI / 4), Y(v), "#d9dee3", 1)
+        txt(x0 - 8, Y(v) + 5, f"{v:.2f}".replace(".", ","), 13, grey, "end")
+    for ph, lab in ((0.0, "0"), (0.2, "0,2"), (0.4, "0,4"), (2 / 3, "2/3"), (PI / 4, "π/4")):
+        line(X(ph), yb, X(ph), yb + 6, ink, 1.2)
+        txt(X(ph), yb + 24, lab, 14, green if lab == "2/3" else red if lab == "π/4" else ink, "middle")
+    out.append('<polyline fill="none" stroke="%s" stroke-width="3" points="%s"/>' % (
+        blue, " ".join(f"{X(PI / 4 * i / 200):.1f},{Y(R2 * math.sin(PI / 4 * i / 200)):.1f}" for i in range(201))))
+    line(X(2 / 3), yb, X(2 / 3), Y(R2 * math.sin(2 / 3)), green, 1.4, "4 4")
+    line(X(PI / 4), yb, X(PI / 4), Y(1), red, 1.4, "4 4")
+    dot(X(2 / 3), Y(R2 * math.sin(2 / 3)), green)
+    dot(X(PI / 4), Y(1.0), red)
+    txt(X(2 / 3) - 14, Y(R2 * math.sin(2 / 3)) - 14, "лептоны: 87,45 %", 15, green, "end", "bold")
+    txt(X(PI / 4) - 12, Y(1.0) - 16, "наибольшее: электрон без массы", 14, red, "end")
+    txt(X(0.07), yb - 8, "Φ = 0: m_e = m_μ", 13, grey)
+    txt(X(PI / 4) + 8, yt + 22, "запрещено:", 13, grey)
+    txt(X(PI / 4) + 8, yt + 40, "одно число", 13, grey)
+    txt(X(PI / 4) + 8, yt + 58, "отрицательно", 13, grey)
+    txt(x0 - 40, yb + 62, "Наибольшее произведение разностей лежит ровно на окружности Коиде,", 14, grey)
+    txt(x0 - 40, yb + 82, "там, где самое малое число равно нулю. Лептоны лежат на той же", 14, grey)
+    txt(x0 - 40, yb + 102, "окружности, но поток у них 2/3, а не π/4.", 14, grey)
+    txt(x0 - 40, yb + 122, "Почему 2/3 — этот рисунок не объясняет.", 14, grey)
+    out.append("</svg>")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(out))
+    print("wrote", path)
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "--svg":
         write_svg(sys.argv[2])
+        sys.exit(0)
+    if len(sys.argv) > 2 and sys.argv[1] == "--svg-extremal":
+        write_svg_extremal(sys.argv[2])
         sys.exit(0)
     three_phase()
     airy()
