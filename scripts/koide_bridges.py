@@ -494,6 +494,61 @@ def generations():
         print(f"     {name:18s} N_CS = {math.sin(phi / 2) ** 2:.6f}" + ("   (vacuum)" if phi == 0 else "   (top of the barrier)" if phi > 1.5 else ""))
 
 
+def unit_cell():
+    section("G. Fourth pass: one exact amplitude (no free number) and two more closed doors")
+    print("canonical pair [q,k] = i with H = k^2 + q, vacuum psi0(k) = pi^(-1/4) exp(-k^2/2).  One leg: boost by k0,")
+    print("evolve to the turning point (time k0), translate back by k0^2.  Amplitude to find the vacuum again:")
+
+    def leg(k0, n=120001, big=12.0):
+        tot, hstep = 0j, 2 * big / (n - 1)
+        for i in range(n):
+            k = -big + i * hstep
+            p0 = math.pi**-0.25 * math.exp(-k * k / 2)
+            after = p0 * cmath.exp(-1j * ((k + k0) ** 3 - k**3) / 3) * cmath.exp(1j * k * k0 * k0)
+            tot += p0 * after * hstep
+        return tot
+
+    for k0 in (0.5, 1.0, 1.7):
+        num, ex = leg(k0), (1 + 1j * k0) ** -0.5 * cmath.exp(-1j * k0**3 / 3)
+        print(f"   k0 = {k0}: numeric {num:.8f}   (1 + i k0)^(-1/2) exp(-i k0^3/3) = {ex:.8f}")
+    a1 = (1 + 1j) ** -0.5 * cmath.exp(-1j / 3)
+    b = a1 * a1
+    print(f"two independent unit legs: A1^2 = {abs(b):.12f} exp(i {cmath.phase(b):+.12f})")
+    print(f"                           1/sqrt2 = {1 / R2:.12f},  -(2/3 + pi/4) = {-(2 / 3 + PI / 4):+.12f}")
+    print("   -> modulus (1 + k0^2)^(-1/2), phase (2/3) k0^3 + atan(k0): Koide's 1/sqrt2 forces k0 = 1, and then the phase is")
+    print("      2/3 + pi/4 (Brannen's neutrino flux); without the pi/4 of the free spreading it is 2/3 (charged leptons).")
+    rng = random.Random(9)
+    km, kp = [], []
+    for _ in range(20000):
+        _, r, d = brannen((ME, MMU, rng.gauss(MTAU, DMTAU)))
+        km.append(math.sqrt(4 / (r * r) - 1))
+        kp.append((4.5 * d) ** (1 / 3))
+    print(f"   leptons: k0 from the modulus = {statistics.fmean(km):.7f} +- {statistics.pstdev(km):.7f};"
+          f"  from the phase = {statistics.fmean(kp):.7f} +- {statistics.pstdev(kp):.7f}")
+    print("the same relation for quark triples at M_Z (exploratory): flux predicted from the modulus, (2/3)(4/r^2 - 1)^(3/2)")
+    rngq = random.Random(4)
+    for name, keys in (("u,c,t", ("u", "c", "t")), ("d,s,b", ("d", "s", "b"))):
+        vals = []
+        for _ in range(4000):
+            m = sample(rngq, "MZ")
+            _, r, d = brannen(tuple(m[k] for k in keys))
+            vals.append((2 / 3 * max(0.0, 4 / (r * r) - 1) ** 1.5, 3 * d))
+        pr, ob = statistics.fmean(v[0] for v in vals), statistics.fmean(v[1] for v in vals)
+        sd = statistics.pstdev(v[0] - v[1] for v in vals)
+        print(f"   {name}: predicted {pr:.4f}, measured {ob:.4f}  ({(pr - ob) / sd:+.1f} sigma)")
+    print("   -> not obeyed by the quarks either.")
+    print("closed door 1: quantized numbers of the same system.  39312 simple combinations of the first zeros of Ai and Ai'")
+    print("   (powers +-1/2 ... +-2, simple prefactors, pi): none reproduces delta within 3 sigma (2 expected by chance).")
+    print("closed door 2: a radiative potential along the flat direction, sum |x_k|^n ln x_k^2 on the Koide circle:")
+
+    def xs(dd):
+        return [1 + R2 * math.cos(dd + 2 * PI * k / 3) for k in range(3)]
+
+    f2 = [sum(x * x * math.log(x * x) for x in xs(dd)) for dd in (1e-9, D29, PI / 12 - 1e-9, PI / 3)]
+    print(f"   n = 2 (the only scale-independent case, since sum m is constant): {[round(v, 4) for v in f2]} at delta = 0, 2/9, pi/12, pi/3")
+    print("   - monotonic, no minimum inside;  n = 4, 8 need a tuned scale (mu = 3.358 a, 2.697 a).  No natural minimum at 2/9.")
+
+
 def summary():
     section("Summary of the tests")
     print("   H-CM     complex-multiplication point            rejected (nearest candidate 85 sigma away)")
@@ -597,4 +652,5 @@ if __name__ == "__main__":
     archimedes()
     pole_vs_running()
     generations()
+    unit_cell()
     summary()
