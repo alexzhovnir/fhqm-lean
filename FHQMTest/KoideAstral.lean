@@ -1,0 +1,29 @@
+import FHQM.KoideAstral
+open FHQM
+
+/-! The ideal triangle of Lobachevsky's plane, its inscribed circle and horocycles. -/
+
+example : Real.tanh (Real.log 3 / 2) = 1 / 2 := incircle_radius
+
+example (h : ℝ) : ∫ _ in (-1 : ℝ)..1, (1 / h) = 2 / h := horocycle_arc h
+
+example :
+    (∫ _ in (-1 : ℝ)..1, (1 / (1 : ℝ))) = 2 ∧ (∫ _ in (-1 : ℝ)..1, (1 / (3 : ℝ))) = 2 / 3 ∧
+      (∫ _ in (-1 : ℝ)..1, (1 / (9 : ℝ))) = 2 / 9 := horocycle_arcs
+
+example (c : ℝ) (hc : 0 ≤ c) : 2 * c / (1 + c) = 2 / 3 ↔ c = 1 / 2 := ideal_polygon_arc_iff c hc
+
+example (c : ℝ) (hc : c < 1) : (1 + c) / (1 - c) = 3 ↔ c = 1 / 2 := ideal_polygon_step_iff c hc
+
+example :
+    (2 : ℝ) - 1 * Real.cos (2 * Real.pi / 3) = 5 / 2 ∧ (5 / 2 : ℝ) / (1 + 5 / 2) = 5 / 7 :=
+  wigner_triangle_angle
+
+/-- info: 'FHQM.incircle_radius' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms incircle_radius
+
+/-- info: 'FHQM.horocycle_arcs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms horocycle_arcs
+
+/-- info: 'FHQM.incircle_tangent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms incircle_tangent

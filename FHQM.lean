@@ -58,3 +58,4 @@ import FHQM.KoideViviani
 import FHQM.KoideRadian
 import FHQM.KoidePMNS
 import FHQM.KoideStability
+import FHQM.KoideAstral

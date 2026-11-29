@@ -58,3 +58,4 @@ import FHQMTest.KoideViviani
 import FHQMTest.KoideRadian
 import FHQMTest.KoidePMNS
 import FHQMTest.KoideStability
+import FHQMTest.KoideAstral

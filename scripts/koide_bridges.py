@@ -2330,6 +2330,156 @@ def point_source():
     print("   it gives neither the hop probability 1/2 nor an angle of 2/9 rad.  The simplest 'wave through a point' model is rejected.")
 
 
+def astral_geometry():
+    section("FF. Thirtieth pass: astral (Lobachevsky) geometry - the ideal triangle, its inscribed circle and horocycles")
+    print("Along a horocycle the direction turns by exactly the arc length: a length IS an angle in radians, with no pi.")
+    print("Tests T1-T5 were fixed in docs/PREDICTIONS.md, section 13, before this was run.")
+
+    def figure(n, which):
+        # Poincare disc: ideal regular n-gon, vertex V = 1; incircle of Euclidean radius rho about 0.
+        c, s = math.cos(PI / n), math.sin(PI / n)
+        rho = (1 - s) / c
+        r = 2 * math.atanh(rho)
+        p = {"near": rho, "far": -rho, "centre": 0.0}.get(which)
+        if which == "next":                      # one incircle diameter beyond the near point, towards the vertex
+            p = math.tanh((2 * math.atanh(rho) + 2 * r) / 2)
+        if which == "tangent":                   # the horocycle through the point where the incircle touches a side at V
+            a = PI / n
+            tx, ty = rho * math.cos(a), rho * math.sin(a)
+            sr = ((1 - tx) ** 2 + ty ** 2) / (2 * (1 - tx))
+            p = 1 - 2 * sr
+        sr = (1 - p) / 2                         # horocycle: Euclidean circle of radius sr tangent to the disc at 1
+        cx, cy, rr = math.cos(PI / n) / c, math.sin(PI / n) / c, s / c   # the side from V to the next vertex
+
+        def out(t):                              # > 0 when the horocycle point lies beyond that side
+            x, y = 1 - sr + sr * math.cos(t), sr * math.sin(t)
+            return rr - math.hypot(x - cx, y - cy)
+        lo, hi = 1e-9, PI
+        for _ in range(80):
+            mid = (lo + hi) / 2
+            if out(mid) > 0:
+                lo = mid
+            else:
+                hi = mid
+        m, tot = 20000, 0.0
+        for i in range(m):                       # hyperbolic length of the arc, by symmetry twice the half
+            t = lo + (PI - lo) * (i + 0.5) / m
+            x, y = 1 - sr + sr * math.cos(t), sr * math.sin(t)
+            tot += 2 * sr / (1 - x * x - y * y)
+        return 2 * tot * (PI - lo) / m, r
+
+    arcs = {w: figure(3, w)[0] for w in ("near", "centre", "tangent", "far", "next")}
+    r3 = figure(3, "near")[1]
+    print(f"Ideal triangle: tanh r = {math.tanh(r3):.6f} (1/2),  exp(2r) = {math.exp(2 * r3):.6f} (3: one diameter divides an arc by three)")
+    print("   horocycle arcs between the two sides (numerical integration in the disc model; near/far = as seen from the vertex):")
+    for w, ex, nm in (("far", 2.0, "2"), ("centre", 2 / R3, "2/sqrt3"), ("tangent", 1.0, "1"), ("near", 2 / 3, "2/3"), ("next", 2 / 9, "2/9")):
+        print(f"      through the {w:8s} point: {arcs[w]:.6f}   exact {nm} = {ex:.6f}")
+    print("T1, T2: the same construction in the ideal N-gon (formula 2c/(1+c), c = cos(pi/N); numbers by integration)")
+    for n in (3, 4, 5, 6):
+        far, r = figure(n, "near")
+        nxt = figure(n, "next")[0]
+        c = math.cos(PI / n)
+        print(f"   N = {n}: near arc {far:.5f} (formula {2 * c / (1 + c):.5f}) vs (N-1)/N = {(n - 1) / n:.5f};  next arc {nxt:.5f} vs (N-1)/N^2 = {(n - 1) / n**2:.5f};"
+              f"  tanh r = {math.tanh(r):.5f} vs (N-1)/4 = {(n - 1) / 4:.5f}")
+    print("   N = 2 (formula): near arc 0 vs 0.5;  tanh r = 0 vs 0.25")
+    print("   -> T1 and T2 hold at N = 3 only: one more curve through one point.")
+    print("T3: of the five arcs of the closed list four are simple fractions (2, 1, 2/3, 2/9): the figure makes them easily;")
+    print("   2/3 and 2/9 are not two facts but one, exp(2r) = 3, applied twice to the arc 2.")
+    cs = math.log(1 + R2)
+    ds = [("r", r3), ("2r", 2 * r3), ("centre to the tangent horocycle", math.log(2 / R3)), ("tangent to near horocycle", math.log(1.5)),
+          ("far to tangent horocycle", math.log(2.0)), ("far to centre horocycle", math.log(R3))]
+    print(f"T4: the Koide distance C = ln(1 + sqrt2) = {cs:.5f}; distances in the figure: " + ", ".join(f"{nm} {v:.5f}" for nm, v in ds))
+    print(f"   -> none equals C (nearest differs by {min(abs(v - cs) for _, v in ds) / cs:.0%}); they are logarithms of 2 and 3, C is not.")
+    cha = 2 + 0.5                                # cosh(side): vertices at distance C from the centre, 120 degrees apart
+    alpha = math.acos(cha / (1 + cha))
+    area = PI - 3 * alpha
+    print(f"T5: triangle with vertices at the distance C: cosh(side) = 5/2, angle = arccos(5/7), area = Wigner rotation = {area:.5f}")
+    print(f"   targets 2/9 = 0.22222, 2/3 = 0.66667, 4/3 = 1.33333: nearest is off by {min(abs(area - t) / t for t in (2 / 9, 2 / 3, 4 / 3)):.0%} -> no.")
+    print("-> The principle is real (a horocycle arc is an angle in radians without pi; the plane has its own unit of length),")
+    print("   and the ideal triangle does give tanh r = 1/2 and the arcs 2/3, 2/9.  But it is a coincidence of N = 3, and the")
+    print("   Koide distance C is not in this figure: the 1/2 here is not the hop probability of the leptons.  Not a mechanism.")
+
+
+def write_svg_astral(path):
+    """The ideal triangle of Lobachevsky's plane (Poincare disc), its inscribed circle and the horocycles at one vertex."""
+    W_, H_ = 1500, 900
+    ink, grey, blue, red, green, gold, purple = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f", "#6b46c1"
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
+           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
+    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
+    halo = lambda x, y, t, size, col, anchor="start", weight="bold": out.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}" '
+        f'paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">{t}</text>')
+    txt(60, 44, "Цветок в астральной геометрии", 21, weight="bold")
+    txt(60, 72, "Идеальный треугольник Лобачевского, вписанный круг и орициклы при вершине", 15, grey)
+    R, cx, cy = 360.0, 430.0, 500.0
+    P = lambda x, y: (cx + R * x, cy - R * y)
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="#f7fafc" stroke="{ink}" stroke-width="2"/>')
+    ang = [PI / 2, PI / 2 + 2 * PI / 3, PI / 2 + 4 * PI / 3]
+    pts = []
+    for k in range(3):                                   # sides: circles orthogonal to the boundary
+        a0, a1 = ang[k], ang[(k + 1) % 3]
+        mid = (a0 + a1) / 2 if k < 2 else (a0 + a1 + 2 * PI) / 2
+        ox, oy = 2 * math.cos(mid), 2 * math.sin(mid)
+        t0 = math.atan2(math.sin(a0) - oy, math.cos(a0) - ox)
+        t1 = math.atan2(math.sin(a1) - oy, math.cos(a1) - ox)
+        d = (t1 - t0 + PI) % (2 * PI) - PI
+        pts += [P(ox + R3 * math.cos(t0 + d * i / 60), oy + R3 * math.sin(t0 + d * i / 60)) for i in range(60)]
+    poly = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+    out.append(f'<clipPath id="tri"><polygon points="{poly}"/></clipPath>')
+    out.append(f'<polygon points="{poly}" fill="#ffffff" stroke="{ink}" stroke-width="2.4"/>')
+    rho = 2 - R3
+    tx, ty = rho * math.cos(PI / 3), rho * math.sin(PI / 3)   # where the inscribed circle touches a side at the vertex 1
+    st = ((1 - tx) ** 2 + ty ** 2) / (2 * (1 - tx))           # Euclidean radius of the mutually tangent horocycles
+    for a in ang:                                        # the three mutually tangent horocycles: the three petals
+        x, y = P((1 - st) * math.cos(a), (1 - st) * math.sin(a))
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{R * st:.1f}" fill="none" stroke="#cbd5e0" stroke-width="1.4" stroke-dasharray="5 4"/>')
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="{R * rho:.1f}" fill="#ebf4ff" stroke="{blue}" stroke-width="2.2"/>')
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="4" fill="{blue}"/>')
+    arcs = ((-rho, gold, "2"), (1 - 2 * st, grey, "1"), (rho, red, "2/3"), (math.tanh(3 * math.atanh(rho)), purple, "2/9"))
+    for p, col, lab in arcs:                             # horocycle at the top vertex through the axis point p
+        s = (1 - p) / 2
+        x, y = P(0.0, 1 - s)
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{R * s:.1f}" fill="none" stroke="{col}" stroke-width="1" opacity="0.25"/>')
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{R * s:.1f}" fill="none" stroke="{col}" stroke-width="4.5" clip-path="url(#tri)"/>')
+        px, py = P(0.0, p)
+        halo(px, py + (22 if lab != "2/9" else 24), lab, 19, col, "middle")
+    for a, nm in zip(ang, ("вершина (бесконечно далеко)", "", "")):
+        x, y = P(math.cos(a), math.sin(a))
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="{ink}"/>')
+        if nm:
+            txt(x + 14, y - 8, nm, 14, grey)
+    halo(cx + R * rho + 10, cy + 30, "вписанный круг: th r = 1/2", 14, blue, "start", "normal")
+    x0, y0 = 860, 150
+    txt(x0, y0, "Что на рисунке", 17, weight="bold")
+    rows = (("Круг — вся плоскость Лобачевского; его край бесконечно далёк.", ink),
+            ("Треугольник с тремя вершинами на краю — самый симметричный", ink),
+            ("«трилистник». В него вписан круг (синий).", ink),
+            ("Цветные дуги — орициклы при верхней вершине, внутри треугольника.", ink),
+            ("", ink),
+            ("Вдоль орицикла направление поворачивается ровно на длину дуги:", ink),
+            ("длина здесь и есть угол в радианах — без числа π.", ink),
+            ("", ink),
+            ("Длины дуг:", ink),
+            ("2 — через дальнюю точку вписанного круга", gold),
+            ("1 — орицикл, касающийся двух соседних (пунктир: три «лепестка»)", grey),
+            ("2/3 — через ближнюю точку круга", red),
+            ("2/9 — ещё на один диаметр круга ближе к вершине", purple),
+            ("", ink),
+            ("Каждый шаг на диаметр круга делит дугу ровно на три.", ink),
+            ("", ink),
+            ("Проверка: так получается только для трёх вершин.", ink),
+            ("Для четырёх, пяти, шести закон не выполняется, а расстояния,", ink),
+            ("отвечающего соотношению Коиде, в этой фигуре нет.", ink),
+            ("Это точное совпадение для трёх поколений, не причина.", ink))
+    for i, (t, col) in enumerate(rows):
+        txt(x0, y0 + 34 + 27 * i, t, 15, col, weight="bold" if col not in (ink,) else "normal")
+    out.append("</svg>")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(out))
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -2866,6 +3016,9 @@ if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "--svg-viviani":
         write_svg_viviani(sys.argv[2])
         sys.exit(0)
+    if len(sys.argv) > 2 and sys.argv[1] == "--svg-astral":
+        write_svg_astral(sys.argv[2])
+        sys.exit(0)
     three_phase()
     airy()
     exact_objects()
@@ -2902,4 +3055,5 @@ if __name__ == "__main__":
     small_discrepancy()
     radiative_stability()
     point_source()
+    astral_geometry()
     summary()
