@@ -67,6 +67,11 @@ the trine (`weak_koide_iff`): here Koide's value does survive away from the extr
 electron is an orthogonality (`band_zero`); the negative root of Brannen's neutrino formula is an
 anomalous (negative) weak value (`neutrino_root_negative`). The angle `δ` is the orientation of the
 trine relative to the bisector of the two states and remains free.
+In generation space the same statement reads: `√m_k ∝ A_k B_k`, the entrywise product of two unit
+vectors orthogonal to `(1, 1, 1)`, and Koide's relation holds iff they make 45°
+(`cartan_product`); at the massless point one of them is the root direction `(1, 0, −1)/√2`
+(`massless_cartan_pair`, `spin_one_zeeman_koide`), and for the measured leptons it is `1.13°` away
+from it.
 
 **What this does not give.** The extremum is Koide's value *together with a massless electron*
 (`Φ = π/4`). The measured leptons keep Koide's value but have `Φ = 2/3`; they sit at
@@ -500,5 +505,46 @@ theorem trine_weak_sum (θ φ₀ : ℝ) :
       Real.cos (θ + 4 * Real.pi / 3) / Real.cos φ₀ = 0 := by
     rw [← add_div, ← add_div, h, zero_div]
   linarith
+
+/-! ## The same in generation space: an entrywise product of two vectors at 45° -/
+
+/-- **The roots of the masses as an entrywise product.** A unit vector of the plane `x + y + z = 0`
+has components `√(2/3) cos(α + 2πk/3)`. The product of the components of two such vectors is
+`[cos(α − β) + cos(α + β + 4πk/3)]/3` (apply this with `α + 2πk/3`, `β + 2πk/3`): Brannen's form
+with `r = 1/cos(α − β)`. Koide's relation holds iff the two vectors make 45° (`weak_koide_iff`). -/
+theorem cartan_product (α β : ℝ) :
+    (√(2 / 3) * Real.cos α) * (√(2 / 3) * Real.cos β) =
+      (Real.cos (α - β) + Real.cos (α + β)) / 3 := by
+  have h : (√(2 / 3) : ℝ) ^ 2 = 2 / 3 := Real.sq_sqrt (by norm_num)
+  rw [Real.cos_sub, Real.cos_add]
+  linear_combination (Real.cos α * Real.cos β) * h
+
+/-- The massless point in this form (order `τ, e, μ`): `B = (1, 0, −1)/√2` — a root direction of
+`SU(3)`, with no electron component — and `A = ((3+√3)/6, −1/√3, −(3−√3)/6)`: both of zero sum, of
+unit length, at 45°. -/
+theorem massless_cartan_pair :
+    ((3 + √3) / 6 + -(1 / √3) + -((3 - √3) / 6) = 0) ∧
+      (((3 + √3) / 6) ^ 2 + (1 / √3) ^ 2 + ((3 - √3) / 6) ^ 2 = 1) ∧
+      ((3 + √3) / 6 * (1 / √2) + -(1 / √3) * 0 + -((3 - √3) / 6) * -(1 / √2) = √2 / 2) := by
+  have h3 : (√3 : ℝ) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have h3p : (√3 : ℝ) ≠ 0 := by positivity
+  have h2p : (√2 : ℝ) ≠ 0 := by positivity
+  refine ⟨?_, ?_, ?_⟩
+  · field_simp
+    linear_combination (2 : ℝ) * h3
+  · field_simp
+    linear_combination (2 * √3 ^ 2 - 12 : ℝ) * h3
+  · field_simp
+    linear_combination (-6 * √3 : ℝ) * h2
+
+/-- The same point for a spin-1 triplet `(τ, e, μ) = (+1, 0, −1)`: the levels of `J_z² + J_z/√3`
+(quadratic plus linear Zeeman term), `1 + 1/√3`, `0`, `1 − 1/√3`, satisfy Koide's relation. -/
+theorem spin_one_zeeman_koide :
+    ((1 + 1 / √3) ^ 2 + 0 ^ 2 + (1 - 1 / √3) ^ 2) / ((1 + 1 / √3) + 0 + (1 - 1 / √3)) ^ 2 = 2 / 3 := by
+  have h3 : (√3 : ℝ) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have h3p : (√3 : ℝ) ≠ 0 := by positivity
+  field_simp
+  linear_combination (-2 : ℝ) * h3
 
 end FHQM

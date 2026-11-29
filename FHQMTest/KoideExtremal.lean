@@ -126,3 +126,17 @@ example (θ φ₀ : ℝ) :
 
 /-- info: 'FHQM.weak_koide_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms weak_koide_iff
+
+example (α β : ℝ) :
+    (√(2 / 3) * Real.cos α) * (√(2 / 3) * Real.cos β) =
+      (Real.cos (α - β) + Real.cos (α + β)) / 3 := cartan_product α β
+
+example :
+    ((1 + 1 / √3) ^ 2 + 0 ^ 2 + (1 - 1 / √3) ^ 2) / ((1 + 1 / √3) + 0 + (1 - 1 / √3)) ^ 2 = 2 / 3 :=
+  spin_one_zeeman_koide
+
+/-- info: 'FHQM.cartan_product' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms cartan_product
+
+/-- info: 'FHQM.massless_cartan_pair' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms massless_cartan_pair

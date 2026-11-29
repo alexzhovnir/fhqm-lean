@@ -1174,6 +1174,17 @@ def one_qubit():
     wc = [2 / 3 * ip(a3, ket(d + 2 * PI * k / 3)) * ip(ket(d + 2 * PI * k / 3), b_) / ip(a3, b_) for k in range(3)]
     print("   if A is tilted out of the plane of the trine the weak values become complex: "
           + ", ".join(f"{v.real:+.4f}{v.imag:+.4f}i" for v in wc))
+    print("the same in generation space (order tau, e, mu): sqrt(m_k)/sum = sqrt2 A_k B_k with two unit vectors orthogonal to (1,1,1):")
+    al, be = (phi0 - d) / 2, (-phi0 - d) / 2
+    va = [math.sqrt(2 / 3) * math.cos(al + 2 * PI * k / 3) for k in range(3)]
+    vb = [math.sqrt(2 / 3) * math.cos(be + 2 * PI * k / 3) for k in range(3)]
+    xs3 = [math.sqrt(MTAU), math.sqrt(ME), math.sqrt(MMU)]
+    err = max(abs(va[k] * vb[k] / sum(va[j] * vb[j] for j in range(3)) - xs3[k] / sum(xs3)) for k in range(3))
+    print("      A = (" + ", ".join(f"{v:+.5f}" for v in va) + "),  B = (" + ", ".join(f"{v:+.5f}" for v in vb) + ")")
+    print(f"      A.B = {sum(p * q for p, q in zip(va, vb)):.6f} (cos 45 deg = {math.cos(PI / 4):.6f});"
+          f"  products reproduce sqrt(m)/sum to {err:.0e}")
+    print(f"      B is {abs(math.degrees(math.asin(vb[1] / math.sqrt(2 / 3)))):.3f} deg away from the root direction (1, 0, -1)/sqrt2;"
+          " at the massless point it is exactly that direction.")
     print("   -> not explained: the orientation delta = 2/9 of the trine relative to the bisector of A and B (a rotation angle).")
 
 
