@@ -1188,6 +1188,46 @@ def one_qubit():
     print("   -> not explained: the orientation delta = 2/9 of the trine relative to the bisector of A and B (a rotation angle).")
 
 
+def outside_claims():
+    section("O. Checks from outside: a claimed derivation of 2/9, and which mass definition could make both fractions exact")
+    from fractions import Fraction as Fr
+    import itertools
+    c2 = lambda p, q: Fr(p * p + q * q + p * q, 3) + p + q
+    dim = lambda p, q: (p + 1) * (q + 1) * (p + q + 2) // 2
+    irreps = [(p, q) for p in range(5) for q in range(p + 1) if (p, q) != (0, 0) and dim(p, q) <= 35]
+    ratios = {}
+    for u, v in itertools.permutations(irreps, 2):
+        rr = c2(*u) / c2(*v)
+        if rr < 1:
+            ratios.setdefault(rr, []).append((dim(*u), dim(*v)))
+    targets = [Fr(i, j) for j in range(2, 13) for i in range(1, j) if math.gcd(i, j) == 1 and Fr(i, j) < Fr(1, 2)]
+    hit = [t for t in targets if t in ratios]
+    print("claimed (unreviewed, a forum post): 2/9 = C2(3)/C2(10), a ratio of SU(3) Casimirs.  Control:")
+    print(f"   {len(irreps)} irreps of SU(3) with dimension <= 35 give {len(ratios)} distinct ratios below 1; 2/9 arises as {ratios.get(Fr(2, 9))};")
+    print(f"   of the {len(targets)} simple fractions below 1/2 with denominator <= 12, {len(hit)} are such ratios"
+          f" ({100 * len(hit) / len(targets):.0f} %).")
+    print("   -> a Casimir ratio equal to 2/9 carries no weight, and nothing says why a ratio of Casimirs would be an angle.")
+    alpha = 1 / 137.035999084
+    ap = alpha / PI
+    xs = sorted((1 + R2 * math.cos(D29 + 2 * PI * k / 3)) ** 2 for k in range(3))
+    r0 = xs[1] / xs[0]
+    sig = 2.3e-6 / MMU
+    need = (MMU / ME) / r0 - 1
+    print("if both fractions were exact for masses mhat with M_pole = mhat (1 + eps), the data require")
+    print(f"   eps_mu - eps_e = {need:.4e} = {need / ap ** 2:+.3f} (alpha/pi)^2.   Candidates (coefficients from memory):")
+    run, kl, dmc = 2 / 3 * math.log(MMU / ME), -(71 / 96 + PI ** 2 / 12), PI ** 2 / 4 * ME / MMU
+    tot = run + kl + dmc
+    print(f"   MS-bar masses at their own scale: running of alpha {run:+.3f}, two-loop light-lepton term {kl:+.3f}, mass term {dmc:+.4f}:")
+    print(f"      total {tot:+.3f} (alpha/pi)^2 - the opposite sign; pole ratio would be {r0 * (1 + tot * ap ** 2):.6f}"
+          f" ({(r0 * (1 + tot * ap ** 2) / (MMU / ME) - 1) / sig:+.0f} sigma)")
+    amu, ae = 0.00116592059, 0.00115965218059
+    for c, lab in ((1, "M (g/2)"), (2, "M (g/2)^2"), (-1, "M/(g/2), the spin-precession mass")):
+        pred = r0 / (1 + c * (amu - ae))
+        print(f"   {lab:36s}: pole ratio {pred:.6f} ({(pred / (MMU / ME) - 1) / sig:+.0f} sigma)")
+    print(f"   the power of g/2 that would fit is {-need / (amu - ae):.4f} +- {sig / (amu - ae):.4f} (pi/2 and 11/7 are inside - found after the fact,")
+    print("   no reason for either).   -> no natural mass definition makes both fractions exact; the pole masses come closest.")
+
+
 def summary():
     section("Summary of the tests")
     print("   H-CM     complex-multiplication point            rejected (nearest candidate 85 sigma away)")
@@ -1411,4 +1451,5 @@ if __name__ == "__main__":
     extremal()
     unit_cell_geometry()
     one_qubit()
+    outside_claims()
     summary()
