@@ -37,9 +37,13 @@ where the spin-½ reading and the wave-packet reading agree. In the language of 
 (`quadrature_iff`): the perpendicular axes are the only three-fold symmetric ones for which the
 path through the third state and the path through its complement are a quarter-turn out of phase.
 
-**Dirac against Majorana.** The phase of the free factor changes sign with handedness, the phase
-of the field does not. One handedness twice keeps `e^{-iπ/4}` (`free_majorana`); both handednesses
-cancel it (`free_dirac`). Hence `2/3 + π/4` for a Majorana mass and `2/3` for a Dirac mass.
+**Dirac against Majorana — a reading, not a derivation.** Two identical legs keep the factor
+`1/(1 + i) = e^{-iπ/4}/√2` (`free_majorana`): `2/3 + π/4`, the neutrino number. The charged-lepton
+number is the same without `π/4`; it is obtained if one of the two legs carries the opposite
+geometric phase (`free_dirac`) while the phase of the field is unchanged — as for a Dirac mass
+built from a field and the conjugate of its partner. This last step is assumed: in the wave-packet
+picture the opposite spreading phase means reversed time, which would reverse the phase of the
+field as well.
 
 So in this model the two numbers of the spectrum are not independent: the modulus and the phase are
 functions of the one quantity `k₀`, and Koide's value of the modulus forces the phase
@@ -224,15 +228,15 @@ theorem quadrature_iff (c : ℝ) (h : c ≠ -1) : (1 + 3 * c) / (1 + c) ^ 2 = 1 
 
 /-! ## Dirac against Majorana -/
 
-/-- One handedness twice (Majorana): the free factor `1/(1 + i) = e^{-iπ/4}/√2` keeps its phase. -/
+/-- Two identical legs: the free factor `1/(1 + i) = e^{-iπ/4}/√2` keeps its phase. -/
 theorem free_majorana : ((1 : ℂ) + I * (1 : ℝ))⁻¹ = conj (unbiasedB (Real.pi / 4)) := by
   have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
   rw [inv_one_add_I_mul]
   apply Complex.ext <;> simp [unbiasedB, Real.cos_pi_div_four, Real.sin_pi_div_four] <;>
     linear_combination (-1 / 4 : ℝ) * h2
 
-/-- Both handednesses (Dirac): the phases of `1/(1 + i)` and `1/(1 − i)` cancel, the product is
-`1/2`, so the hop number is the real `1/√2`. -/
+/-- Legs with opposite geometric phases: `1/(1 + i)` and `1/(1 − i)` multiply to `1/2`, so the
+hop number is the real `1/√2`. -/
 theorem free_dirac : ((1 : ℂ) + I)⁻¹ * ((1 : ℂ) - I)⁻¹ = 1 / 2 := by
   have h : ((1 : ℂ) + I) * (1 - I) = 2 := by linear_combination (-1 : ℂ) * Complex.I_sq
   rw [← mul_inv, h]

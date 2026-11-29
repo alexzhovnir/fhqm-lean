@@ -578,9 +578,9 @@ def spin_and_spread():
               f"  det = {1 - 3 * n + 2 * n * wv.real:+.1e}")
     print("   -> the two readings agree only at the cube, |W|^2 = 1/2 (Koide), k = 1:  2n^2 - 3n + 1 = (2n - 1)(n - 1).")
     al, ar = (1 + 1j) ** -0.5 * cmath.exp(-1j / 3), (1 - 1j) ** -0.5 * cmath.exp(-1j / 3)
-    print("the phase of the free factor flips with handedness, the phase of the field does not:")
-    print(f"   Majorana (one handedness twice): {abs(al * al):.9f} e^(i {cmath.phase(al * al):+.9f})   [-(2/3 + pi/4) = {-(2 / 3 + PI / 4):+.9f}]")
-    print(f"   Dirac (left times right):        {abs(al * ar):.9f} e^(i {cmath.phase(al * ar):+.9f})   [-2/3]")
+    print("two identical legs, and two legs with opposite geometric phases but the same force phase (assumed):")
+    print(f"   identical legs (neutrino number):        {abs(al * al):.9f} e^(i {cmath.phase(al * al):+.9f})   [-(2/3 + pi/4) = {-(2 / 3 + PI / 4):+.9f}]")
+    print(f"   opposite geometric phases (charged):     {abs(al * ar):.9f} e^(i {cmath.phase(al * ar):+.9f})   [-2/3]")
     print("which 'assumptions' reduce to standard facts:")
     # (a) mirror symmetry of the leg: H' = k^2 - q, boost by -k0, translate back by +k0^2 gives the same amplitude
 
@@ -597,11 +597,14 @@ def spin_and_spread():
         return tot
 
     a_plus, a_minus = leg_generic(1.0, 1), leg_generic(1.0, -1)
-    print(f"   mirror image of the leg (force and boost reversed): {a_minus:.8f}  vs  {a_plus:.8f}  -> the phase of the force is a scalar")
+    print(f"   mirror image of the leg (force and boost reversed): {a_minus:.8f}  vs  {a_plus:.8f}"
+          "  -> the whole leg amplitude,")
+    print("   spreading phase included, is mirror-symmetric; so mirror symmetry alone does NOT cancel the pi/4.")
     print("   the geometric phase of spin 1/2 is a pseudoscalar: it flips with the handedness of the triad (octant_phase_parity)")
-    print("   a mass term is bilinear in two left-handed fields: Majorana = the same field twice (3 x 3), Dirac = a field and")
-    print("   the conjugate of its partner (3 x 3bar, opposite orientation of the generation triad): hence product of two legs,")
-    print("   geometric phases adding (Majorana) or cancelling (Dirac), force phases adding in both cases.")
+    print("   reading (assumed, with a tension): a mass term is built of two fields - the same field twice (Majorana, 3 x 3) or a")
+    print("   field and the conjugate of its partner (Dirac, 3 x 3bar, triads of opposite orientation); geometric phases add or")
+    print("   cancel, force phases add.  Tension: in the wave-packet picture an opposite spreading phase means reversed time,")
+    print("   which would reverse the force phase too.")
     print("   a turning point of ANY smooth potential is locally a constant force (V = V0 + V'(x0)(x - x0) + ...):")
     for name, v, dv, x0 in (("x^2/2 at x0 = 1", lambda x: x * x / 2, 1.0, 1.0), ("cosh x at x0 = 0.7", math.cosh, math.sinh(0.7), 0.7)):
         errs = [abs(v(x0 + e) - v(x0) - dv * e) / abs(dv * e) for e in (0.1, 0.01)]
@@ -609,7 +612,7 @@ def spin_and_spread():
     mnu, s12, s13 = (0.38, 8.81, 50.13), 0.307, 0.02195
     terms = ((1 - s12) * (1 - s13) * mnu[0], s12 * (1 - s13) * mnu[1], s13 * mnu[2])
     vals = [abs(terms[0] + sa * terms[1] + sb * terms[2]) for sa in (1, -1) for sb in (1, -1)]
-    print(f"consequence registered 2026-11-29: neutrinos are Majorana; with the masses of Brannen's formula (0.38, 8.81, 50.13 meV)")
+    print("conditional consequence registered 2026-11-29: neutrinos are Majorana; with the masses of Brannen's formula (0.38, 8.81, 50.13 meV)")
     print(f"   the effective mass of neutrinoless double beta decay is between {min(vals):.2f} and {max(vals):.2f} meV; sum of masses {sum(mnu):.1f} meV.")
 
 
