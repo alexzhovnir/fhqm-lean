@@ -1772,6 +1772,19 @@ def half_overlap():
         print(f"   {name}: 1/e^2 = {mu:.4f} +- {sd:.4f}   (nearest tenth {target}: {(mu - target) / sd:+.1f} sigma;  Q = {(1 + 1 / (2 * mu)) / 3:.4f}"
               f" against {(1 + 1 / (2 * target)) / 3:.4f})")
     print("   charged leptons (pole masses): 1/e^2 = 0.5000 to 1e-5;  so the three values are close to 3/10, 4/10, 5/10.")
+    # refinement for the down-type quarks: scale-independent lattice ratios, FLAG 2024 (arXiv:2411.04268, summary table, Nf = 2+1+1)
+    rng2 = random.Random(24)
+    ref = []
+    for _ in range(100000):
+        sl, ud = rng2.gauss(27.227, 0.081), rng2.gauss(0.465, 0.024)      # m_s/m_ud, m_u/m_d
+        cs, bc = rng2.gauss(11.766, 0.030), rng2.gauss(4.578, 0.008)      # m_c/m_s, m_b/m_c (FNAL/MILC/TUMQCD 18)
+        s_d, b_s = sl * (1 + ud) / 2, bc * cs
+        q = (1 / s_d + 1 + b_s) / (1 / math.sqrt(s_d) + 1 + math.sqrt(b_s)) ** 2
+        ref.append(1 / (6 * q - 2))
+    mu, sd = statistics.fmean(ref), statistics.pstdev(ref)
+    print(f"   refinement, d,s,b from the lattice mass ratios of FLAG 2024 (no running factors needed): 1/e^2 = {mu:.4f} +- {sd:.4f}"
+          f"   ({(mu - 0.4) / sd:+.1f} sigma from 4/10;  Q = {(1 + 1 / (2 * mu)) / 3:.5f})")
+    print("   -> with the more precise input the down-type value is 0.3 % from 4/10 but 2.6 sigma away: no exact equality.")
     print(f"   chance for two random values to fall this close to tenths: {100 * prob:.2f} %; with other grids and variables to choose from,")
     print("   a few per cent.  The quark values depend on the scale (for mixed PDG scales: 0.323, 0.419) and on the running factors;")
     print("   the lepton value is for pole masses.  An observation, not a test passed.")
