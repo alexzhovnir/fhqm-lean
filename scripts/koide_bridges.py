@@ -1588,6 +1588,66 @@ def unit_origins():
     print("   the charm mass m_c(m_c) = 1273.0 +- 4.6 MeV is 1.4 % above it (3.8 of its standard deviations): a coincidence, as that paper says.")
 
 
+def algebraic_no_go():
+    section("T. Fifteenth pass: no algebraic mechanism gives 2/9 exactly (the lepton cubic has a transcendental constant term)")
+    print("x_k = 1 + sqrt2 cos(delta + 2 pi k/3) are the roots of  t^3 - 3 t^2 + (3/2) t - e3 = 0,  e3 = (sqrt2 cos(3 delta) - 1)/2")
+    print("(Lean: lepton_cubic, koide_product).  Koide's relation is in the first two coefficients, the angle only in e3.")
+    xs = [1 + R2 * math.cos(D29 + 2 * PI * k / 3) for k in range(3)]
+    e3 = (R2 * math.cos(2 / 3) - 1) / 2
+    print(f"   delta = 2/9: roots {xs[0]:.6f}, {xs[1]:.6f}, {xs[2]:.6f};  sum {sum(xs):.6f}, sum of pairs "
+          f"{xs[0] * xs[1] + xs[1] * xs[2] + xs[0] * xs[2]:.6f}, product {xs[0] * xs[1] * xs[2]:.9f} = e3 = {e3:.9f}")
+    print("   cos(2/3) is transcendental (Lindemann-Weierstrass; a hypothesis in Lean: lepton_product_transcendental), so e3 is:")
+    print("   a potential or superpotential with rational or algebraic couplings, or a finite group, can only come close to 2/9.")
+    rng = random.Random(15)
+    cs = []
+    for _ in range(4000):
+        _, _, d = brannen((ME, MMU, rng.gauss(MTAU, DMTAU)))
+        cs.append(math.cos(3 * d))
+    c0, dc = statistics.fmean(cs), statistics.pstdev(cs)
+    print(f"   measured cos(3 delta) = {c0:.6f} +- {dc:.6f}   (cos(2/3) = {math.cos(2 / 3):.6f}: {(c0 - math.cos(2 / 3)) / dc:+.1f} sigma)")
+    print("   control: 'simple' algebraic values of cos(3 delta) within 3 sigma of the measurement")
+    hits, total = [], 0
+    seen = set()
+    for q in range(1, 41):
+        for p in range(1, q):
+            if math.gcd(p, q) != 1:
+                continue
+            for lab, val in ((f"{p}/{q}", p / q), (f"sqrt({p}/{q})", math.sqrt(p / q))):
+                key = round(val, 12)
+                if key in seen or not 0.5 < val < 1:
+                    continue
+                seen.add(key)
+                total += 1
+                if abs(val - c0) < 3 * dc:
+                    hits.append((lab, val))
+    for n in (2, 3, 5):
+        for c in range(1, 13):
+            for a in range(-12, 13):
+                for b in range(-12, 13):
+                    if b == 0:
+                        continue
+                    val = (a + b * math.sqrt(n)) / c
+                    key = round(val, 12)
+                    if key in seen or not 0.5 < val < 1:
+                        continue
+                    seen.add(key)
+                    total += 1
+                    if abs(val - c0) < 3 * dc:
+                        hits.append((f"({a}{b:+d}*sqrt{n})/{c}", val))
+    print(f"      {total} candidates in (1/2, 1): p/q and sqrt(p/q) with q <= 40, (a + b sqrt n)/c with n = 2, 3, 5 and |a|, |b|, c <= 12;")
+    lam = total * 6 * dc / 0.5
+    print(f"      expected by chance {lam:.2f} (at least one: {100 * (1 - math.exp(-lam)):.0f} %), found {len(hits)}"
+          + (": " + ", ".join(f"{l} = {v:.6f} ({(v - c0) / dc:+.1f} sigma)" for l, v in hits) if hits else ""))
+    best = min(((abs(v - c0) / dc, l, v) for l, v in
+                [(f"{p}/{q}", p / q) for q in range(1, 41) for p in range(1, q) if math.gcd(p, q) == 1 and p / q > 0.5]))
+    print(f"      nearest fraction with q <= 40: {best[1]} = {best[2]:.6f} ({best[0]:.1f} sigma)")
+    print("   -> as many hits as chance gives, and none of them simple; 2/3 rad fits and is not algebraic.")
+    print("   What is left for an exact 2/9: (a) exp(i S) with a rational action S in units of hbar (sections M, Q, R: one unit")
+    print("   coefficient undetermined); (b) a free angle.  Example of (b): the roots are cos((Phi + 2 pi k)/3), the form of the")
+    print("   three branches of the vacuum of an SU(3) gauge theory with vacuum angle Phi (gaugino condensate ~ exp(i(theta + 2 pi k)/N));")
+    print("   then 'why Phi = 2/3' is a question of the same kind as 'why is the QCD angle zero', and m_e = 0 would be Phi = pi/4.")
+
+
 def summary():
     section("Summary of the tests")
     print("   H-CM     complex-multiplication point            rejected (nearest candidate 85 sigma away)")
@@ -1819,4 +1879,5 @@ if __name__ == "__main__":
     closed_cycle()
     triangle_square()
     unit_origins()
+    algebraic_no_go()
     summary()
