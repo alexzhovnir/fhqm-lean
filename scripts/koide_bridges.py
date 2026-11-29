@@ -1998,6 +1998,13 @@ def twisted_vacuum():
     print(f"     the lepton masses themselves on the three sheets raise it: {q:+.3e} MeV^2 R^2 > 0 for every R - the wrong sign.")
     print("     -> the mass of the field does not explain the 1e-5 deficit without a further assumption; m and R are not identified.")
 
+    print("(12) Control for the modulus (formula from memory, not checked against the source): the coupling of three Z3 twist")
+    g = math.gamma(2 / 3) / math.gamma(1 / 3)
+    qg = (1 + 2 * g) / 3
+    print(f"     operators at one fixed point is (Gamma(2/3)/Gamma(1/3))^(3/2) = {g ** 1.5:.5f}, against |b|^3 = 2^(-3/2) = {2 ** -1.5:.5f}.")
+    print(f"     As a hop probability Gamma(2/3)/Gamma(1/3) = {g:.5f} it would give the Koide ratio {qg:.5f}: {abs(qg - 2 / 3) / 7e-6:.0f} sigma away.")
+    print("     -> the orbifold coupling is near 1/2 but does not give Koide's value; the modulus is not explained by this picture.")
+
 
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
