@@ -95,3 +95,26 @@ example : saddleAmp (2 * 1) (2 / 3 * 1 ^ 3) = unbiasedB (3 * (2 / 9)) := field_l
 
 /-- info: 'FHQM.field_lepton_numbers' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms field_lepton_numbers
+
+example (p₀ : ℝ) : propPhase 0 0 (2 * p₀) = -(2 / 3 * p₀ ^ 3) := propPhase_round p₀
+
+example (p₀ : ℝ) (h : p₀ ≠ 0) : propPhase (p₀ ^ 2) 0 p₀ = -(p₀ ^ 3 / 3) := propPhase_oneway p₀ h
+
+example (t : ℝ) (ht : 0 < t) : √(4 * Real.pi * t) / √(4 * Real.pi * (2 * t)) = 1 / √2 :=
+  round_trip_modulus t ht
+
+example : (1 + 2 * (1 / 2 : ℝ) ^ 1) / 3 = 2 / 3 ∧ (1 + 2 * (1 / 2 : ℝ) ^ 2) / 3 = 1 / 2 :=
+  spread_koide
+
+example (Λ : ℝ) (h : Λ ≠ 0) : 2 * Λ / 3 * (1 / (2 * Λ)) = 1 / 3 := field_family_invariant Λ h
+
+example (Λ : ℝ) (h : Λ ≠ 0) : 1 / (2 * Λ) = 1 / 2 ↔ Λ = 1 := field_family_koide Λ h
+
+example (Λ : ℝ) (h : 0 < Λ) : (1 + 2 * (1 / (2 * Λ))) / 3 = 2 * Λ / 3 ↔ Λ = 1 :=
+  field_family_flux_eq_Q Λ h
+
+/-- info: 'FHQM.field_family_flux_eq_Q' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms field_family_flux_eq_Q
+
+/-- info: 'FHQM.round_trip_modulus' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms round_trip_modulus

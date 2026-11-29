@@ -55,6 +55,15 @@ elementary objects for a particle in a uniform field (units `ħ = 1`, `2m = 1`, 
 * `field_lepton_numbers`: amplitude `1/√(2p₀)` and phase `(2/3)p₀³` at `p₀ = 1` are the two lepton
   numbers. What is not explained is why exactly one natural unit of energy.
 
+**Second pass.**
+* `propPhase`, `propPhase_round`, `propPhase_oneway`, `round_trip_modulus`: the exact amplitude of
+  "there and back" against "one way" has modulus `1/√2` for every energy (spreading `T^{-1/2}` in
+  one dimension at doubled time) — Koide's number as a kinematic fact; `spread_koide`: in two
+  dimensions the same count gives `Q = 1/2`;
+* `field_family_invariant`, `field_family_koide`, `field_family_flux_eq_Q`: in the stationary-phase
+  reading flux × hopping probability `= 1/3`, and Koide's value, `Λ = 1`, flux `2/3` and
+  "flux `= Q`" are one and the same condition.
+
 **Koide as three-phase current.**
 * `three_phase_rms`: the alternating parts `√2 a cos(θ + 2πk/3)` have root-mean-square `a`, equal
   to the constant part: Koide's relation says "RMS of the AC equals the DC";
@@ -320,5 +329,65 @@ theorem field_lepton_numbers :
   rw [show (2 : ℝ) * 1 = 2 by norm_num, show (2 / 3 : ℝ) * 1 ^ 3 = 2 / 3 by norm_num,
     show (3 : ℝ) * (2 / 9) = 2 / 3 by norm_num]
   exact saddleAmp_airy
+
+/-! ## Second pass: the exact round trip, the family relation, what `Λ = 1` is equivalent to -/
+
+/-- Phase of the exact propagator in a uniform field (units `ħ = 1`, `2m = 1`, `F = 1`), without
+the `−π/4` of the prefactor `(4πiT)^{-1/2}`. -/
+noncomputable def propPhase (x x' T : ℝ) : ℝ :=
+  (x - x') ^ 2 / (4 * T) - T * (x + x') / 2 - T ^ 3 / 12
+
+/-- There and back (launch with momentum `p₀`, return after `T = 2p₀`): phase `−(2/3) p₀³`. -/
+theorem propPhase_round (p₀ : ℝ) : propPhase 0 0 (2 * p₀) = -(2 / 3 * p₀ ^ 3) := by
+  simp only [propPhase]; ring
+
+/-- One way (to the top `x = p₀²` in time `p₀`): phase `−p₀³/3`, half of the round trip. -/
+theorem propPhase_oneway (p₀ : ℝ) (h : p₀ ≠ 0) : propPhase (p₀ ^ 2) 0 p₀ = -(p₀ ^ 3 / 3) := by
+  simp only [propPhase]; field_simp; ring
+
+/-- The modulus of "there and back" against "one way" is `1/√2` for every energy: the prefactor
+`(4πT)^{-1/2}` at doubled time. This is Koide's `1/√2`. -/
+theorem round_trip_modulus (t : ℝ) (ht : 0 < t) :
+    √(4 * Real.pi * t) / √(4 * Real.pi * (2 * t)) = 1 / √2 := by
+  have h : √(4 * Real.pi * t) ≠ 0 := Real.sqrt_ne_zero'.2 (by positivity)
+  have h2 : (√2 : ℝ) ≠ 0 := by positivity
+  rw [show 4 * Real.pi * (2 * t) = 2 * (4 * Real.pi * t) by ring,
+    Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
+  field_simp
+
+/-- Koide's ratio for a hopping amplitude `2^{-d/2}` (spreading in `d` dimensions over doubled
+time): `d = 1` gives `2/3`, `d = 2` gives `1/2`, the value of Descartes' circle theorem. -/
+theorem spread_koide :
+    (1 + 2 * (1 / 2 : ℝ) ^ 1) / 3 = 2 / 3 ∧ (1 + 2 * (1 / 2 : ℝ) ^ 2) / 3 = 1 / 2 := by norm_num
+
+/-- Stationary-phase family (hopping probability `1/(2Λ)`, flux `2Λ/3`): flux times hopping
+probability is `1/3`, with no parameter. -/
+theorem field_family_invariant (Λ : ℝ) (h : Λ ≠ 0) : 2 * Λ / 3 * (1 / (2 * Λ)) = 1 / 3 := by
+  field_simp
+
+/-- In this family Koide's value of the hopping probability holds exactly at `Λ = 1`. -/
+theorem field_family_koide (Λ : ℝ) (h : Λ ≠ 0) : 1 / (2 * Λ) = 1 / 2 ↔ Λ = 1 := by
+  constructor
+  · intro e
+    have hu : 1 / (2 * Λ) * (2 * Λ) = 1 := one_div_mul_cancel (mul_ne_zero (by norm_num) h)
+    rw [e] at hu
+    linarith
+  · rintro rfl; norm_num
+
+/-- … and exactly there the flux equals Koide's ratio `Q = (1 + 2|b|²/a²)/3`. -/
+theorem field_family_flux_eq_Q (Λ : ℝ) (h : 0 < Λ) :
+    (1 + 2 * (1 / (2 * Λ))) / 3 = 2 * Λ / 3 ↔ Λ = 1 := by
+  have h0 : Λ ≠ 0 := h.ne'
+  have e1 : 2 * (1 / (2 * Λ)) = 1 / Λ := by field_simp
+  have hu : 1 / Λ * Λ = 1 := one_div_mul_cancel h0
+  constructor
+  · intro e
+    rw [e1] at e
+    have e2 : 1 + 1 / Λ = 2 * Λ := by linarith
+    have e3 : (Λ - 1) * (2 * Λ + 1) = 0 := by linear_combination (-Λ) * e2 + hu
+    rcases mul_eq_zero.1 e3 with h1 | h1
+    · linarith
+    · linarith
+  · rintro rfl; norm_num
 
 end FHQM

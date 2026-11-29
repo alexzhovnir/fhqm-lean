@@ -164,6 +164,63 @@ def exact_objects():
     print(f"   linear well are 1.0188, 2.3381, ...; with 1.0188 the angle would be {2 / 9 * 1.018793 ** 1.5:.5f}, excluded).")
 
 
+def round_trip():
+    section("A3. Second pass: Koide's sqrt2 as an exact kinematic number; what 'unit energy' is equivalent to")
+
+    def prop(x, t, x0=0.0, field=True):
+        ph = (x - x0) ** 2 / (4 * t) - ((t * (x + x0) / 2 + t**3 / 12) if field else 0.0)
+        return cmath.sqrt(1 / (4j * PI * t)) * cmath.exp(1j * ph)
+
+    print("exact propagators of the bounce (launch O at x = 0 with momentum p0, top P at x = p0^2, return R):")
+    for p0 in (0.7, 1.0, 1.6):
+        lam = p0**3
+        k_round, k_one = prop(0.0, 2 * p0), prop(p0 * p0, p0)
+        z1 = k_round / k_one
+        z2 = k_round / prop(0.0, p0, field=False)
+        print(f"   Lambda = {lam:6.3f}:  round/one-way = {abs(z1):.12f} e^(i {cmath.phase(z1):+.6f})   [-Lambda/3 = {-lam / 3:+.6f}]"
+              f"   round/free(half time) = {abs(z2):.12f} e^(i {cmath.phase(z2):+.6f})   [-2 Lambda/3 = {-2 * lam / 3:+.6f}]")
+    print(f"   -> the modulus is exactly 1/sqrt2 = {1 / R2:.12f} for EVERY energy: the amplitude of 'there and back'")
+    print("      against 'one way' in one dimension (spreading ~ T^(-1/2), time doubled).  In d dimensions it is 2^(-d/2):")
+    for d_ in (1, 2, 3):
+        print(f"        d = {d_}: |b|/a = 2^(-{d_}/2),  Q = (1 + 2^(1-d))/3 = {(1 + 2 ** (1 - d_)) / 3:.6f}"
+              + ("   (Koide)" if d_ == 1 else "   (the value of Descartes' circle theorem)" if d_ == 2 else ""))
+    print("   the phase is the action: 2 Lambda/3 against the free half-time amplitude; 2/3 needs Lambda = 1.")
+    print("stationary-phase reading (amplitude 1/sqrt(2 Lambda), phase 2 Lambda/3): one relation without parameters,")
+    print("      Phi * |b/a|^2 = 1/3   (the sector of the complex plane swept by the loop amplitude has area 1/6);")
+    a, r, d = brannen((ME, MMU, MTAU))
+    print(f"   leptons: Phi |b/a|^2 = {3 * d * r * r / 4:.7f};  then Koide (|b/a|^2 = 1/2)  <=>  Lambda = 1  <=>  Phi = 2/3  <=>  Phi = Q.")
+    print("three equivalent faces of the one open condition Lambda = 1:")
+    print("   (1) momentum at the bottom x height of the bounce = hbar   (2) energy x return time = 2 hbar")
+    q = (ME + MMU + MTAU) / (math.sqrt(ME) + math.sqrt(MMU) + math.sqrt(MTAU)) ** 2
+    print(f"   (3) with energy = mean mass and time = hbar/(mean sqrt-mass)^2:  E T / 2 hbar = 3Q/2 = {1.5 * q:.7f}, i.e. Koide itself;")
+    print("       then the flux is Phi = E T/3 hbar = Q ('flux equals Q', hypothesis E of docs/KOIDE_SECOND.md).")
+    print("circle against parabola: one-way action at Lambda = 1 (rectangle x_max * p_max = hbar) for V ~ |x|^nu,")
+    print("   W/hbar = Gamma(1 + 1/nu) Gamma(3/2) / Gamma(3/2 + 1/nu):")
+    for nu, tag in ((1, "linear: the parabola, 2/3  -> the leptons"), (2, "harmonic: the quarter circle, pi/4  -> the massless point")):
+        c = math.gamma(1 + 1 / nu) * math.gamma(1.5) / math.gamma(1.5 + 1 / nu)
+        print(f"     nu = {nu}: {c:.9f}   ({tag})")
+    print("   for the harmonic oscillator Lambda = 1 is exactly the ground state (E = hbar omega/2);")
+    print("   for the linear well the ground state has Lambda = 1.0283 and 2 Dx Dp = 1.0093: close, not equal.")
+    print("exploratory, NOT pre-registered: Phi |b/a|^2 for quark triples at M_Z, all sign choices of the two light roots")
+    rng = random.Random(2)
+    for name, keys in (("u,c,t", ("u", "c", "t")), ("d,s,b", ("d", "s", "b"))):
+        out = []
+        for signs in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+            vals = []
+            for _ in range(3000):
+                m = sample(rng, "MZ")
+                x = [signs[0] * math.sqrt(m[keys[0]]), signs[1] * math.sqrt(m[keys[1]]), math.sqrt(m[keys[2]])]
+                am = sum(x) / 3
+                dd = [xi / am - 1 for xi in x]
+                rr = math.sqrt(2 / 3 * sum(t * t for t in dd))
+                c3 = max(-1.0, min(1.0, sum(t**3 for t in dd) * 4 / (3 * rr**3)))
+                vals.append(math.acos(c3) * rr * rr / 4)
+            mu, sd = statistics.fmean(vals), statistics.pstdev(vals)
+            out.append(f"{signs}: {mu:.3f} ({(mu - 1 / 3) / sd:+.0f} sigma)")
+        print(f"   {name}:  " + ";  ".join(out))
+    print("   -> eight variants, none equals 1/3 (nearest: (-sqrt d, sqrt s, sqrt b), 0.343, +3.7 sigma).  Quarks do not obey it.")
+
+
 def airy_family():
     section("A'. H-Airy: does the one-parameter 'Airy family' describe the quarks?")
     print("family: |b|/a = (2 sqrt x)^(-1/2), Phi = (2/3) x^(3/2)  =>  delta r^6 = 16/9  (x = 1: leptons)")
@@ -508,6 +565,7 @@ if __name__ == "__main__":
     three_phase()
     airy()
     exact_objects()
+    round_trip()
     airy_family()
     elliptic()
     modular_circulant()
