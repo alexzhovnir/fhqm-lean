@@ -38,6 +38,8 @@ of ordinary quantum field theory in which nothing can be adjusted: the zero-poin
   of the field: for a periodic Dirac field the cost is `−4/9`.
 * `cone_scale_free`: on the cone with apex angle `120°` the cost of unfolding times the light
   time from the apex is `2/3` at every distance.
+* `ramp_is_twist`: the mass ramp `1 − (1 − t)²` of `FHQM.KoideMassPlane` is the vacuum energy of
+  a field whose twist grows at a constant rate from none to half a turn.
 * `mass_ramp_kinetic`: along the ramp of `FHQM.KoideMassPlane` the kinetic part of the phase is
   `1/3`, so the phase `2/3` means: the total phase of the cycle is one radian.
 
@@ -235,6 +237,12 @@ theorem hex_fixed_count (ω : ℂ) (h : ω ^ 2 + ω + 1 = 0) : (1 - ω) * (1 - �
   linear_combination (ω - 2) * h
 
 /-! ## The unit of the cycle -/
+
+/-- **The ramp of `FHQM.KoideMassPlane` is the same parabola.** As the twist grows from none to
+half a turn, the vacuum energy `x(1 − x)` rises to `1/4`, and in units of that maximum it is the
+mass ramp `1 − (1 − t)²` with `t = 2x`: a twist growing at a constant rate (a flux threaded through
+the ring at a constant rate, i.e. a constant force along the circle) reproduces the cycle. -/
+theorem ramp_is_twist (x : ℝ) : x * (1 - x) / (1 / 4) = 1 - (1 - 2 * x) ^ 2 := by ring
 
 /-- Along the ramp of `FHQM.KoideMassPlane` the kinetic part of the phase is `∫₀¹ (1 − t)² dt =
 1/3`. With `mass_ramp_phase` (`2/3`) and `mass_ramp` the total phase of the cycle is one radian,

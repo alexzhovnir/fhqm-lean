@@ -50,6 +50,8 @@ example (E₀ N : ℝ) : 1 / N * E₀ - N * E₀ = (1 / N - N) * E₀ := cover_c
 
 example (ρ : ℝ) (h : ρ ≠ 0) : 2 / 9 / (ρ / 3) * ρ = 2 / 3 := cone_scale_free ρ h
 
+example (x : ℝ) : x * (1 - x) / (1 / 4) = 1 - (1 - 2 * x) ^ 2 := ramp_is_twist x
+
 /-- info: 'FHQM.zero_point_twisted' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms zero_point_twisted
 
