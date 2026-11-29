@@ -56,3 +56,4 @@ import FHQMTest.KoideMassPlane
 import FHQMTest.KoideTwist
 import FHQMTest.KoideViviani
 import FHQMTest.KoideRadian
+import FHQMTest.KoidePMNS

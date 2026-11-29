@@ -2130,6 +2130,64 @@ def one_radian():
     print("In each case the radian is produced, not inserted, but one identification remains.  No derivation.")
 
 
+def lepton_mixing():
+    section("BB. Twenty-third pass: neutrino mixing from the structure of the masses (hypotheses fixed before computing)")
+    import itertools
+    rng3 = (0, 1, 2)
+    mm = lambda a, b: [[sum(a[i][k] * b[k][j] for k in rng3) for j in rng3] for i in rng3]
+    dag = lambda a: [[a[j][i].conjugate() for j in rng3] for i in rng3]
+    perm = lambda p: [[1.0 if p[i] == j else 0.0 for j in rng3] for i in rng3]
+    four = [[W ** (i * j) / R3 for j in rng3] for i in rng3]
+    c8, s8 = math.cos(PI / 8), math.sin(PI / 8)
+    # silver matrix [[0,0,0],[0,0,1],[0,1,2]]: eigenvalues 0, 1 - sqrt2, 1 + sqrt2; columns ordered by |mass|
+    silver = [[1.0, 0.0, 0.0], [0.0, c8, s8], [0.0, -s8, c8]]
+    chk = max(abs(sum(([[0, 0, 0], [0, 0, 1], [0, 1, 2]][i][k]) * silver[k][j] for k in rng3) - lam * silver[i][j])
+              for j, lam in ((0, 0.0), (1, 1 - R2), (2, 1 + R2)) for i in rng3)
+    had = [[1.0, 0.0, 0.0], [0.0, 1 / R2, 1 / R2], [0.0, -1 / R2, 1 / R2]]
+    print(f"silver matrix: eigenvector check {chk:.1e}; its mixing angle is pi/8")
+
+    def angles(u):
+        s13 = abs(u[0][2]) ** 2
+        if s13 > 1 - 1e-12:
+            return (float("nan"), s13, float("nan"))
+        return (abs(u[0][1]) ** 2 / (1 - s13), s13, abs(u[1][2]) ** 2 / (1 - s13))
+
+    # 3 sigma ranges: theta12 JUNO 207 days (0.3036 +- 0.0064); theta13, theta23 NuFIT 6.0, normal ordering with SK (Table 1)
+    box = ((0.3036 - 3 * 0.0064, 0.3036 + 3 * 0.0064), (0.02030, 0.02388), (0.435, 0.585))
+    inside = lambda a: all(lo <= v <= hi for v, (lo, hi) in zip(a, box))
+    fams = {"H1  F^+ P S": lambda p: mm(dag(four), mm(perm(p), silver)),
+            "H2  S^+ P F": lambda p: mm(dag(silver), mm(perm(p), four)),
+            "H3  F^+ P H S": lambda p: mm(dag(four), mm(perm(p), mm(had, silver)))}
+    total = 0
+    for name, build in fams.items():
+        seen, passed = {}, 0
+        for p in itertools.permutations(rng3):
+            core = build(p)
+            for q in itertools.permutations(rng3):
+                u = mm(perm(q), core)
+                a = angles(u)
+                total += 1
+                passed += inside(a)
+                seen[tuple(round(v, 4) for v in a)] = a
+        best = min(seen.values(), key=lambda a: sum(((v - (lo + hi) / 2) / ((hi - lo) / 6)) ** 2 for v, (lo, hi) in zip(a, box)))
+        print(f"   {name:14s}: 36 variants, {len(seen)} distinct sets of angles, passing: {passed};"
+              f" closest: sin2(12) = {best[0]:.4f}, sin2(13) = {best[1]:.4f}, sin2(23) = {best[2]:.4f}")
+    print(f"   allowed (3 sigma): sin2(12) in [{box[0][0]:.4f}, {box[0][1]:.4f}], sin2(13) in [{box[1][0]:.4f}, {box[1][1]:.4f}],"
+          f" sin2(23) in [{box[2][0]:.3f}, {box[2][1]:.3f}]")
+    s13 = 0.02215
+    for name, a in (("tri-bimaximal", (1 / 3, 0.0, 0.5)), ("TM1 with measured theta13", ((1 - 3 * s13) / (3 * (1 - s13)), s13, 0.5)),
+                    ("TM2 with measured theta13", (1 / (3 * (1 - s13)), s13, 0.5))):
+        print(f"   control {name:26s}: sin2(12) = {a[0]:.4f} ({(a[0] - 0.3036) / 0.0064:+.1f} sigma), sin2(13) = {a[1]:.4f}, passes: {inside(a)}")
+    rng = random.Random(11)
+    hit, n = 0, 200000
+    for _ in range(n):
+        # Haar measure: sin2(13) = 1 - u^(1/2), sin2(12) and sin2(23) uniform
+        a = (rng.random(), 1 - math.sqrt(rng.random()), rng.random())
+        hit += inside(a)
+    print(f"   chance: a random unitary matrix passes with probability {hit / n:.2e}; for {total} variants the expected number is {total * hit / n:.3f}")
+    print("   The eigenvectors of the circulant do not depend on b: the angle 2/9 does not enter the mixing at all.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -2698,4 +2756,5 @@ if __name__ == "__main__":
     twisted_vacuum()
     one_triangle()
     one_radian()
+    lepton_mixing()
     summary()
