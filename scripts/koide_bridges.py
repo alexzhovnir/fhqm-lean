@@ -2261,6 +2261,75 @@ def radiative_stability():
     print("   (pass 24: a logarithmic form with a simple coefficient did not fit; a mass-independent shift per generation did.)")
 
 
+def point_source():
+    section("EE. Twenty-ninth pass: 'everything from a point' - a wave through the common point of three sheets")
+    print("Model: the plane covered by N sheets with one branch point; a plane wave falls on it (Sommerfeld's exact series)")
+    print("   u(r, psi) = (1/N) sum_m exp(-i pi |m|/(2N)) J_{|m|/N}(kr) exp(i m psi/N);  a = u on the same sheet, b = u on the next sheet.")
+    print("   Hypotheses, quantities and tolerances were fixed in docs/PREDICTIONS.md, section 12, before this was run.")
+
+    def bessel(nu, z):
+        t = (z / 2) ** nu / math.gamma(nu + 1)
+        s, k = t, 0
+        while True:
+            k += 1
+            t *= -(z * z / 4) / (k * (k + nu))
+            s += t
+            if abs(t) < 1e-18 * max(1.0, abs(s)) and k > z:
+                return s
+
+    def u(n, z, psi):
+        mm = int(n * (z * 3 + 40))
+        return sum(cmath.exp(-1j * PI * abs(m) / (2 * n)) * bessel(abs(m) / n, z) * cmath.exp(1j * m * psi / n)
+                   for m in range(-mm, mm + 1)) / n
+
+    def sheets(n, z, psi0):
+        return [u(n, z, psi0 + 2 * PI * j) for j in range(n)]
+
+    def koide(v):
+        return sum(x * x for x in v) / sum(v) ** 2
+
+    err1 = abs(u(1, 3.0, 2.0) - cmath.exp(-3j * math.cos(2.0)))
+    err3 = abs(sum(sheets(3, 3.0, 2.0)) - cmath.exp(-3j * math.cos(2.0)))
+    print(f"controls: N = 1 gives the plane wave (error {err1:.0e}); the sum over the three sheets is the plane wave (error {err3:.0e})")
+    print("Known before the run (scale-free): the field at the point is 1/N; the wave scattered by the point sums to zero over the")
+    print("   sheets, so 'change sheet'/'stay' = -1/(N-1) = -1/2 in amplitude for N = 3 (Koide needs 1/sqrt2); the scattered wave is")
+    print("   shifted by pi/4; the heat-kernel coefficient of the point is (1/12)(1/N - N) = -2/9 (the number of pass 20, not a new one).")
+    print("One radian from the point (kr = 1); targets for N = 3: |b/a| = 0.707107, arg = +-0.2222 or +-0.6667, Koide ratio 0.6667")
+    for psi0, nm in ((0.0, "0"), (PI / 2, "pi/2"), (PI, "pi")):
+        us = sheets(3, 1.0, psi0)
+        lam = [abs(sum(us[j] * cmath.exp(2j * PI * j * k / 3) for j in range(3))) for k in range(3)]
+        r = us[1] / us[0]
+        print(f"   psi0 = {nm:4s}: |b/a| = {abs(r):.6f}  arg(b/a) = {cmath.phase(r):+.6f}  sectors |lambda| = {lam[0]:.4f}, {lam[1]:.4f}, {lam[2]:.4f}"
+              f"  Koide ratio {koide(lam):.4f} (as sqrt m), {koide([math.sqrt(x) for x in lam]):.4f} (as m)")
+    print("   other N at psi0 = 0 (targets sqrt(N-1)/2 and (N-1)/N^2): "
+          + ";  ".join(f"N = {n}: {abs(sheets(n, 1.0, 0.0)[1] / sheets(n, 1.0, 0.0)[0]):.4f} vs {math.sqrt(n - 1) / 2:.4f}" for n in (2, 4, 5)))
+
+    def ba(z):
+        us = sheets(3, z, 0.0)
+        return us[1] / us[0]
+
+    lo, hi = 1e-6, 2e-2
+    for _ in range(50):
+        mid = math.sqrt(lo * hi)
+        if (abs(ba(lo)) - 1 / R2) * (abs(ba(mid)) - 1 / R2) <= 0:
+            hi = mid
+        else:
+            lo = mid
+    print(f"Where the modulus is right: |b/a| = 1/sqrt2 only at kr = {lo:.6f} (target 1), and there arg(b/a) = {cmath.phase(ba(lo)):+.5f}"
+          f" (2/9 = 0.22222: {cmath.phase(ba(lo)) / D29 - 1:+.1%}, outside the 1 % 'near miss' window; not counted)")
+    lo, hi = 2.6, 2.8
+    for _ in range(50):
+        mid = (lo + hi) / 2
+        if (cmath.phase(ba(lo)) + D29) * (cmath.phase(ba(mid)) + D29) <= 0:
+            hi = mid
+        else:
+            lo = mid
+    print(f"Where the angle is right: arg(b/a) = -2/9 first at kr = {lo:.4f}, and there |b/a| = {abs(ba(lo)):.4f} (target 0.7071)")
+    print("-> 0 of the pre-registered comparisons within tolerance.  At psi0 = 0 two sectors are degenerate (as in pass 25).")
+    print("   The point alone gives the rational numbers (1/N, -1/(N-1), -2/9 as a coefficient) and shifts that are fractions of pi;")
+    print("   it gives neither the hop probability 1/2 nor an angle of 2/9 rad.  The simplest 'wave through a point' model is rejected.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -2832,4 +2901,5 @@ if __name__ == "__main__":
     lepton_mixing()
     small_discrepancy()
     radiative_stability()
+    point_source()
     summary()
