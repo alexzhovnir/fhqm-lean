@@ -46,3 +46,4 @@ import FHQM.KoideAiry
 import FHQM.KoideModular
 import FHQM.KoideGenerations
 import FHQM.KoideUnitCell
+import FHQM.KoideExtremal

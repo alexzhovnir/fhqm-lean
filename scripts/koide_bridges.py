@@ -901,6 +901,103 @@ def orbit_constructions():
     print("      (spin 1/2 is the massless point pi/12; spin 1 and 3/2 bracket the lepton value, 0.2262 and 0.2169).")
 
 
+def laguerre_zeros(n, alpha):
+    """Zeros of the Laguerre polynomial L_n^(alpha), alpha a non-negative integer (monic form, bisection)."""
+    coef = [(-1) ** (n - k) * math.comb(n + alpha, n - k) * math.factorial(n) / math.factorial(k) for k in range(n + 1)]
+    f = lambda x: sum(c * x**k for k, c in enumerate(coef))
+    hi = 4 * n + 2 * alpha + 6
+    grid = [hi * i / 4000 for i in range(4001)]
+    roots = []
+    for a, b in zip(grid, grid[1:]):
+        if f(a) * f(b) < 0:
+            lo, up = a, b
+            for _ in range(80):
+                mid = (lo + up) / 2
+                if f(lo) * f(mid) <= 0:
+                    up = mid
+                else:
+                    lo = mid
+            roots.append((lo + up) / 2)
+    return roots
+
+
+def max_vandermonde(n, total, rng):
+    """Maximize sum_{i<j} ln|x_i - x_j| over x_i >= 0 with fixed sum, by pairwise transfers from a random start."""
+    x = [rng.random() for _ in range(n)]
+    s = sum(x)
+    x = [v * total / s for v in x]
+    obj = lambda v: sum(math.log(abs(v[i] - v[j]) + 1e-300) for i in range(n) for j in range(i))
+    best, step = obj(x), total / 4
+    while step > 1e-11:
+        improved = False
+        for i in range(n):
+            for j in range(n):
+                t = min(step, x[i])
+                if i == j or t <= 0:
+                    continue
+                y = x[:]
+                y[i] -= t
+                y[j] += t
+                o = obj(y)
+                if o > best + 1e-14:
+                    x, best, improved = y, o, True
+        if not improved:
+            step /= 2
+    return sorted(x), best
+
+
+def extremal():
+    section("L. Koide's value as an extremum: maximal imaginarity = maximal discriminant (convention-free)")
+    print("For a Gram matrix circ(1, b, bbar) with eigenvalues l_k >= 0:  6 sqrt3 Im(b^3) = (l2 - l1)(l0 - l1)(l0 - l2).")
+    best = (0.0, 0.0, 0.0)
+    for i in range(1, 2000):
+        d = PI / 3 * i / 2000
+        rho = 1 / (2 * math.cos(PI / 3 - d))          # the largest modulus allowed by positivity at this angle
+        val = rho**3 * math.sin(3 * d)
+        if val > best[0]:
+            best = (val, rho, d)
+    print(f"   max Im(b^3) over all such matrices = {best[0]:.6f}  at |b|^2 = {best[1] ** 2:.5f}, delta = {best[2]:.5f}"
+          f"  (1/4 at |b|^2 = 1/2, delta = pi/12 = {PI / 12:.5f})")
+    worst = 0.0
+    for i in range(1, 400):
+        d = PI * i / 400
+        lo, up = 0.0, 1.0                               # boundary: det = 1 - 3 rho^2 + 2 rho^3 cos(d) = 0, smallest root
+        for _ in range(80):
+            rho = (lo + up) / 2
+            if 1 - 3 * rho**2 + 2 * rho**3 * math.cos(d) > 0:
+                lo = rho
+            else:
+                up = rho
+        x, y = rho**3 * math.cos(d), rho**3 * math.sin(d)
+        worst = max(worst, abs(27 * y * y - (x - 1) ** 2 * (8 * x + 1)))
+    print(f"   boundary of the allowed loop amplitudes z = b^3:  27 y^2 = (x - 1)^2 (8x + 1)   (max residual {worst:.0e})")
+    print("   -> the maximum is the spin-1/2 triple on the cube axes: Koide's modulus AND a massless electron (Lean: imaginarity_max,")
+    print("      imaginarity_max_eq).  Known as the largest imaginary part of a third-order Bargmann invariant (arXiv:2412.09070).")
+    print("the same as an extremum for N non-negative numbers with fixed sum (largest product of differences = largest unitary")
+    print("orbit = mode of the Hilbert-Schmidt measure on spectra of density matrices); Stieltjes: zeros of Laguerre L_N^(-1):")
+    rng = random.Random(11)
+    for n in (3, 4, 5, 6):
+        lz = [0.0] + laguerre_zeros(n - 1, 1)
+        tot = sum(lz)
+        num, _ = max_vandermonde(n, tot, rng)
+        pur = sum(v * v for v in lz) / tot**2
+        err = max(abs(a - b) for a, b in zip(num, lz))
+        print(f"   N = {n}: zeros " + ", ".join(f"{v:.4f}" for v in lz) + f";  numerical maximizer agrees to {err:.0e};"
+              f"  sum x^2/(sum x)^2 = {pur:.6f} = 2/{n}")
+    print("   -> N = 3: Koide's 2/3 (triple 0 : 3 - sqrt3 : 3 + sqrt3);  N = 4: Descartes' 1/2 (four tangent circles, one a line).")
+    print(f"   hydrogen 3s radial nodes (27 - 18 r + 2 r^2 = 0): r = {1.5 * (3 - R3):.4f}, {1.5 * (3 + R3):.4f} a0, ratio {(3 + R3) / (3 - R3):.6f} = 2 + sqrt3")
+    rng2 = random.Random(5)
+    fr = []
+    for _ in range(4000):
+        _, r, d = brannen((ME, MMU, rng2.gauss(MTAU, DMTAU)))
+        fr.append((r / 2) ** 3 * math.sin(3 * d) / 0.25)
+    fm, fs = statistics.fmean(fr), statistics.pstdev(fr)
+    print(f"where the measured leptons sit: Im(b^3)/(1/4) = {fm:.6f} +- {fs:.6f}"
+          f"   (sqrt2 sin(2/3) = {R2 * math.sin(2 / 3):.6f});  7/8 is {(0.875 - fm) / fs:+.0f} sigma away")
+    print(f"   Brannen's neutrino number: Im(b^3) = {math.sin(2 / 3 + PI / 4) / (2 * R2):.4f} > 1/4 - outside the set of Gram matrices.")
+    print("   -> the extremum explains Koide's value only together with m_e = 0; nothing here fixes the flux 2/3.")
+
+
 def summary():
     section("Summary of the tests")
     print("   H-CM     complex-multiplication point            rejected (nearest candidate 85 sigma away)")
@@ -1011,4 +1108,5 @@ if __name__ == "__main__":
     quark_sector()
     review()
     orbit_constructions()
+    extremal()
     summary()
