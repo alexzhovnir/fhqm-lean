@@ -1790,6 +1790,25 @@ def half_overlap():
     print("   the lepton value is for pole masses.  An observation, not a test passed.")
 
 
+def mass_plane():
+    section("X. Nineteenth pass: why a constant force - energy is linear in mass; one curve measured in sqrt(m) and in m")
+    print("If the coordinate of the cycle is the mass itself (q = m), the linear 'potential' with unit slope is the rest energy E = m c^2:")
+    print("   H = m + k^2,  dk/dt = -dH/dm = -1  (k is minus the proper time),  phase of the cycle = integral of m d(tau).")
+    n = 200000
+    ramp = sum(1 - (1 - (i + 0.5) / n) ** 2 for i in range(n)) / n
+    print(f"   unit kick: m(t) = 1 - (1 - t)^2, integral over the ramp = {ramp:.6f} (2/3)   (Lean: mass_ramp_phase)")
+    w2 = sum(math.cos((i + 0.5) / n * PI / 2) ** 2 for i in range(n)) * PI / 2 / n
+    w3 = sum(math.cos((i + 0.5) / n * PI / 2) ** 3 for i in range(n)) * PI / 2 / n
+    print("   in the amplitude x = sqrt(m) the same path is the unit circle x^2 + (1 - t)^2 = 1 (zero-point orbit of an oscillator).")
+    print(f"   quarter of the circle: area in the amplitude plane = integral of cos^2 = {w2:.6f} (pi/4, the massless electron);")
+    print(f"                          area in the mass plane      = integral of cos^3 = {w3:.6f} (2/3, the leptons)   (Wallis)")
+    print("   -> 'constant force' and 'the force stops the particle at unit distance' are not two extra assumptions: they are the")
+    print("      statement that the curve is the zero-point circle of sqrt(m), read in the variable m.  What is left of Lambda = 1")
+    print("      is one number: (largest mass) x (duration) = hbar, one Compton time.  The identification q = m is an assumption.")
+    print("   (a massless particle in a harmonic well along an extra coordinate, H = |p5| + x5^2 with m = |p5|, has the same parabola;")
+    print("    its exact ground state has E = 1.0188, not 1: flux 0.6855, excluded - section A''.)")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -2136,4 +2155,5 @@ if __name__ == "__main__":
     conic_reading()
     neutrino_conic()
     half_overlap()
+    mass_plane()
     summary()
