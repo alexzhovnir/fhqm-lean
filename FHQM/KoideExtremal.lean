@@ -52,6 +52,12 @@ circle is `π/4`, the flux of the extremum (`cell_area_parabola`, `cell_area_cir
 Brannen's neutrino flux `2/3 + π/4` is the sum of the two. This states the two unexplained units
 as one picture; it does not explain why the path is a parabola.
 
+**Why radians.** Quantization and topology measure areas in units of `h = 2πħ` and give roots of
+unity; the lepton flux is a rational area in units of `ħ`. A non-zero rational number of radians
+is never a root-of-unity angle (`rational_radian_infinite_order`, from the irrationality of `π`),
+so the lepton twist has infinite order (`lepton_twist_infinite_order`) and the unit cell is
+incommensurate with the Planck cell (`unit_cell_not_commensurate`).
+
 **What this does not give.** The extremum is Koide's value *together with a massless electron*
 (`Φ = π/4`). The measured leptons keep Koide's value but have `Φ = 2/3`; they sit at
 `√2 sin(2/3) ≈ 87.5 %` of the maximal discriminant (`lepton_imaginarity_below`). Nothing in this
@@ -371,5 +377,45 @@ short of the extremum. -/
 theorem cell_lune :
     (∫ k in (0 : ℝ)..1, √(1 - k ^ 2)) - ∫ k in (0 : ℝ)..1, (1 - k ^ 2) = Real.pi / 4 - 2 / 3 := by
   rw [cell_area_circle, cell_area_parabola]
+
+/-! ## Why radians: areas in units of `ħ`, not of `h` -/
+
+/-- A non-zero rational number of radians is never the angle of a root of unity: `e^{i r n} ≠ 1`
+for every `n ≥ 1`, because `π` is irrational. -/
+theorem rational_radian_infinite_order (r : ℚ) (hr : r ≠ 0) (n : ℕ) (hn : 0 < n) :
+    Complex.exp (I * (((r : ℝ) * (n : ℝ) : ℝ) : ℂ)) ≠ 1 := by
+  intro h
+  rw [Complex.exp_eq_one_iff] at h
+  obtain ⟨m, hm⟩ := h
+  have hreal : (r : ℝ) * n = m * (2 * Real.pi) := by
+    have := congrArg Complex.im hm
+    simpa using this
+  have hrn : (r : ℝ) * n ≠ 0 :=
+    mul_ne_zero (by exact_mod_cast hr) (by exact_mod_cast hn.ne')
+  have hm0 : (m : ℝ) ≠ 0 := by
+    intro h0
+    rw [h0, zero_mul] at hreal
+    exact hrn hreal
+  have hpi : Real.pi = ((r * n / (2 * m) : ℚ) : ℝ) := by
+    push_cast
+    rw [eq_div_iff (mul_ne_zero two_ne_zero hm0)]
+    linarith
+  exact irrational_pi ⟨_, hpi.symm⟩
+
+/-- The lepton twist: a shift operator `T` with `T³ = e^{2i/3}` (`twist_cube`) has infinite order —
+no power of `e^{2i/3}` is `1`. No finite symmetry group can produce the lepton flux. -/
+theorem lepton_twist_infinite_order (n : ℕ) (hn : 0 < n) :
+    Complex.exp (I * (((2 / 3 : ℝ) * (n : ℝ) : ℝ) : ℂ)) ≠ 1 := by
+  have h := rational_radian_infinite_order (2 / 3) (by norm_num) n hn
+  simpa using h
+
+/-- A cell of area `ħ` is incommensurate with the Planck cell `h = 2πħ`: two displacements spanning
+the unit cell commute up to the phase `e^{i}`, i.e. they generate the irrational rotation algebra
+with parameter `1/2π`. -/
+theorem unit_cell_not_commensurate : Irrational (1 / (2 * Real.pi)) := by
+  have h : Irrational (2 * Real.pi) := by
+    have := irrational_pi.natCast_mul (m := 2) (by norm_num)
+    simpa using this
+  simpa [one_div] using h.inv
 
 end FHQM

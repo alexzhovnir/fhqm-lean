@@ -86,3 +86,14 @@ example : ∫ k in (0 : ℝ)..1, √(1 - k ^ 2) = Real.pi / 4 := cell_area_circl
 
 /-- info: 'FHQM.leg_inscribed_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms leg_inscribed_iff
+
+example (r : ℚ) (hr : r ≠ 0) (n : ℕ) (hn : 0 < n) :
+    Complex.exp (I * (((r : ℝ) * (n : ℝ) : ℝ) : ℂ)) ≠ 1 := rational_radian_infinite_order r hr n hn
+
+example (n : ℕ) (hn : 0 < n) : Complex.exp (I * (((2 / 3 : ℝ) * (n : ℝ) : ℝ) : ℂ)) ≠ 1 :=
+  lepton_twist_infinite_order n hn
+
+example : Irrational (1 / (2 * Real.pi)) := unit_cell_not_commensurate
+
+/-- info: 'FHQM.rational_radian_infinite_order' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms rational_radian_infinite_order
