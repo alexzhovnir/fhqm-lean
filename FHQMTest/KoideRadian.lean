@@ -26,6 +26,9 @@ example (E t : ℝ) :
     ‖((1 / √2 : ℝ) : ℂ) * Complex.exp (-(Complex.I * ((E * t : ℝ) : ℂ)))‖ = 1 / √2 :=
   chiral_rest_modulus E t
 
+example (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
+    ∫ ρ in a..b, (2 / 3 : ℝ) * ρ⁻¹ = 2 / 3 * Real.log (b / a) := cone_front_phase a b ha hb
+
 /-- info: 'FHQM.hemisphere_mean_angle' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms hemisphere_mean_angle
 

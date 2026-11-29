@@ -102,4 +102,12 @@ theorem chiral_rest_modulus (E t : ℝ) :
   rw [norm_mul, Complex.norm_exp]
   simp
 
+/-- **A correction to the cone reading of `cone_scale_free`.** If the phase is really collected
+while a front travels outward from the apex, its rate at the distance `ρ` is the cost `(2/3)/ρ`, and
+the collected phase between `a` and `b` is `(2/3) log(b/a)`: two thirds per `e`-fold of the
+distance, not `2/3` at every distance. The unit then is one `e`-fold instead of one radian. -/
+theorem cone_front_phase (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
+    ∫ ρ in a..b, (2 / 3 : ℝ) * ρ⁻¹ = 2 / 3 * Real.log (b / a) := by
+  rw [intervalIntegral.integral_const_mul, integral_inv_of_pos ha hb]
+
 end FHQM
