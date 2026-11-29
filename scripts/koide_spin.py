@@ -24,10 +24,12 @@ M_E, M_MU, M_TAU, M_TAU_ERR = 0.51099895, 105.6583755, 1776.93, 0.09          # 
 PDG_Q = {"s": (93.5, 0.8), "c": (1273.0, 4.6), "b": (4183.0, 7.0), "t": (172570.0, 290.0)}
 # Running masses at the common scale M_Z, full SM (Huang & Zhou, arXiv:2009.04851, Table 2), MeV
 MZ_Q = {"s": (53.16, 4.61), "c": (620.0, 17.0), "b": (2839.0, 26.0), "t": (168260.0, 750.0)}
-# NuFIT 6.0, normal ordering (arXiv:2410.05380, Table 1) and JUNO (arXiv:2511.14593), eV^2
+# NuFIT 6.0, normal ordering (arXiv:2410.05380, Table 1); JUNO, first 59 days (arXiv:2511.14593);
+# JUNO, 207 days (arXiv:2609.37895, abstract: dm31 = +2.509 +0.027 -0.025, dm21 = 7.388 +- 0.078), eV^2
 NU = {"NuFIT 6.0 with SK atm": (7.49e-5, 0.19e-5, 2.513e-3, 0.020e-3),
       "NuFIT 6.0 without SK atm": (7.49e-5, 0.19e-5, 2.534e-3, 0.024e-3),
-      "JUNO dm21 + NuFIT dm31 (with SK)": (7.50e-5, 0.12e-5, 2.513e-3, 0.020e-3)}
+      "JUNO dm21 + NuFIT dm31 (with SK)": (7.50e-5, 0.12e-5, 2.513e-3, 0.020e-3),
+      "JUNO 207 days, both splittings": (7.388e-5, 0.078e-5, 2.509e-3, 0.026e-3)}
 TM1_ANGLE = (14.869, 0.194)        # degrees, from sin^2 theta13 (scripts/koide_hexagon.py, item 9)
 SIN_CABIBBO = (0.2243, 0.0008)     # |V_us|, PDG 2024
 
@@ -179,12 +181,13 @@ def section_neutrino():
                   f" sum {scale * sum(m) * 1e3:.1f} meV")
             print(f"      chance for one guessed angle in [pi/12, pi/3] to come this close:"
                   f" {100 * window:.1f} %")
-    now = NU["JUNO dm21 + NuFIT dm31 (with SK)"]
-    print("   -> not excluded, not confirmed. The prediction differs from today's central value by"
-          f" {100 * (pred / (now[0] / now[2]) - 1):.1f} %;")
-    print("      JUNO's goal is sub-percent precision for both splittings (design papers, quoted"
-          " from memory),")
-    print("      so a ratio known to 1 % would decide at about 3 sigma.")
+    now = NU["JUNO 207 days, both splittings"]
+    meas = now[0] / now[2]
+    err = meas * math.hypot(now[1] / now[0], now[3] / now[2])
+    print(f"   -> with the 207-day JUNO result the prediction is {100 * (pred / meas - 1):.1f} % above the measurement:"
+          f" {(pred - meas) / err:+.1f} sigma")
+    print("      (errors of the two splittings combined as independent; their correlation is not given in the abstract).")
+    print("      Brannen's neutrino angle is disfavoured, not yet excluded; more JUNO data will decide.")
 
 
 def third_up(m1, m2):

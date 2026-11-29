@@ -99,7 +99,7 @@ def airy():
           f"  ({100 * (lead_a / ai - 1):+.1f}%, {100 * (lead_b / bi - 1):+.1f}%)")
     print("  -> only the LEADING stationary-phase term carries the lepton numbers; the exact function does not.")
     theta_exact = math.atan2(ai, bi)
-    fit, dfit = 3 * 0.4794, 3 * 0.0025  # Brannen angle fitted to NuFIT (scripts/koide_spin.py)
+    fit, dfit = 3 * 0.4776, 3 * 0.0021  # Brannen angle fitted to JUNO, 207 days (scripts/koide_spin.py; was 0.4794 +- 0.0025)
     print(f"H-AiryX: exact Airy phase theta(-1) = {theta_exact:.5f};  leading 2/3 + pi/4 = {2 / 3 + PI / 4:.5f};"
           f"  neutrino fit {fit:.4f} +- {dfit:.4f}")
     print(f"         exact: {(theta_exact - fit) / dfit:+.1f} sigma   leading: {(2 / 3 + PI / 4 - fit) / dfit:+.1f} sigma"
@@ -637,7 +637,7 @@ def quark_sector():
             lab = "mixed scales (PDG)" if scale == "PDG" else "common scale M_Z   "
             print(f"   {lab} {name}: |b| = {mu[0]:.4f}, flux = {mu[1]:.4f}, force phase = {mu[2]:.4f}, c = {mu[3]:+.4f} +- {sd[3]:.4f}"
                   f"  ({mu[3] / sd[3]:+.1f} sigma from 0)")
-    print("   for comparison: charged leptons c = 0 (to 1e-5), neutrinos (Brannen fit) c = 0.982 +- 0.010.")
+    print("   for comparison: charged leptons c = 0 (to 1e-5), neutrinos (Brannen fit, JUNO 207 days) c = 0.975 +- 0.008.")
     print("   -> down-type quarks: c is small but NOT zero (many sigma, see above; the flux is 5-11 % below the force phase, depending")
     print("      on the scale convention); up-type quarks keep c = 0.22-0.24.  In SU(5) language the masses of e and d come from two")
     print("      different multiplets (10 x 5bar), those of u from one multiplet twice (10 x 10), Majorana neutrinos from 5bar x 5bar:")
@@ -1344,7 +1344,7 @@ def triangle_square():
 
 def write_svg_square(path):
     """Equilateral triangle and square inscribed in one circle; distances from the triangle's vertices to a side of the square."""
-    W_, H_ = 1500, 920
+    W_, H_ = 1500, 950
     ink, grey, blue, red, green, gold = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f"
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
            f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
@@ -1407,7 +1407,8 @@ def write_svg_square(path):
         ("", ink, 8, "normal"),
         ("Второй квадрат (пунктир)", ink, 18, "bold"),
         ("Тот же треугольник и сторона квадрата, повёрнутого на 45°, дают формулу", ink, 15, "normal"),
-        ("Бреннена для масс нейтрино. Это гипотеза; её проверяет опыт JUNO.", ink, 15, "normal"),
+        ("Бреннена для масс нейтрино. Это гипотеза; с данными JUNO 2026 года", ink, 15, "normal"),
+        ("она расходится на 3,2 стандартных отклонения.", ink, 15, "normal"),
         ("", ink, 8, "normal"),
         ("Чего рисунок не объясняет", ink, 18, "bold"),
         ("Почему поворот равен 2/9 радиана. Дугу длиной в 2/9 радиуса нельзя", ink, 15, "normal"),
@@ -1823,7 +1824,7 @@ def summary():
     section("Summary of the tests")
     print("   H-CM     complex-multiplication point            rejected (nearest candidate 85 sigma away)")
     print("   H-Airy   Airy family curve for quarks            rejected (+10 and -26 sigma)")
-    print("   H-AiryX  exact Airy phase for neutrinos          rejected (-7.9 sigma); leading term +1.8 sigma")
+    print("   H-AiryX  exact Airy phase for neutrinos          rejected (-8.5 sigma); leading term +3.1 sigma (JUNO, 207 days)")
     print("   H-zero   electron = critical value + zero point  rejected (+0.22%, 70 x the precision)")
     print("   Independent review (section J): calculations confirmed; the model has two parameters set to one, a convention")
     print("   for the zero of energy and discrete choices (two separate legs, Gaussian, one dimension, pi/4 kept or removed).")
