@@ -549,6 +549,45 @@ def unit_cell():
     print("   - monotonic, no minimum inside;  n = 4, 8 need a tuned scale (mu = 3.358 a, 2.697 a).  No natural minimum at 2/9.")
 
 
+def spin_and_spread():
+    section("H. Fifth pass: why the unit, and why the neutrino differs (Dirac against Majorana)")
+
+    def ket(nv):
+        x, y, z = nv
+        th, ph = math.acos(max(-1.0, min(1.0, z))), math.atan2(y, x)
+        return (math.cos(th / 2), cmath.exp(1j * ph) * math.sin(th / 2))
+
+    ip = lambda u, v: u[0].conjugate() * v[0] + u[1].conjugate() * v[1]
+    weak = lambda k1, k2, k3: ip(k1, k3) * ip(k3, k2) / ip(k1, k2)
+    kc = [ket(a) for a in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]
+    w = weak(kc[0], kc[1], kc[2])
+    print("loop number = weak value of one generation's projector between the other two, W = <1|P3|2>/<1|2> = |b| e^(-3 i delta)")
+    print(f"   spin 1/2 along the cube axes: W = {w:.6f}  = 1/(1 + i)")
+    print("   three spin-1/2 kets on a cone of half-angle beta around the body diagonal (Gram determinant = 0 always);")
+    print("   the wave-packet spreading factor 1/(1 + ik) lies on the circle |W|^2 = Re W:")
+    d0 = [1 / R3] * 3
+    e1, e2 = [1 / R2, -1 / R2, 0], [1 / math.sqrt(6), 1 / math.sqrt(6), -2 / math.sqrt(6)]
+    for bdeg in (20, 40, 54.7356103, 70, 85):
+        bb = math.radians(bdeg)
+        axes = [tuple(math.cos(bb) * d0[i] + math.sin(bb) * (math.cos(2 * PI * k / 3) * e1[i] + math.sin(2 * PI * k / 3) * e2[i])
+                      for i in range(3)) for k in range(3)]
+        kk = [ket(a) for a in axes]
+        wv = weak(kk[0], kk[1], kk[2])
+        n = abs(wv) ** 2
+        print(f"     beta = {bdeg:10.6f} deg: |W|^2 = {n:.6f}, |W|^2 - Re W = {n - wv.real:+.6f},"
+              f"  det = {1 - 3 * n + 2 * n * wv.real:+.1e}")
+    print("   -> the two readings agree only at the cube, |W|^2 = 1/2 (Koide), k = 1:  2n^2 - 3n + 1 = (2n - 1)(n - 1).")
+    al, ar = (1 + 1j) ** -0.5 * cmath.exp(-1j / 3), (1 - 1j) ** -0.5 * cmath.exp(-1j / 3)
+    print("the phase of the free factor flips with handedness, the phase of the field does not:")
+    print(f"   Majorana (one handedness twice): {abs(al * al):.9f} e^(i {cmath.phase(al * al):+.9f})   [-(2/3 + pi/4) = {-(2 / 3 + PI / 4):+.9f}]")
+    print(f"   Dirac (left times right):        {abs(al * ar):.9f} e^(i {cmath.phase(al * ar):+.9f})   [-2/3]")
+    mnu, s12, s13 = (0.38, 8.81, 50.13), 0.307, 0.02195
+    terms = ((1 - s12) * (1 - s13) * mnu[0], s12 * (1 - s13) * mnu[1], s13 * mnu[2])
+    vals = [abs(terms[0] + sa * terms[1] + sb * terms[2]) for sa in (1, -1) for sb in (1, -1)]
+    print(f"consequence registered 2026-11-29: neutrinos are Majorana; with the masses of Brannen's formula (0.38, 8.81, 50.13 meV)")
+    print(f"   the effective mass of neutrinoless double beta decay is between {min(vals):.2f} and {max(vals):.2f} meV; sum of masses {sum(mnu):.1f} meV.")
+
+
 def summary():
     section("Summary of the tests")
     print("   H-CM     complex-multiplication point            rejected (nearest candidate 85 sigma away)")
@@ -653,4 +692,5 @@ if __name__ == "__main__":
     pole_vs_running()
     generations()
     unit_cell()
+    spin_and_spread()
     summary()
