@@ -47,3 +47,4 @@ import FHQM.KoideModular
 import FHQM.KoideGenerations
 import FHQM.KoideUnitCell
 import FHQM.KoideExtremal
+import FHQM.KoideSquare

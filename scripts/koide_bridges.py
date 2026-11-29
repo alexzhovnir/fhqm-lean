@@ -1305,6 +1305,153 @@ def closed_cycle():
     print("      trine is a third of this phase.")
 
 
+def triangle_square():
+    section("R. Triangle and square in one circle; 2/9 from a sum over harmonics (and a preprint with the same structure)")
+    print("unit circle; inscribed square with vertices at 45, 135, 225, 315 degrees; its left side lies on the line x = -1/sqrt2.")
+    print("Inscribed equilateral triangle with vertices at delta, delta + 120, delta + 240 degrees.  Distances to that line:")
+    _, r, d = brannen((ME, MMU, MTAU))
+    names = (("tau", 0), ("e", 1), ("mu", 2))
+    dist = {nm: math.cos(D29 + 2 * PI * k / 3) + 1 / R2 for nm, k in names}
+    xs = {"tau": math.sqrt(MTAU), "e": math.sqrt(ME), "mu": math.sqrt(MMU)}
+    print("   with delta = 2/9: " + ", ".join(f"{nm}: {dist[nm]:.5f}" for nm, _ in names)
+          + "   ratios " + " : ".join(f"{dist[nm] / dist['tau']:.5f}" for nm in ("e", "mu", "tau")))
+    print("   measured sqrt(m):  ratios " + " : ".join(f"{xs[nm] / xs['tau']:.5f}" for nm in ("e", "mu", "tau")))
+    print(f"   the e-vertex of the triangle is at {math.degrees(D29) + 120:.3f} deg, the vertex of the square at 135 deg: "
+          f"{15 - math.degrees(D29):.3f} deg apart (pi/12 - 2/9)")
+    print("Koide's ratio for a side of a regular n-gon (any rotation of the triangle): (1 + 1/(2 cos^2(pi/n)))/3")
+    print("   " + ",  ".join(f"n = {n}: {(1 + 1 / (2 * math.cos(PI / n) ** 2)) / 3:.4f}" for n in (3, 4, 5, 6, 8, 12)) + ",  n -> inf: 0.5")
+    print("   -> exactly 2/3 for the square (Lean: square_side_koide); a common vertex is a massless electron.")
+    dn = [1 / R2 - math.cos(D29 + 2 * PI * k / 3 - PI / 4) for k in range(3)]
+    br = [(1 + R2 * math.cos(D29 + PI / 12 + 2 * PI * (k + 1) / 3)) / R2 for k in range(3)]
+    print("the second square (turned by 45 deg; its side with normal at 45 deg is the chord from (1,0) to (0,1)):")
+    print("   signed distances from the SAME triangle (vertices tau, e, mu): " + ", ".join(f"{v:+.5f}" for v in dn))
+    print("   Brannen's neutrino roots (angle 2/9 + pi/12), shifted by one vertex, / sqrt2: " + ", ".join(f"{v:+.5f}" for v in br)
+          + f"   max difference {max(abs(a - b) for a, b in zip(dn, br)):.1e}")
+    mm = sorted(v * v for v in dn)
+    print(f"   -> the negative root is the vertex beyond that side; masses ~ squares: dm21/dm31 = "
+          f"{(mm[1] ** 2 - mm[0] ** 2) / (mm[2] ** 2 - mm[0] ** 2):.5f} (test with JUNO: scripts/koide_spin.py, docs/PREDICTIONS.md)")
+    print("   Triangle (period 120 deg) and the two squares (period 45 deg): the figure repeats after a turn by 15 deg and a mirror;")
+    print(f"   charged leptons: 2/9 rad from the axis through a side of the first square; neutrinos (conjecture): 2/9 rad past its vertex.")
+    part = [sum((1 - math.cos(2 * PI * n / 3)) / (PI * n) ** 2 for n in range(1, m + 1)) for m in (10, 100, 10000, 1000000)]
+    print("sum over the harmonics of a circle for one family step (a third of the circle), sum (1 - cos(2 pi n/3))/(pi n)^2:")
+    print("   partial sums " + ", ".join(f"{v:.7f}" for v in part) + f"  ->  2/9 = {2 / 9:.7f}   (Lean: green_sum_two_ninths)")
+    print("   general step x of the circle: x (1 - x) (the Bernoulli parabola); for N points (N - 1)/N^2, as in section F.")
+    print("   This is the coefficient of arXiv:2605.10245 (May 2026): gamma = 2 lambda_B/9 with lambda_B undetermined; that preprint")
+    print("   has a construction close to section N (two-component seed, symmetric square, Koide cone, masses as squares) and the")
+    print("   same tests (theta = -0.222222047074(388), residual -9.83e-6, 451.7 sigma).  It predates this work.")
+    print("   -> two independent homes of the same number, each with one undetermined unit coefficient (Lambda here, lambda_B there).")
+
+
+def write_svg_square(path):
+    """Equilateral triangle and square inscribed in one circle; distances from the triangle's vertices to a side of the square."""
+    W_, H_ = 1500, 920
+    ink, grey, blue, red, green, gold = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f"
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
+           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
+    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
+    line = lambda x1, y1, x2, y2, col=grey, w=1.2, dash="": out.append(
+        f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col}" stroke-width="{w}"'
+        + (f' stroke-dasharray="{dash}"' if dash else "") + '/>')
+    dot = lambda x, y, col, r=7: out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{col}" stroke="#ffffff" stroke-width="1.5"/>')
+    poly = lambda pts, fill, stroke, w: out.append(
+        '<polygon points="%s" fill="%s" stroke="%s" stroke-width="%s"/>' % (" ".join(f"{x:.1f},{y:.1f}" for x, y in pts), fill, stroke, w))
+    txt(60, 44, "Треугольник и квадрат в одном круге", 21, weight="bold")
+    txt(60, 72, "Расстояния от вершин треугольника до стороны квадрата — корни из масс лептонов", 15, grey)
+    cx, cy, rad = 430.0, 430.0, 290.0
+    P = lambda deg, rr=1.0: (cx + rad * rr * math.cos(math.radians(deg)), cy - rad * rr * math.sin(math.radians(deg)))
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="{rad}" fill="none" stroke="{ink}" stroke-width="1.6"/>')
+    sq = [P(a) for a in (45, 135, 225, 315)]
+    poly(sq, "none", red, 2.5)
+    purple = "#6b46c1"
+    sq2 = [P(a) for a in (0, 90, 180, 270)]
+    out.append('<polygon points="%s" fill="none" stroke="%s" stroke-width="1.2" stroke-dasharray="7 5"/>'
+               % (" ".join(f"{x:.1f},{y_:.1f}" for x, y_ in sq2), purple))
+    line(P(0)[0], P(0)[1], P(90)[0], P(90)[1], purple, 2.6, "7 5")
+    txt(P(45, 1.06)[0], P(45, 1.06)[1], "второй квадрат", 13, purple)
+    dl = math.degrees(D29)
+    tri = {"τ": P(dl), "e": P(dl + 120), "μ": P(dl + 240)}
+    poly(list(tri.values()), "none", blue, 2.5)
+    xl = cx - rad / R2
+    line(xl, cy - rad * 1.12, xl, cy + rad * 1.12, red, 1.2, "6 5")
+    cols = {"τ": gold, "μ": green, "e": blue}
+    for nm, (px, py) in tri.items():
+        line(px, py, xl, py, cols[nm], 3)
+        dot(px, py, cols[nm], 7)
+    dot(*P(135), red, 5)
+    txt(tri["τ"][0] + 14, tri["τ"][1] + 6, "τ", 24, gold, weight="bold")
+    txt(tri["μ"][0] + 4, tri["μ"][1] + 32, "μ", 24, green, weight="bold")
+    txt(tri["e"][0] - 4, tri["e"][1] - 16, "e", 24, blue, "end", "bold")
+    txt((tri["τ"][0] + xl) / 2, tri["τ"][1] - 12, "√m_τ", 16, gold, "middle")
+    txt((tri["μ"][0] + xl) / 2 + 4, tri["μ"][1] - 10, "√m_μ", 16, green, "middle")
+    txt(xl - 10, cy - rad * 1.12 + 4, "сторона квадрата", 13, red, "end")
+    dot(cx, cy, grey, 3)
+    # right: text
+    tx = 820.0
+    rows = [
+        ("Что нарисовано", ink, 18, "bold"),
+        ("В круг вписаны равносторонний треугольник (синий) и квадрат (красный).", ink, 15, "normal"),
+        ("Цветные отрезки — расстояния от вершин треугольника до стороны квадрата.", ink, 15, "normal"),
+        ("", ink, 8, "normal"),
+        ("Что получается", ink, 18, "bold"),
+        ("Расстояния относятся как 0,0170 : 0,2439 : 1 — как √m_e : √m_μ : √m_τ.", ink, 15, "normal"),
+        ("Соотношение Коиде выполняется при любом повороте треугольника,", ink, 15, "normal"),
+        ("если вторая фигура — именно квадрат:", ink, 15, "normal"),
+        ("треугольник 1;  квадрат 2/3;  пятиугольник 0,588;  шестиугольник 5/9.", grey, 14, "normal"),
+        ("", ink, 8, "normal"),
+        ("Что задаёт массы", ink, 18, "bold"),
+        ("Только поворот треугольника относительно квадрата.", ink, 15, "normal"),
+        ("Общая вершина двух фигур — электрон без массы.", ink, 15, "normal"),
+        ("У лептонов до общей вершины не хватает 2,27°: треугольник повёрнут", ink, 15, "normal"),
+        ("на 2/9 радиана от симметричного положения.", ink, 15, "normal"),
+        ("", ink, 8, "normal"),
+        ("Второй квадрат (пунктир)", ink, 18, "bold"),
+        ("Тот же треугольник и сторона квадрата, повёрнутого на 45°, дают формулу", ink, 15, "normal"),
+        ("Бреннена для масс нейтрино. Это гипотеза; её проверяет опыт JUNO.", ink, 15, "normal"),
+        ("", ink, 8, "normal"),
+        ("Чего рисунок не объясняет", ink, 18, "bold"),
+        ("Почему поворот равен 2/9 радиана. Дугу длиной в 2/9 радиуса нельзя", ink, 15, "normal"),
+        ("построить циркулем и линейкой: это тот же запрет, что в задаче", ink, 15, "normal"),
+        ("о квадратуре круга.", ink, 15, "normal"),
+    ]
+    y = 130.0
+    for t, col, size, weight in rows:
+        if t:
+            txt(tx, y, t, size, col, "start", weight)
+        y += 28 if t else 12
+    # inset: zoom on the e-vertex and the vertex of the square (placed under the text)
+    ix, iy, iw, ih, zoom = tx, y + 6.0, 330.0, 150.0, 8.0
+    out.append(f'<rect x="{ix}" y="{iy}" width="{iw}" height="{ih}" fill="#ffffff" stroke="{grey}" stroke-width="1"/>')
+    mid = P(133.9)
+    Z = lambda p: (ix + iw * 0.5 + (p[0] - mid[0]) * zoom, iy + ih * 0.5 + (p[1] - mid[1]) * zoom)
+    out.append(f'<clipPath id="ins"><rect x="{ix}" y="{iy}" width="{iw}" height="{ih}"/></clipPath>')
+    arc = [Z(P(122 + 0.1 * i)) for i in range(221)]
+    out.append('<polyline fill="none" stroke="%s" stroke-width="1.6" clip-path="url(#ins)" points="%s"/>'
+               % (ink, " ".join(f"{x:.1f},{y_:.1f}" for x, y_ in arc)))
+    zl = Z((xl, cy))[0]
+    out.append(f'<line x1="{zl:.1f}" y1="{iy}" x2="{zl:.1f}" y2="{iy + ih}" stroke="{red}" stroke-width="2" clip-path="url(#ins)"/>')
+    ze, zs = Z(tri["e"]), Z(P(135))
+    line(ze[0], ze[1], zl, ze[1], blue, 3)
+    dot(ze[0], ze[1], blue, 6)
+    dot(zs[0], zs[1], red, 5)
+    txt(ze[0] + 12, ze[1] + 6, "e", 18, blue, weight="bold")
+    txt(zs[0] - 10, zs[1] - 6, "вершина", 12, red, "end")
+    txt(zs[0] - 10, zs[1] + 9, "квадрата", 12, red, "end")
+    txt((ze[0] + zl) / 2, ze[1] - 9, "√m_e", 13, blue, "middle")
+    txt(ix + iw + 14, iy + 22, "Увеличено в 8 раз:", 14, ink)
+    txt(ix + iw + 14, iy + 44, "вершина e треугольника", 14, ink)
+    txt(ix + iw + 14, iy + 66, "и вершина квадрата.", 14, ink)
+    txt(ix + iw + 14, iy + 96, "Между ними 2,27°.", 14, ink, weight="bold")
+    # the zoomed region on the main drawing
+    q = P(133.9)
+    out.append(f'<rect x="{q[0] - 20:.1f}" y="{q[1] - 9:.1f}" width="41" height="19" fill="none" stroke="{grey}" '
+               f'stroke-width="1" stroke-dasharray="3 3"/>')
+    out.append("</svg>")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(out))
+    print("wrote", path)
+
+
 def summary():
     section("Summary of the tests")
     print("   H-CM     complex-multiplication point            rejected (nearest candidate 85 sigma away)")
@@ -1509,6 +1656,9 @@ if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "--svg-cell":
         write_svg_cell(sys.argv[2])
         sys.exit(0)
+    if len(sys.argv) > 2 and sys.argv[1] == "--svg-square":
+        write_svg_square(sys.argv[2])
+        sys.exit(0)
     three_phase()
     airy()
     exact_objects()
@@ -1531,4 +1681,5 @@ if __name__ == "__main__":
     outside_claims()
     lobachevsky_shapes()
     closed_cycle()
+    triangle_square()
     summary()
