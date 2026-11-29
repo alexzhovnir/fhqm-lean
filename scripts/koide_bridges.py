@@ -2229,6 +2229,38 @@ def small_discrepancy():
     print(f"   measured {MTAU} +- {DMTAU} MeV: the three differ by 0.035 MeV; a measurement to 0.01 MeV would tell them apart.")
 
 
+def radiative_stability():
+    section("DD. Twenty-seventh pass: what protects the angle from radiative corrections")
+    alpha = 1 / 137.035999084
+    ap = alpha / PI
+
+    def qd(m):
+        _, r, d = brannen(m)
+        return (1 + r * r / 2) / 3, d
+
+    m0 = (ME, MMU, MTAU)
+    q0, d0 = qd(m0)
+    h = 1e-6
+    qp, dp = qd(tuple(v ** (1 + h) for v in m0))
+    print("One-loop corrections depend on the mass only through its logarithm (Sumino, arXiv:0812.2090, eq. (2)):")
+    print("   pole = running x [1 + (alpha/pi)(3/4 ln(mu^2/m^2) + 1)]: to first order the masses are raised to a power, m -> m^(1+kappa).")
+    print(f"   dQ/dkappa = {(qp - q0) / h:+.5f},  d(angle)/dkappa = {(dp - d0) / h:+.5f}: the angle moves as fast as Koide's ratio.")
+    k1 = 3 * alpha / (2 * PI)
+    qr, dr = qd(tuple(v ** (1 + k1) for v in m0))
+    print(f"   QED alone, kappa = 3 alpha/(2 pi) = {k1:.6f}: Q = {qr:.6f}, angle = {dr:.6f}"
+          f"   (two-loop table at M_Z, arXiv:2009.04851: 0.667824 and 0.221129)")
+    print("   Family gauge bosons give -(3 alpha_F/8 pi) ln(mu^2/v^2) with m ~ v^2: the same logarithm with the opposite sign.")
+    print("   At alpha = alpha_F/4 the exponent kappa vanishes: ALL mass ratios are kept, hence Koide's ratio and the angle together.")
+    print("   -> the angle needs no protection of its own; one condition protects both (Lean: sumino_cancellation, koide_scale_invariant).")
+    xs = sorted((1 + R2 * math.cos(D29 + 2 * PI * k / 3)) ** 2 for k in range(3))
+    need = (MMU / ME) / (xs[1] / xs[0]) - 1
+    kap = need / math.log(MMU / ME)
+    mt = ME * xs[2] / xs[0] * (1 + kap * math.log(MTAU / ME))
+    print(f"If the 1e-5 discrepancy is a residual logarithmic correction: kappa = {kap:.4e} = {kap / ap ** 2:+.4f} (alpha/pi)^2,")
+    print(f"   i.e. the cancellation would hold to {abs(kap / k1):.1e} of the QED exponent; the tau mass would be {mt:.4f} MeV.")
+    print("   (pass 24: a logarithmic form with a simple coefficient did not fit; a mass-independent shift per generation did.)")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -2799,4 +2831,5 @@ if __name__ == "__main__":
     one_radian()
     lepton_mixing()
     small_discrepancy()
+    radiative_stability()
     summary()
