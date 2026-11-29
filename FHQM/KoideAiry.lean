@@ -44,6 +44,17 @@ dependent with coefficients `(1, ω, ω²)` — the same relation as for the thr
   with multiplier `i`, the source of the Maslov phase) compose to `i σ_x` and cancel the formal
   monodromy.
 
+**Exact objects with the same numbers.** The stationary-phase data above are exact data of two
+elementary objects for a particle in a uniform field (units `ħ = 1`, `2m = 1`, `F = 1`):
+* `fieldPhase`, `fieldPhase_one`, `fieldPhase_sub`: the momentum-space eigenfunction is exactly
+  `exp(i (p³/3 − E p))`; at unit energy its phase is the cubic of this file;
+* `kennardPhase`, `kennard_return`, `kennard_unit`, `bounce_energy_time`: the exact propagator for
+  return to the starting point after the classical time `T = 2p₀` differs from the free one by
+  the phase `(2/3) p₀³` — exactly `2/3` at unit energy (the full propagator adds the `π/4` of the
+  free prefactor);
+* `field_lepton_numbers`: amplitude `1/√(2p₀)` and phase `(2/3)p₀³` at `p₀ = 1` are the two lepton
+  numbers. What is not explained is why exactly one natural unit of energy.
+
 **Koide as three-phase current.**
 * `three_phase_rms`: the alternating parts `√2 a cos(θ + 2πk/3)` have root-mean-square `a`, equal
   to the constant part: Koide's relation says "RMS of the AC equals the DC";
@@ -270,5 +281,44 @@ theorem twist_cube (δ : ℝ) :
         | linear_combination (-3 * Real.cos δ) * hsc
         | linear_combination (3 * Real.sin δ) * hsc)
   rw [twistT, smul_cycP_cube, hz]
+
+/-! ## The same numbers in exact objects: momentum space and the propagator -/
+
+/-- Phase of the momentum-space eigenfunction `exp(i (p³/3 − E p))` of a particle of energy
+`E = p₀²` in a uniform field (units `ħ = 1`, `2m = 1`, `F = 1`). This is exact: in the momentum
+representation the linear potential is a first-order operator. -/
+noncomputable def fieldPhase (p₀ p : ℝ) : ℝ := p ^ 3 / 3 - p₀ ^ 2 * p
+
+theorem fieldPhase_one (p : ℝ) : fieldPhase 1 p = airyW p := by
+  simp [fieldPhase, airyW]
+
+/-- The classical momentum `p₀` is a critical point of the phase; the value there is minus the
+one-way action `(2/3) p₀³`, the second derivative is `2 p₀`. -/
+theorem fieldPhase_sub (p₀ p : ℝ) :
+    fieldPhase p₀ p - -(2 / 3 * p₀ ^ 3) = (p - p₀) ^ 2 * (p + 2 * p₀) / 3 := by
+  simp only [fieldPhase]; ring
+
+/-- Kennard's cubic phase: the exact propagator in a uniform field, for return to the starting
+point after time `T`, differs from the free one by the phase `−F² T³/(24 m)` (`ħ = 1`). -/
+noncomputable def kennardPhase (m F T : ℝ) : ℝ := F ^ 2 * T ^ 3 / (24 * m)
+
+/-- At the classical return time `T = 2p₀` the Kennard phase is the one-way action. -/
+theorem kennard_return (p₀ : ℝ) : kennardPhase (1 / 2) 1 (2 * p₀) = 2 / 3 * p₀ ^ 3 := by
+  simp only [kennardPhase]; ring
+
+/-- At unit energy the phase is exactly `2/3`. -/
+theorem kennard_unit : kennardPhase (1 / 2) 1 2 = 2 / 3 := by
+  norm_num [kennardPhase]
+
+/-- Energy times period is three times the one-way action (the potential is linear). -/
+theorem bounce_energy_time (p₀ : ℝ) : p₀ ^ 2 * (2 * p₀) = 3 * (2 / 3 * p₀ ^ 3) := by ring
+
+/-- One object, one parameter: amplitude `1/√(2p₀)` and phase `(2/3) p₀³`. At `p₀ = 1` these are
+Koide's `1/√2` and the lepton flux `2/3 = 3·(2/9)`. -/
+theorem field_lepton_numbers :
+    saddleAmp (2 * 1) (2 / 3 * 1 ^ 3) = unbiasedB (3 * (2 / 9)) := by
+  rw [show (2 : ℝ) * 1 = 2 by norm_num, show (2 / 3 : ℝ) * 1 ^ 3 = 2 / 3 by norm_num,
+    show (3 : ℝ) * (2 / 9) = 2 / 3 by norm_num]
+  exact saddleAmp_airy
 
 end FHQM

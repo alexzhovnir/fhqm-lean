@@ -79,3 +79,19 @@ example (δ : ℝ) :
 
 /-- info: 'FHQM.twist_cube' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms twist_cube
+
+example (p : ℝ) : fieldPhase 1 p = airyW p := fieldPhase_one p
+
+example (p₀ p : ℝ) :
+    fieldPhase p₀ p - -(2 / 3 * p₀ ^ 3) = (p - p₀) ^ 2 * (p + 2 * p₀) / 3 := fieldPhase_sub p₀ p
+
+example (p₀ : ℝ) : kennardPhase (1 / 2) 1 (2 * p₀) = 2 / 3 * p₀ ^ 3 := kennard_return p₀
+
+example : kennardPhase (1 / 2) 1 2 = 2 / 3 := kennard_unit
+
+example (p₀ : ℝ) : p₀ ^ 2 * (2 * p₀) = 3 * (2 / 3 * p₀ ^ 3) := bounce_energy_time p₀
+
+example : saddleAmp (2 * 1) (2 / 3 * 1 ^ 3) = unbiasedB (3 * (2 / 9)) := field_lepton_numbers
+
+/-- info: 'FHQM.field_lepton_numbers' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms field_lepton_numbers

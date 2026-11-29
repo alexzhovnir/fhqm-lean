@@ -123,6 +123,45 @@ def airy():
     return a, r, d
 
 
+def exact_objects():
+    section("A''. The same numbers in EXACT objects: a particle in a uniform field (hbar = 1, 2m = 1, F = 1)")
+    h = 1e-4
+    psi = lambda q: cmath.exp(1j * (q**3 / 3 - q))  # momentum-space eigenfunction at E = 1
+    q = 0.83
+    res = abs(q * q * psi(q) + 1j * (psi(q + h) - psi(q - h)) / (2 * h) - psi(q))
+    print(f"momentum space: psi(p) = exp(i (p^3/3 - E p)) solves (p^2 + i d/dp) psi = E psi exactly (residual {res:.0e});")
+    print("   its phase at E = 1 is the cubic of section A, so the critical value 2/3 and the Hessian 2 are exact data.")
+
+    def prop(x, t, free=False):
+        ph = x * x / (4 * t) - (0 if free else t * x / 2 + t**3 / 12)
+        return cmath.sqrt(1 / (4j * PI * t)) * cmath.exp(1j * ph)
+
+    x, t = 0.37, 1.3
+    lhs = 1j * (prop(x, t + h) - prop(x, t - h)) / (2 * h)
+    rhs = -(prop(x + h, t) - 2 * prop(x, t) + prop(x - h, t)) / h**2 + x * prop(x, t)
+    print(f"propagator (Feynman-Hibbs, problem 3-10) satisfies i dK/dT = -K'' + x K (residual {abs(lhs - rhs) / abs(lhs):.0e});")
+    k, kf = prop(0.0, 2.0), prop(0.0, 2.0, free=True)
+    print(f"   return to the start after the classical time T = 2:  phase of K = {cmath.phase(k):.12f}"
+          f"  = -(2/3 + pi/4) = {-(2 / 3 + PI / 4):.12f}")
+    print(f"   relative to the free propagator:                     phase     = {cmath.phase(k / kf):.12f}  = -2/3")
+    print("   -> Brannen's two fluxes, 2/3 (charged leptons) and 2/3 + pi/4 (neutrinos), are the phase of ONE exact")
+    print("      amplitude, without and with the pi/4 of the free one-dimensional prefactor (Kennard's cubic phase).")
+    # one object, one parameter p0 (energy E = p0^2): amplitude 1/sqrt(2 p0), phase (2/3) p0^3
+    rng = random.Random(5)
+    pr, pd = [], []
+    for _ in range(20000):
+        _, r, d = brannen((ME, MMU, rng.gauss(MTAU, DMTAU)))
+        pr.append(2 / r**2)
+        pd.append((4.5 * d) ** (1 / 3))
+    mr, md = statistics.fmean(pr), statistics.fmean(pd)
+    print("one parameter p0 (energy E = p0^2 in natural units): amplitude 1/sqrt(2 p0), phase (2/3) p0^3")
+    print(f"   from the amplitude (Koide's sqrt2):  p0 = {mr:.7f} +- {statistics.pstdev(pr):.7f}")
+    print(f"   from the phase (the angle delta):    p0 = {md:.7f} +- {statistics.pstdev(pd):.7f}")
+    print("   both equal 1 within errors: the two lepton numbers are the amplitude and the phase of one object at")
+    print("   exactly one natural unit of energy.  WHY one unit is not explained (the quantized energies of the")
+    print(f"   linear well are 1.0188, 2.3381, ...; with 1.0188 the angle would be {2 / 9 * 1.018793 ** 1.5:.5f}, excluded).")
+
+
 def airy_family():
     section("A'. H-Airy: does the one-parameter 'Airy family' describe the quarks?")
     print("family: |b|/a = (2 sqrt x)^(-1/2), Phi = (2/3) x^(3/2)  =>  delta r^6 = 16/9  (x = 1: leptons)")
@@ -461,6 +500,7 @@ if __name__ == "__main__":
         sys.exit(0)
     three_phase()
     airy()
+    exact_objects()
     airy_family()
     elliptic()
     modular_circulant()
