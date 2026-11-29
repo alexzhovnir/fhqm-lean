@@ -247,13 +247,15 @@ CI (GitHub Actions) выполняет то же самое на каждый pu
 | `FHQM/FlavourEdgeAngle.lean` | модель Кришнана: симметрия куба оставляет угол смешивания свободным; значение `π/12` в ней подобрано |
 | `FHQM/KoidePencil.lean` | Лобачевский, Декарт и третий: одно семейство форм с `c = 4, 2, 1`; шесть чисел, шары Содди, решётка Цветка Жизни; три окружности в треугольнике |
 | `FHQM/FlowerE8.lean` | решётка `E₈` (теорема Вязовской о плотнейшей упаковке) из четырёх шестиугольных решёток и тетракода: алгебраические звенья построения |
+| `FHQM/KoideSecond.lean` | второе число спектра: вакуум Сумино (его потенциал на окружности Коиде и единственный минимум), второе соотношение Коиде `κ = 1/486`, угол как смесь симметричной и вращательной частей |
 
 Разбор простым языком: `docs/KOIDE_TRIALITY.md` и `docs/KOIDE_HEXAGON.md` (с рисунком
 `docs/koide_hexagon.png`; числа — `scripts/koide_hexagon.py`); три оси куба для спина ½ и проверка
 «пограничных» формул — `docs/KOIDE_SPIN.md` (`scripts/koide_spin.py`); откуда `π/12` в модели
 Кришнана — `docs/KRISHNAN_PI12.md` (`scripts/krishnan_tm1.py`); третий член семейства и решётка
 `E₈` — `docs/KOIDE_THREE.md` (рисунок `docs/koide_three.png`; `scripts/koide_pencil.py`,
-`scripts/flower_e8.py`). Зарегистрированные предсказания и сравнение с
+`scripts/flower_e8.py`); второе число спектра (`2/9`): что говорят данные и чужие выводы —
+`docs/KOIDE_SECOND.md` (`scripts/koide_second.py`). Зарегистрированные предсказания и сравнение с
 данными (NuFIT 6.0, JUNO): `docs/PREDICTIONS.md`, раздел 4; числа — `scripts/flavour_sumrule.py`,
 `scripts/koide_triality.py`.
 

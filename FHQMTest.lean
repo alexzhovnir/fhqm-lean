@@ -41,3 +41,4 @@ import FHQMTest.KoideSpin
 import FHQMTest.FlavourEdgeAngle
 import FHQMTest.KoidePencil
 import FHQMTest.FlowerE8
+import FHQMTest.KoideSecond
