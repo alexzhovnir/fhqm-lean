@@ -50,3 +50,4 @@ import FHQMTest.KoideExtremal
 import FHQMTest.KoideSquare
 import FHQMTest.KoideDirac
 import FHQMTest.KoideAlgebraic
+import FHQMTest.KoideConic

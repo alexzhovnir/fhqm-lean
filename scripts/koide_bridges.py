@@ -1648,6 +1648,177 @@ def algebraic_no_go():
     print("   then 'why Phi = 2/3' is a question of the same kind as 'why is the QCD angle zero', and m_e = 0 would be Phi = pi/4.")
 
 
+def conic_reading():
+    section("U. Sixteenth pass: Brannen's formula is the equation of a conic (Kepler); Koide's value is the rectangular hyperbola")
+    print("polar equation of a conic, focus at the origin: 1/r = (1 + e cos nu)/p.  So sqrt(m_k) ~ 1/r_k for three points of a conic")
+    print("of eccentricity e = r (Brannen's modulus), 120 degrees apart as seen from the focus; m_k ~ 1/r_k^2 ~ angular velocity")
+    print("(Kepler's second law) ~ inverse-square force.  Koide's ratio is (1 + e^2/2)/3 (Lean: conic_ratio):")
+    print("   " + ",  ".join(f"{nm}: e = {e:.4f}, Q = {(1 + e * e / 2) / 3:.4f}" for nm, e in
+                             (("circle", 0.0), ("parabola", 1.0), ("rectangular hyperbola", R2), ("e = 2", 2.0))))
+    print("   for a Kepler orbit e^2 = 1 + E/E1 (E1 = binding energy of the circular orbit with the same angular momentum):")
+    print("   Q = 1/2 + E/(6 E1); Koide's value is E = +E1; then the deflection angle 2 arcsin(1/e) is 90 degrees: the incoming and")
+    print("   the outgoing directions are perpendicular, the speed at infinity equals the circular speed, the impact parameter equals p.")
+    xs = {}
+    for name, k in (("tau", 0), ("e", 1), ("mu", 2)):
+        nu = D29 + 2 * PI * k / 3
+        u = 1 + R2 * math.cos(nu)
+        # hyperbolic anomaly and mean anomaly (e = sqrt2): tanh(H/2) = sqrt((e-1)/(e+1)) tan(nu/2)
+        nun = (nu + PI) % (2 * PI) - PI
+        th = math.sqrt((R2 - 1) / (R2 + 1)) * math.tan(nun / 2)
+        hh = 2 * math.atanh(th)
+        xs[name] = (nun, u, R2 * math.sinh(hh) - hh)
+    r0 = 1 / xs["tau"][1]
+    for name in ("tau", "mu", "e"):
+        nun, u, mh = xs[name]
+        print(f"      {name:3s}: true anomaly {math.degrees(nun):+8.3f} deg, 1/r = {u:.5f} p^-1, r/r_tau = {1 / u / r0:7.3f}, time from the pericentre {mh:+9.4f}")
+    print(f"   the asymptotes are at +-135 deg: the electron is {135 - math.degrees(xs['e'][0]):.3f} deg from the outgoing one (a massless electron = the point")
+    print("   at infinity); Brannen's neutrino angle puts one ray beyond the asymptote: it meets the other branch (negative root).")
+    print("   The times of the three points (in units of the orbit) are not special numbers.  Not explained: the direction of the rays.")
+    print("   parabola, e = 1: Q = 1/2 and the roots add up, sqrt(u1) + sqrt(u3) = sqrt(u2) - three circles touching a line (Descartes).")
+
+    print("A pure number from a self-similar motion: if the momentum falls as the power alpha of the remaining distance,")
+    print("   phase/(k0 q0) = 1/(1 + alpha) (Lean: stop_exponent): " + ", ".join(f"alpha = {a}: {1 / (1 + a):.4f}" for a in (0, 0.5, 1)))
+    print("   (the same integral gives 'age x Hubble rate' = 2/3 for dust and 1/2 for radiation).  The fraction is a scaling exponent;")
+    print("   the product k0 q0 is the part that no scaling fixes.")
+
+    print("Relativistic kinematics spoils 2/3: constant force, corners (0, k0) and (q0, 0), E = sqrt(k^2 + m^2):")
+
+    def rel_ratio(beta_gamma, n=200000):
+        # area under the path divided by k0 q0, by direct integration over the momentum
+        p0 = beta_gamma
+        e0 = math.sqrt(1 + p0 * p0)
+        area = sum(((i + 0.5) / n * p0) ** 2 / math.sqrt(1 + ((i + 0.5) / n * p0) ** 2) for i in range(n)) * p0 / n
+        return area / (p0 * (e0 - 1))
+
+    for bg in (0.01, 0.1, 1.0, 10.0):
+        closed = (bg * math.sqrt(1 + bg * bg) - math.asinh(bg)) / (2 * bg * (math.sqrt(1 + bg * bg) - 1))
+        print(f"      k0/(m c) = {bg:<5}: ratio = {rel_ratio(bg):.6f}  (closed form {closed:.6f};  2/3 - (k0/mc)^2/30 = {2 / 3 - bg * bg / 30:.6f})")
+    rng = random.Random(16)
+    flux = [3 * brannen((ME, MMU, rng.gauss(MTAU, DMTAU)))[2] for _ in range(4000)]
+    f0, df = statistics.fmean(flux), statistics.pstdev(flux)
+    print(f"      measured flux {f0:.6f} +- {df:.6f} (with Lambda = 1): k0/(m c) < {math.sqrt(30 * max(2 / 3 - (f0 - 2 * df), 0)):.3f} at two standard deviations.")
+    # the angle fitted from m_mu/m_e with Koide's modulus exact
+    target = math.sqrt(MMU / ME)
+    lo, hi = 0.2221, 0.2223
+    g = lambda d: (1 + R2 * math.cos(d + 4 * PI / 3)) / (1 + R2 * math.cos(d + 2 * PI / 3)) - target
+    for _ in range(80):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if g(lo) * g(mid) > 0 else (lo, mid)
+    dfit = (lo + hi) / 2
+    alpha = 1 / 137.035999
+    print(f"      if Koide's modulus is exact, m_mu/m_e needs delta = 2/9 {dfit - 2 / 9:+.4e} (flux 2/3 {3 * (dfit - 2 / 9):+.3e}): the sign of a")
+    print(f"      relativistic correction; its size would correspond to k0/(m c) = {math.sqrt(-90 * (dfit - 2 / 9)):.5f} = {math.sqrt(-90 * (dfit - 2 / 9)) / alpha:.3f} alpha.")
+    print("      This is an observation about the size (atomic velocities), not a test: no model predicts the coefficient.")
+
+
+def write_svg_conic(path):
+    """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
+    W_, H_ = 1500, 860
+    ink, grey, blue, red, green, gold = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f"
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
+           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
+    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
+    line = lambda x1, y1, x2, y2, col=grey, w=1.2, dash="": out.append(
+        f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col}" stroke-width="{w}"'
+        + (f' stroke-dasharray="{dash}"' if dash else "") + '/>')
+    dot = lambda x, y, col, r=7: out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{col}" stroke="#ffffff" stroke-width="1.5"/>')
+    txt(60, 44, "Орбита Кеплера и три луча", 21, weight="bold")
+    txt(60, 72, "Корни из масс лептонов — обратные расстояния от центра притяжения до трёх точек орбиты", 15, grey)
+    # focus at (fx, fy); unit p in pixels
+    fx, fy, u = 470.0, 470.0, 100.0
+    X = lambda x, y: (fx + u * x, fy - u * y)
+    out.append('<clipPath id="win"><rect x="50" y="100" width="710" height="740"/></clipPath>')
+    # the branch
+    pts = []
+    for i in range(-1290, 1291):
+        nu = math.radians(i / 10)
+        r = 1 / (1 + R2 * math.cos(nu))
+        pts.append(X(r * math.cos(nu), r * math.sin(nu)))
+    out.append('<polyline fill="none" stroke="%s" stroke-width="2.6" clip-path="url(#win)" points="%s"/>'
+               % (ink, " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)))
+    # asymptotes through the centre (sqrt2, 0), directions 135 and 225 degrees
+    cxp, cyp = X(R2, 0)
+    for sgn in (1, -1):
+        ex, ey = X(R2 - 6, sgn * 6)
+        out.append(f'<line x1="{cxp:.1f}" y1="{cyp:.1f}" x2="{ex:.1f}" y2="{ey:.1f}" stroke="{red}" stroke-width="1.3" '
+                   f'stroke-dasharray="7 5" clip-path="url(#win)"/>')
+    # right-angle mark at the centre
+    s_ = 14
+    out.append(f'<polyline fill="none" stroke="{red}" stroke-width="1.3" points="{cxp - s_ * 0.7071:.1f},{cyp - s_ * 0.7071:.1f} '
+               f'{cxp - 2 * s_ * 0.7071:.1f},{cyp:.1f} {cxp - s_ * 0.7071:.1f},{cyp + s_ * 0.7071:.1f}"/>')
+    txt(cxp + 10, cyp + 5, "90°", 13, red)
+    txt(X(R2 - 2.2, 2.2)[0] + 12, X(R2 - 2.2, 2.2)[1] - 6, "асимптота", 13, red)
+    # rays and points
+    cols = {"τ": gold, "e": blue, "μ": green}
+    for name, k in (("τ", 0), ("e", 1), ("μ", 2)):
+        nu = D29 + 2 * PI * k / 3
+        uu = 1 + R2 * math.cos(nu)
+        r = 1 / uu
+        far = X(8 * math.cos(nu), 8 * math.sin(nu))
+        out.append(f'<line x1="{fx:.1f}" y1="{fy:.1f}" x2="{far[0]:.1f}" y2="{far[1]:.1f}" stroke="{cols[name]}" stroke-width="1.4" '
+                   f'stroke-dasharray="2 4" clip-path="url(#win)"/>')
+        if r < 4:
+            px, py = X(r * math.cos(nu), r * math.sin(nu))
+            line(fx, fy, px, py, cols[name], 3.2)
+            dot(px, py, cols[name], 7)
+            if name == "τ":
+                txt(px + 12, py - 10, "τ", 24, cols[name], weight="bold")
+            else:
+                txt(px - 16, py + 8, "μ", 24, cols[name], "end", "bold")
+        else:
+            ax, ay = X(3.3 * math.cos(nu), 3.3 * math.sin(nu))
+            line(fx, fy, ax, ay, cols[name], 3.2)
+            out.append(f'<polygon points="{ax - 6:.1f},{ay - 6.5:.1f} {ax + 10:.1f},{ay - 2:.1f} {ax - 1:.1f},{ay + 9:.1f}" fill="{cols[name]}"/>')
+            txt(ax - 20, ay + 14, "e", 24, cols[name], "end", "bold")
+            txt(64, ay + 62, "точка e — в 59 раз", 13, cols[name])
+            txt(64, ay + 80, "дальше, чем τ", 13, cols[name])
+    dot(fx, fy, ink, 6)
+    txt(fx - 30, fy + 5, "центр притяжения", 13, ink, "end")
+    # 120-degree arcs
+    for k in range(3):
+        a0 = D29 + 2 * PI * k / 3
+        arc = [X(0.16 * math.cos(a0 + 2 * PI / 3 * j / 30), 0.16 * math.sin(a0 + 2 * PI / 3 * j / 30)) for j in range(31)]
+        out.append('<polyline fill="none" stroke="%s" stroke-width="1" points="%s"/>'
+                   % (grey, " ".join(f"{x:.1f},{y:.1f}" for x, y in arc)))
+    txt(fx + 2, fy - 24, "120°", 12, grey)
+    txt(X(0.62, -0.72)[0], X(0.62, -0.72)[1], "орбита", 13, ink)
+    tx = 800.0
+    rows = [
+        ("Что нарисовано", ink, 18, "bold"),
+        ("Орбита тела, пролетающего мимо центра притяжения, — как у кометы около", ink, 15, "normal"),
+        ("Солнца. Тело отклоняется ровно на 90°: такая орбита — равнобочная гипербола.", ink, 15, "normal"),
+        ("Три луча из центра идут под углом 120° друг к другу и встречают орбиту", ink, 15, "normal"),
+        ("в трёх точках.", ink, 15, "normal"),
+        ("", ink, 8, "normal"),
+        ("Что получается", ink, 18, "bold"),
+        ("Корни из масс лептонов обратно пропорциональны расстояниям до этих точек:", ink, 15, "normal"),
+        ("расстояния относятся как 1 : 4,10 : 58,97 (τ : μ : e).", ink, 15, "normal"),
+        ("Сами массы пропорциональны угловым скоростям тела в этих точках", ink, 15, "normal"),
+        ("(второй закон Кеплера).", ink, 15, "normal"),
+        ("", ink, 8, "normal"),
+        ("Что означает соотношение Коиде", ink, 18, "bold"),
+        ("Отклонение ровно на 90° — при любом повороте тройки лучей.", ink, 15, "normal"),
+        ("окружность 1/3;  парабола 1/2;  равнобочная гипербола 2/3.", grey, 14, "normal"),
+        ("", ink, 8, "normal"),
+        ("Почему электрон лёгкий", ink, 18, "bold"),
+        ("Его луч почти параллелен асимптоте: не хватает 2,27°. Точка очень далеко,", ink, 15, "normal"),
+        ("тело там почти не поворачивается. Электрон без массы — точка на бесконечности.", ink, 15, "normal"),
+        ("", ink, 8, "normal"),
+        ("Чего рисунок не объясняет", ink, 18, "bold"),
+        ("Почему тройка лучей повёрнута на 2/9 радиана от оси орбиты.", ink, 15, "normal"),
+    ]
+    y = 150.0
+    for t, col, size, weight in rows:
+        if t:
+            txt(tx, y, t, size, col, "start", weight)
+        y += 28 if t else 12
+    out.append("</svg>")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(out))
+    print("wrote", path)
+
+
 def summary():
     section("Summary of the tests")
     print("   H-CM     complex-multiplication point            rejected (nearest candidate 85 sigma away)")
@@ -1855,6 +2026,9 @@ if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "--svg-square":
         write_svg_square(sys.argv[2])
         sys.exit(0)
+    if len(sys.argv) > 2 and sys.argv[1] == "--svg-conic":
+        write_svg_conic(sys.argv[2])
+        sys.exit(0)
     three_phase()
     airy()
     exact_objects()
@@ -1880,4 +2054,5 @@ if __name__ == "__main__":
     triangle_square()
     unit_origins()
     algebraic_no_go()
+    conic_reading()
     summary()
