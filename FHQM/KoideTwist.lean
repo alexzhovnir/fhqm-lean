@@ -34,6 +34,10 @@ of ordinary quantum field theory in which nothing can be adjusted: the zero-poin
   twist operator of dimension `1/9 + 1/9` sits at each of them.
 * `sewn_units`: in the units of the sewn circle (radius `3R`) the cost is `2/3`: the loop phase
   `3δ` and the hop phase `δ` are one energy measured in two quanta.
+* `periodic_dirac_cover_cost`, `cover_cost_sector`: the number depends on the boundary condition
+  of the field: for a periodic Dirac field the cost is `−4/9`.
+* `cone_scale_free`: on the cone with apex angle `120°` the cost of unfolding times the light
+  time from the apex is `2/3` at every distance.
 * `mass_ramp_kinetic`: along the ramp of `FHQM.KoideMassPlane` the kinetic part of the phase is
   `1/3`, so the phase `2/3` means: the total phase of the cycle is one radian.
 
@@ -196,6 +200,25 @@ theorem level_weight_iff (N : ℝ) (hN : 1 < N) :
     · linarith
   · rintro rfl
     norm_num
+
+/-- **The boundary condition matters.** A periodic Dirac field has the vacuum energy `−2ζ(−1) =
++1/6` on one circle (the filled sea, two chiralities); sewing three copies then costs
+`(1/3)(1/6) − 3(1/6) = −4/9`, not `2/9`. The value `2/9` belongs to the sector with vacuum energy
+`−1/12`: periodic bosons or antiperiodic fermions. -/
+theorem periodic_dirac_cover_cost :
+    1 / 3 * (-2 * riemannZeta (-1)) - 3 * (-2 * riemannZeta (-1)) = -4 / 9 := by
+  rw [zeta_neg_one]
+  norm_num
+
+/-- For any vacuum energy `E₀` per circle the cost of sewing `N` copies is `(1/N − N) E₀`. -/
+theorem cover_cost_sector (E₀ N : ℝ) : 1 / N * E₀ - N * E₀ = (1 / N - N) * E₀ := by ring
+
+/-- **Scale-free form.** Three sheets meeting at a point form a cone with apex angle `120°`; the
+circle at the distance `ρ` from the apex has the radius `ρ/3`, and the light time from the apex is
+`ρ`. The cost of unfolding, `(2/9)/(ρ/3)`, times that time is `2/3` for every `ρ`. -/
+theorem cone_scale_free (ρ : ℝ) (h : ρ ≠ 0) : 2 / 9 / (ρ / 3) * ρ = 2 / 3 := by
+  field_simp
+  norm_num
 
 /-! ## Three fixed points of the triangular lattice -/
 

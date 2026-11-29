@@ -43,6 +43,13 @@ example (ω : ℂ) (h : ω ^ 2 + ω + 1 = 0) : (1 - ω) * (1 - ω ^ 2) = 3 := he
 
 example : ∫ t in (0 : ℝ)..1, (1 - t) ^ 2 = 1 / 3 := mass_ramp_kinetic
 
+example : 1 / 3 * (-2 * riemannZeta (-1)) - 3 * (-2 * riemannZeta (-1)) = -4 / 9 :=
+  periodic_dirac_cover_cost
+
+example (E₀ N : ℝ) : 1 / N * E₀ - N * E₀ = (1 / N - N) * E₀ := cover_cost_sector E₀ N
+
+example (ρ : ℝ) (h : ρ ≠ 0) : 2 / 9 / (ρ / 3) * ρ = 2 / 3 := cone_scale_free ρ h
+
 /-- info: 'FHQM.zero_point_twisted' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms zero_point_twisted
 

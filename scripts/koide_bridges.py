@@ -1924,6 +1924,80 @@ def twisted_vacuum():
     print("    -> the hit itself is weak evidence (a third of the simple fractions are reachable); what is new is that the")
     print("       coefficient is fixed and that the sewn operator is the cyclic shift S of Brannen's matrix.")
 
+    print("(9) A discrete choice that matters: the boundary condition of the field on one circle.")
+    for name, e0 in (("real scalar, periodic       (E0 = -1/12)", Fr(-1, 12)), ("Dirac, antiperiodic         (E0 = -1/12)", Fr(-1, 12)),
+                     ("Dirac, periodic             (E0 = +1/6) ", Fr(1, 6)), ("real scalar, antiperiodic   (E0 = +1/24)", Fr(1, 24))):
+        print(f"      {name}: cost of sewing three = E0/3 - 3 E0 = {e0 / 3 - 3 * e0}")
+    print("    -> 2/9 needs the sector without zero-point excess (periodic bosons, antiperiodic fermions).")
+
+    print("(10) The time R/c has a meaning in the same figure: the radius.  Three sheets meeting at a point form a cone with")
+    print("     apex angle 120 degrees; a circle at distance rho from the apex has circumference 2 pi rho/3 (R = rho/3), and its")
+    print("     unfolding is the full circle of radius rho.  Cost of unfolding (2/9)/(rho/3) times the light time rho from the apex:")
+    for rho in (0.3, 1.0, 7.0):
+        print(f"       rho = {rho}: {D29 / (rho / 3) * rho:.6f}", end="")
+    print("   -> 2/3 for every rho (scale-free).  Still an identification, not a derivation.")
+
+    print("(11) If the sewn field has a mass m (after the fact; sign and size only).  Exact vacuum energies through Bessel K1:")
+
+    def k1(x):
+        big = math.acosh(max(1.0, 60.0 / x)) + 1.0
+        n, tot = 1200, 0.0
+        h = big / n
+        for i in range(n + 1):
+            wgt = 1 if i in (0, n) else (4 if i % 2 else 2)
+            tot += wgt * math.exp(-x * math.cosh(i * h)) * math.cosh(i * h)
+        return tot * h / 3
+
+    def e_dirac(mu, cover):
+        x, tot, n = 2 * PI * mu * cover, 0.0, 1
+        while n * x < 45:
+            tot += (-1) ** n * k1(n * x) / n
+            n += 1
+        return 2 * mu / PI * tot
+
+    for mu in (0.04, 0.02):
+        shift = e_dirac(mu, 3) - 3 * e_dirac(mu, 1) - D29
+        print(f"       m R = {mu}: cost - 2/9 = {shift:+.6e}   (-3 ln3 (mR)^2 = {-3 * math.log(3) * mu * mu:+.6e})")
+    # unequal masses on the three sheets: second order in the mass term (derivation in docs/KOIDE_BRIDGES.md, pass 20)
+    def digamma(x):
+        r = 0.0
+        while x < 8:
+            r -= 1 / x
+            x += 1
+        f = 1 / (x * x)
+        return r + math.log(x) - 0.5 / x - f * (1 / 12 - f * (1 / 120 - f / 252))
+
+    top = 60000
+    tsum = 2 * sum(digamma((l + 1) / 2) / l**2 for l in range(1, top + 1) if l % 3) + 2 * (2 / 3) * (math.log(top / 2) + 1) / top
+    cvar = -6 * math.log(3) + 6 * 0.5772156649015329 + 12 * math.log(2) + 81 / (4 * PI**2) * tsum
+
+    def brute(masses, lam):
+        m1 = abs(sum(m * W ** (-j) for j, m in enumerate(masses)) / 3) ** 2
+        mbar = sum(masses) / 3
+        tot, top_n = 0.0, int(3 * lam)
+        for n1 in range(top_n):
+            for n2 in range(top_n):
+                l = n1 - n2
+                v = mbar**2 if l == 0 else (0.0 if l % 3 == 0 else m1 * 27 / (4 * PI**2 * l * l))
+                if v:
+                    tot += v / (n1 + n2 + 1)
+        return -6 * tot + 2 * sum(m * m for m in masses) * sum(1 / (2 * n + 1) for n in range(int(lam)))
+
+    b1, b2 = brute((1.0, 0.0, 0.0), 60), brute((1.0, 0.0, 0.0), 120)
+    print("     masses m_j on the three sheets: cost = 2/9 - 3 ln3 (mean m R)^2 + C |M1|^2 R^2,  |M1|^2 = (sum m_j^2 - 3 mean^2)/6,")
+    print(f"       C = {cvar:.4f}   (check, masses (1,0,0): formula {(-3 * math.log(3) + cvar) / 9:+.4f};"
+          f" direct sums with cutoffs 60, 120: {b1:+.4f}, {b2:+.4f}, extrapolated {2 * b2 - b1:+.4f})")
+    need = 1.7512e-7
+    mr = math.sqrt(need / (3 * math.log(3)))
+    lep = (ME, MMU, MTAU)
+    mbar = sum(lep) / 3
+    m1sq = (sum(m * m for m in lep) - 3 * mbar**2) / 6
+    q = -3 * math.log(3) * mbar**2 + cvar * m1sq
+    print(f"     a common mass lowers the angle (the sign of the measured deficit {need:.4e}, if Koide's modulus is exact);")
+    print(f"       it would need m R = {mr:.4e}   (for comparison m_e/m_tau = {ME / MTAU:.4e}: deficit {3 * math.log(3) * (ME / MTAU) ** 2 / need:.2f} times too large);")
+    print(f"     the lepton masses themselves on the three sheets raise it: {q:+.3e} MeV^2 R^2 > 0 for every R - the wrong sign.")
+    print("     -> the mass of the field does not explain the 1e-5 deficit without a further assumption; m and R are not identified.")
+
 
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
