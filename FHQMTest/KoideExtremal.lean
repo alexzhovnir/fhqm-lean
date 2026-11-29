@@ -153,3 +153,13 @@ example : Real.arsinh 1 = Real.log (1 + √2) := koide_distance
 
 /-- info: 'FHQM.koide_gudermannian' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms koide_gudermannian
+
+example (ψ : ℝ → ℂ) (k k₀ : ℝ) :
+    Complex.exp (I * (k₀ * (k : ℂ) ^ 2)) * legShift (k₀ ^ 2) (legEvolve k₀ (legBoost k₀ ψ)) k =
+      Complex.exp (-(I * (k₀ ^ 3 / 3))) * ψ k := leg_cycle ψ k k₀
+
+example (k₀ m2 : ℝ) : -(k₀ ^ 3 / 3) + ((m2 + k₀ ^ 2) * k₀ - m2 * k₀) = 2 / 3 * k₀ ^ 3 :=
+  leg_cycle_geometric k₀ m2
+
+/-- info: 'FHQM.leg_cycle' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms leg_cycle

@@ -1249,6 +1249,62 @@ def lobachevsky_shapes():
     print(f"      Koide's modulus (k0 = 1): sinh(d/2) = 1, d = 2 ln(1 + sqrt2) = {2 * math.log(1 + R2):.6f}, angle of parallelism exactly 45 degrees.")
 
 
+def closed_cycle():
+    section("Q. One closed cycle: the geometric phase is exactly the area under the parabola, for any centred state")
+    print("cycle: boost by k0;  evolve under k^2 + q for the time k0;  translate back by k0^2;  evolve under -k^2 for the time k0.")
+    print("It is the identity times exp(-i k0^3/3) on every state (Lean: leg_cycle).  Aharonov-Anandan (geometric) phase =")
+    print("total phase + integral of <H>:")
+    big, n = 12.0, 1201
+    ks = [-big + 2 * big * i / (n - 1) for i in range(n)]
+    ip = lambda u, v: sum(p.conjugate() * q for p, q in zip(u, v))
+
+    def cycle(k0, fun, steps, c=0.0):
+        nrm = math.sqrt(sum(fun(k) ** 2 for k in ks))
+
+        def states():
+            for i in range(steps + 1):
+                lam = k0 * i / steps
+                yield [fun(k - lam) / nrm + 0j for k in ks]
+            last = None
+            for i in range(1, steps + 1):
+                t = k0 * i / steps
+                last = [fun(k + t - k0) / nrm * cmath.exp(-1j * (((k + t) ** 3 - k ** 3) / 3 + c * t)) for k in ks]
+                yield last
+            for i in range(1, steps + 1):
+                mu = k0 * k0 * i / steps
+                yield [cmath.exp(1j * mu * k) * v for k, v in zip(ks, last)]
+            end3 = [cmath.exp(1j * k0 * k0 * k) * v for k, v in zip(ks, last)]
+            for i in range(1, steps + 1):
+                s_ = k0 * i / steps
+                yield [cmath.exp(1j * s_ * (k * k - c)) * v for k, v in zip(ks, end3)]
+
+        first, prev, dyn = None, None, 0.0
+        for st in states():
+            if first is None:
+                first = st
+            else:
+                dyn += cmath.phase(ip(prev, st))
+            prev = st
+        ov = ip(first, prev)
+        return abs(ov), cmath.phase(ov), cmath.phase(ov) - dyn
+
+    for name, fun in (("Gaussian", lambda x: math.exp(-x * x / 2)),
+                      ("second Hermite state", lambda x: (2 * x * x - 1) * math.exp(-x * x / 2)),
+                      ("narrow Gaussian", lambda x: math.exp(-x * x / 0.72))):
+        m, tot, g1 = cycle(1.0, fun, 40)
+        _, _, g2 = cycle(1.0, fun, 80)
+        print(f"   {name:22s}: |<psi|cycle|psi>| = {m:.6f}, total phase = {tot:+.6f} (-1/3), geometric phase = {(4 * g2 - g1) / 3:+.5f} (2/3)")
+    m, tot, g1 = cycle(1.0, lambda x: math.exp(-x * x / 2), 40, c=0.7)
+    _, _, g2 = cycle(1.0, lambda x: math.exp(-x * x / 2), 80, c=0.7)
+    print(f"   Gaussian, zero of energy shifted: total phase = {tot:+.6f}, geometric phase = {(4 * g2 - g1) / 3:+.5f}")
+    print("   -> no Gaussian shape, no 'two legs', no spreading phase, no choice of the zero of energy: the lepton flux is the")
+    print("      geometric phase (2/3) Lambda of ONE cycle with Lambda = k0^3 = (boost x stopping distance)/hbar.  From the lepton masses")
+    rng = random.Random(12)
+    lam = [4.5 * brannen((ME, MMU, rng.gauss(MTAU, DMTAU)))[2] for _ in range(4000)]
+    print(f"      Lambda = {statistics.fmean(lam):.6f} +- {statistics.pstdev(lam):.6f}.  Not explained: why Lambda = 1, and why the angle of the")
+    print("      trine is a third of this phase.")
+
+
 def summary():
     section("Summary of the tests")
     print("   H-CM     complex-multiplication point            rejected (nearest candidate 85 sigma away)")
@@ -1474,4 +1530,5 @@ if __name__ == "__main__":
     one_qubit()
     outside_claims()
     lobachevsky_shapes()
+    closed_cycle()
     summary()

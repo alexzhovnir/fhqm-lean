@@ -82,6 +82,13 @@ convention-free geometric phase of one leg is the area under the parabola in the
 a quarter of the area of the horocyclic segment, `(2/3)k₀³ + (k₀ − arctan k₀)/2` (numerical,
 `scripts/koide_bridges.py`).
 
+**One closed cycle.** If after a leg the packet is given back its shape (evolution under `−k²`),
+the whole process is the identity times `e^{-i k₀³/3}` on every state (`leg_cycle`), and for every
+state centred at the origin its geometric phase is `(2/3) k₀³` (`leg_cycle_geometric`; numerical
+check for non-Gaussian states in the script). So the lepton flux can be stated without a Gaussian,
+without two legs, without the spreading phase and without a zero of energy: it is the geometric
+phase `(2/3)Λ` of one cycle with `Λ = k₀³`, and the data give `Λ = 1.00001(3)`.
+
 **What this does not give.** The extremum is Koide's value *together with a massless electron*
 (`Φ = π/4`). The measured leptons keep Koide's value but have `Φ = 2/3`; they sit at
 `√2 sin(2/3) ≈ 87.5 %` of the maximal discriminant (`lepton_imaginarity_below`). Nothing in this
@@ -586,5 +593,23 @@ theorem koide_gudermannian (x : ℝ) (h : Real.sinh x = 1) :
 theorem koide_distance : Real.arsinh 1 = Real.log (1 + √2) := by
   simp [Real.arsinh]
   norm_num
+
+/-! ## One closed cycle -/
+
+/-- **One closed cycle.** Boost by `k₀`, evolve under `k² + q` for the time `k₀`, translate back by
+`k₀²`, then evolve under `−k²` for the time `k₀` (multiplication by `e^{i k₀ k²}`): the composite is
+the identity times the number `e^{-i k₀³/3}`, on every state. -/
+theorem leg_cycle (ψ : ℝ → ℂ) (k k₀ : ℝ) :
+    Complex.exp (I * (k₀ * (k : ℂ) ^ 2)) * legShift (k₀ ^ 2) (legEvolve k₀ (legBoost k₀ ψ)) k =
+      Complex.exp (-(I * (k₀ ^ 3 / 3))) * ψ k := by
+  rw [leg_operator, ← mul_assoc, ← Complex.exp_add]
+  congr 2
+  ring
+
+/-- The geometric (Aharonov–Anandan) phase of that cycle for a state centred at the origin with
+`⟨k²⟩ = m₂`: total phase `−k₀³/3` plus `∫⟨H⟩ dt = (m₂ + k₀²) k₀ − m₂ k₀`. It is `(2/3) k₀³`, the
+area under the parabola, whatever the state and whatever the zero of energy. -/
+theorem leg_cycle_geometric (k₀ m2 : ℝ) :
+    -(k₀ ^ 3 / 3) + ((m2 + k₀ ^ 2) * k₀ - m2 * k₀) = 2 / 3 * k₀ ^ 3 := by ring
 
 end FHQM
