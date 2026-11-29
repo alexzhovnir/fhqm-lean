@@ -1364,11 +1364,11 @@ def write_svg_square(path):
     sq = [P(a) for a in (45, 135, 225, 315)]
     poly(sq, "none", red, 2.5)
     purple = "#6b46c1"
-    sq2 = [P(a) for a in (0, 90, 180, 270)]
-    out.append('<polygon points="%s" fill="none" stroke="%s" stroke-width="1.2" stroke-dasharray="7 5"/>'
-               % (" ".join(f"{x:.1f},{y_:.1f}" for x, y_ in sq2), purple))
-    line(P(0)[0], P(0)[1], P(90)[0], P(90)[1], purple, 2.6, "7 5")
-    txt(P(45, 1.06)[0], P(45, 1.06)[1], "второй квадрат", 13, purple)
+    # neutrinos (Alikhanov's relation): the side cuts the diameter into two parts
+    line(P(180)[0], cy, P(180)[0] + rad * (1 - 1 / R2), cy, purple, 5)
+    line(P(180)[0] + rad * (1 - 1 / R2), cy, P(0)[0], cy, purple, 2.2)
+    txt(P(180)[0] + rad * (1 - 1 / R2) / 2, cy - 10, "ν₂", 16, purple, "middle", "bold")
+    txt(cx + rad * 0.45, cy + 22, "ν₃", 16, purple, "middle", "bold")
     dl = math.degrees(D29)
     tri = {"τ": P(dl), "e": P(dl + 120), "μ": P(dl + 240)}
     poly(list(tri.values()), "none", blue, 2.5)
@@ -1405,10 +1405,10 @@ def write_svg_square(path):
         ("У лептонов до общей вершины не хватает 2,27°: треугольник повёрнут", ink, 15, "normal"),
         ("на 2/9 радиана от симметричного положения.", ink, 15, "normal"),
         ("", ink, 8, "normal"),
-        ("Второй квадрат (пунктир)", ink, 18, "bold"),
-        ("Тот же треугольник и сторона квадрата, повёрнутого на 45°, дают формулу", ink, 15, "normal"),
-        ("Бреннена для масс нейтрино. Это гипотеза; с данными JUNO 2026 года", ink, 15, "normal"),
-        ("она расходится на 3,2 стандартных отклонения.", ink, 15, "normal"),
+        ("Нейтрино (фиолетовые отрезки)", ink, 18, "bold"),
+        ("Та же сторона квадрата делит диаметр на два отрезка. Их отношение, 0,1716,", ink, 15, "normal"),
+        ("равно отношению масс двух тяжёлых нейтрино, если самое лёгкое не имеет массы", ink, 15, "normal"),
+        ("(соотношение Алиханова, 2026). Измерено в опыте JUNO: 0,1716 ± 0,0013.", ink, 15, "normal"),
         ("", ink, 8, "normal"),
         ("Чего рисунок не объясняет", ink, 18, "bold"),
         ("Почему поворот равен 2/9 радиана. Дугу длиной в 2/9 радиуса нельзя", ink, 15, "normal"),
@@ -1710,6 +1710,44 @@ def conic_reading():
     print(f"      if Koide's modulus is exact, m_mu/m_e needs delta = 2/9 {dfit - 2 / 9:+.4e} (flux 2/3 {3 * (dfit - 2 / 9):+.3e}): the sign of a")
     print(f"      relativistic correction; its size would correspond to k0/(m c) = {math.sqrt(-90 * (dfit - 2 / 9)):.5f} = {math.sqrt(-90 * (dfit - 2 / 9)) / alpha:.3f} alpha.")
     print("      This is an observation about the size (atomic velocities), not a test: no model predicts the coefficient.")
+
+
+def neutrino_conic():
+    section("V. Seventeenth pass: neutrinos after JUNO - Alikhanov's relation, and one conic for both lepton sectors")
+    d21, e21, d31, e31 = 7.388e-5, 0.078e-5, 2.509e-3, 0.026e-3     # JUNO, 207 days (arXiv:2609.37895, abstract), eV^2
+    m2, m3 = math.sqrt(d21), math.sqrt(d31)
+    dm2, dm3 = m2 * e21 / (2 * d21), m3 * e31 / (2 * d31)
+    lam = (m3 + m2) / (m3 - m2)
+    dlam = 2 / (m3 - m2) ** 2 * math.hypot(m3 * dm2, m2 * dm3)
+    print("Alikhanov (arXiv:2601.18781, 2610.06738): (sqrt(dm31) + sqrt(dm21))/(sqrt(dm31) - sqrt(dm21)) = sqrt2.")
+    print(f"   JUNO, 207 days: {lam:.4f} +- {dlam:.4f}  (sqrt2 = {R2:.4f}: {(lam - R2) / dlam:+.2f} sigma; errors taken as independent;")
+    print("   the paper quotes 1.4143 +0.0036 -0.0038).  Same data, Brannen's neutrino angle: +3.2 sigma (scripts/koide_spin.py).")
+    t = m2 / m3
+    dt = t * math.hypot(dm2 / m2, dm3 / m3)
+    q2 = (1 + t * t) / (1 + t) ** 2
+    dq2 = abs(2 * (t - 1) / (1 + t) ** 3) * dt
+    print(f"   equivalent forms: sqrt(dm21/dm31) = {t:.5f} +- {dt:.5f} against (sqrt2 - 1)^2 = tan^2(pi/8) = {(R2 - 1) ** 2:.5f};")
+    print(f"   (dm21 + dm31)/(sqrt dm21 + sqrt dm31)^2 = {q2:.5f} +- {dq2:.5f} against 3/4.")
+    print("One conic for both sectors (not found in the three papers as read): with u(nu) = 1 + e cos nu,")
+    print("   charged leptons: sqrt(m_k) ~ u at three points 120 degrees apart  ->  Q3 = (1 + e^2/2)/3;")
+    print("   neutrinos:       the extreme values u_max = e + 1, |u_min| = e - 1  ->  (m3 + m2)/(m3 - m2) = e, Q2 = (1 + 1/e^2)/2.")
+    print("   Koide's 2/3 and Alikhanov's sqrt2 (or 3/4) are the same statement e^2 = 2.  In the figure of section R: the side of the")
+    print(f"   square cuts the diameter into {1 - 1 / R2:.4f} and {1 + 1 / R2:.4f} (ratio {(1 - 1 / R2) / (1 + 1 / R2):.5f}); on the orbit of section U:")
+    print("   the two vertices of the hyperbola.  As a 2x2 matrix: 1 + sigma_x + sigma_z (or [[2,1],[1,0]], Strumia's silver texture)")
+    print(f"   has eigenvalues 1 +- sqrt2; the charged roots are its mean values in three states 120 degrees apart.")
+    print("   eccentricity fitted separately: charged leptons e^2 = 2 to 1e-5 (Koide);  neutrinos e = "
+          f"{lam:.4f} +- {dlam:.4f} (if m1 = 0).")
+    print("What it does to the readings of '2/3' as a function of the number N of massive states (N = 3 charged, N = 2 neutrinos if m1 = 0):")
+    for name, f in (("midpoint (N+1)/(2N)", lambda n: (n + 1) / (2 * n)), ("(N-1)/N", lambda n: (n - 1) / n), ("2/N", lambda n: 2 / n)):
+        print(f"      {name:20s}: N = 3: {f(3):.4f}   N = 2: {f(2):.4f}   ({(q2 - f(2)) / dq2:+.0f} sigma from the neutrino value)")
+    print("   -> only the midpoint (e^2 = 2) survives; the coincidence 'flux = Koide ratio' through N - 1 = 2 loses its support.")
+    print("If the lightest neutrino is massless (an extra assumption; normal ordering):")
+    s12, s13 = 0.3036, 0.0225
+    c13 = 1 - s13
+    mbb = (abs(m2 * s12 * c13 - m3 * s13), m2 * s12 * c13 + m3 * s13)
+    print(f"   m2 = {1e3 * m2:.2f} meV, m3 = {1e3 * m3:.2f} meV, sum = {1e3 * (m2 + m3):.1f} meV; double beta decay mass between"
+          f" {1e3 * mbb[0]:.1f} and {1e3 * mbb[1]:.1f} meV.")
+    print("   The angle 2/9 does not enter the neutrino relation at all: it stays a property of the charged leptons.")
 
 
 def write_svg_conic(path):
@@ -2056,4 +2094,5 @@ if __name__ == "__main__":
     unit_origins()
     algebraic_no_go()
     conic_reading()
+    neutrino_conic()
     summary()

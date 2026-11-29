@@ -51,3 +51,4 @@ import FHQM.KoideSquare
 import FHQM.KoideDirac
 import FHQM.KoideAlgebraic
 import FHQM.KoideConic
+import FHQM.KoideNeutrino
