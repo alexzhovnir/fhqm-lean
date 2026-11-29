@@ -613,6 +613,31 @@ def spin_and_spread():
     print(f"   the effective mass of neutrinoless double beta decay is between {min(vals):.2f} and {max(vals):.2f} meV; sum of masses {sum(mnu):.1f} meV.")
 
 
+def quark_sector():
+    section("I. Exploratory (not pre-registered): the quark triples in the variables of the model")
+    print("modulus |b| -> k = sqrt(1/|b|^2 - 1), geometric phase phi = atan k, force phase (2/3) k^3;")
+    print("c = (measured flux - force phase)/phi is the share of the geometric phase that survives: 0 for a Dirac mass, 1 for Majorana.")
+    rng = random.Random(21)
+    for scale in ("PDG", "MZ"):
+        for name, keys in (("u,c,t", ("u", "c", "t")), ("d,s,b", ("d", "s", "b"))):
+            acc = []
+            for _ in range(8000):
+                m = sample(rng, scale)
+                _, r, d = brannen(tuple(m[k] for k in keys))
+                k = math.sqrt(4 / (r * r) - 1)
+                acc.append((r / 2, 3 * d, 2 / 3 * k**3, (3 * d - 2 / 3 * k**3) / math.atan(k)))
+            mu = [statistics.fmean(col) for col in zip(*acc)]
+            sd = [statistics.pstdev(col) for col in zip(*acc)]
+            lab = "mixed scales (PDG)" if scale == "PDG" else "common scale M_Z   "
+            print(f"   {lab} {name}: |b| = {mu[0]:.4f}, flux = {mu[1]:.4f}, force phase = {mu[2]:.4f}, c = {mu[3]:+.4f} +- {sd[3]:.4f}")
+    print("   for comparison: charged leptons c = 0 (to 1e-5), neutrinos (Brannen fit) c = 0.982 +- 0.010.")
+    print("   -> down-type quarks sit near c = 0 like the charged leptons (the flux is 5-11 % below the force phase, depending on")
+    print("      the scale convention); up-type quarks keep c = 0.22-0.24.  In SU(5) language the masses of e and d come from two")
+    print("      different multiplets (10 x 5bar), those of u from one multiplet twice (10 x 10), Majorana neutrinos from 5bar x 5bar:")
+    print("      the same split.  But quark moduli are not Koide's, quark masses are not pole masses, and c_u is not 1:")
+    print("      this is an observation, not a test passed.")
+
+
 def summary():
     section("Summary of the tests")
     print("   H-CM     complex-multiplication point            rejected (nearest candidate 85 sigma away)")
@@ -718,4 +743,5 @@ if __name__ == "__main__":
     generations()
     unit_cell()
     spin_and_spread()
+    quark_sector()
     summary()
