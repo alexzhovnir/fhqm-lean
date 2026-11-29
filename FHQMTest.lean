@@ -54,3 +54,4 @@ import FHQMTest.KoideConic
 import FHQMTest.KoideNeutrino
 import FHQMTest.KoideMassPlane
 import FHQMTest.KoideTwist
+import FHQMTest.KoideViviani

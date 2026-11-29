@@ -54,3 +54,4 @@ import FHQM.KoideConic
 import FHQM.KoideNeutrino
 import FHQM.KoideMassPlane
 import FHQM.KoideTwist
+import FHQM.KoideViviani

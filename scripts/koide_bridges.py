@@ -2006,6 +2006,92 @@ def twisted_vacuum():
     print("     -> the orbifold coupling is near 1/2 but does not give Koide's value; the modulus is not explained by this picture.")
 
 
+def one_triangle():
+    section("Z. Twenty-first pass: the lepton spectrum in one triangle of unit height; the one radian every reading needs")
+
+    def shares(mtau):
+        x = [math.sqrt(v) for v in (ME, MMU, mtau)]
+        tot = sum(x)
+        p = [v / tot for v in x]
+        rho2 = 2 / 3 * (sum(v * v for v in p) - 1 / 3)
+        return p, rho2, brannen((ME, MMU, mtau))[2]
+
+    p, rho2, ang = shares(MTAU)
+    d_rho2 = abs(shares(MTAU + DMTAU)[1] - shares(MTAU - DMTAU)[1]) / 2
+    d_ang = abs(shares(MTAU + DMTAU)[2] - shares(MTAU - DMTAU)[2]) / 2
+    d_dif = abs((shares(MTAU + DMTAU)[2] - shares(MTAU + DMTAU)[1]) - (shares(MTAU - DMTAU)[2] - shares(MTAU - DMTAU)[1])) / 2
+    print("Viviani: for a point inside an equilateral triangle the distances to the three sides add up to the height.")
+    print("Take the height 1 and the distances equal to the shares p_k = sqrt(m_k)/(sum of the three roots):")
+    print(f"   p_e = {p[0]:.6f}, p_mu = {p[1]:.6f}, p_tau = {p[2]:.6f}   (sum {sum(p):.6f})")
+    print("   inscribed circle: radius 1/3;  circumscribed circle: radius 2/3;  Koide <=> the point is on the circle with")
+    print(f"   rho^2 = (1/3)(2/3) = 2/9, the geometric mean of the two.   Measured rho^2 = {rho2:.7f} +- {d_rho2:.7f}  (2/9 = {D29:.7f})")
+    print(f"   the same circle is circumscribed about the square that is circumscribed about the inscribed circle (side 2/3),")
+    print(f"   and it cuts each side of the triangle in a chord of length 2 sqrt(rho^2 - 1/9) = {2 * math.sqrt(D29 - 1 / 9):.6f} = 2/3.")
+    print(f"   polar angle of the point from the axis through the tau vertex: {ang:.7f} +- {d_ang:.7f}  (2/9 = {D29:.7f})")
+    print(f"   -> in this figure Brannen's angle and the squared radius are ONE number:  angle - rho^2 = {ang - rho2:+.2e} +- {d_dif:.1e}")
+    print("      (Fermat's spiral angle = rho^2 from the centre; in the variable rho^2 it is Archimedes' spiral r = angle).")
+    print("   lengths of the figure: 1/3, 2/3, 1; the loop phase 2/3 is the ratio (circumradius or chord)/(height) read in radians.")
+
+    def solve(f, lo, hi):
+        flo = f(lo)
+        for _ in range(200):
+            mid = (lo + hi) / 2
+            if (f(mid) > 0) == (flo > 0):
+                lo = mid
+            else:
+                hi = mid
+        return (lo + hi) / 2
+
+    def roots(r, dl):
+        return [1 + r * math.cos(dl + 2 * PI * k / 3) for k in range(3)]   # tau, e, mu
+
+    target = MMU / ME
+    ratio = lambda r, dl: (roots(r, dl)[2] / roots(r, dl)[1]) ** 2 - target
+    mtau_of = lambda r, dl: ME * (roots(r, dl)[0] / roots(r, dl)[1]) ** 2
+    d1 = solve(lambda dl: ratio(R2, dl), 0.21, 0.23)
+    r2 = solve(lambda r: ratio(r, D29), 1.40, 1.43)
+    r3 = solve(lambda r: ratio(r, r * r / 9), 1.40, 1.43)
+    print("What each exact statement predicts for the tau mass, given m_e and m_mu:")
+    print(f"   Koide's modulus exact (rho^2 = 2/9):   angle = 2/9 {d1 - D29:+.3e},  m_tau = {mtau_of(R2, d1):.4f} MeV")
+    print(f"   angle exact (2/9):                     rho^2 = 2/9 {r2 * r2 / 9 - D29:+.3e},  m_tau = {mtau_of(r2, D29):.4f} MeV")
+    print(f"   angle = rho^2 (the spiral):            both  = 2/9 {r3 * r3 / 9 - D29:+.3e},  m_tau = {mtau_of(r3, r3 * r3 / 9):.4f} MeV")
+    print(f"   measured {MTAU} +- {DMTAU} MeV: the three differ by a few keV and cannot be told apart.")
+
+    print("Control (stated before computing: expected to fail): is 'angle = rho^2' a law for other triples?")
+    rng = random.Random(5)
+    for name, keys in (("u,c,t", ("u", "c", "t")), ("d,s,b", ("d", "s", "b"))):
+        acc = []
+        for _ in range(4000):
+            m = sample(rng, "MZ")
+            _, r, dl = brannen(tuple(m[k] for k in keys))
+            acc.append((dl, r * r / 9))
+        mu = [statistics.fmean(c) for c in zip(*acc)]
+        sd = statistics.pstdev([a - b for a, b in acc])
+        print(f"   {name} at M_Z: angle = {mu[0]:.4f}, rho^2 = {mu[1]:.4f}   ({(mu[0] - mu[1]) / sd:+.0f} sigma)")
+    print("   -> no.  For the leptons it is the earlier coincidence (N - 1)/N^2 at N = 3 in a new dress: one more curve through")
+    print("      one point, not an independent test.")
+
+    print("The triangle of three equal resistors (school physics): unit current in at one vertex, out at the next.")
+    v0, v1, v2 = 2 / 3, 0.0, 1 / 3
+    print(f"   potentials {v0:.4f}, {v1:.4f}, {v2:.4f}: Kirchhoff {2 * v0 - v1 - v2:.3f}, {2 * v1 - v0 - v2:.3f}, {2 * v2 - v0 - v1:.3f};"
+          f" resistance between neighbours = {v0 - v1:.4f} = 2/3")
+    print("   squared entries of the root-mass matrix 1 + bS + b*S^(-1), |b|^2 = 1/2, normalised: 1/2, 1/4, 1/4 - the lazy random walk")
+    print("   on the triangle (stay with probability 1/2, step to either neighbour with 1/4).")
+
+    print("The one radian.  Every reading found so far has the form  phase = (rational shape factor) x (one product set to 1):")
+    for name, what in (("cycle (passes 9, 12)", "kick x path / hbar = 1"),
+                       ("cubic / Airy (passes 1-2)", "energy = 1 in the natural units of H = m + k^2"),
+                       ("mass plane (pass 19)", "largest mass x duration = hbar"),
+                       ("harmonic sum (pass 13)", "charge^2 / stiffness = 1  (lambda_B of arXiv:2605.10245)"),
+                       ("sewing cost (pass 20)", "hop time = R/c; scale-free: light time from the apex of the 120-degree cone"),
+                       ("this triangle (pass 21)", "angle = rho^2 with the height as the unit")):
+        print(f"   {name:28s}: {what}")
+    lam = (3 * 0.2222248 / (2 / 3), 3 * 0.0000063 / (2 / 3))
+    print(f"   The data fix that product: {lam[0]:.6f} +- {lam[1]:.6f}.  Natural periods give 2 pi, pi, 2 pi/3 instead of 1 (excluded by")
+    print("   tens of thousands of sigma, section Y); quantisation gives 1.0188 (section A''); algebra cannot give it at all (section T).")
+    print("   What a derivation must supply is a reason for ONE radian: an action of exactly hbar, or an arc equal to the radius.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -2204,6 +2290,116 @@ def write_svg_twist(path):
         ("Цена — это энергия. Чтобы получить угол 2/9 радиана, её надо умножить", ink, 15, "normal"),
         ("на время R/c (свет проходит дугу в один радиан). Почему время", ink, 15, "normal"),
         ("именно такое — не выведено.", ink, 15, "normal"),
+    ]
+    y = 150.0
+    for t, col, size, weight in rows:
+        if t:
+            txt(tx, y, t, size, col, "start", weight)
+        y += 28 if t else 12
+    out.append("</svg>")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(out))
+    print("wrote", path)
+
+
+def write_svg_viviani(path):
+    """One point in a triangle of unit height: shares as distances to the sides, three circles, two squares, the spiral."""
+    W_, H_ = 1500, 900
+    ink, grey, blue, red, green, gold, purple = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f", "#6b46c1"
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
+           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
+    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
+    line = lambda x1, y1, x2, y2, col=grey, w=1.2, dash="": out.append(
+        f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col}" stroke-width="{w}"'
+        + (f' stroke-dasharray="{dash}"' if dash else "") + '/>')
+    dot = lambda x, y, col, r=7: out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{col}" stroke="#ffffff" stroke-width="1.5"/>')
+    halo = lambda x, y, t, size, col, anchor="start", weight="normal": out.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}" '
+        f'paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">{t}</text>')
+    circ = lambda r, col, w=1.6, dash="": out.append(
+        f'<circle cx="{cx}" cy="{cy}" r="{r:.1f}" fill="none" stroke="{col}" stroke-width="{w}"'
+        + (f' stroke-dasharray="{dash}"' if dash else "") + '/>')
+    txt(60, 44, "Три массы в одном треугольнике", 21, weight="bold")
+    txt(60, 72, "Расстояния от точки до трёх сторон — доли корней из масс; высота треугольника равна 1", 15, grey)
+    u, cx, cy = 510.0, 400.0, 515.0
+    # polar point: angle measured from the axis towards the tau vertex (straight up), turning to the left
+    P = lambda rho, th: (cx - u * rho * math.sin(th), cy - u * rho * math.cos(th))
+    vt, vm, ve = P(2 / 3, 0), P(2 / 3, 2 * PI / 3), P(2 / 3, -2 * PI / 3)
+    out.append('<polygon fill="#f7fafc" stroke="%s" stroke-width="2.4" points="%s"/>'
+               % (ink, " ".join(f"{x:.1f},{y:.1f}" for x, y in (vt, vm, ve))))
+    # squares: about the inscribed circle (side 2/3) and about the circle of Koide (side 2 sqrt2/3)
+    for half, col in ((u / 3, "#a0aec0"), (u * R2 / 3, "#cbd5e0")):
+        out.append(f'<rect x="{cx - half:.1f}" y="{cy - half:.1f}" width="{2 * half:.1f}" height="{2 * half:.1f}" fill="none" '
+                   f'stroke="{col}" stroke-width="1.2" stroke-dasharray="6 5"/>')
+    circ(u / 3, grey, 1.4)
+    circ(2 * u / 3, grey, 1.4)
+    circ(u * R2 / 3, red, 2.6)
+    # the spiral angle = rho^2
+    sp = [P(math.sqrt(t), t) for t in (i / 400 * 0.4444 for i in range(401))]
+    out.append('<polyline fill="none" stroke="%s" stroke-width="2" points="%s"/>'
+               % (purple, " ".join(f"{x:.1f},{y:.1f}" for x, y in sp)))
+    # axis to the tau vertex and the angle
+    line(cx, cy, vt[0], vt[1], grey, 1.2, "3 4")
+    px, py = P(R2 / 3, D29)
+    line(cx, cy, px, py, red, 1.6)
+    arc = [P(0.2, D29 * j / 20) for j in range(21)]
+    out.append('<polyline fill="none" stroke="%s" stroke-width="1.4" points="%s"/>'
+               % (red, " ".join(f"{x:.1f},{y:.1f}" for x, y in arc)))
+    halo(cx - 30, cy - 0.2 * u - 12, "2/9 рад", 14, red, "end")
+    # perpendiculars to the three sides: shares
+    x = [math.sqrt(v) for v in (ME, MMU, MTAU)]
+    pe, pm, pt = (v / sum(x) for v in x)
+    line(px, py, px, vm[1], gold, 3)                      # to the base (opposite the tau vertex)
+    halo(px - 12, cy + 70, "τ: %s" % f"{pt:.3f}".replace(".", ","), 16, gold, "end", "bold")
+    # foot on the right side (opposite the mu vertex): move along the inward normal of that side by pm
+    nrm = (math.cos(PI / 6), -math.sin(PI / 6))             # unit vector from the mu vertex direction towards the right side
+    fx, fy = px + u * pm * nrm[0], py + u * pm * nrm[1]
+    line(px, py, fx, fy, green, 3)
+    halo(fx + 12, fy - 2, "μ: %s" % f"{pm:.3f}".replace(".", ","), 16, green, "start", "bold")
+    nle = (-math.cos(PI / 6), -math.sin(PI / 6))            # towards the left side (opposite the e vertex)
+    gx, gy = px + u * pe * nle[0], py + u * pe * nle[1]
+    line(px, py, gx, gy, blue, 3)
+    halo(gx - 22, gy - 24, "e: %s" % f"{pe:.3f}".replace(".", ","), 16, blue, "end", "bold")
+    dot(px, py, red, 7)
+    # where the circle leaves the triangle: massless electron at 15 degrees
+    mx, my = P(R2 / 3, PI / 12)
+    out.append(f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="5.5" fill="#ffffff" stroke="{blue}" stroke-width="2"/>')
+    halo(mx - 16, my + 26, "15°: электрон без массы", 13, blue, "end")
+    dot(cx, cy, ink, 4)
+    txt(vt[0], vt[1] - 12, "τ", 22, gold, "middle", "bold")
+    txt(vm[0] - 14, vm[1] + 8, "μ", 22, green, "end", "bold")
+    txt(ve[0] + 14, ve[1] + 8, "e", 22, blue, "start", "bold")
+    txt(cx + u / 3 * 0.72, cy + u / 3 * 0.72 + 16, "1/3", 13, grey)
+    txt(cx + u * R2 / 3 * 0.72 + 4, cy + u * R2 / 3 * 0.72 + 16, "ρ² = 2/9", 13, red)
+    txt(cx + 2 * u / 3 * 0.72 + 6, cy + 2 * u / 3 * 0.72 + 14, "2/3", 13, grey)
+    halo(P(0.667, 0.4444)[0] - 10, P(0.667, 0.4444)[1] - 8, "спираль «угол = ρ²»", 13, purple, "end")
+
+    tx = 800.0
+    rows = [
+        ("Что нарисовано", ink, 18, "bold"),
+        ("Точка внутри равностороннего треугольника высоты 1. Расстояния от неё", ink, 15, "normal"),
+        ("до трёх сторон в сумме всегда дают 1 (теорема Вивиани). Здесь это доли", ink, 15, "normal"),
+        ("корней из масс: τ — 0,793, μ — 0,193, e — 0,013.", ink, 15, "normal"),
+        ("", ink, 8, "normal"),
+        ("Соотношение Коиде", ink, 18, "bold"),
+        ("Точка лежит на красной окружности. Её радиус — среднее геометрическое", ink, 15, "normal"),
+        ("радиусов вписанной (1/3) и описанной (2/3) окружностей: ρ² = 2/9.", ink, 15, "normal"),
+        ("Между окружностями помещаются два квадрата (пунктир).", grey, 14, "normal"),
+        ("", ink, 8, "normal"),
+        ("Угол", ink, 18, "bold"),
+        ("От оси «центр — вершина τ» точка повёрнута на 2/9 радиана — на то же", ink, 15, "normal"),
+        ("число, что квадрат радиуса. Поэтому она лежит на спирали «угол = ρ²».", ink, 15, "normal"),
+        ("", ink, 8, "normal"),
+        ("Почему электрон лёгкий", ink, 18, "bold"),
+        ("Окружность выходит за сторону при угле 15°. Точка остановилась на 12,73°,", ink, 15, "normal"),
+        ("у самой стороны: до неё 0,013 высоты.", ink, 15, "normal"),
+        ("", ink, 8, "normal"),
+        ("Чего рисунок не объясняет", ink, 18, "bold"),
+        ("Почему угол равен квадрату радиуса. Угол в радианах — это дуга, делённая", ink, 15, "normal"),
+        ("на радиус: чтобы получить 2/9, отрезок надо «намотать» на окружность.", ink, 15, "normal"),
+        ("Циркулем и линейкой этого не сделать, и ни одна из найденных записей", ink, 15, "normal"),
+        ("не говорит, откуда берётся эта единица — один радиан.", ink, 15, "normal"),
     ]
     y = 150.0
     for t, col, size, weight in rows:
@@ -2429,6 +2625,9 @@ if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "--svg-twist":
         write_svg_twist(sys.argv[2])
         sys.exit(0)
+    if len(sys.argv) > 2 and sys.argv[1] == "--svg-viviani":
+        write_svg_viviani(sys.argv[2])
+        sys.exit(0)
     three_phase()
     airy()
     exact_objects()
@@ -2459,4 +2658,5 @@ if __name__ == "__main__":
     half_overlap()
     mass_plane()
     twisted_vacuum()
+    one_triangle()
     summary()
