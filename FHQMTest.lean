@@ -37,3 +37,7 @@ import FHQMTest.KoideHexagon
 import FHQMTest.KoideJordan
 import FHQMTest.DescartesStar
 import FHQMTest.FlavourHexagon
+import FHQMTest.KoideSpin
+import FHQMTest.FlavourEdgeAngle
+import FHQMTest.KoidePencil
+import FHQMTest.FlowerE8

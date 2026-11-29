@@ -37,3 +37,7 @@ import FHQM.KoideHexagon
 import FHQM.KoideJordan
 import FHQM.DescartesStar
 import FHQM.FlavourHexagon
+import FHQM.KoideSpin
+import FHQM.FlavourEdgeAngle
+import FHQM.KoidePencil
+import FHQM.FlowerE8
