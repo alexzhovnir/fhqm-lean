@@ -30,6 +30,10 @@ All four reduce to `N − 1 = 2`: the "2" of `√2`, of `2/3` and of `2/9` is th
 generations minus one. This is a statement about the structure of the numbers, not a derivation:
 the unit deformation (`Λ = 1` of `FHQM.KoideAiry`) is still assumed.
 
+* `csPoly`, `airyW_cs`, `cs_number`, `cs_level`: the same cubic is the Chern–Simons number
+  `3t² − 2t³` along the path between two neighbouring gauge vacua; the critical values `±2/3` are
+  the vacua, and on the level of the generations the Chern–Simons number is `sin²(Φ/2)`.
+
 * `virial_linear`: for a power-law potential `rⁿ` the action per period is `2n/(n+2)` of
   energy × period; it is `2/3` iff the potential is linear.
 -/
@@ -121,5 +125,30 @@ theorem virial_linear (n : ℝ) (h : 0 < n) : 2 * n / (n + 2) = 2 / 3 ↔ n = 1 
     rw [div_eq_div_iff hn (by norm_num)] at e
     linarith
   · rintro rfl; norm_num
+
+/-! ## The same cubic in gauge theory: the Chern–Simons number between two vacua -/
+
+/-- The polynomial of the Chern–Simons form `tr(A dA + (2/3) A³)` along the straight path
+`A = t·ω` from the trivial vacuum (`t = 0`) to a pure gauge (`t = 1`), up to normalization. -/
+noncomputable def csPoly (t : ℝ) : ℝ := t ^ 2 - 2 / 3 * t ^ 3
+
+/-- The cubic of the generations is this polynomial in the symmetric variable `s = 2t − 1`:
+the `2/3` of the lepton flux is the `2/3` of the Chern–Simons form. -/
+theorem airyW_cs (s : ℝ) : airyW s = 2 / 3 - 4 * csPoly ((1 + s) / 2) := by
+  simp only [airyW, csPoly]; ring
+
+/-- The normalized Chern–Simons number `3t² − 2t³` (`0` and `1` at the two vacua, `1/2` at the
+top of the barrier) is `1/2 − (3/4)·f(s)`: the critical values `±2/3` are the two vacua. -/
+theorem cs_number (s : ℝ) :
+    3 * ((1 + s) / 2) ^ 2 - 2 * ((1 + s) / 2) ^ 3 = 1 / 2 - 3 / 4 * airyW s := by
+  simp only [airyW]; ring
+
+/-- On the level of the three generations (`f = (2/3) cos Φ`) the Chern–Simons number is
+`sin²(Φ/2)`: degenerate masses at the vacuum, the point `Φ = π/2` at the top of the barrier. -/
+theorem cs_level (Φ : ℝ) : 1 / 2 - 3 / 4 * (2 / 3 * Real.cos Φ) = Real.sin (Φ / 2) ^ 2 := by
+  have h1 := Real.cos_sq (Φ / 2)
+  have h2 := Real.sin_sq_add_cos_sq (Φ / 2)
+  rw [show 2 * (Φ / 2) = Φ by ring] at h1
+  linarith
 
 end FHQM

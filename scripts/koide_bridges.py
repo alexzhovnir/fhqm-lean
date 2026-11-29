@@ -486,6 +486,12 @@ def generations():
     print(f"   m_mu/m_e  = {x[1] / x[0]:.6f}   measured {MMU / ME:.7f}   ({(x[1] / x[0]) / (MMU / ME) - 1:+.2e}: the size of a two-loop QED term)")
     print(f"   m_tau/m_mu = {x[2] / x[1]:.6f}   measured {MTAU / MMU:.6f} +- {DMTAU / MMU:.6f}   ({(x[2] / x[1] - MTAU / MMU) / (DMTAU / MMU):+.2f} sigma)")
     print("virial theorem, V ~ r^n: action per period / (energy x period) = 2n/(n+2): 2/3 for the linear potential only.")
+    print("the same cubic in gauge theory (from memory: the Chern-Simons number along the straight path between two")
+    print("neighbouring vacua is 3t^2 - 2t^3; the 2/3 is the one in tr(A dA + (2/3) A^3)):")
+    worst = max(abs((3 * ((1 + s_) / 2) ** 2 - 2 * ((1 + s_) / 2) ** 3) - (0.5 - 0.75 * (s_**3 / 3 - s_))) for s_ in (-1.7, -0.3, 0.4, 1.9))
+    print(f"   3t^2 - 2t^3 = 1/2 - (3/4) f(s), s = 2t - 1   (max error {worst:.0e});  on the level of the generations N_CS = sin^2(Phi/2):")
+    for name, phi in (("m_e = m_mu", 0.0), ("leptons", 2 / 3), ("massless electron", PI / 4), ("Phi = pi/2", PI / 2)):
+        print(f"     {name:18s} N_CS = {math.sin(phi / 2) ** 2:.6f}" + ("   (vacuum)" if phi == 0 else "   (top of the barrier)" if phi > 1.5 else ""))
 
 
 def summary():

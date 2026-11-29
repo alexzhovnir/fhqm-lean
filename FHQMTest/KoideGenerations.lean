@@ -30,3 +30,13 @@ example (n : ℝ) (h : 0 < n) : 2 * n / (n + 2) = 2 / 3 ↔ n = 1 := virial_line
 
 /-- info: 'FHQM.polyW_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms polyW_hasDerivAt
+
+example (s : ℝ) : airyW s = 2 / 3 - 4 * csPoly ((1 + s) / 2) := airyW_cs s
+
+example (s : ℝ) : 3 * ((1 + s) / 2) ^ 2 - 2 * ((1 + s) / 2) ^ 3 = 1 / 2 - 3 / 4 * airyW s :=
+  cs_number s
+
+example (Φ : ℝ) : 1 / 2 - 3 / 4 * (2 / 3 * Real.cos Φ) = Real.sin (Φ / 2) ^ 2 := cs_level Φ
+
+/-- info: 'FHQM.cs_level' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms cs_level
