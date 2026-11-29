@@ -65,3 +65,6 @@ example (b W : ℂ) (hb : b ≠ 0) (hW : conj b * conj b = W * b)
 #guard_msgs in #print axioms koide_from_spin_and_spread
 
 example (c : ℝ) (h : c ≠ -1) : (1 + 3 * c) / (1 + c) ^ 2 = 1 ↔ c = 0 ∨ c = 1 := quadrature_iff c h
+
+example (k k₀ : ℝ) : ((k + k₀) ^ 3 - k ^ 3) / 3 - k * k₀ ^ 2 = k₀ * k ^ 2 + k₀ ^ 3 / 3 :=
+  leg_is_free_times_phase k k₀

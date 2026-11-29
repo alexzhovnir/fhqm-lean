@@ -14,8 +14,9 @@ The amplitude to find the vacuum again is the Gaussian integral
 
 `𝒜₁(k₀) = π^{-1/2} ∫ e^{-k²} e^{-i (k₀ k² + k₀³/3)} dk = (1 + i k₀)^{-1/2} · e^{-i k₀³/3}`
 
-(`leg_amplitude`; the reduction of the three operations to this integral is elementary and is
-checked numerically in `scripts/koide_bridges.py`). Its square, the amplitude of two independent
+(`leg_amplitude`; the reduction of the three operations to this integral is
+`leg_is_free_times_phase`: a leg is free evolution for the time `k₀` times the number
+`e^{-i k₀³/3}`; it is also checked numerically in `scripts/koide_bridges.py`). Its square, the amplitude of two independent
 legs, is `(1 + i k₀)^{-1} e^{-2i k₀³/3}`:
 
 * `leg_sq_modulus`: the modulus squared is `1/(1 + k₀²)` — the spreading of a wave packet;
@@ -71,6 +72,13 @@ theorem leg_amplitude (T : ℝ) :
     ring
   simp_rw [e]
   rw [integral_const_mul, h]
+
+/-- **One leg is free motion times a number.** In the momentum representation the three operations
+of a leg multiply the wave function by `exp(-i[((k + k₀)³ − k³)/3 − k k₀²])`; this exponent is
+`k₀ k² + k₀³/3`: free evolution for the time `k₀` and the constant `k₀³/3`. A uniform force is
+equivalent to an accelerated frame, and all it contributes is the number `e^{-i k₀³/3}`. -/
+theorem leg_is_free_times_phase (k k₀ : ℝ) :
+    ((k + k₀) ^ 3 - k ^ 3) / 3 - k * k₀ ^ 2 = k₀ * k ^ 2 + k₀ ^ 3 / 3 := by ring
 
 /-- `(1 + i k₀)⁻¹` in components. -/
 theorem inv_one_add_I_mul (k₀ : ℝ) :
