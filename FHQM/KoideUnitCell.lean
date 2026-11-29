@@ -50,6 +50,11 @@ Two numbers, two parameters; the unit Gaussian above is the choice `f = 1`.
   The convention-free classical content is the phase-space area of the leg, `(2/3) k₀³`
   (`leg_area`: Archimedes' quadrature of the parabola); the convention-free (geometric) phase of
   one leg is `(2/3) k₀³ + k₀/2 − ½ arctan k₀`, which is `0.774` at `k₀ = 1` (numerical, script).
+  Constructions in which the loop phase is a genuine geometric phase of three actual states miss
+  the lepton point: for three coherent states on a triangle in phase space `|b| = exp(−Φ/√3)`, and
+  Koide's modulus gives the flux `(√3/2) ln 2 ≈ 0.600` (`coherent_triangle`,
+  `coherent_triangle_koide`, `coherent_triangle_misses`); squeezed, thermal and spin-`j` coherent
+  states miss it as well (numerical, script).
 * *Two separate legs*, not two consecutive ones (`leg_twice`: consecutive legs are free evolution
   for the time `2k₀`, with overlap `(1 + 2i k₀)^{-1/2}`).
 * *A Gaussian state in one dimension.* Other states, dimensions or numbers of legs give
@@ -541,5 +546,62 @@ theorem free_dirac : ((1 : ℂ) + I)⁻¹ * ((1 : ℂ) - I)⁻¹ = 1 / 2 := by
   have h : ((1 : ℂ) + I) * (1 - I) = 2 := by linear_combination (-1 : ℂ) * Complex.I_sq
   rw [← mul_inv, h]
   norm_num
+
+/-! ## A phase without conventions: three actual states -/
+
+/-- Three coherent states at the vertices of an equilateral triangle in phase space (mean number
+`μ`, `α_k = α ω^k`): their Gram matrix is `circ(1, b, b̄)` with `b = exp(μ(ω − 1))`, of modulus
+`e^{-3μ/2}` and phase `(√3/2) μ`. Here the loop phase is a genuine geometric phase — the area of
+the triangle in units of `ħ` — and no zero of energy enters. -/
+theorem coherent_triangle (μ : ℝ) :
+    Complex.exp ((μ : ℂ) * (omega - 1)) =
+      ⟨Real.exp (-(3 * μ / 2)) * Real.cos (√3 / 2 * μ),
+        Real.exp (-(3 * μ / 2)) * Real.sin (√3 / 2 * μ)⟩ := by
+  have h : (μ : ℂ) * (omega - 1) = ((-(3 * μ / 2) : ℝ) : ℂ) + ((√3 / 2 * μ : ℝ) : ℂ) * I := by
+    apply Complex.ext <;> simp [omega] <;> ring
+  have key : Complex.exp (((-(3 * μ / 2) : ℝ) : ℂ) + ((√3 / 2 * μ : ℝ) : ℂ) * I) =
+      ((Real.exp (-(3 * μ / 2)) : ℝ) : ℂ) *
+        (((Real.cos (√3 / 2 * μ) : ℝ) : ℂ) + ((Real.sin (√3 / 2 * μ) : ℝ) : ℂ) * I) := by
+    rw [Complex.exp_add, Complex.exp_mul_I, Complex.ofReal_exp, Complex.ofReal_cos,
+      Complex.ofReal_sin]
+  rw [h, key]
+  apply Complex.ext <;>
+    simp only [Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im, Complex.ofReal_re,
+      Complex.ofReal_im, Complex.I_re, Complex.I_im] <;>
+    ring
+
+/-- In that family modulus and flux `Φ = (3√3/2) μ` are tied without a parameter,
+`|b| = exp(−Φ/√3)`; Koide's modulus `√2/2` forces the flux `(√3/2) ln 2`. -/
+theorem coherent_triangle_koide (Φ : ℝ) :
+    Real.exp (-(Φ / √3)) = √2 / 2 ↔ Φ = √3 / 2 * Real.log 2 := by
+  have h3 : (√3 : ℝ) ≠ 0 := by positivity
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have h2p : (0 : ℝ) < √2 := by positivity
+  have hval : Real.exp (-(Real.log 2 / 2)) = √2 / 2 := by
+    rw [Real.exp_neg, Real.exp_half, Real.exp_log (by norm_num : (0 : ℝ) < 2)]
+    field_simp
+    linarith
+  constructor
+  · intro e
+    rw [← hval] at e
+    have e' := Real.exp_injective e
+    field_simp at e'
+    field_simp
+    linarith
+  · rintro rfl
+    rw [← hval]
+    congr 1
+    field_simp
+
+/-- … and that flux, `≈ 0.6003`, is not the lepton flux `2/3`: the convention-free construction
+misses the lepton point (by 10 %; the data exclude it by thousands of standard deviations). -/
+theorem coherent_triangle_misses : √3 / 2 * Real.log 2 < 2 / 3 := by
+  have hl : Real.log 2 < 0.6931471808 := Real.log_two_lt_d9
+  have hl0 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have h3 : (√3 : ℝ) < 1.7321 := by
+    rw [Real.sqrt_lt' (by norm_num)]
+    norm_num
+  have h30 : (0 : ℝ) < √3 := by positivity
+  nlinarith
 
 end FHQM

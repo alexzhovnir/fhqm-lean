@@ -569,7 +569,7 @@ def unit_cell():
 
 
 def spin_and_spread():
-    section("H. Fifth pass: why the unit, and why the neutrino differs (Dirac against Majorana)")
+    section("H. Fifth pass: spin 1/2 and spreading (a reformulation, see J), and a reading of why the neutrino differs")
 
     def ket(nv):
         x, y, z = nv
@@ -839,6 +839,68 @@ def review():
     print("   the conditional m_bb = 1.3-4.0 meV is below the reach of the planned experiments (LEGEND-1000: 9-21 meV, nEXO: 4.7-20 meV).")
 
 
+def orbit_constructions():
+    section("K. Phase without conventions: three actual states, the orbit of one state under a 120-degree rotation")
+    print("If |psi_k> = U^k |psi_0> with U = exp(-i (2 pi/3) n) (n = a 'charge', e.g. the oscillator number), the Gram matrix is")
+    print("circ(1, b, bbar) with b = E[w^n], w = exp(2 pi i/3): the characteristic function of the charge distribution, and its")
+    print("eigenvalues are 3 P(n = k mod 3).  The loop phase is then a genuine geometric (Bargmann) phase.  Not pre-registered.")
+    wbar = cmath.exp(-2j * PI / 3)
+
+    def b_of(dist):
+        return sum(p * wbar**n for n, p in dist)
+
+    def poisson(mu):
+        p, out = math.exp(-mu), []
+        for n in range(60):
+            out.append((n, p))
+            p *= mu / (n + 1)
+        return out
+
+    def squeezed(s):      # squeezed vacuum, s = sinh^2 r: p_2m = (1/cosh r) (tanh r)^(2m) (2m)!/(4^m m!^2)
+        t2, p, out = s / (1 + s), 1 / math.sqrt(1 + s), []
+        for m in range(400):
+            out.append((2 * m, p))
+            p *= t2 * (2 * m + 1) / (2 * m + 2)
+        return out
+
+    def thermal(x):       # geometric distribution (1 - x) x^n
+        return [(n, (1 - x) * x**n) for n in range(400)]
+
+    def at_koide(fam, lo, hi):
+        fun = lambda t: abs(b_of(fam(t))) ** 2 - 0.5
+        for _ in range(80):
+            mid = (lo + hi) / 2
+            if fun(lo) * fun(mid) <= 0:
+                hi = mid
+            else:
+                lo = mid
+        t = (lo + hi) / 2
+        return t, abs(cmath.phase(b_of(fam(t))))
+
+    rng = random.Random(3)
+    dl = [brannen((ME, MMU, rng.gauss(MTAU, DMTAU)))[2] for _ in range(4000)]
+    dm, ds = statistics.fmean(dl), statistics.pstdev(dl)
+    rows = []
+    t, d = at_koide(poisson, 0.01, 1.0)
+    rows.append((f"three coherent states, equilateral triangle in phase space (mean number {t:.4f} = ln2/3)", d))
+    print(f"   coherent states: |b| = exp(-Phi/sqrt3) exactly; at Koide's modulus delta = ln2/(2 sqrt3) = {math.log(2) / (2 * R3):.7f}")
+    t, d = at_koide(squeezed, 0.01, 3.0)
+    rows.append((f"three squeezed vacua at 120 degrees (sinh^2 r = {t:.6f} = 1/phi = {(math.sqrt(5) - 1) / 2:.6f})", d))
+    t, d = at_koide(thermal, 0.01, 0.9)
+    rows.append((f"geometric (thermal) distribution, x = {t:.6f} = (5 - sqrt21)/2", d))
+    for twoj in (1, 2, 3, 4, 6):
+        cs = (1 - 2 ** (-1 / twoj)) / 3                     # c^2 s^2 with |b_half|^2 = 1 - 3 c^2 s^2 = 2^(-1/(2j))
+        beta = 0.5 * math.asin(math.sqrt(4 * cs)) * 2      # sin^2(beta) = 4 c^2 s^2
+        c2, s2 = math.cos(beta / 2) ** 2, math.sin(beta / 2) ** 2
+        bh = c2 + s2 * cmath.exp(2j * PI / 3)
+        assert abs(abs(bh) ** (2 * twoj) - 0.5) < 1e-12
+        rows.append((f"spin {twoj}/2 coherent states on a cone of half-angle {math.degrees(beta):.2f} deg", twoj * cmath.phase(bh)))
+    for lab, d in rows:
+        print(f"   {lab:88s} delta = {d:.7f}  ({(d - dm) / ds:+.0f} sigma)")
+    print(f"   leptons: delta = {dm:.7f} +- {ds:.7f}.  -> none of these parameter-free curves passes through the lepton point")
+    print("      (spin 1/2 is the massless point pi/12; spin 1 and 3/2 bracket the lepton value, 0.2262 and 0.2169).")
+
+
 def summary():
     section("Summary of the tests")
     print("   H-CM     complex-multiplication point            rejected (nearest candidate 85 sigma away)")
@@ -948,4 +1010,5 @@ if __name__ == "__main__":
     spin_and_spread()
     quark_sector()
     review()
+    orbit_constructions()
     summary()

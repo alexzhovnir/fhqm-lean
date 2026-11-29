@@ -448,6 +448,14 @@
    точку лептонов; ни одна не описывает кварки. Чтение «`1/√2` при любой энергии» (раздел A‴) и
    чтение «`1/√2` только при `k₀ = 1`» несовместимы как объяснения.
 
+8. Проверено, что будет, если фазу определить без произвола — как фазу обхода трёх настоящих
+   состояний, полученных из одного поворотом на 120° (тогда `b` — характеристическая функция
+   распределения заряда, `scripts/koide_bridges.py`, раздел K). При модуле Коиде: когерентные
+   состояния дают угол `ln 2/(2√3) = 0,2001`, сжатые вакуумы `0,1355`, тепловое распределение
+   `0,1622`, спин ½ — `π/12`, спин 1 — `0,2263`, спин 3/2 — `0,2168`. Измерено `0,2222247 ±
+   0,0000063`: ни одна кривая не проходит через точку лептонов (`coherent_triangle_koide`,
+   `coherent_triangle_misses`). Расчёт не был записан заранее.
+
 Вывод: найденное — не механизм, а короткая запись чисел с точными леммами вокруг неё.
 
 ## Что доказано в Lean
@@ -479,7 +487,8 @@
 `weak_value_loop`, `cube_weak_value`, `spreading_circle`, `spin_spread_unique`, `cube_on_both`,
 `circle_defect`, `neutrino_flux_outside`, `neutrino_root_negative`, `gram_det_weak`,
 `koide_from_spin_and_spread`, `spin_volume_sq`, `spin_weak_inverse`, `spin_weak_quadrature`,
-`cube_weak_trace`, `quadrature_iff`, `free_majorana`, `free_dirac`.
+`cube_weak_trace`, `quadrature_iff`, `free_majorana`, `free_dirac`, `coherent_triangle`,
+`coherent_triangle_koide`, `coherent_triangle_misses`.
 
 Не формализовано (в Mathlib нет функций Эйри и нужных тождеств для модулярных форм): само
 соотношение `Ai(z) + ω Ai(ωz) + ω² Ai(ω²z) = 0`, формула стационарной фазы, `cos Φ = E₆/E₄^{3/2}`,

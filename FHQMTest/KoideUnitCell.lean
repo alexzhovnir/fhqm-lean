@@ -165,3 +165,22 @@ example :
 
 /-- info: 'FHQM.cube_weak_trace' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms cube_weak_trace
+
+example (μ : ℝ) :
+    Complex.exp ((μ : ℂ) * (omega - 1)) =
+      ⟨Real.exp (-(3 * μ / 2)) * Real.cos (√3 / 2 * μ),
+        Real.exp (-(3 * μ / 2)) * Real.sin (√3 / 2 * μ)⟩ := coherent_triangle μ
+
+example (Φ : ℝ) : Real.exp (-(Φ / √3)) = √2 / 2 ↔ Φ = √3 / 2 * Real.log 2 :=
+  coherent_triangle_koide Φ
+
+example : √3 / 2 * Real.log 2 < 2 / 3 := coherent_triangle_misses
+
+/-- info: 'FHQM.coherent_triangle' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms coherent_triangle
+
+/-- info: 'FHQM.coherent_triangle_koide' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms coherent_triangle_koide
+
+/-- info: 'FHQM.coherent_triangle_misses' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms coherent_triangle_misses
