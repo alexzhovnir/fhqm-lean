@@ -38,6 +38,12 @@ largest unitary orbit — the most probable spectrum of a random density matrix.
 * The nonzero pair `3 ∓ √3` are the radial nodes of the hydrogen `3s` orbital
   (`hydrogen_3s_nodes`).
 
+**The second distinguished point.** Without positivity the product of differences on the Koide
+circle is largest at `Φ = π/2`, where the three numbers are equally spaced (`koide_equal_spacing`).
+Brannen's formulas place the charged leptons and the neutrinos at the same distance `π/4 − 2/3`
+before the two extrema `π/4` and `π/2` (`brannen_common_deficit`) — a restatement of his shift
+`π/12`.
+
 **What this does not give.** The extremum is Koide's value *together with a massless electron*
 (`Φ = π/4`). The measured leptons keep Koide's value but have `Φ = 2/3`; they sit at
 `√2 sin(2/3) ≈ 87.5 %` of the maximal discriminant (`lepton_imaginarity_below`). Nothing in this
@@ -272,5 +278,29 @@ theorem hydrogen_3s_nodes :
       2 * (3 / 2 * (3 + √3)) ^ 2 - 18 * (3 / 2 * (3 + √3)) + 27 = 0 := by
   have h3 : (√3 : ℝ) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   constructor <;> linear_combination (9 / 2 : ℝ) * h3
+
+/-! ## The second distinguished point of the Koide circle: equal spacing -/
+
+/-- Without the positivity constraint the product of differences on the Koide circle is largest at
+the flux `Φ = π/2` (`δ = π/6`): the three numbers are equally spaced, `1 − √(3/2)`, `1`,
+`1 + √(3/2)` (the zeros of the Hermite polynomial `H₃`, shifted), and one of them is negative. -/
+theorem koide_equal_spacing :
+    1 + √2 * Real.cos (Real.pi / 6) = 1 + √2 * √3 / 2 ∧
+      1 + √2 * Real.cos (Real.pi / 6 + 2 * Real.pi / 3) = 1 - √2 * √3 / 2 ∧
+      1 + √2 * Real.cos (Real.pi / 6 + 4 * Real.pi / 3) = 1 := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [Real.cos_pi_div_six]; ring
+  · rw [show Real.pi / 6 + 2 * Real.pi / 3 = Real.pi - Real.pi / 6 by ring, Real.cos_pi_sub,
+      Real.cos_pi_div_six]
+    ring
+  · rw [show Real.pi / 6 + 4 * Real.pi / 3 = Real.pi / 2 + Real.pi by ring, Real.cos_add_pi,
+      Real.cos_pi_div_two]
+    ring
+
+/-- Brannen's two formulas in this language: the charged leptons (`Φ = 2/3`) stop short of the
+positive extremum `π/4`, and the neutrinos (`Φ = 2/3 + π/4`) stop short of the unconstrained
+extremum `π/2`, by the same amount `π/4 − 2/3`. A restatement of the shift `π/12`, not evidence. -/
+theorem brannen_common_deficit :
+    Real.pi / 2 - (2 / 3 + Real.pi / 4) = Real.pi / 4 - 2 / 3 := by ring
 
 end FHQM

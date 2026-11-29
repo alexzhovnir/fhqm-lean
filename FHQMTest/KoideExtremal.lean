@@ -58,3 +58,13 @@ example :
 
 /-- info: 'FHQM.lepton_imaginarity_below' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms lepton_imaginarity_below
+
+example :
+    1 + √2 * Real.cos (Real.pi / 6) = 1 + √2 * √3 / 2 ∧
+      1 + √2 * Real.cos (Real.pi / 6 + 2 * Real.pi / 3) = 1 - √2 * √3 / 2 ∧
+      1 + √2 * Real.cos (Real.pi / 6 + 4 * Real.pi / 3) = 1 := koide_equal_spacing
+
+example : Real.pi / 2 - (2 / 3 + Real.pi / 4) = Real.pi / 4 - 2 / 3 := brannen_common_deficit
+
+/-- info: 'FHQM.koide_equal_spacing' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms koide_equal_spacing

@@ -996,6 +996,34 @@ def extremal():
           f"   (sqrt2 sin(2/3) = {R2 * math.sin(2 / 3):.6f});  7/8 is {(0.875 - fm) / fs:+.0f} sigma away")
     print(f"   Brannen's neutrino number: Im(b^3) = {math.sin(2 / 3 + PI / 4) / (2 * R2):.4f} > 1/4 - outside the set of Gram matrices.")
     print("   -> the extremum explains Koide's value only together with m_e = 0; nothing here fixes the flux 2/3.")
+    print("variations of the principle (not pre-registered): sqrt(m) as singular values of a complex matrix, measure")
+    print("prod |x_i^2 - x_j^2|^2 prod x_i (the lightest is then pushed off zero):")
+
+    def chiral_mode(power):
+        obj = lambda v: (sum(2 * math.log(abs(v[i] ** 2 - v[j] ** 2) + 1e-300) for i in range(3) for j in range(i))
+                         + sum(math.log(t) for t in v))
+        norm = lambda v: [t * (3.0 / sum(u**power for u in v)) ** (1 / power) for t in v]
+        x = norm([0.2, 0.9, 1.9])
+        best, step = obj(x), 0.3
+        while step > 1e-12:
+            improved = False
+            for i in range(3):
+                for sgn in (1, -1):
+                    y = x[:]
+                    y[i] *= math.exp(sgn * step)
+                    y = norm(y)
+                    o = obj(y)
+                    if o > best + 1e-15:
+                        x, best, improved = y, o, True
+            if not improved:
+                step /= 2
+        return sorted(x)
+
+    for power, lab in ((1, "sum of sqrt(m) fixed"), (2, "sum of m fixed (positive zeros of Hermite H_6)")):
+        x = chiral_mode(power)
+        print(f"   {lab:48s} ratios {x[0] / x[2]:.4f} : {x[1] / x[2]:.4f} : 1,  sum x^2/(sum x)^2 = {sum(t * t for t in x) / sum(x) ** 2:.4f}")
+    print("   leptons: 0.0169 : 0.2439 : 1,  0.6667.   -> neither variation gives Koide's 2/3; only the plain product of")
+    print("      differences of sqrt(m) at fixed sum of sqrt(m) does.")
 
 
 def summary():
