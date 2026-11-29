@@ -1452,6 +1452,142 @@ def write_svg_square(path):
     print("wrote", path)
 
 
+def unit_origins():
+    section("S. Fourteenth pass: a structural reading of 'A perpendicular to B'; the phase depends on HOW the particle is stopped; controls")
+    print("1. Dirac plane.  For a fixed spin the chirality gamma5 and the rest energy gamma0 act as sigma_z and sigma_x: they anticommute.")
+    print("   Then a chirality eigenstate has weight exactly 1/2 in the rest state (Lean: anticommute_unbiased): this IS |<A|B>|^2 = 1/2.")
+    print("   A direction at the angle theta from the chirality axis is the state with (p, mu)/E = (cos theta, sin theta);")
+    print("   sqrt(m_k) ~ E + p_k + mu_k  for three such directions 120 degrees apart (theta_k = pi/4 + 2/9 + 2 pi k/3):")
+    xs = {}
+    for name, k in (("tau", 0), ("e", 1), ("mu", 2)):
+        th = PI / 4 + D29 + 2 * PI * k / 3
+        c, s = math.cos(th), math.sin(th)
+        xs[name] = 1 + c + s
+        print(f"      {name:3s}: theta = {math.degrees(th) % 360:7.3f} deg, p/E = {c:+.5f}, mu/E = {s:+.5f},  P(chiral) = {(1 + c) / 2:.5f},"
+              f"  P(rest) = {(1 + s) / 2:.5f},  E + p + mu = {1 + c + s:.5f}")
+    print(f"      ratios (E + p + mu): e/tau = {xs['e'] / xs['tau']:.6f}, mu/tau = {xs['mu'] / xs['tau']:.6f};"
+          f"  measured sqrt(m): {math.sqrt(ME / MTAU):.6f}, {math.sqrt(MMU / MTAU):.6f}")
+    eta = math.asinh(1.0)
+    print(f"   the angle is Lobachevsky's angle of parallelism of the rapidity (sin theta = 1/cosh eta); the bisector of A and B is p = mu,")
+    print(f"   eta = asinh 1 = ln(1 + sqrt2) = {eta:.6f} - the half-distance of section P.  Not explained: why three directions, and their angle.")
+
+    print("2. The geometric phase is the area swept by the centre of the packet, so it depends on HOW the particle is stopped.")
+    print("   Same corner points (0, k0) -> (q0, 0), k0 = q0 = 1, four ways.  Sudden stop (free flight, then one kick back;")
+    print("   Lean: sudden_stop_cycle), numerical Aharonov-Anandan phase:")
+    big, n = 12.0, 1201
+    ks = [-big + 2 * big * i / (n - 1) for i in range(n)]
+    dk = ks[1] - ks[0]
+    ip = lambda u, v: sum(p.conjugate() * q for p, q in zip(u, v))
+
+    def shifted(vals, lam):
+        # psi(k - lam) by linear interpolation of the tabulated function
+        out = []
+        for k in ks:
+            x = (k - lam + big) / dk
+            j = int(math.floor(x))
+            if j < 0 or j >= n - 1:
+                out.append(0j)
+            else:
+                f = x - j
+                out.append(vals[j] * (1 - f) + vals[j + 1] * f)
+        return out
+
+    def run_path(gen):
+        first, prev, dyn = None, None, 0.0
+        for st in gen:
+            if first is None:
+                first = st
+            else:
+                dyn += cmath.phase(ip(prev, st))
+            prev = st
+        ov = ip(first, prev)
+        return abs(ov), cmath.phase(ov), cmath.phase(ov) - dyn
+
+    def sudden(fun, steps):
+        # boost 1; free flight for the time 1/2 (the centre moves by 1); kick back by 1; translate back; undo the spreading
+        nrm = math.sqrt(sum(fun(k) ** 2 for k in ks))
+        for i in range(steps + 1):
+            yield [fun(k - i / steps) / nrm + 0j for k in ks]
+        last = None
+        for i in range(1, steps + 1):
+            t = 0.5 * i / steps
+            last = [fun(k - 1) / nrm * cmath.exp(-1j * k * k * t) for k in ks]
+            yield last
+        for i in range(1, steps + 1):
+            lam = i / steps
+            yield [fun(k - 1 + lam) / nrm * cmath.exp(-1j * (k + lam) ** 2 * 0.5) for k in ks]
+        end3 = [fun(k) / nrm * cmath.exp(-1j * (k + 1) ** 2 * 0.5) for k in ks]
+        for i in range(1, steps + 1):
+            mu = i / steps
+            yield [cmath.exp(1j * mu * k) * v for k, v in zip(ks, end3)]
+        end4 = [cmath.exp(1j * k) * v for k, v in zip(ks, end3)]
+        for i in range(1, steps + 1):
+            s_ = 0.5 * i / steps
+            yield [cmath.exp(1j * s_ * k * k) * v for k, v in zip(ks, end4)]
+
+    for name, fun in (("Gaussian", lambda x: math.exp(-x * x / 2)), ("second Hermite state", lambda x: (2 * x * x - 1) * math.exp(-x * x / 2))):
+        m1, t1, g1 = run_path(sudden(fun, 40))
+        _, _, g2 = run_path(sudden(fun, 80))
+        print(f"      sudden stop, {name:20s}: |<psi|cycle|psi>| = {m1:.6f}, total phase = {t1:+.6f} (-1/2), geometric = {(4 * g2 - g1) / 3:+.5f} (1)")
+    print("      constant force (section Q, numerical): total -1/3, geometric 2/3.  By the same rule (area swept by the centre; not")
+    print("      recomputed numerically): a spring, a quarter of the period - the circle, pi/4; a massless particle under a constant")
+    print("      force - the chord, 1/2.")
+    print("      General power-law potential V ~ q^p: area = integral of sqrt(1 - q^p):")
+    for p in (0.5, 1, 2, 4, 50):
+        m_ = 200000
+        area = sum(math.sqrt(1 - ((i + 0.5) / m_) ** p) for i in range(m_)) / m_
+        print(f"         p = {p:<4}: {area:.5f}" + ("   (2/3)" if p == 1 else "   (pi/4)" if p == 2 else ""))
+    rng = random.Random(14)
+    flux = [3 * brannen((ME, MMU, rng.gauss(MTAU, DMTAU)))[2] for _ in range(4000)]
+    f0, df = statistics.fmean(flux), statistics.pstdev(flux)
+    # exponent p with area(p) = flux, by bisection (area is increasing in p)
+    def area_p(p, m_=20000):
+        return sum(math.sqrt(1 - ((i + 0.5) / m_) ** p) for i in range(m_)) / m_
+    def solve(target):
+        lo, hi = 0.9, 1.1
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if area_p(mid) < target else (lo, mid)
+        return (lo + hi) / 2
+    p0, p1 = solve(f0), solve(f0 + df)
+    print(f"      with Lambda = 1 the lepton flux {f0:.6f} +- {df:.6f} fixes the exponent: p = {p0:.5f} +- {abs(p1 - p0):.5f} (uniform deceleration);")
+    print("      -> '2/3' is the mark of a CONSTANT force acting all the way; a sudden stop or a spring give other numbers.")
+
+    print("3. Control: 'nice' numbers next to 2/3 (measured flux in standard deviations):")
+    phi_g = (1 + math.sqrt(5)) / 2
+    for name, val in (("2/3", 2 / 3), ("arcsin(1/golden ratio)", math.asin(1 / phi_g)), ("arccos(pi/4)", math.acos(PI / 4)),
+                      ("(pi/4)(1 - 0.1512)", PI / 4 * (1 - 0.1512))):
+        print(f"      {name:24s} = {val:.6f}:  {(f0 - val) / df:+7.1f} sigma")
+    print("      (the last one is a made-up fit shown for scale: with free digits anything fits; the first three have none.)")
+
+    print("4. One-parameter curves through the lepton point, tried on the quarks (hypothesis written down before the calculation):")
+    print("   'Kepler' curve: modulus from the true anomaly, flux = mean anomaly D/2 + D^3/6 of a parabolic orbit, D = sqrt(4/r^2 - 1)")
+    rng = random.Random(41)
+    acc = {"u,c,t": [], "d,s,b": []}
+    for _ in range(20000):
+        m = sample(rng, "MZ")
+        for name_, keys in (("u,c,t", ("u", "c", "t")), ("d,s,b", ("d", "s", "b"))):
+            _, r, d = brannen(tuple(m[k] for k in keys))
+            dd = math.sqrt(4 / (r * r) - 1)
+            acc[name_].append((3 * d, dd / 2 + dd**3 / 6, 2 / 3 * dd**3))
+    for name_, v in acc.items():
+        fl = statistics.fmean(x[0] for x in v)
+        for lab, j in (("Kepler", 1), ("constant force", 2)):
+            pr = statistics.fmean(x[j] for x in v)
+            sd = statistics.pstdev(x[0] - x[j] for x in v)
+            print(f"      {name_} at M_Z: flux = {fl:.4f};  {lab:14s} curve gives {pr:.4f}  ({(fl - pr) / sd:+.1f} sigma)")
+    print("      at D = 1 both curves give 2/3 (Barker's equation: the flight from the perihelion to the latus rectum takes 2/3")
+    print("      of the natural time unit).  -> rejected for the quarks; at the lepton point the two cannot be told apart.")
+
+    print("5. Literature (searched 2026-11-30): the preprint arXiv:2605.10245 leaves its unit coefficient open; no later derivation found.")
+    xstar = (ME + MMU + MTAU) / (math.sqrt(ME) + math.sqrt(MMU) + math.sqrt(MTAU))
+    print(f"   arXiv:2605.09651 (read: abstract, theorem): the mass that minimizes Q of (e, mu, tau, x) is x = (sum m / sum sqrt m)^2 ="
+          f" {xstar ** 2:.2f} MeV;")
+    print(f"   in the figure of section R it is the far vertex of the square: sqrt(x)/a = 1 + sqrt2 cos(pi/4) = 2"
+          f" (a = {(math.sqrt(ME) + math.sqrt(MMU) + math.sqrt(MTAU)) / 3:.4f}, 4 a^2 = {4 * ((math.sqrt(ME) + math.sqrt(MMU) + math.sqrt(MTAU)) / 3) ** 2:.2f} MeV);")
+    print("   the charm mass m_c(m_c) = 1273.0 +- 4.6 MeV is 1.4 % above it (3.8 of its standard deviations): a coincidence, as that paper says.")
+
+
 def summary():
     section("Summary of the tests")
     print("   H-CM     complex-multiplication point            rejected (nearest candidate 85 sigma away)")
@@ -1682,4 +1818,5 @@ if __name__ == "__main__":
     lobachevsky_shapes()
     closed_cycle()
     triangle_square()
+    unit_origins()
     summary()

@@ -48,3 +48,4 @@ import FHQMTest.KoideGenerations
 import FHQMTest.KoideUnitCell
 import FHQMTest.KoideExtremal
 import FHQMTest.KoideSquare
+import FHQMTest.KoideDirac
