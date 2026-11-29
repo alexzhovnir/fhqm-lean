@@ -2117,6 +2117,16 @@ def one_radian():
     print("    -> Koide's modulus for every E and t; the phase is E t.  Still assumed: E t = 2/9.")
     print("(4) pass 20: on the 120-degree cone, cost of unfolding x light time from the apex = 2/3 at every distance.")
     print("    Still assumed: that the phase is collected during that time.")
+    print("(5) Control: let the mass coupling mu act DURING the hop (lowest mode of the twisted circle, H = x sigma_z + mu sigma_x, x = 1/3).")
+    x = 1 / 3
+    for mu in (0.0, 1e-6, 1e-5, 1e-3):
+        om = 2 * math.sqrt(x * x + mu * mu)
+        t = 2 / 3
+        amp = (math.cos(om * t / 2) - 1j * (2 * x + 2 * mu) / om * math.sin(om * t / 2)) / R2
+        q = (1 + 2 * abs(amp) ** 2) / 3
+        print(f"      mu = {mu:.0e}: |b|^2 = {abs(amp) ** 2:.7f}, Koide ratio {q:.7f} ({(q - 2 / 3) / 7e-6:+.1f} sigma), phase {-cmath.phase(amp):.7f}")
+    print("    -> the modulus allows mu up to about 1e-4 (one sigma), the angle (+0.65 mu, one sigma = 6.3e-6) only about 1e-5:")
+    print("       the hop must be free of the mass coupling; the shift of the angle is upward, opposite to the measured deficit.")
     print("In each case the radian is produced, not inserted, but one identification remains.  No derivation.")
 
 
