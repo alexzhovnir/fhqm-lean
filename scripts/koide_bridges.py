@@ -1,0 +1,470 @@
+#!/usr/bin/env python3
+"""Bridges: where could an angle of 2/9 RADIANS come from?  (search for the mechanism, 2026-11-29)
+
+Lindemann (docs/THETA_NOTE.md): if delta = 2/9 exactly, cos(delta) is transcendental, so no
+polyhedron, finite group or polynomial potential can produce it.  A mechanism must be "arc-like":
+a phase equal to an action / flux / period.  This script checks, with numbers, five bridges to
+places in mathematics where such phases live, and tests the natural hypotheses each one suggests.
+
+Hypotheses fixed BEFORE the numbers were looked at (pre-registration):
+  H-CM     the lepton modulus tau is a point of complex multiplication (tau^2 = -p/q, q <= 12);
+  H-Airy   quark triples lie on the "Airy family" curve  delta * r^6 = 16/9  that passes through
+           the lepton point (r = sqrt 2, delta = 2/9) with no free parameter;
+  H-AiryX  the EXACT Airy phase theta(-1) (not its leading term 2/3 + pi/4) fits Brannen's
+           neutrino angle;
+  H-zero   the electron's sqrt-mass equals "critical value + zero-point energy" of the cubic well,
+           sqrt(m_e)/a = 1/sqrt 2 - 2/3.
+Standard library only.
+"""
+import cmath
+import math
+import random
+import statistics
+import sys
+
+sys.path.insert(0, __file__.rsplit("/", 1)[0])
+from quark_angles import sample  # noqa: E402  (PDG 2024 inputs, running factors to M_Z)
+
+R2, R3, PI = math.sqrt(2), math.sqrt(3), math.pi
+ME, MMU, MTAU, DMTAU = 0.51099895, 105.6583755, 1776.93, 0.09
+W = cmath.exp(2j * PI / 3)
+D29 = 2 / 9
+
+
+def brannen(vals):
+    """(a, r, delta) with sqrt(m_k) = a (1 + r cos(delta + 2 pi k/3)); delta in [0, pi/3]."""
+    x = [math.sqrt(v) for v in vals]
+    a = sum(x) / 3
+    d = [xi / a - 1 for xi in x]
+    r = math.sqrt(2 / 3 * sum(t * t for t in d))
+    return a, r, math.acos(max(-1.0, min(1.0, max(d) / r)))
+
+
+def section(title):
+    print("\n" + "=" * 78 + "\n" + title + "\n" + "=" * 78)
+
+
+# ---------------------------------------------------------------------------------------------
+def three_phase():
+    section("0. Koide as three-phase current, as a folded band, as a 'position operator'")
+    a, r, d = brannen((ME, MMU, MTAU))
+    print(f"leptons: a = {a:.6f} sqrt(MeV), r = {r:.7f} (sqrt 2 = {R2:.7f}), delta = {d:.7f} (2/9 = {D29:.7f})")
+    dc, ac_rms = a, a * r / R2
+    print(f"  'voltages' sqrt(m_k) = DC + AC:  DC = {dc:.5f},  RMS of the AC part = {ac_rms:.5f}"
+          f"   ratio = {ac_rms / dc:.7f}  (Koide <=> 1)")
+    print(f"  'powers'  m_k: total = {ME + MMU + MTAU:.4f} = 3 DC^2 + 3 RMS^2 = {3 * dc**2 + 3 * ac_rms**2:.4f}"
+          "   (balanced three-phase power does not depend on the phase)")
+    pf = 3 * PI / 4
+    pe = d + 2 * PI / 3
+    print(f"  band sqrt(m)(p) = a (1 + sqrt2 cos p): zero ('Fermi point') at p_F = 3 pi/4 = {pf:.6f};")
+    print(f"  electron sits at p_e = delta + 2 pi/3 = {pe:.6f}:  p_F - p_e = {pf - pe:.6f}"
+          f"  -> sqrt(m_e)/a = {math.sqrt(ME) / a:.6f}  (first order {pf - pe:.6f})")
+    print(f"  pi/12 - 2/9 = {PI / 12 - D29:.6f};  the electron is light because 2/3 is close to pi/4"
+          f"  (pi ~ 8/3: 8/(3 pi) = {8 / (3 * PI):.5f})")
+
+
+# ---------------------------------------------------------------------------------------------
+def airy_series(z):
+    """Ai, Ai', Bi, Bi' at complex z by the Maclaurin series (fine for |z| <~ 6)."""
+    c1 = 1 / (3 ** (2 / 3) * math.gamma(2 / 3))
+    c2 = 1 / (3 ** (1 / 3) * math.gamma(1 / 3))
+    f, g, fp, gp = 1 + 0j, z, 0j, 1 + 0j
+    tf, tg = 1 + 0j, z
+    for k in range(1, 80):
+        tf = tf * z**3 / ((3 * k - 1) * (3 * k))
+        tg = tg * z**3 / ((3 * k) * (3 * k + 1))
+        f += tf
+        g += tg
+        fp += tf * 3 * k / z if z != 0 else 0
+        gp += tg * (3 * k + 1) / z if z != 0 else 0
+    return c1 * f - c2 * g, c1 * fp - c2 * gp, R3 * (c1 * f + c2 * g), R3 * (c1 * fp + c2 * gp)
+
+
+def airy():
+    section("A. The Airy cubic: the three generations are the fibre of t^3/3 - t")
+    f = lambda t: t**3 / 3 - t
+    worst = max(abs(f(2 * math.cos(th + 2 * PI * k / 3)) - 2 / 3 * math.cos(3 * th))
+                for th in (0.1, D29, 0.7, 1.9) for k in range(3))
+    print(f"identity  f(2 cos(theta + 2 pi k/3)) = (2/3) cos(3 theta):  max error {worst:.1e}")
+    print("critical points t = +-1:  f = -+2/3 (critical value),  f'' = +-2 (Hessian)")
+    print(f"  stationary phase of  (2 pi)^(-1/2) Int exp(i f(t)) dt  at t = -1:")
+    print(f"     modulus 1/sqrt|f''| = {1 / R2:.7f}   action = 2/3   Maslov phase = pi/4")
+    print("  the same three numbers in the lepton data:")
+    a, r, d = brannen((ME, MMU, MTAU))
+    print(f"     |b|/a = r/2 = {r / 2:.7f}     Phi = 3 delta = {3 * d:.7f}    "
+          f"Brannen's neutrino shift pi/4 = {PI / 4:.7f}")
+    ai, aip, bi, bip = (v.real for v in airy_series(-1 + 0j))
+    lead_a, lead_b = math.cos(2 / 3 - PI / 4) / math.sqrt(PI), -math.sin(2 / 3 - PI / 4) / math.sqrt(PI)
+    print(f"exact Ai(-1) = {ai:.8f}, Bi(-1) = {bi:.8f};  leading terms {lead_a:.8f}, {lead_b:.8f}"
+          f"  ({100 * (lead_a / ai - 1):+.1f}%, {100 * (lead_b / bi - 1):+.1f}%)")
+    print("  -> only the LEADING stationary-phase term carries the lepton numbers; the exact function does not.")
+    theta_exact = math.atan2(ai, bi)
+    fit, dfit = 3 * 0.4794, 3 * 0.0025  # Brannen angle fitted to NuFIT (scripts/koide_spin.py)
+    print(f"H-AiryX: exact Airy phase theta(-1) = {theta_exact:.5f};  leading 2/3 + pi/4 = {2 / 3 + PI / 4:.5f};"
+          f"  neutrino fit {fit:.4f} +- {dfit:.4f}")
+    print(f"         exact: {(theta_exact - fit) / dfit:+.1f} sigma   leading: {(2 / 3 + PI / 4 - fit) / dfit:+.1f} sigma"
+          "   -> the exact phase is rejected")
+    xe = math.sqrt(ME) / a
+    print(f"H-zero:  1/sqrt2 - 2/3 = {1 / R2 - 2 / 3:.6f}  vs sqrt(m_e)/a = {xe:.6f}"
+          f"  ({100 * ((1 / R2 - 2 / 3) / xe - 1):+.2f}%, experimental precision 0.003%)  -> rejected")
+    # Z3 symmetry of Airy's equation: three sector solutions in a 2-dimensional space
+    z = 0.7 + 0.3j
+    s = sum(W**k * airy_series(W**k * z)[0] for k in range(3))
+    print(f"Z3 of Airy's equation:  Ai(z) + w Ai(wz) + w^2 Ai(w^2 z) = {abs(s):.1e}  (three vectors in C^2,")
+    print("  dependent with coefficients (1, w, w^2) - the same relation as the three spin-1/2 kets, KoideSpin)")
+    rmat = [[0, 1], [-W, -W * W]]
+    tr, det = rmat[0][0] + rmat[1][1], rmat[0][0] * rmat[1][1] - rmat[0][1] * rmat[1][0]
+    lam = [(tr + sgn * cmath.sqrt(tr * tr - 4 * det)) / 2 for sgn in (1, -1)]
+    print(f"  the map y(z) -> y(wz) on solutions: eigenvalues {lam[0]:.4f}, {lam[1]:.4f} (= 1 and w):"
+          " a 120-degree rotation of a spin 1/2")
+    c2 = 1 / (3 ** (1 / 3) * math.gamma(1 / 3))
+    print(f"numerology warning: |Ai'(0)| = {c2:.10f} vs sin(pi/12) = {math.sin(PI / 12):.10f}"
+          f"  (rel. diff {c2 / math.sin(PI / 12) - 1:+.2e}); close, NOT equal")
+    return a, r, d
+
+
+def airy_family():
+    section("A'. H-Airy: does the one-parameter 'Airy family' describe the quarks?")
+    print("family: |b|/a = (2 sqrt x)^(-1/2), Phi = (2/3) x^(3/2)  =>  delta r^6 = 16/9  (x = 1: leptons)")
+    rng = random.Random(11)
+    rows = {"u,c,t": ("u", "c", "t"), "d,s,b": ("d", "s", "b")}
+    acc = {k: [] for k in rows}
+    for _ in range(40000):
+        m = sample(rng, "MZ")
+        for name, keys in rows.items():
+            _, r, d = brannen(tuple(m[k] for k in keys))
+            acc[name].append((r, d, 16 / (9 * r**6), math.acos(-1 / r) - 2 * PI / 3))
+    for name, v in acc.items():
+        r, d, dp, d0 = (statistics.fmean(c) for c in zip(*v))
+        sd = statistics.pstdev(x[1] - x[2] for x in v)
+        print(f"  {name} at M_Z: r = {r:.4f}, delta = {d:.4f} +- {statistics.pstdev(x[1] for x in v):.4f};"
+              f"  curve gives {dp:.4f}  ({(d - dp) / sd:+.1f} sigma);  massless line {d0:.4f}")
+    print("  -> the curve lands in the right region only because hierarchical spectra hug the massless")
+    print("     line (which is the spin-1/2 family: three kets in C^2 at any cone angle); as a prediction")
+    print("     it fails for both quark sectors.  H-Airy is rejected.")
+
+
+# ---------------------------------------------------------------------------------------------
+def agm(a, b):
+    for _ in range(60):
+        a, b = (a + b) / 2, math.sqrt(a * b)
+    return a
+
+
+def y_of_lam(lam):
+    """Im tau of the curve y^2 = x (x - 1) (x - lam):  K(1 - lam)/K(lam)."""
+    return agm(1, math.sqrt(1 - lam)) / agm(1, math.sqrt(lam))
+
+
+def eisenstein(y):
+    q = math.exp(-2 * PI * y)
+    sig = lambda n, k: sum(d**k for d in range(1, n + 1) if n % d == 0)
+    e4 = 1 + 240 * sum(sig(n, 3) * q**n for n in range(1, 60))
+    e6 = 1 - 504 * sum(sig(n, 5) * q**n for n in range(1, 60))
+    eta12 = math.sqrt(q) * math.prod((1 - q**n) ** 12 for n in range(1, 60))
+    return e4, e6, eta12
+
+
+def thetas(y):
+    q = math.exp(-PI * y)
+    t2 = 2 * sum(q ** ((n + 0.5) ** 2) for n in range(0, 12))
+    t3 = 1 + 2 * sum(q ** (n * n) for n in range(1, 12))
+    t4 = 1 + 2 * sum((-1) ** n * q ** (n * n) for n in range(1, 12))
+    return t2**4, t3**4, t4**4
+
+
+def lam_of_delta(d):
+    return math.sin(d) / math.sin(d + PI / 3)
+
+
+def elliptic():
+    section("B. The lepton elliptic curve: generations = points of order two, flux = Viazovska's E4, E6")
+    xe, xm, xt = (math.sqrt(v) for v in (ME, MMU, MTAU))
+    a, r, d = brannen((ME, MMU, MTAU))
+    lam = (xm - xe) / (xt - xe)
+    print(f"Legendre modulus lambda = (sqrt m_mu - sqrt m_e)/(sqrt m_tau - sqrt m_e) = {lam:.9f}")
+    print(f"   = sin(delta)/sin(delta + pi/3) = {lam_of_delta(d):.9f};   tan(delta) = sqrt3 lambda/(2 - lambda):"
+          f" {math.tan(d):.9f} = {R3 * lam / (2 - lam):.9f}")
+    j = 256 * (1 - lam + lam * lam) ** 3 / (lam * lam * (1 - lam) ** 2)
+    print(f"j = 256 (1 - l + l^2)^3 / (l^2 (1-l)^2) = {j:.6f} = 1728/sin^2(3 delta) = {1728 / math.sin(3 * d) ** 2:.6f}")
+    y = y_of_lam(lam)
+    e4, e6, eta12 = eisenstein(y)
+    print(f"tau = i y,  y = {y:.9f}:   cos(Phi) = E6/E4^(3/2) = {e6 / e4**1.5:.10f}  vs  {math.cos(3 * d):.10f}")
+    print(f"                              sin(Phi) = 24 sqrt3 eta^12/E4^(3/2) = {24 * R3 * eta12 / e4**1.5:.10f}  vs  {math.sin(3 * d):.10f}")
+    t2, t3, t4 = thetas(y)
+    print(f"theta constants: th2^4 + th4^4 - th3^4 = {t2 + t4 - t3:.1e};  E4 = th2^8 + th2^4 th4^4 + th4^8:"
+          f" {t2 * t2 + t2 * t4 + t4 * t4:.9f} = {e4:.9f}")
+    s = math.sqrt(2 * e4)
+    trip = sorted((s - 2 * t2 - t4, s + t2 - t4, s + t2 + 2 * t4))
+    print("Koide triple from theta constants:  sqrt(2 E4) + (-2a - c, a - c, a + 2c),  a = th2^4, c = th4^4")
+    print(f"   ratios {trip[0] / trip[2]:.8f}, {trip[1] / trip[2]:.8f}   vs sqrt-mass ratios {xe / xt:.8f}, {xm / xt:.8f}"
+          "   (differ only because measured Q is 2/3 - 2e-6)")
+    print("special points on the same line (tau = i y):")
+    for name, dd in (("m_e = m_mu (cusp)", 1e-9), ("leptons, delta = 2/9", D29), ("massless electron, pi/12", PI / 12),
+                     ("self-dual, pi/6", PI / 6)):
+        l = lam_of_delta(dd)
+        yy = y_of_lam(l)
+        print(f"   {name:26s} lambda = {l:.9f}  y = {yy:10.6f}  y^2 = {yy * yy:11.6f}  J = j/1728 = {1 / math.sin(3 * dd) ** 2:.6g}")
+    print(f"   massless point: lambda = 2 - sqrt3 = {2 - R3:.9f} = 4 x (hexagonal singular modulus (2 - sqrt3)/4); J = 2")
+    yy = y_of_lam(2 - R3) ** 2
+    print(f"   numerology warning: y^2(massless) = {yy:.8f} vs 11/7 = {11 / 7:.8f} (rel. {yy / (11 / 7) - 1:+.1e}); a CM point")
+    print("     with rational j must have class number one, and j = 3456 is not in that list -> not equal.")
+    # H-CM
+    rows = []
+    for qd in range(1, 13):
+        for p in range(1, 40):
+            y2 = p / qd
+            if 1.5723 < y2 < 2.6 and math.gcd(p, qd) == 1:
+                e4c, e6c, _ = eisenstein(math.sqrt(y2))
+                rows.append((abs(math.acos(e6c / e4c**1.5) / 3 - d), p, qd, math.acos(e6c / e4c**1.5) / 3))
+    rows.sort()
+    sig = 6.3e-6
+    print(f"H-CM: {len(rows)} candidates tau^2 = -p/q (q <= 12) between the massless point and delta = 0.17:")
+    for row in rows[:3]:
+        print(f"   tau^2 = -{row[1]}/{row[2]}: delta = {row[3]:.7f}  ({(row[3] - d) / sig:+.0f} sigma)")
+    print("   -> no CM point; H-CM is rejected.  The lepton curve is a generic point of the modular line.")
+    # level-3 reading
+    print("Reading in 'modular flavour' language (level 3, group A4 = the tetrahedron):")
+    print("   Y1 in C[[q]], Y2 in q^(1/3) C[[q]], Y3 in q^(2/3) C[[q]]  =>  the circulant circ(Y1, Y2, Y3) has")
+    print("   eigenvalues F(w^k q^(1/3)): ONE function at the three cube roots of q.  To first order")
+    print("   |F| = 1 - 6 rho cos(phi + 2 pi k/3), phi = 2 pi Re(tau)/3:  Brannen's form with Phi = 3 delta = 2 pi Re(tau),")
+    print(f"   the vacuum angle of the modulus.  Phi = 2/3 would mean Re(tau) = 1/(3 pi) = {1 / (3 * PI):.6f}.")
+    u = 0.05 * cmath.exp(0.3j)
+    f = lambda v: 1 - 6 * v - 18 * v**2 + 12 * v**3
+    ev = [abs(f(u * W**k)) for k in range(3)]
+    first = [1 - 6 * 0.05 * math.cos(0.3 + 2 * PI * k / 3) for k in range(3)]
+    print(f"   check at q^(1/3) = 0.05 e^(0.3 i): |F| = {[round(v, 4) for v in ev]}, first order {[round(v, 4) for v in first]}")
+
+
+# ---------------------------------------------------------------------------------------------
+def level3(tau):
+    """Feruglio's weight-2 level-3 triplet (arXiv:1706.08749, eqs. before (30)), from E2 at tau/3 + k/3."""
+    u = cmath.exp(2j * PI * tau / 3)
+    sig = lambda n: sum(d for d in range(1, n + 1) if n % d == 0)
+    y1 = 1 + sum((3 * sig(3 * n) - (27 * sig(n // 3) if n % 3 == 0 else 0)) * u ** (3 * n) for n in range(1, 40))
+    y2 = -6 * sum(sig(n) * u**n for n in range(1, 120, 3))
+    y3 = -6 * sum(sig(n) * u**n for n in range(2, 120, 3))
+    return y1, y2, y3
+
+
+def modular_circulant():
+    section("B'. The tetrahedral (A4) modular forms: masses as distances to the three cube axes")
+    for tau in (0.13 + 1.1j, -0.31 + 0.97j, 0.5 + 0.9j):
+        y1, y2, y3 = level3(tau)
+        t = y2 / y1
+        lam = [y1 + y3 * W**k + y2 * W ** (2 * k) for k in range(3)]  # eigenvalues of circ(Y1, Y3, Y2)
+        g = [y1 * (1 + t * W ** (2 * k) - (t * W ** (2 * k)) ** 2 / 2) for k in range(3)]
+        # point on the unit sphere: stereographic projection from a sphere of radius sqrt 2, pole on the body diagonal
+        rho, ph = abs(t) / R2, cmath.phase(t)
+        th = 2 * math.atan(rho)
+        n_loc = (math.sin(th) * math.cos(ph), math.sin(th) * math.sin(ph), -math.cos(th))
+        dist = []
+        for k in range(3):
+            # k-th two-fold axis: polar angle arccos(1/sqrt3) from the pole, azimuth of the root (1 - sqrt3) w^k
+            az = PI + 2 * PI * k / 3
+            ax = (math.sqrt(2 / 3) * math.cos(az), math.sqrt(2 / 3) * math.sin(az), -1 / R3)
+            c = sum(x * y for x, y in zip(n_loc, ax))
+            dist.append(math.sqrt(max(0.0, 1 - c * c)))
+        scale = abs(y1) * math.sqrt(1.5) * (1 + abs(t) ** 2 / 2)
+        match = sorted(abs(v) / scale for v in lam)
+        print(f"  tau = {tau}: |Y2^2 + 2 Y1 Y3| = {abs(y2 * y2 + 2 * y1 * y3):.1e};  |lambda_k|/scale = "
+              f"{[round(v, 6) for v in match]}")
+        print(f"       distances from the point t = Y2/Y1 to the three axes   = {[round(v, 6) for v in sorted(dist)]}"
+              f"   (eigenvalue = Y1 g(t w^2k): {max(abs(a - b) for a, b in zip(lam, g)):.1e})")
+    print("  => in the 'democratic' tetrahedral model the three eigenvalue moduli are the distances from ONE point")
+    print("     of the sphere (the modulus) to the three mutually perpendicular two-fold axes: x_k^2 = C (1 - n_k^2).")
+    print("     Hence x_1^2 + x_2^2 + x_3^2 = 2C and every x_k^2 <= C: the largest never exceeds the other two together.")
+    xm = [ME, MMU, MTAU]
+    print(f"     charged leptons: m_tau^2 / (m_e^2 + m_mu^2) = {xm[2]**2 / (xm[0]**2 + xm[1]**2):.0f},"
+          f"  m_tau/(m_e + m_mu) = {xm[2] / (xm[0] + xm[1]):.1f}  -> the democratic model cannot describe them")
+    print("     (as masses or as sqrt-masses); a hierarchy needs the unequal row weights used in the literature.")
+
+
+# ---------------------------------------------------------------------------------------------
+def qmul(p, q):
+    a, b, c, d = p
+    e, f, g, h = q
+    return (a * e - b * f - c * g - d * h, a * f + b * e + c * h - d * g,
+            a * g - b * h + c * e + d * f, a * h + b * g - c * f + d * e)
+
+
+def generate(gens):
+    key = lambda q: tuple(round(v, 9) + 0.0 for v in q)
+    elems = {key(g): g for g in gens}
+    frontier = list(elems.values())
+    while frontier:
+        new = []
+        for x in frontier:
+            for g in gens:
+                y = qmul(x, g)
+                if key(y) not in elems:
+                    elems[key(y)] = y
+                    new.append(y)
+        frontier = new
+    return list(elems.values())
+
+
+def mckay():
+    section("C. The chain of Platonic groups: where pi/12 = 2 pi/24 lives (McKay / ADE)")
+    i, j = (0, 1, 0, 0), (0, 0, 1, 0)
+    h = (0.5, 0.5, 0.5, 0.5)
+    o = (1 / R2, 1 / R2, 0, 0)
+    phi = (1 + math.sqrt(5)) / 2
+    ico = (phi / 2, 1 / (2 * phi), 0.5, 0)
+    table = (("Q8  (spin flips about the three cube axes)", [i, j], "D4  (triality)"),
+             ("2T  (+ rotation about the body diagonal)", [i, j, h], "E6"),
+             ("2O  (+ quarter turns)", [i, j, h, o], "E7"),
+             ("2I  (icosahedron)", [i, h, ico], "E8  (Viazovska's lattice)"))
+    for name, gens, ade in table:
+        print(f"   {name:46s} order {len(generate(gens)):4d}   <->  {ade}")
+    hc = (0.5, -0.5, -0.5, -0.5)
+    conj = lambda q: tuple(round(v, 9) + 0.0 for v in qmul(qmul(h, q), hc))
+    print(f"   h = (1 + i + j + k)/2:  h i h^-1 = {conj(i)},  h j h^-1 = {conj(j)}  (cycles i -> j -> k)")
+    print("   as a 2x2 matrix h has entries (+-1 +- i)/2 = e^(+-i pi/4)/sqrt2; making it of order 3 costs a phase")
+    print(f"   e^(i pi/3): pi/4 - pi/3 = -pi/12.  So 15 deg = 60 deg - 45 deg, and pi/12 = 2 pi/24 with 24 = |2T|:")
+    print("   the 24 Hurwitz units = vertices of the 24-cell = roots of D4.")
+    print("   The lepton angle 2/9 is NOT in this chain: every phase here is a rational multiple of pi.")
+
+
+# ---------------------------------------------------------------------------------------------
+def archimedes():
+    section("D. Where the plain rational 2/3 lives: Archimedes (areas and volumes), not angles")
+    n = 200000
+    par = sum(1 - ((k + 0.5) / n) ** 2 for k in range(n)) / n
+    cir = sum(math.sqrt(1 - ((k + 0.5) / n) ** 2) for k in range(n)) / n
+    print(f"   area under the parabola 1 - x^2 on [0,1] = {par:.6f} (2/3);  under the circle = {cir:.6f} (pi/4)")
+    print("   = sphere/cylinder (Archimedes' tombstone) and circle/square;  the parabola is the area of the")
+    print("   sphere's cross-section, the semicircle is the width of the disc's.")
+    print(f"   lepton flux / massless flux = (2/3)/(pi/4) = 8/(3 pi) = {8 / (3 * PI):.6f}")
+    print("   random qubit (Archimedes' hat-box: overlap probability p is uniform on [0,1]):")
+    print(f"     mean |amplitude| = 2/3,  rms = 1/sqrt2,  variance = 1/18,  mean Fubini-Study angle = pi/4")
+    print("   action integral Int_0^1 sqrt(x) dx = 2/3: the phase of a wave in a uniform field over one natural length.")
+    print("   These are restatements of the three numbers, not derivations; listed so nobody rediscovers them as news.")
+    phi = (1 + math.sqrt(5)) / 2
+    print("   how dense such coincidences are: two 'beautiful' near-identities for the same angle,")
+    print(f"     sin(2/3) = {math.sin(2 / 3):.6f} vs 1/phi = {1 / phi:.6f}  ({math.sin(2 / 3) * phi - 1:+.1e}),"
+          f"   cos(2/3) = {math.cos(2 / 3):.6f} vs pi/4 = {PI / 4:.6f}  ({math.cos(2 / 3) / (PI / 4) - 1:+.1e});")
+    print(f"     they cannot both be exact: (1/phi)^2 + (pi/4)^2 = {1 / phi**2 + (PI / 4) ** 2:.5f}, not 1.")
+
+
+def pole_vs_running():
+    section("E. A constraint on any mechanism: 2/9 holds for the measured (pole) masses only")
+    from quark_angles import HZ_LEPTONS_MZ  # Huang & Zhou, arXiv:2009.04851: running masses at M_Z
+    _, r, d = brannen((ME, MMU, MTAU))
+    q = (ME + MMU + MTAU) / (math.sqrt(ME) + math.sqrt(MMU) + math.sqrt(MTAU)) ** 2
+    print(f"   pole masses:          Q = {q:.7f} ({q * 1.5 - 1:+.1e})   delta = {d:.7f} ({d * 4.5 - 1:+.1e})")
+    v = [HZ_LEPTONS_MZ[k][0] for k in ("e", "mu", "tau")]
+    _, r, dz = brannen(v)
+    qz = sum(v) / sum(math.sqrt(x) for x in v) ** 2
+    print(f"   running masses, M_Z:  Q = {qz:.7f} ({qz * 1.5 - 1:+.1e})   delta = {dz:.7f} ({dz * 4.5 - 1:+.1e})")
+    al = 1 / 137.036
+    for mu in (1.0, 1776.93, 1e19):
+        w = [m * (1 - al / PI * (1 + 0.75 * math.log(mu * mu / (m * m)))) for m in (ME, MMU, MTAU)]
+        _, r, dm = brannen(w)
+        print(f"   one-loop QED, mu = {mu:8.3g} MeV:                 delta = {dm:.7f} ({dm * 4.5 - 1:+.1e})")
+    print(f"   -> for running masses delta is 0.2211 at every scale: {(dz - D29) / 6.3e-6:+.0f} sigma from 2/9.  The shift comes")
+    print("      from each lepton's own logarithm, not from the choice of scale.  Like Q = 2/3 (Sumino's puzzle),")
+    print("      the angle 2/9 is a property of the physical propagation frequencies, not of Lagrangian parameters.")
+
+
+def summary():
+    section("Summary of the tests")
+    print("   H-CM     complex-multiplication point            rejected (nearest candidate 85 sigma away)")
+    print("   H-Airy   Airy family curve for quarks            rejected (+10 and -26 sigma)")
+    print("   H-AiryX  exact Airy phase for neutrinos          rejected (-7.9 sigma); leading term +1.8 sigma")
+    print("   H-zero   electron = critical value + zero point  rejected (+0.22%, 70 x the precision)")
+    print("   What survives: the lepton numbers (1/sqrt2, 2/3) and Brannen's neutrino shift pi/4 are exactly the")
+    print("   stationary-phase data (Hessian, action, Maslov phase) of the cubic whose fibre is the three")
+    print("   generations.  That is a statement about WHERE to look (a semiclassical phase), not a derivation.")
+
+
+# ---------------------------------------------------------------------------------------------
+def write_svg(path):
+    """Two panels: one wave sampled at three points 120 degrees apart; the same points as roots of the cubic."""
+    W_, H_ = 1500, 640
+    ink, grey, blue, red, green, gold = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f"
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
+           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
+    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
+    line = lambda x1, y1, x2, y2, col=grey, w=1.2, dash="": out.append(
+        f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col}" stroke-width="{w}"'
+        + (f' stroke-dasharray="{dash}"' if dash else "") + '/>')
+    dot = lambda x, y, col, r=7: out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{col}" stroke="#ffffff" stroke-width="1.5"/>')
+
+    def curve(pts, col, w=2.6):
+        out.append('<polyline fill="none" stroke="%s" stroke-width="%s" points="%s"/>'
+                   % (col, w, " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)))
+
+    names = (("τ", red), ("e", blue), ("μ", green))
+    # ---- left panel: the wave
+    x0, x1, yb, yt = 70, 700, 520, 110
+    X = lambda p: x0 + (x1 - x0) * p / (2 * PI)
+    Y = lambda v: yb - (yb - yt) * (v + 0.6) / 3.2
+    txt(x0, 44, "Одна волна, снятая в трёх точках через 120°", 21, weight="bold")
+    txt(x0, 72, "√m = a·(1 + √2·cos p):  постоянная часть равна действующему значению переменной", 15, grey)
+    line(x0, Y(0), x1, Y(0), ink, 1.4)
+    line(x0, Y(1), x1, Y(1), grey, 1, "5 5")
+    txt(x1 + 6, Y(1) + 5, "a", 15, grey)
+    txt(x1 + 6, Y(0) + 5, "0", 15, grey)
+    curve([(X(2 * PI * k / 400), Y(1 + R2 * math.cos(2 * PI * k / 400))) for k in range(401)], ink)
+    for k, (nm, col) in enumerate(names):
+        pk = D29 + 2 * PI * k / 3
+        v = 1 + R2 * math.cos(pk)
+        line(X(pk), Y(0), X(pk), Y(v), col, 1.6, "3 3")
+        dot(X(pk), Y(v), col)
+        txt(X(pk) + 12, Y(v) - 10, nm, 22, col, weight="bold")
+    pf = 3 * PI / 4
+    out.append(f'<circle cx="{X(pf):.1f}" cy="{Y(0):.1f}" r="5" fill="none" stroke="{gold}" stroke-width="2"/>')
+    txt(X(pf) + 40, Y(0) - 12, "ноль: p = 3π/4", 14, gold)
+    txt(X(D29) - 6, Y(0) + 22, "p = 2/9", 14, red, "middle")
+    txt(x0, Y(0) + 48, "электрон почти на нуле:", 14, blue)
+    txt(x0, Y(0) + 66, "не хватает π/12 − 2/9 = 0,0396", 14, blue)
+    txt(x0, yb + 50, "Если сдвинуть все три точки (изменить 2/9), сумма √m и сумма m не меняются —", 14, grey)
+    txt(x0, yb + 70, "как мощность трёхфазного тока. Соотношение Коиде про сдвиг ничего не знает.", 14, grey)
+    # ---- right panel: the cubic
+    u0, u1 = 830, 1440
+    U = lambda t: u0 + (u1 - u0) * (t + 2.3) / 4.6
+    V = lambda v: yb - (yb - yt) * (v + 1.25) / 2.5
+    f = lambda t: t**3 / 3 - t
+    txt(u0, 44, "Те же три точки — три корня одной кубики", 21, weight="bold")
+    txt(u0, 72, "f(t) = t³/3 − t,  t = 2·cos p:   f(t) = (2/3)·cos(3p) для всех трёх", 15, grey)
+    line(u0, V(0), u1, V(0), ink, 1.2)
+    line(U(0), V(-1.25), U(0), V(1.25), ink, 1.2)
+    for cv in (2 / 3, -2 / 3):
+        line(u0, V(cv), u1, V(cv), gold, 1.2, "6 4")
+    txt(U(0) + 8, V(2 / 3) - 8, "+2/3", 15, gold)
+    txt(u1 - 4, V(-2 / 3) + 20, "−2/3", 15, gold, "end")
+    curve([(U(-2.25 + 4.5 * k / 300), V(f(-2.25 + 4.5 * k / 300))) for k in range(301)], ink)
+    lvl = 2 / 3 * math.cos(2 / 3)
+    line(u0, V(lvl), u1, V(lvl), grey, 1.4)
+    txt(U(0.25), V(lvl) - 8, "уровень (2/3)·cos(2/3)", 14, grey)
+    for k, (nm, col) in enumerate(names):
+        t = 2 * math.cos(D29 + 2 * PI * k / 3)
+        dot(U(t), V(lvl), col)
+        txt(U(t), V(lvl) + 30, nm, 22, col, "middle", "bold")
+    for tc in (-1, 1):
+        out.append(f'<circle cx="{U(tc):.1f}" cy="{V(f(tc)):.1f}" r="5" fill="{gold}"/>')
+    txt(u0, V(2 / 3) - 12, "вершина: высота 2/3, кривизна 2", 14, gold)
+    txt(u0, yb + 50, "Высота вершины 2/3 и кривизна 2 (то есть множитель 1/√2) — это два числа", 14, grey)
+    txt(u0, yb + 70, "спектра лептонов: поток 3·(2/9) = 2/3 и √2 Коиде. Совпадение проверено,", 14, grey)
+    txt(u0, yb + 90, "механизм из него пока не выведен.", 14, grey)
+    out.append("</svg>")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(out))
+    print("wrote", path)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 2 and sys.argv[1] == "--svg":
+        write_svg(sys.argv[2])
+        sys.exit(0)
+    three_phase()
+    airy()
+    airy_family()
+    elliptic()
+    modular_circulant()
+    mckay()
+    archimedes()
+    pole_vs_running()
+    summary()

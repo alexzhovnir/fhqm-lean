@@ -1,0 +1,274 @@
+/-
+Copyright (c) 2026 Oleksandr Zhovnirovych. All rights reserved.
+-/
+import FHQM.KoideSecond
+
+/-!
+# The Airy cubic: where a phase of `2/3` radians lives
+
+If the lepton angle is exactly `δ = 2/9`, then `cos δ` is transcendental (Lindemann), so no
+polyhedron, finite group or polynomial potential can produce it (`docs/THETA_NOTE.md`). A mechanism
+has to be *arc-like*: the angle must be a phase — an action, a flux, a period. This file records
+the simplest place in mathematics where such a phase is a plain rational number and where, at the
+same time, a three-fold structure is built in: the cubic `f(t) = t³/3 − t` of the Airy integral
+`∫ exp(i f(t)) dt`.
+
+**The three generations are the fibre of the cubic.**
+* `airyW_cheb`: `f(2 cos θ) = (2/3) cos 3θ`;
+* `airyW_generations`: the three numbers `t_k = 2 cos(δ + 2πk/3)` of Brannen's parametrization
+  `√m_k = a (1 + t_k/√2)` (`brannen_airy`) are the three roots of `f(t) = (2/3) cos 3δ`;
+* `airyW_fibre_bound`: the level stays between the two critical values `±2/3`.
+
+**Its stationary-phase data are the lepton numbers.**
+* `airyW_sub_min`, `airyW_sub_max`, `airyW_hasDerivAt`, `airyW_second`: the critical points are
+  `t = ±1`, the critical values `∓2/3`, the second derivative `±2`;
+* `airy_lepton_numbers`: the lepton angle `2/9` is a third of the critical value and Koide's `√2`
+  is `2/√(f″)`;
+* `saddleAmp_airy`, `unbiasedB_cube`, `lepton_loop_saddle`: the leading stationary-phase amplitude
+  `|f″|^{-1/2} e^{i·2/3}` is the off-diagonal entry of the Koide matrix with the *loop* phase, and
+  the product of the three hops with phase `2/9` each is one half of it.
+
+Only the *leading* term of the stationary-phase expansion carries these numbers (the exact Airy
+function at `−1` differs by 5 % and 36 %, `scripts/koide_bridges.py`); the missing third number,
+the Maslov phase `π/4`, is the shift in Brannen's neutrino formula. This is a statement about where
+to look for a mechanism, not a derivation.
+
+**Three sectors, two dimensions.** Airy's equation `y″ = z y` is unchanged by `z ↦ ωz`, and its
+solution space is two-dimensional, so the three solutions `Ai(z), Ai(ωz), Ai(ω²z)` are linearly
+dependent with coefficients `(1, ω, ω²)` — the same relation as for the three spin-½ kets of
+`FHQM.KoideSpin` (`spinKets_dependent`).
+* `airyR`, `airy_dependence`, `airyR_cube`, `airyR_eigen_one`, `airyR_eigen_omega`: the map
+  `y(z) ↦ y(ωz)` in the basis `(Ai(z), Ai(ωz))` has order three and eigenvalues `1, ω` — a
+  rotation by 120° of a spin ½;
+* `stokes_product`, `stokes_monodromy`: the three Stokes jumps of a simple turning point (each
+  with multiplier `i`, the source of the Maslov phase) compose to `i σ_x` and cancel the formal
+  monodromy.
+
+**Koide as three-phase current.**
+* `three_phase_rms`: the alternating parts `√2 a cos(θ + 2πk/3)` have root-mean-square `a`, equal
+  to the constant part: Koide's relation says "RMS of the AC equals the DC";
+* `three_phase_power`: the total `Σ m_k = 6a²` does not depend on the phase;
+* `band_zero`: the band `1 + √2 cos p` vanishes at `p = 3π/4`; the electron sits at
+  `p = 2/9 + 2π/3`, a distance `π/12 − 2/9` from it;
+* `twist_cube`: the twisted shift `T = e^{iδ} P` has `T³ = e^{3iδ}`: the flux is the phase of the
+  loop of three hops.
+-/
+
+namespace FHQM
+
+open Complex Matrix ComplexConjugate
+
+/-! ## The cubic and its fibre -/
+
+/-- The phase of the Airy integral `∫ exp(i (t³/3 − t)) dt`. -/
+noncomputable def airyW (t : ℝ) : ℝ := t ^ 3 / 3 - t
+
+theorem airyW_cheb (θ : ℝ) : airyW (2 * Real.cos θ) = 2 / 3 * Real.cos (3 * θ) := by
+  rw [airyW, Real.cos_three_mul]; ring
+
+/-- The three generations are the three roots of `f(t) = (2/3) cos 3δ`. -/
+theorem airyW_generations (δ : ℝ) :
+    airyW (2 * Real.cos δ) = 2 / 3 * Real.cos (3 * δ) ∧
+      airyW (2 * Real.cos (δ + 2 * Real.pi / 3)) = 2 / 3 * Real.cos (3 * δ) ∧
+      airyW (2 * Real.cos (δ + 4 * Real.pi / 3)) = 2 / 3 * Real.cos (3 * δ) := by
+  refine ⟨airyW_cheb δ, ?_, ?_⟩
+  · rw [airyW_cheb, show 3 * (δ + 2 * Real.pi / 3) = 3 * δ + 2 * Real.pi by ring,
+      Real.cos_add_two_pi]
+  · rw [airyW_cheb, show 3 * (δ + 4 * Real.pi / 3) = 3 * δ + 2 * Real.pi + 2 * Real.pi by ring,
+      Real.cos_add_two_pi, Real.cos_add_two_pi]
+
+/-- Brannen's form in the variable of the cubic: `1 + √2 cos θ = 1 + t/√2` with `t = 2 cos θ`. -/
+theorem brannen_airy (θ : ℝ) : 1 + √2 * Real.cos θ = 1 + 2 * Real.cos θ / √2 := by
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hp : (√2 : ℝ) ≠ 0 := by positivity
+  have h : 2 * Real.cos θ / √2 = √2 * Real.cos θ := by
+    rw [div_eq_iff hp]; linear_combination (-(Real.cos θ)) * h2
+  rw [h]
+
+theorem airyW_fibre_bound (θ : ℝ) : |airyW (2 * Real.cos θ)| ≤ 2 / 3 := by
+  rw [airyW_cheb, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2 / 3)]
+  have h := Real.abs_cos_le_one (3 * θ)
+  linarith
+
+/-! ## Critical points, critical values, Hessian -/
+
+theorem airyW_one : airyW 1 = -(2 / 3) := by norm_num [airyW]
+
+theorem airyW_neg_one : airyW (-1) = 2 / 3 := by norm_num [airyW]
+
+/-- `t = 1` is a double root of `f(t) − f(1)`: a critical point, with `f″/2 = 1` there. -/
+theorem airyW_sub_min (t : ℝ) : airyW t - airyW 1 = (t - 1) ^ 2 * (t + 2) / 3 := by
+  simp only [airyW]; ring
+
+theorem airyW_sub_max (t : ℝ) : airyW t - airyW (-1) = (t + 1) ^ 2 * (t - 2) / 3 := by
+  simp only [airyW]; ring
+
+theorem airyW_hasDerivAt (t : ℝ) : HasDerivAt airyW (t ^ 2 - 1) t := by
+  have h := ((hasDerivAt_pow 3 t).div_const 3).sub (hasDerivAt_id t)
+  have e : airyW = fun x : ℝ => x ^ 3 / 3 - id x := rfl
+  rw [e]
+  convert h using 1
+  norm_num
+
+theorem airyW_second (t : ℝ) : HasDerivAt (fun x : ℝ => x ^ 2 - 1) (2 * t) t := by
+  have h := (hasDerivAt_pow 2 t).sub_const 1
+  convert h using 1
+  norm_num
+
+/-- The lepton numbers: the angle `2/9` is a third of the critical value, `√2` is `2/√(f″)`. -/
+theorem airy_lepton_numbers : |airyW 1| / 3 = 2 / 9 ∧ 2 / √(2 : ℝ) = √2 := by
+  constructor
+  · rw [airyW_one, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 2 / 3)]; norm_num
+  · have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+    have hp : (√2 : ℝ) ≠ 0 := by positivity
+    rw [div_eq_iff hp]; linear_combination (-1 : ℝ) * h2
+
+/-! ## The stationary-phase amplitude -/
+
+/-- Leading stationary-phase amplitude `|f″|^{-1/2} e^{iS}` of a non-degenerate saddle with
+Hessian `h` and action `S` (the Maslov phase `±π/4` not included). -/
+noncomputable def saddleAmp (h S : ℝ) : ℂ := ⟨Real.cos S / √h, Real.sin S / √h⟩
+
+/-- For the Airy cubic (`h = 2`, `S = 2/3`) the amplitude is `e^{2i/3}/√2`. -/
+theorem saddleAmp_airy : saddleAmp 2 (2 / 3) = unbiasedB (2 / 3) := by
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hp : (√2 : ℝ) ≠ 0 := by positivity
+  apply Complex.ext
+  · show Real.cos (2 / 3) / √2 = √2 / 2 * Real.cos (2 / 3)
+    rw [div_eq_iff hp]; linear_combination (-(Real.cos (2 / 3)) / 2) * h2
+  · show Real.sin (2 / 3) / √2 = √2 / 2 * Real.sin (2 / 3)
+    rw [div_eq_iff hp]; linear_combination (-(Real.sin (2 / 3)) / 2) * h2
+
+/-- Three hops with phase `φ` each: modulus `(1/√2)³`, phase `3φ`. -/
+theorem unbiasedB_cube (φ : ℝ) :
+    unbiasedB φ * unbiasedB φ * unbiasedB φ =
+      ⟨√2 / 4 * Real.cos (3 * φ), √2 / 4 * Real.sin (3 * φ)⟩ := by
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hsc := Real.sin_sq_add_cos_sq φ
+  apply Complex.ext <;>
+    simp [unbiasedB, Real.cos_three_mul, Real.sin_three_mul] <;>
+    (first
+      | linear_combination
+          (√2 / 8 * (Real.cos φ ^ 3 - 3 * Real.cos φ * Real.sin φ ^ 2)) * h2 -
+            (3 * √2 * Real.cos φ / 4) * hsc
+      | linear_combination
+          (√2 / 8 * (3 * Real.cos φ ^ 2 * Real.sin φ - Real.sin φ ^ 3)) * h2 +
+            (3 * √2 * Real.sin φ / 4) * hsc)
+
+/-- The loop of three lepton hops (phase `2/9` each) is one half of the Airy saddle amplitude. -/
+theorem lepton_loop_saddle :
+    unbiasedB (2 / 9) * unbiasedB (2 / 9) * unbiasedB (2 / 9) =
+      ⟨1 / 2 * (saddleAmp 2 (2 / 3)).re, 1 / 2 * (saddleAmp 2 (2 / 3)).im⟩ := by
+  rw [unbiasedB_cube, saddleAmp_airy, show (3 : ℝ) * (2 / 9) = 2 / 3 by norm_num]
+  apply Complex.ext <;> simp [unbiasedB] <;> ring
+
+/-! ## Three sectors in a two-dimensional space -/
+
+/-- The map `y(z) ↦ y(ωz)` on solutions of Airy's equation in the basis `(Ai(z), Ai(ωz))`:
+`Ai(ωz) ↦ Ai(ω²z) = −ω Ai(z) − ω² Ai(ωz)`. -/
+noncomputable def airyR : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; -omega, -omega ^ 2]
+
+/-- With the third solution `y₂ = −ω y₀ − ω² y₁`, the three satisfy `y₀ + ω y₁ + ω² y₂ = 0`. -/
+theorem airy_dependence (y₀ y₁ : ℂ) :
+    y₀ + omega * y₁ + omega ^ 2 * (-omega * y₀ - omega ^ 2 * y₁) = 0 := by
+  linear_combination (-y₀ - omega * y₁) * omega_cube
+
+theorem airyR_sq : airyR * airyR = !![-omega, -omega ^ 2; 1, 0] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [airyR, Matrix.mul_apply, Fin.sum_univ_two] <;>
+    (first
+      | linear_combination omega_cube
+      | linear_combination omega * omega_cube)
+
+theorem airyR_cube : airyR * airyR * airyR = 1 := by
+  rw [airyR_sq]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [airyR, Matrix.mul_apply, Fin.sum_univ_two] <;>
+    (first
+      | linear_combination omega_cube
+      | linear_combination omega * omega_cube)
+
+theorem airyR_eigen_one : airyR *ᵥ ![1, 1] = ![1, 1] := by
+  ext i
+  fin_cases i <;> simp [airyR, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  linear_combination (-1 : ℂ) * omega_sq_add
+
+theorem airyR_eigen_omega : airyR *ᵥ ![1, omega] = omega • ![1, omega] := by
+  ext i
+  fin_cases i <;> simp [airyR, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  linear_combination (-omega) * omega_sq_add
+
+/-- Stokes jump across an upper line. -/
+def stokesU : Matrix (Fin 2) (Fin 2) ℂ := !![1, I; 0, 1]
+
+/-- Stokes jump across a lower line. -/
+def stokesL : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; I, 1]
+
+/-- The three Stokes jumps around a simple turning point compose to `i σ_x`. -/
+theorem stokes_product : stokesU * stokesL * stokesU = !![0, I; I, 0] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
+    simp [stokesU, stokesL, Matrix.mul_apply, Fin.sum_univ_two]
+
+/-- … and cancel the formal monodromy `−i σ_x` of the WKB solutions: Airy functions are entire. -/
+theorem stokes_monodromy : stokesU * stokesL * stokesU * !![0, -I; -I, 0] = 1 := by
+  rw [stokes_product]
+  ext i j
+  fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_two]
+
+/-! ## Koide as three-phase current -/
+
+/-- The alternating parts have root-mean-square `a`: "RMS of the AC equals the DC". -/
+theorem three_phase_rms (a θ : ℝ) :
+    ((√2 * a * Real.cos θ) ^ 2 + (√2 * a * Real.cos (θ + 2 * Real.pi / 3)) ^ 2 +
+      (√2 * a * Real.cos (θ + 4 * Real.pi / 3)) ^ 2) / 3 = a ^ 2 := by
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hs := design_sum_sq θ
+  linear_combination
+    (a ^ 2 / 3 * (Real.cos θ ^ 2 + Real.cos (θ + 2 * Real.pi / 3) ^ 2 +
+      Real.cos (θ + 4 * Real.pi / 3) ^ 2)) * h2 + (2 * a ^ 2 / 3) * hs
+
+/-- The total "power" `Σ m_k` does not depend on the phase angle. -/
+theorem three_phase_power (a θ : ℝ) :
+    (a * (1 + √2 * Real.cos θ)) ^ 2 + (a * (1 + √2 * Real.cos (θ + 2 * Real.pi / 3))) ^ 2 +
+      (a * (1 + √2 * Real.cos (θ + 4 * Real.pi / 3))) ^ 2 = 6 * a ^ 2 := by
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hs := design_sum_sq θ
+  have h1 := design_sum θ
+  linear_combination
+    (a ^ 2 * (Real.cos θ ^ 2 + Real.cos (θ + 2 * Real.pi / 3) ^ 2 +
+      Real.cos (θ + 4 * Real.pi / 3) ^ 2)) * h2 + (2 * a ^ 2) * hs + (2 * √2 * a ^ 2) * h1
+
+/-- The band `1 + √2 cos p` crosses zero at `p = 3π/4`. -/
+theorem band_zero : 1 + √2 * Real.cos (3 * Real.pi / 4) = 0 := by
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  rw [show 3 * Real.pi / 4 = Real.pi - Real.pi / 4 by ring, Real.cos_pi_sub,
+    Real.cos_pi_div_four]
+  linear_combination (-1 / 2 : ℝ) * h2
+
+/-- The twisted shift `T = e^{iδ} P`. -/
+noncomputable def twistT (δ : ℝ) : Matrix (Fin 3) (Fin 3) ℂ :=
+  (⟨Real.cos δ, Real.sin δ⟩ : ℂ) • cycP
+
+theorem smul_cycP_cube (z : ℂ) :
+    (z • cycP) * (z • cycP) * (z • cycP) = (z * z * z) • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
+  rw [← cycP_pow_three]
+  simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_assoc]
+
+/-- Three hops close the loop: `T³ = e^{3iδ}`. -/
+theorem twist_cube (δ : ℝ) :
+    twistT δ * twistT δ * twistT δ =
+      (⟨Real.cos (3 * δ), Real.sin (3 * δ)⟩ : ℂ) • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
+  have hsc := Real.sin_sq_add_cos_sq δ
+  have hz : (⟨Real.cos δ, Real.sin δ⟩ : ℂ) * ⟨Real.cos δ, Real.sin δ⟩ * ⟨Real.cos δ, Real.sin δ⟩ =
+      ⟨Real.cos (3 * δ), Real.sin (3 * δ)⟩ := by
+    apply Complex.ext <;> simp [Real.cos_three_mul, Real.sin_three_mul] <;>
+      (first
+        | linear_combination (-3 * Real.cos δ) * hsc
+        | linear_combination (3 * Real.sin δ) * hsc)
+  rw [twistT, smul_cycP_cube, hz]
+
+end FHQM

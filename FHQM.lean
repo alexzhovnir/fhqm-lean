@@ -42,3 +42,5 @@ import FHQM.FlavourEdgeAngle
 import FHQM.KoidePencil
 import FHQM.FlowerE8
 import FHQM.KoideSecond
+import FHQM.KoideAiry
+import FHQM.KoideModular

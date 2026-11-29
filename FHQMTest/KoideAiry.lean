@@ -1,0 +1,81 @@
+import FHQM.KoideAiry
+open FHQM Complex Matrix ComplexConjugate
+
+/-! The Airy cubic: the fibre, the stationary-phase data, three sectors, three-phase current. -/
+
+example (θ : ℝ) : airyW (2 * Real.cos θ) = 2 / 3 * Real.cos (3 * θ) := airyW_cheb θ
+
+example (δ : ℝ) :
+    airyW (2 * Real.cos δ) = 2 / 3 * Real.cos (3 * δ) ∧
+      airyW (2 * Real.cos (δ + 2 * Real.pi / 3)) = 2 / 3 * Real.cos (3 * δ) ∧
+      airyW (2 * Real.cos (δ + 4 * Real.pi / 3)) = 2 / 3 * Real.cos (3 * δ) :=
+  airyW_generations δ
+
+/-- info: 'FHQM.airyW_generations' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms airyW_generations
+
+example (θ : ℝ) : 1 + √2 * Real.cos θ = 1 + 2 * Real.cos θ / √2 := brannen_airy θ
+
+example (θ : ℝ) : |airyW (2 * Real.cos θ)| ≤ 2 / 3 := airyW_fibre_bound θ
+
+example (t : ℝ) : airyW t - airyW 1 = (t - 1) ^ 2 * (t + 2) / 3 := airyW_sub_min t
+
+example (t : ℝ) : airyW t - airyW (-1) = (t + 1) ^ 2 * (t - 2) / 3 := airyW_sub_max t
+
+example (t : ℝ) : HasDerivAt airyW (t ^ 2 - 1) t := airyW_hasDerivAt t
+
+example (t : ℝ) : HasDerivAt (fun x : ℝ => x ^ 2 - 1) (2 * t) t := airyW_second t
+
+example : |airyW 1| / 3 = 2 / 9 ∧ 2 / √(2 : ℝ) = √2 := airy_lepton_numbers
+
+/-- info: 'FHQM.airy_lepton_numbers' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms airy_lepton_numbers
+
+example : saddleAmp 2 (2 / 3) = unbiasedB (2 / 3) := saddleAmp_airy
+
+example (φ : ℝ) :
+    unbiasedB φ * unbiasedB φ * unbiasedB φ =
+      ⟨√2 / 4 * Real.cos (3 * φ), √2 / 4 * Real.sin (3 * φ)⟩ := unbiasedB_cube φ
+
+example :
+    unbiasedB (2 / 9) * unbiasedB (2 / 9) * unbiasedB (2 / 9) =
+      ⟨1 / 2 * (saddleAmp 2 (2 / 3)).re, 1 / 2 * (saddleAmp 2 (2 / 3)).im⟩ := lepton_loop_saddle
+
+/-- info: 'FHQM.lepton_loop_saddle' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms lepton_loop_saddle
+
+example (y₀ y₁ : ℂ) : y₀ + omega * y₁ + omega ^ 2 * (-omega * y₀ - omega ^ 2 * y₁) = 0 :=
+  airy_dependence y₀ y₁
+
+example : airyR * airyR * airyR = 1 := airyR_cube
+
+example : airyR *ᵥ ![1, 1] = ![1, 1] := airyR_eigen_one
+
+example : airyR *ᵥ ![1, omega] = omega • ![1, omega] := airyR_eigen_omega
+
+/-- info: 'FHQM.airyR_cube' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms airyR_cube
+
+example : stokesU * stokesL * stokesU = !![0, I; I, 0] := stokes_product
+
+example : stokesU * stokesL * stokesU * !![0, -I; -I, 0] = 1 := stokes_monodromy
+
+/-- info: 'FHQM.stokes_monodromy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms stokes_monodromy
+
+example (a θ : ℝ) :
+    ((√2 * a * Real.cos θ) ^ 2 + (√2 * a * Real.cos (θ + 2 * Real.pi / 3)) ^ 2 +
+      (√2 * a * Real.cos (θ + 4 * Real.pi / 3)) ^ 2) / 3 = a ^ 2 := three_phase_rms a θ
+
+example (a θ : ℝ) :
+    (a * (1 + √2 * Real.cos θ)) ^ 2 + (a * (1 + √2 * Real.cos (θ + 2 * Real.pi / 3))) ^ 2 +
+      (a * (1 + √2 * Real.cos (θ + 4 * Real.pi / 3))) ^ 2 = 6 * a ^ 2 := three_phase_power a θ
+
+example : 1 + √2 * Real.cos (3 * Real.pi / 4) = 0 := band_zero
+
+example (δ : ℝ) :
+    twistT δ * twistT δ * twistT δ =
+      (⟨Real.cos (3 * δ), Real.sin (3 * δ)⟩ : ℂ) • (1 : Matrix (Fin 3) (Fin 3) ℂ) := twist_cube δ
+
+/-- info: 'FHQM.twist_cube' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms twist_cube
