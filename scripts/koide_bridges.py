@@ -2092,6 +2092,34 @@ def one_triangle():
     print("   What a derivation must supply is a reason for ONE radian: an action of exactly hbar, or an arc equal to the radius.")
 
 
+def one_radian():
+    section("AA. Twenty-second pass: where one radian comes out by itself")
+    n = 200000
+    h = PI / 2 / n
+    mean = sum((i + 0.5) * h * math.sin((i + 0.5) * h) for i in range(n)) * h
+    print(f"(1) mean polar angle over a hemisphere (weight = area): {mean:.6f} rad   (Lean: hemisphere_mean_angle)")
+    c = 2 / 3
+    area = sum(c * (i + 0.5) * h * math.sin((i + 0.5) * h) for i in range(n)) * h
+    print(f"    quarter nutation with azimuth/colatitude = {c:.4f}: area between path, initial meridian and equator = {area:.6f}")
+    print("    -> a geometric phase equal to a ratio of two frequencies.  For the Z3 twist the two directions of motion of the")
+    print("       lowest mode differ by 2 x = 2/3 of the fundamental frequency; a quarter nutation at the fundamental sweeps 2/3.")
+    print("       Still assumed: that chirality turns into mass at exactly the fundamental frequency.")
+    par = sum(1 - ((i + 0.5) / n) ** 2 for i in range(n)) / n
+    cosq = sum(math.cos((i + 0.5) * h) ** 2 for i in range(n)) * h
+    print("(2) probability to stay, s = dE t/hbar: two levels cos^2 s, universal short-time form 1 - s^2 (s = amplitude of the new state):")
+    print(f"      parabola: 1/2 at s = {1 / R2:.6f} (1/sqrt 2), area to its zero = {par:.6f} (2/3)")
+    print(f"      cosine:   1/2 at s = {PI / 4:.6f} (pi/4),     area to its zero = {cosq:.6f} (pi/4)")
+    print("    -> both lepton numbers are the half-height point and the area of the unit parabola; the unit is the normalisation")
+    print("       of the state.  Still assumed: that the phase is this integral, and that the parabola holds up to s = 1.")
+    for e, t in ((1 / 3, 2 / 3), (2 / 9, 1.0), (0.7, 2.5)):
+        amp = cmath.exp(-1j * e * t) / R2          # <rest| diag(e^{-iEt}, .) |chiral>
+        print(f"(3) evolution diagonal in chirality, E = {e:.4f}, t = {t:.4f}: |amplitude| = {abs(amp):.6f}, phase = {-cmath.phase(amp):.6f}")
+    print("    -> Koide's modulus for every E and t; the phase is E t.  Still assumed: E t = 2/9.")
+    print("(4) pass 20: on the 120-degree cone, cost of unfolding x light time from the apex = 2/3 at every distance.")
+    print("    Still assumed: that the phase is collected during that time.")
+    print("In each case the radian is produced, not inserted, but one identification remains.  No derivation.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -2659,4 +2687,5 @@ if __name__ == "__main__":
     mass_plane()
     twisted_vacuum()
     one_triangle()
+    one_radian()
     summary()

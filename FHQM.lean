@@ -55,3 +55,4 @@ import FHQM.KoideNeutrino
 import FHQM.KoideMassPlane
 import FHQM.KoideTwist
 import FHQM.KoideViviani
+import FHQM.KoideRadian
