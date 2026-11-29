@@ -1809,6 +1809,122 @@ def mass_plane():
     print("    its exact ground state has E = 1.0188, not 1: flux 0.6855, excluded - section A''.)")
 
 
+def twisted_vacuum():
+    section("Y. Twentieth pass: 2/9 with a coefficient that is not free - zero-point energy of a sewn (twisted) field")
+    print("Known physics, no free coupling: every mode of a free field carries the zero-point energy hbar*omega/2.")
+    print("(1) Complex massless scalar on a circle of radius R, boundary condition twisted by a fraction x of a turn:")
+    print("    frequencies |n + x| c/R, two oscillators per mode.  Sum with a cutoff f(s*omega), then s -> 0:")
+
+    def two_sided(x, s, f):
+        big = int(40 / s) + 5
+        return sum(abs(n + x) * f(s * abs(n + x)) for n in range(-big, big + 1))
+
+    cuts = (("exp(-u)", lambda u: math.exp(-u)), ("exp(-u^2)", lambda u: math.exp(-u * u)),
+            ("1/(1+u^2)^3", lambda u: (1 + u * u) ** -3))
+    for name, f in cuts:
+        row = []
+        for s in (0.2, 0.05, 0.0125):
+            row.append(two_sided(1 / 3, s, f) - two_sided(0.0, s, f))
+        print(f"      cutoff {name:12s}: E(1/3) - E(0) = " + ", ".join(f"{v:.7f}" for v in row) + "   (s = 0.2, 0.05, 0.0125)")
+    print(f"    limit x(1 - x) = 2/9 = {D29:.7f} in units hbar c/R, the same for every cutoff: the divergent part does not depend")
+    print("    on the twist.  Zeta form (Lean: zero_point_twisted): zeta(-1, x) + zeta(-1, 1 - x) = x(1 - x) - 1/6.")
+    print("    The convergent form is the sum over windings of section R: sum (1 - cos 2 pi n x)/(pi n)^2 (Lean: green_sum_parabola).")
+
+    print("(2) The same number without any twist angle: THREE copies of one real massless field (c = 1) on three circles,")
+    print("    against ONE field on the circle wound three times (the copies sewn by the cyclic shift S of the generations):")
+
+    def cover_cost(s, f, fermion):
+        big = int(140 / s) + 5
+        if fermion:   # Dirac field, antiperiodic; filled sea: energy -sum |k| over both chiralities, k half-integer
+            sewn = -2 * sum((n + 0.5) / 3 * f(s * (n + 0.5) / 3) for n in range(big))
+            apart = -2 * 3 * sum((n + 0.5) * f(s * (n + 0.5)) for n in range(big))
+        else:         # real scalar, periodic: sum over n != 0 of |n|/2
+            sewn = sum(n / 3 * f(s * n / 3) for n in range(1, big))
+            apart = 3 * sum(n * f(s * n) for n in range(1, big))
+        return sewn - apart
+
+    for fermion in (False, True):
+        row = [cover_cost(s, cuts[0][1], fermion) for s in (0.2, 0.05, 0.0125)]
+        kind = "Dirac field (antiperiodic)" if fermion else "real scalar (periodic)   "
+        print(f"      {kind}: E(sewn) - 3 E(single) = " + ", ".join(f"{v:.7f}" for v in row))
+    print("    exact: -(1/12)(1/3) + 3/12 = (1/12)(3 - 1/3) = 2/9   (Lean: triple_cover_cost, triple_cover_modes).")
+    print("    In units of the sewn circle (radius 3R) the same cost is 2/3: the loop phase 3 delta and the hop phase delta")
+    print("    are one energy measured in the lowest quantum of the sewn and of the single circle (ratio of radii 3).")
+    print("    This is the scaling dimension of the operator that permutes N copies cyclically, (c/12)(N - 1/N)")
+    print("    (twist fields of orbifolds, 1987; branch-point twist fields of the replica method, 2004), at N = 3, c = 1.")
+
+    print("(3) Three candidates for the dependence on the number of generations agree only at N = 3:")
+    print("      N   (N-1)/N^2   (N^2-1)/(12N)   (N^2-1)/(4N^2)")
+    for n in range(2, 7):
+        a, b, c = (n - 1) / n**2, (n * n - 1) / (12 * n), (n * n - 1) / (4 * n * n)
+        print(f"      {n}   {a:.6f}    {b:.6f}        {c:.6f}" + ("    <- all equal 2/9" if n == 3 else ""))
+    print("    (one-step Green value; cost of sewing N copies of a c = 1 field; weight of the fundamental of SU(N) at level N).")
+    print("    Equality of the first two is N(N + 1) = 12 (Lean: replica_green_iff); the cost of sewing is the sum of the costs")
+    tw = sum(0.25 * (k / 3) * (1 - k / 3) for k in range(3))
+    print(f"    of the Z_N twists of the eigen-combinations: sum_k (1/4)(k/N)(1 - k/N) = {tw:.6f} = (1/24)(N - 1/N) per chirality.")
+
+    print("(4) Where three generations and 2/9 occur together: the 120-degree rotation of the triangular (hexagonal) lattice.")
+    w = W
+    z1 = (2 + w) / 3
+    for k in range(3):
+        z = k * z1
+        d = w * z - z
+        print(f"      fixed point {k}: z = {z.real:+.4f}{z.imag:+.4f}i,  w z - z = {d.real:+.4f}{d.imag:+.4f}i  (a lattice vector)")
+    print(f"    exactly |1 - w|^2 = {abs(1 - w)**2:.6f} fixed points on the torus; the twist operator at each has dimension")
+    print("    1/9 + 1/9 = 2/9 (complex coordinate twisted by a third of a turn).  In heterotic Z3 orbifolds generations")
+    print("    are counted by such fixed points (literature; here only the arithmetic is checked).")
+
+    print("(5) What is NOT derived.  The cost is an energy; an angle needs a time:  delta = (2/9) c t / R.")
+    d_meas, d_err = 0.2222248, 0.0000063
+    for name, t in (("one radian of the circle, t = R/c", 1.0), ("a third of a turn, t = (2 pi/3) R/c", 2 * PI / 3),
+                    ("half a turn, t = pi R/c", PI), ("a full turn, t = 2 pi R/c", 2 * PI)):
+        ang = D29 * t
+        print(f"      {name:36s}: delta = {ang:.6f}   ({(d_meas - ang) / d_err:+.1f} sigma)")
+    print("    Only t = R/c fits.  So the free coefficient of section R (lambda_B of arXiv:2605.10245: endpoint charge and")
+    print("    stiffness) is replaced by a time; the count of assumptions is the same, but the coefficient of the sum is now")
+    print("    fixed by quantum mechanics.  Equivalent wording: delta = (cost of sewing)/(first quantum hbar c/R of the circle).")
+
+    print("(6) Control (stated before computing: expected to fail).  Are the sqrt-masses themselves the vacuum energies")
+    print("    of three twists x0 + k/3 ?")
+    for c0, name in ((0.0, "E = x(1 - x)        "), (-1 / 6, "E = x(1 - x) - 1/6  ")):
+        qs = []
+        for i in range(1, 2000):
+            x0 = i / 2000 / 3
+            v = [((x0 + k / 3) % 1) * (1 - (x0 + k / 3) % 1) + c0 for k in range(3)]
+            qs.append(sum(t * t for t in v) / sum(v) ** 2)
+        print(f"      {name}: Koide ratio over all x0 lies in [{min(qs):.3f}, {max(qs):.3f}]   (needed 0.667)")
+    print("    -> no: the parabola enters as a phase, not as the masses.")
+
+    print("(7) Controls: the same rule elsewhere (stated before computing: no reason to expect success).")
+
+    def split_ratio(delta):
+        m = sorted((1 + R2 * math.cos(delta + 2 * PI * k / 3)) ** 2 for k in range(3))
+        return (m[1] ** 2 - m[0] ** 2) / (m[2] ** 2 - m[0] ** 2)
+
+    meas, dmeas = 0.02945, 0.00044
+    for name, dl in (("Majorana field, c = 1/2: angle 1/9", 1 / 9), ("Dirac field, c = 1: angle 2/9", D29),
+                     ("Brannen: 2/9 + pi/12", D29 + PI / 12)):
+        r = split_ratio(dl)
+        print(f"      neutrinos, {name:36s}: dm21/dm31 = {r:.5f}   ({(r - meas) / dmeas:+.1f} sigma from JUNO 207 days)")
+    print("      quarks, three colours, c = 3: angle 2/3; measured at M_Z 0.052 (u,c,t) and 0.100 (d,s,b)  -> no.")
+    print("    -> the rule 'angle = cost of sewing' fits the charged leptons only: still one instance.")
+
+    print("(8) Look-elsewhere: how many simple fractions does the same construction reach if its inputs are chosen freely?")
+    from fractions import Fraction as Fr
+    reach = set()
+    for n in (2, 3, 4):
+        for c in (Fr(1, 2), Fr(1), Fr(3, 2), Fr(2), Fr(3)):
+            for unit in (Fr(1), Fr(1, 2), Fr(n)):      # both chiralities; one chirality; units of the sewn circle
+                reach.add(c / 12 * (n - Fr(1, n)) * unit)
+    targets = [Fr(i, j) for j in range(2, 13) for i in range(1, j) if math.gcd(i, j) == 1 and Fr(i, j) < Fr(1, 2)]
+    hit = sorted(t for t in targets if t in reach)
+    print(f"      copies N = 2, 3, 4; c = 1/2, 1, 3/2, 2, 3; three normalisations: {len(hit)} of the {len(targets)} simple fractions"
+          f" below 1/2 (denominator <= 12): " + ", ".join(str(t) for t in hit))
+    print("      with nothing to choose (three generations, one Dirac field, both chiralities) the construction gives one number, 2/9.")
+    print("    -> the hit itself is weak evidence (a third of the simple fractions are reachable); what is new is that the")
+    print("       coefficient is fixed and that the sewn operator is the cyclic shift S of Brannen's matrix.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -1905,6 +2021,108 @@ def write_svg_conic(path):
         ("", ink, 8, "normal"),
         ("Чего рисунок не объясняет", ink, 18, "bold"),
         ("Почему тройка лучей повёрнута на 2/9 радиана от оси орбиты.", ink, 15, "normal"),
+    ]
+    y = 150.0
+    for t, col, size, weight in rows:
+        if t:
+            txt(tx, y, t, size, col, "start", weight)
+        y += 28 if t else 12
+    out.append("</svg>")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(out))
+    print("wrote", path)
+
+
+def write_svg_twist(path):
+    """Three copies sewn into one thrice-wound circle; the triangular lattice and its three fixed points."""
+    W_, H_ = 1500, 900
+    ink, grey, blue, red, green, gold = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f"
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
+           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
+    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
+    dot = lambda x, y, col, r=7: out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{col}" stroke="#ffffff" stroke-width="1.5"/>')
+    txt(60, 44, "Три копии, сшитые в одну", 21, weight="bold")
+    txt(60, 72, "Число 2/9 — цена сшивки: разность энергий нулевых колебаний поля. Свободного множителя в ней нет", 15, grey)
+
+    # --- top: three separate circles -> one circle wound three times
+    cy = 262.0
+    for i, col in enumerate((gold, green, blue)):
+        out.append(f'<circle cx="{120 + 104 * i:.1f}" cy="{cy:.1f}" r="42" fill="none" stroke="{col}" stroke-width="3"/>')
+        txt(120 + 104 * i, cy + 6, "−1/12", 14, col, "middle")
+    txt(224, cy + 78, "три отдельные окружности", 14, ink, "middle")
+    txt(224, cy + 98, "энергия пустоты  3 × (−1/12) = −1/4", 14, grey, "middle")
+    ax0, ax1 = 388.0, 452.0
+    out.append(f'<line x1="{ax0}" y1="{cy}" x2="{ax1 - 8}" y2="{cy}" stroke="{red}" stroke-width="2.4"/>')
+    out.append(f'<polygon points="{ax1},{cy} {ax1 - 14},{cy - 7} {ax1 - 14},{cy + 7}" fill="{red}"/>')
+    txt((ax0 + ax1) / 2, cy - 34, "сшивка", 14, red, "middle")
+    txt((ax0 + ax1) / 2, cy - 14, "+2/9", 17, red, "middle", "bold")
+    cx2, r0, eps = 590.0, 86.0, 0.2
+    for k, col in enumerate((gold, green, blue)):
+        pts = []
+        for j in range(0, 361, 3):
+            th = 2 * PI * k + math.radians(j)
+            r = r0 * (1 + eps * math.cos(th / 3))
+            pts.append((cx2 + r * math.cos(th), cy - r * math.sin(th)))
+        out.append('<polyline fill="none" stroke="%s" stroke-width="3" stroke-linecap="round" points="%s"/>'
+                   % (col, " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)))
+    txt(cx2, cy + 6, "−1/36", 14, ink, "middle")
+    txt(cx2, cy + 128, "одна окружность в три витка", 14, ink, "middle")
+    txt(cx2, cy + 148, "энергия пустоты  −1/36", 14, grey, "middle")
+
+    # --- bottom: the triangular ('flower of life') lattice, a cell and the three fixed points of the 120-degree turn
+    a = 74.0
+    ox, oy = 196.0, 800.0
+    P = lambda x, y: (ox + a * x, oy - a * y)
+    out.append('<clipPath id="lat"><rect x="60" y="470" width="660" height="390"/></clipPath>')
+    e2 = (0.5, R3 / 2)
+    for i in range(-4, 10):
+        for j in range(-2, 7):
+            px, py = P(i + j * e2[0], j * e2[1])
+            out.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{a:.1f}" fill="none" stroke="#c9d1d9" stroke-width="1" clip-path="url(#lat)"/>')
+    fixed = ((0.0, 0.0, red), (0.5, R3 / 6, blue), (1.0, R3 / 3, green))
+    for i in range(-4, 10):
+        for j in range(-2, 7):
+            for fx_, fy_, col in fixed:
+                px, py = P(i + j * e2[0] + fx_, j * e2[1] + fy_)
+                if 66 < px < 714 and 476 < py < 854:
+                    dot(px, py, col, 4)
+    cell = [P(2, R3), P(3, R3), P(3.5, 1.5 * R3), P(2.5, 1.5 * R3)]
+    out.append('<polygon fill="none" stroke="%s" stroke-width="2.4" points="%s"/>'
+               % (ink, " ".join(f"{x:.1f},{y:.1f}" for x, y in cell)))
+    for fx_, fy_, col in fixed:
+        px, py = P(2 + fx_, R3 + fy_)
+        dot(px, py, col, 8)
+    for cxp, cyp in cell[1:]:
+        dot(cxp, cyp, red, 8)
+    out.append('<rect x="60" y="470" width="660" height="390" fill="none" stroke="#c9d1d9" stroke-width="1"/>')
+    txt(60, 456, "Решётка «цветка жизни»: поворот на 120° оставляет на месте три точки ячейки", 14, ink)
+
+    tx = 790.0
+    rows = [
+        ("Что нарисовано", ink, 18, "bold"),
+        ("Сверху: три одинаковых поля на трёх окружностях и одно поле на окружности,", ink, 15, "normal"),
+        ("намотанной трижды, — копии сшиты сдвигом «поколение → следующее».", ink, 15, "normal"),
+        ("Снизу: решётка «цветка жизни», её ячейка и три неподвижные точки.", ink, 15, "normal"),
+        ("", ink, 8, "normal"),
+        ("Что получается", ink, 18, "bold"),
+        ("У пустого поля есть энергия нулевых колебаний. На окружности радиуса R", ink, 15, "normal"),
+        ("она равна −1/12 в единицах ħc/R; на тройной окружности — −1/36.", ink, 15, "normal"),
+        ("Цена сшивки:  −1/36 − 3·(−1/12) = 2/9.  Подгоночных множителей нет.", ink, 15, "normal"),
+        ("В единицах тройной окружности та же цена равна 2/3.", ink, 15, "normal"),
+        ("", ink, 8, "normal"),
+        ("Почему именно три", ink, 18, "bold"),
+        ("Для N копий цена равна (N − 1/N)/12. С числом (N − 1)/N² из прежних", ink, 15, "normal"),
+        ("заходов она совпадает только при N = 3.", ink, 15, "normal"),
+        ("", ink, 8, "normal"),
+        ("Связь с решёткой", ink, 18, "bold"),
+        ("В каждой из трёх точек «сидит» оператор закрутки с тем же числом:", ink, 15, "normal"),
+        ("1/9 + 1/9. В струнных моделях поколения считают по таким точкам.", ink, 15, "normal"),
+        ("", ink, 8, "normal"),
+        ("Чего рисунок не объясняет", ink, 18, "bold"),
+        ("Цена — это энергия. Чтобы получить угол 2/9 радиана, её надо умножить", ink, 15, "normal"),
+        ("на время R/c (свет проходит дугу в один радиан). Почему время", ink, 15, "normal"),
+        ("именно такое — не выведено.", ink, 15, "normal"),
     ]
     y = 150.0
     for t, col, size, weight in rows:
@@ -2127,6 +2345,9 @@ if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "--svg-conic":
         write_svg_conic(sys.argv[2])
         sys.exit(0)
+    if len(sys.argv) > 2 and sys.argv[1] == "--svg-twist":
+        write_svg_twist(sys.argv[2])
+        sys.exit(0)
     three_phase()
     airy()
     exact_objects()
@@ -2156,4 +2377,5 @@ if __name__ == "__main__":
     neutrino_conic()
     half_overlap()
     mass_plane()
+    twisted_vacuum()
     summary()
