@@ -273,7 +273,7 @@ CI (GitHub Actions) выполняет то же самое на каждый pu
 `scripts/flower_e8.py`); второе число спектра (`2/9`): что говорят данные и чужие выводы —
 `docs/KOIDE_SECOND.md` (`scripts/koide_second.py`); поиск механизма: пять связок (кубика Эйри,
 эллиптическая кривая, модулярные формы тетраэдра, цепочка групп многогранников, Архимед) и четыре
-отвергнутые гипотезы — `docs/KOIDE_BRIDGES.md` (короткий итог — `docs/KOIDE_SUMMARY.md`; оценка случайности — `scripts/koide_chance.py`) (рисунки `docs/koide_bridges.png`, `docs/koide_extremal.png`, `docs/koide_cell.png`, `docs/koide_square.png`, `docs/koide_conic.png`, `docs/koide_twist.png`, `docs/koide_viviani.png`;
+отвергнутые гипотезы — `docs/KOIDE_BRIDGES.md` (короткий итог — `docs/KOIDE_SUMMARY.md`; английская заметка для специалистов — `docs/NOTE_EN.md`, черновик письма — `docs/LETTER_EN.md`; оценка случайности — `scripts/koide_chance.py`) (рисунки `docs/koide_bridges.png`, `docs/koide_extremal.png`, `docs/koide_cell.png`, `docs/koide_square.png`, `docs/koide_conic.png`, `docs/koide_twist.png`, `docs/koide_viviani.png`;
 `scripts/koide_bridges.py`); собранная из них модель и итог её независимой проверки (два
 параметра, положенных равными единице; перечень допущений; что точно и что нет) —
 `docs/KOIDE_MECHANISM.md`. Зарегистрированные предсказания и сравнение с
