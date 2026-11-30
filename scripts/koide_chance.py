@@ -1,6 +1,6 @@
 """How likely are two 'exact' regularities among three masses by chance?
 
-Procedure fixed in docs/PREDICTIONS.md, section 11, before this script was run.
+Procedure fixed in the pre-registration log, section 11, before this script was run.
 Level 1: R = sum m^p / (sum m^q)^(p/q) for exponent pairs p > q; targets = simple fractions.
 Level 2: Brannen's angle of the triple; targets = simple fractions in radians, in units of pi, in turns.
 Standard library only.  Run: python3 scripts/koide_chance.py

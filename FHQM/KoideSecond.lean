@@ -11,7 +11,7 @@ Three masses give two pure numbers. One is the Koide value `Q = 2/3`; the other 
 on the Koide circle — the angle `δ` in `√mₖ ∝ 1 + √2 cos(δ + 2πk/3)`, empirically `2/9`.
 This file records the exact algebra behind two published attempts to derive the second number
 and two readings of the angle. Numbers and the comparison with data: `scripts/koide_second.py`,
-`docs/KOIDE_SECOND.md`.
+the working notes.
 
 **The vacuum of Y. Sumino** (arXiv:0812.2103). The square roots of the masses are the eigenvalues
 of a `3 × 3` field `Φ` with components `Φ⁰ : Φ² : Φ⁸ = 1 : s : x`, `s² + x² = 1` (the Koide

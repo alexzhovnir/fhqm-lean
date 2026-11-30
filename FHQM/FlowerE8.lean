@@ -4,7 +4,7 @@ Copyright (c) 2026 Oleksandr Zhovnirovych. All rights reserved.
 import FHQM.KoidePencil
 
 /-!
-# `E₈` from four copies of the lattice of the Flower of Life
+# `E₈` from four copies of the hexagonal lattice
 
 The densest packing of circles in the plane is the hexagonal one (the pattern of the Flower of
 Life): six circles around each circle. M. Viazovska proved in 2016 that in dimension `8` the

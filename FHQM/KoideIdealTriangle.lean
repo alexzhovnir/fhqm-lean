@@ -4,7 +4,7 @@ Copyright (c) 2026 Oleksandr Zhovnirovych. All rights reserved.
 import FHQM.KoideStability
 
 /-!
-# Astral (Lobachevsky) geometry: the ideal triangle, its inscribed circle and horocycles
+# Hyperbolic (Lobachevsky) geometry: the ideal triangle, its inscribed circle and horocycles
 
 Along a horocycle the tangent direction turns by exactly the arc length, so in the hyperbolic plane
 a length is an angle in radians with no `π`. This file records the exact numbers of one figure, the

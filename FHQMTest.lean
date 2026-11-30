@@ -27,7 +27,7 @@ import FHQMTest.FlavourGeometry
 import FHQMTest.FlavourAxes
 import FHQMTest.FlavourColumn
 import FHQMTest.FlavourCP
-import FHQMTest.FlavourMerkaba
+import FHQMTest.FlavourStarTetrahedron
 import FHQMTest.FlavourNoether
 import FHQMTest.KoideTriality
 import FHQMTest.FlavourTBM
@@ -58,8 +58,8 @@ import FHQMTest.KoideViviani
 import FHQMTest.KoideRadian
 import FHQMTest.KoidePMNS
 import FHQMTest.KoideStability
-import FHQMTest.KoideAstral
-import FHQMTest.KoideMerkaba
+import FHQMTest.KoideIdealTriangle
+import FHQMTest.KoideStarTetrahedron
 import FHQMTest.KoideRational
 import FHQMTest.KoideEdges
 import FHQMTest.KoideRule

@@ -41,7 +41,7 @@ other two states are the tribimaximal ones rotated by an angle `θ`, and `|U_e3|
 `tm1_pi_div_twelve`: for `θ = π/12` the value is `(2 - √3)/12 ≈ 0.02233`. This value is the
 prediction of a published `S₄` model (R. Krishnan, arXiv:1912.02451); `π/12` is also the angle at
 which the electron would be massless on the Koide circle (`koide_massless_point`). Nothing here
-derives `θ = π/12` or relates the two occurrences; see `docs/PREDICTIONS.md`.
+derives `θ = π/12` or relates the two occurrences; see `the pre-registration log`.
 -/
 
 namespace FHQM

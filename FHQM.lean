@@ -27,7 +27,7 @@ import FHQM.FlavourGeometry
 import FHQM.FlavourAxes
 import FHQM.FlavourColumn
 import FHQM.FlavourCP
-import FHQM.FlavourMerkaba
+import FHQM.FlavourStarTetrahedron
 import FHQM.FlavourNoether
 import FHQM.KoideTriality
 import FHQM.FlavourTBM
@@ -58,8 +58,8 @@ import FHQM.KoideViviani
 import FHQM.KoideRadian
 import FHQM.KoidePMNS
 import FHQM.KoideStability
-import FHQM.KoideAstral
-import FHQM.KoideMerkaba
+import FHQM.KoideIdealTriangle
+import FHQM.KoideStarTetrahedron
 import FHQM.KoideRational
 import FHQM.KoideEdges
 import FHQM.KoideRule

@@ -6,7 +6,7 @@ import FHQM.Lattice
 /-!
 # Projection of `E₈` to `(n, S)` (variant (a) of the design)
 
-`core.tex`, section "Ригидность допустимых пар": `f(x) = x₁ + x₂`, `g(x) = x₃ + x₄`,
+`core.tex`, section "Rigidity of admissible pairs": `f(x) = x₁ + x₂`, `g(x) = x₃ + x₄`,
 `q = (f, g)`. In Lean the coordinates are `x 0, …, x 7`.
 
 What is true (proved here):

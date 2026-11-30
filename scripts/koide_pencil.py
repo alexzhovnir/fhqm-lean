@@ -108,7 +108,7 @@ def tuple_test(size, target, n_random=1000, seed=5):
 def report():
     assert checks()
     print("1. One pencil of forms F_c = x^2+y^2+z^2 - c(xy+yz+zx);  F_c = 0  <=>  Q = c/(c+2)")
-    names = {1: "hexagonal lattice (Flower of Life), Soddy's spheres",
+    names = {1: "hexagonal lattice, Soddy's spheres",
              2: "Descartes' circles, Heron's formula",
              3: "(golden ratio: the factor is phi^4)",
              4: "Koide relation, Lobachevsky plane"}
@@ -191,20 +191,20 @@ def svg(path):
            f'<rect width="{w}" height="{h}" fill="#ffffff"/>']
     centres = [190, 560, 930, 1300]
     cy = 300
-    titles = [("c = 1,  Q = 1/3", "Цветок Жизни · шары Содди", "стенки пересекаются под 60°:",
-               "два прыжка — поворот на 120°"),
-              ("c = 2,  Q = 1/2", "Декарт", "стенки касаются:", "два прыжка — предельный поворот"),
-              ("c = 4,  Q = 2/3", "Лобачевский · Коиде", "стенки расходятся:",
-               "два прыжка — сдвиг в (2+√3)² раз"),
-              ("три окружности", "в одном треугольнике", "площади 1 : 2 : 4;",
-               "красная точка — электрон, мюон, тау")]
+    titles = [("c = 1,  Q = 1/3", "hexagonal lattice · Soddy's spheres", "the walls meet at 60°:",
+               "two jumps = a turn by 120°"),
+              ("c = 2,  Q = 1/2", "Descartes", "the walls touch:", "two jumps = a limit rotation"),
+              ("c = 4,  Q = 2/3", "Lobachevsky · Koide", "the walls diverge:",
+               "two jumps = a shift by the factor (2+√3)²"),
+              ("three circles", "in one triangle", "areas 1 : 2 : 4;",
+               "red point: electron, muon, tau")]
     for cx, (t1, t2, b1, b2) in zip(centres, titles):
         out.append(f'<text x="{cx}" y="40" text-anchor="middle" font-size="20" fill="{ink}">{t1}</text>')
         out.append(f'<text x="{cx}" y="66" text-anchor="middle" font-size="17" fill="{ink}">{t2}</text>')
         out.append(f'<text x="{cx}" y="520" text-anchor="middle" font-size="15" fill="{ink}">{b1}</text>')
         out.append(f'<text x="{cx}" y="542" text-anchor="middle" font-size="15" fill="{ink}">{b2}</text>')
 
-    # ---------- panel 1: the Flower of Life and an equilateral triangle
+    # ---------- panel 1: the hexagonal circle pattern and an equilateral triangle
     cx, rr = centres[0], 44.0
     out.append(f'<clipPath id="p1"><circle cx="{cx}" cy="{cy}" r="176"/></clipPath>')
     out.append('<g clip-path="url(#p1)">')
@@ -302,12 +302,12 @@ def svg(path):
         out.append(f'<text x="{tx:.1f}" y="{ty:.1f}" text-anchor="{anchor}" font-size="15" '
                    f'fill="{col}">{text}</text>')
 
-    foot = ["Одна формула  x² + y² + z² = c·(xy + yz + zx):  при c = 1, 2, 4 получается Q = 1/3, 1/2, 2/3.  "
-            "«Прыжок» x → c·(y + z) − x — отражение в стенке.",
-            "Три случая отличаются тем, как встречаются две стенки.  Слева: любые три стенки дают решётку "
-            "Цветка Жизни; в пространстве это пять касающихся шаров Содди.",
-            "В центре: касающиеся окружности Декарта.  Справа: шестиугольник с прямыми углами на плоскости "
-            "Лобачевского.  Толстые зелёные дуги: все три корня положительны (±15° от вершины)."]
+    foot = ["One formula  x² + y² + z² = c·(xy + yz + zx):  c = 1, 2, 4 give Q = 1/3, 1/2, 2/3.  "
+            "The 'jump' x → c·(y + z) − x is a reflection in a wall.",
+            "The three cases differ in how two walls meet.  Left: any three walls give the hexagonal "
+            "lattice; in space these are Soddy's five touching spheres.",
+            "Centre: Descartes' touching circles.  Right: a right-angled hexagon of the hyperbolic "
+            "plane.  Thick green arcs: all three roots are positive (±15° from a vertex)."]
     for n, line in enumerate(foot):
         out.append(f'<text x="{w / 2}" y="{584 + 23 * n}" text-anchor="middle" font-size="14" '
                    f'fill="{ink}">{line}</text>')

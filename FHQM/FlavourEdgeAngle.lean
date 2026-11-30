@@ -46,7 +46,7 @@ angle (the author states this too: the group `S₄` alone does not fix the align
   `-2/m₁ + (1 + 3√3/2)/m₂ + (1 - 3√3/2)/m₃ = 0`.
 
 Numbers, the comparison with data and a correction to the neutrino masses quoted in the paper are
-in `scripts/krishnan_tm1.py` and `docs/KRISHNAN_PI12.md`.
+in `scripts/krishnan_tm1.py` and the working notes.
 -/
 
 namespace FHQM

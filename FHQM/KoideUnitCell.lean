@@ -9,7 +9,7 @@ import FHQM.KoideGenerations
 **Status (after an independent review, 2026-11-29).** This file records an exactly computable
 amplitude whose numbers reproduce the two lepton numbers when two continuous parameters are set to
 one and several discrete choices are made. It is a parametrization with exact parts, not a
-derivation; the choices are listed below and in `docs/KOIDE_MECHANISM.md`.
+derivation; the choices are listed below and in the working notes.
 
 Take the canonical pair `[q, k] = i` in which the Hamiltonian of a particle in a uniform field is
 `H = k² + q` (`q = i d/dk`), and the Gaussian `ψ₀(k) = π^{-1/4} e^{-k²/2}`. One *leg* is: boost the

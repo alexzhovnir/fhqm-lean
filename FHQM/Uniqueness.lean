@@ -33,7 +33,7 @@ theorem sStep_eq (h : LogAdditive m) (hs : SStepNormalization m) :
 
 theorem nStep_eq_phi (hu : MinimalStep (nStep m)) : nStep m = phi := eq_phi_of_minimalStep hu
 
-/-- **Main theorem** (`core.tex` "Закон квантования масс"), on the group `Lam`:
+/-- **Main theorem** (`core.tex`, "The mass quantisation law"), on the group `Lam`:
 `m(n,S) = m₀ · φⁿ · π^{S/2}`.
 
 Postulates used: `LogAdditive` (`ax:hom` on `Lam`), `SStepNormalization` (`ax:sstep`),

@@ -28,7 +28,7 @@ MMU, D_MMU = 105.6583755, 2.3e-6
 MTAU, D_MTAU = 1776.93, 0.09
 ALPHA = 1 / 137.035999084
 
-# Scales fixed before the mismatch was computed (see docs/KOIDE_SECOND.md):
+# Scales fixed before the mismatch was computed (see the working notes):
 NATURAL = {"3 alpha/(2 pi)  (one-loop QED exponent)": 3 * ALPHA / (2 * math.pi),
            "(alpha/pi)^2": (ALPHA / math.pi) ** 2,
            "(3 alpha/(2 pi))^2": (3 * ALPHA / (2 * math.pi)) ** 2,

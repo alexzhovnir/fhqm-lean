@@ -1,4 +1,4 @@
-import FHQM.FlavourMerkaba
+import FHQM.FlavourStarTetrahedron
 open FHQM
 
 example (v : ℝ × ℝ × ℝ) : parity3 (cubeT v) = parity3 v := cubeT_parity v

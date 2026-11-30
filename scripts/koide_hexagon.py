@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """The Koide cone as a hyperbolic plane: hexagram, right-angled hexagon, reflection group.
 
-Numbers and the figure for FHQM/KoideHexagon.lean and docs/KOIDE_HEXAGON.md.
+Numbers and the figure for FHQM/KoideHexagon.lean and the working notes.
 Standard library only.
 
     python3 scripts/koide_hexagon.py            # checks, group, address of the lepton point
-    python3 scripts/koide_hexagon.py --svg docs/koide_hexagon.svg
+    python3 scripts/koide_hexagon.py --svg the working notes
 
 Coordinates: v = (x_e, x_mu, x_tau) = square roots of the masses.
 Koide form:  K(v) = 4(xy + yz + zx) - (x^2 + y^2 + z^2);  Koide relation  <=>  K = 0.
@@ -437,7 +437,7 @@ def svg(path):
         x, y = plane(v)
         return cx + sc * x, cy - sc * y
     out.append(f'<text x="{cx}" y="34" text-anchor="middle" font-size="19" fill="#111827">'
-               'Звезда из двух треугольников и окружность Коиде</text>')
+               'A star of two triangles and the Koide circle</text>')
     d = " ".join("%.1f,%.1f" % kl(v) for v in hexagon)
     out.append(f'<polygon points="{d}" fill="#fde9c8" stroke="#b7791f" stroke-width="2"/>')
     for tri, col in (([(3, 0, 0), (0, 3, 0), (0, 0, 3)], "#1f6feb"),
@@ -492,7 +492,7 @@ def svg(path):
     def edge(a, b, n=6):
         return [po(tuple(a[i] + (b[i] - a[i]) * t / n for i in range(3))) for t in range(n + 1)]
     out.append(f'<text x="{px}" y="34" text-anchor="middle" font-size="19" fill="#111827">'
-               'Плоскость Лобачевского: мозаика из прямоугольных шестиугольников</text>')
+               'The hyperbolic plane: a tiling by right-angled hexagons</text>')
     out.append(f'<circle cx="{px}" cy="{py}" r="{pr}" fill="#f8fafc" stroke="none"/>')
     group = words(RMAT + VMAT, 5)
     for g, depth in group.items():
@@ -538,17 +538,17 @@ def svg(path):
 
     # ---------------- legend
     y0 = 782
-    items = [("#111827", "чёрная окружность — окружность Коиде (Q = 2/3); для плоскости Лобачевского "
-                         "это «бесконечность»"),
-             ("#1f6feb", "синие линии — одна из масс равна нулю (стороны треугольника поколений)"),
-             ("#c2410c", "оранжевые линии — один корень равен удвоенной сумме двух других "
-                         "(стороны второго треугольника)"),
-             ("#b7791f", "жёлтый шестиугольник — правильный, все углы прямые; вершины — "
-                         "перестановки (0, 1, 2)"),
-             ("#16a34a", "зелёные дуги — тройки Коиде с тремя положительными корнями;  "
-                         "красная точка — электрон, мюон, тау"),
-             ("#7c3aed", "фиолетовое — состояния нейтрино: кружки — три-бимаксимальные, "
-                         "крестики — измеренные")]
+    items = [("#111827", "black circle: Koide's circle (Q = 2/3); for the hyperbolic plane "
+                         "it is the boundary at infinity"),
+             ("#1f6feb", "blue lines: one of the masses vanishes (sides of the generation triangle)"),
+             ("#c2410c", "orange lines: one root equals twice the sum of the other two "
+                         "(sides of the second triangle)"),
+             ("#b7791f", "yellow hexagon: regular, all angles right; its vertices are "
+                         "the permutations of (0, 1, 2)"),
+             ("#16a34a", "green arcs: Koide triples with three positive roots;  "
+                         "red point: electron, muon, tau"),
+             ("#7c3aed", "violet: neutrino states; circles are tri-bimaximal, "
+                         "crosses are measured")]
     for n, (col, text) in enumerate(items):
         xx = 40 if n < 3 else 780
         yy = y0 + 24 * (n if n < 3 else n - 3)

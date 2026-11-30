@@ -1,4 +1,4 @@
-import FHQM.KoideAstral
+import FHQM.KoideIdealTriangle
 open FHQM
 
 /-! The ideal triangle of Lobachevsky's plane, its inscribed circle and horocycles. -/

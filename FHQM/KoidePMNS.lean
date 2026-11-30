@@ -6,7 +6,7 @@ import FHQM.KoideRadian
 /-!
 # Neutrino mixing from the structure of the masses: what is exact
 
-A test fixed in advance (`docs/PREDICTIONS.md`, section 7): does the structure of the lepton masses
+A test fixed in advance (`the pre-registration log`, section 7): does the structure of the lepton masses
 give the neutrino mixing matrix without free parameters? The numerical answer is no (section BB of
 `scripts/koide_bridges.py`): none of the 108 variants passes. The exact parts are here.
 

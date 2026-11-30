@@ -1,7 +1,7 @@
 import FHQM.KoidePencil
 open FHQM Matrix
 
-/-! Lobachevsky, Descartes and the third member: Soddy and the lattice of the Flower of Life. -/
+/-! Lobachevsky, Descartes and the third member: Soddy and the hexagonal lattice. -/
 
 example (c x y z : ℝ) : pencil c (c * (y + z) - x) y z = pencil c x y z := pencil_jump c x y z
 

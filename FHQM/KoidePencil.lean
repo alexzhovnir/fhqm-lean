@@ -5,7 +5,7 @@ import FHQM.DescartesStar
 import FHQM.KoideSpin
 
 /-!
-# Lobachevsky, Descartes — and the third: Soddy and the lattice of the Flower of Life
+# Lobachevsky, Descartes — and the third: Soddy and the hexagonal lattice
 
 The forms of `KoideHexagon` (three numbers) and `DescartesStar` (four numbers) are members of one
 family, and there is exactly one more member with integer jumps. What distinguishes the three is
@@ -19,7 +19,7 @@ how two mirrors of the "Vieta jumps" meet: they diverge, they touch, or they cro
   vanishes iff one square root is the sum of the other two — three circles tangent to each other
   and to a line (the three-number face of Descartes' theorem);
 * `pencil_one`, `pencil_one_zero_iff`: `c = 1` is the squared distance in the hexagonal lattice
-  (the lattice of centres of the Flower of Life); it vanishes only when the three numbers are
+  (the hexagonal lattice of centres); it vanishes only when the three numbers are
   equal;
 * `equilateral_factor`: over the complex numbers `pencil 1` is the product of the two charged
   combinations `x + ωy + ω²z` and `x + ω²y + ωz` of `KoideTriality`: three complex numbers form an
@@ -32,7 +32,7 @@ how two mirrors of the "Vieta jumps" meet: they diverge, they touch, or they cro
 * `pairJump_four_hyperbolic`: `c = 4` — a shift along a line with factor `(2 + √3)²` (the mirrors
   diverge: Lobachevsky; `unit_sqrt_three` in `KoideHexagon`).
 
-**Three jumps for `c = 1`: the Flower of Life.** `flowerT` is the product of four jumps;
+**Three jumps for `c = 1`: the hexagonal circle pattern.** `flowerT` is the product of four jumps;
 `flowerT_sq`, `flowerT_ne_one`, `flowerT_pow`: it is a translation of infinite order — the three
 jumps generate the symmetry group of the hexagonal lattice (reflections in the sides of an
 equilateral triangle), while each pair generates the group of the triangle.
@@ -164,7 +164,7 @@ theorem pairJump_four_hyperbolic :
   · linear_combination (-4 : ℝ) * h3
   · ring
 
-/-! ### Three jumps for `c = 1`: the lattice of the Flower of Life -/
+/-! ### Three jumps for `c = 1`: the hexagonal lattice -/
 
 /-- The product `S₁ S₂ S₃ S₂` of jumps of three numbers for `c = 1`. -/
 def flowerT : Matrix (Fin 3) (Fin 3) ℤ := !![3, -1, -1; 2, 0, -1; 2, -1, 0]

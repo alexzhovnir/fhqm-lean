@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "The Koide relation as a figure of Compton kinematics: a geometric reading, a rigidity statement, and machine-checked identities"
+type: software
+authors:
+  - family-names: Zhovnirovych
+    given-names: Oleksandr
+    email: alex@zhovnir.com
+repository-code: "https://github.com/alexzhovnir/fhqm-lean"
+date-released: 2026-11-30
+keywords:
+  - Koide relation
+  - lepton masses
+  - hyperbolic geometry
+  - Compton scattering
+  - Lean 4
+  - formal verification

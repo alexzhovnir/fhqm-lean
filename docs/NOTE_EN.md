@@ -43,7 +43,7 @@ Both uncertainties come from `m_τ`. For running masses the relations fail (`Q =
 
 ## 3. One line seen from three ideal points
 
-![The lepton spectrum as one line of the hyperbolic plane](koide_line.png)
+![The lepton spectrum as one line of the hyperbolic plane](paper/fig_line_en.png)
 
 Use the hyperboloid model, with the product `⟨u, w⟩ = −u₀w₀ + u₁w₁ + u₂w₂`. An ideal point in the
 direction `a` is the null vector `v(a) = (1, cos a, sin a)`. A line at the distance `p` from the
@@ -84,8 +84,8 @@ An equivalent algebraic form: with `S` the `120°` turn about the cube diagonal 
 `L = (i/√3)(S − S⁻¹)` (a spin-1 angular momentum along that axis), the root-mass matrix is
 `1 + bS + b̄S⁻¹ = α + β(1 − L²) + γL`, `α = 1 − cos δ/√2`, `β = 3cos δ/√2`, `γ = √(3/2) sin δ`.
 The τ is the `m = 0` state, the muon and the electron are `m = ±1`, and the electron is light
-because `γ/α = 0.870` is close to `1` (Lean: `merkaba_level_axis`, `merkaba_level_plus`,
-`merkaba_level_minus`, `merkaba_ellipse` in `FHQM/KoideMerkaba.lean`). One search did not find
+because `γ/α = 0.870` is close to `1` (Lean: `startet_level_axis`, `startet_level_plus`,
+`startet_level_minus`, `startet_ellipse` in `FHQM/KoideStarTetrahedron.lean`). One search did not find
 this form; a special case at the massless point is in our own earlier notes.
 
 **The angle is a length.** The line is tangent to the circle of radius `C = ln(1 + √2)` about the
@@ -154,13 +154,13 @@ of a regular tetrahedron and an edge at that vertex (Lean: `cone_square_integral
 special to three dimensions, and the identification of the eigenvalues with `√m` is an assumption;
 the phase is not fixed by it (section AE).
 
-Lean (`FHQM/KoideAstral.lean`; elementary identities with `sinh p = 1`, `cosh p = √2` written in):
+Lean (`FHQM/KoideIdealTriangle.lean`; elementary identities with `sinh p = 1`, `cosh p = √2` written in):
 `lepton_line`, `lepton_line_unit`, `ideal_point_null`, `lepton_line_massless`, `electron_gap`,
 `cube_parallelism` (the last one only states `(1/√(N−1))² = 1/(N−1)`).
 
 **The figure does not fix the direction.** We tested the natural positions of the line with
 respect to the ideal triangle, its inscribed circle and the horocycles at its vertices (lists
-fixed in advance, `docs/PREDICTIONS.md`, sections 15–16): tangency to the horocycle whose arc
+fixed in advance, the pre-registration log, sections 15–16): tangency to the horocycle whose arc
 inside the triangle is `2/3` gives `δ = 0.2201` (`−0.95 %`, hundreds of σ); the next nearest
 position is `18 %` away. Extrema of symmetric functions of the masses along the Koide circle sit at the ends of the
 interval `0 ≤ δ ≤ π/12`; the cross-ratios of the five boundary points are not simple fractions
@@ -255,7 +255,7 @@ point `x`, and it leaves the unit of length open in the same way.
 
 ## 5. How likely are two such coincidences by chance?
 
-The procedure was written down and committed before the computation (`docs/PREDICTIONS.md`,
+The procedure was written down and committed before the computation (the pre-registration log,
 section 11), but with the lepton coincidences already known: the family is built around them.
 Thresholds declared in advance: above `10⁻²` chance is plausible, below `10⁻⁴` unlikely.
 
@@ -328,7 +328,7 @@ leaves `δ` as a flat direction, which loop corrections should lift. We computed
 potential as a function of `δ` on `0 < δ < π/12` for four contents (charged leptons; nine family
 gauge bosons with `M_ij² = m_i + m_j`; scalars with masses `∝ √m_k`; leptons plus bosons), with
 unit coefficients and an arbitrary relative weight, each at three renormalisation scales chosen
-in advance as natural (`docs/PREDICTIONS.md`, section 18). In all twelve cases the potential is
+in advance as natural (the pre-registration log, section 18). In all twelve cases the potential is
 monotonic: it drives `δ` to `0` (two equal masses) or to `π/12` (a massless electron). A
 stationary point can be placed at `2/9` by tuning the scale (to `0.61`, `1.39`, `1.12`, `0.65` of
 the nearest natural one). For these four contents and signs it is then a maximum; with the
@@ -370,7 +370,7 @@ fail. In a crude model (eight coefficients drawn uniformly from `[−2.1, −1.6
 occurs by chance in about `1 %` of cases. We know no origin for
 this coefficient (two-loop mass relations do contain `π²/12`, with other rational parts).
 
-*Later checks (passes 73–79 in `docs/KOIDE_BRIDGES.md`).*
+*Later checks.*
 
 * If the two rays turn at rates `a : b`, the angle is `δ = 45°·(a − b)/(a + b)`. The ratio `2 : 1`
   gives exactly `15° = π/12`, the ideal configuration with a massless electron; the leptons need
@@ -399,7 +399,7 @@ present error is `90` keV, so about a hundredfold improvement is needed.
 
 * No mechanism for `Q = 2/3` or `δ = 2/9` is derived here. About a hundred geometric and physical
   candidates for the phase were tested against lists fixed in advance and failed; they are in
-  `docs/KOIDE_BRIDGES.md` and `docs/PREDICTIONS.md`.
+  the working log and the pre-registration log.
 * The `45°` form of Koide's relation is Foot's (hep-ph/9402242).
 * `M_W/M_Z` equals `ln(1 + √2)`, the distance of the lepton line, within the direct measurements
   (`0.881357 ± 0.000147` against `0.881374`, PDG 2024 without CDF; `M_W = 80.3707` GeV would be

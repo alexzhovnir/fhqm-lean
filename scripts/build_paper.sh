@@ -5,8 +5,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 # English figures: SVG from the main script, PNG by a screenshot in headless Chromium.
-python3 "$ROOT/scripts/koide_bridges.py" --svg-rule-en "$ROOT/docs/paper/fig_triangle_en.svg" > /dev/null
-python3 "$ROOT/scripts/koide_bridges.py" --svg-compton-en "$ROOT/docs/paper/fig_compton_en.svg" > /dev/null
+python3 "$ROOT/scripts/koide_bridges.py" --svg-rule "$ROOT/docs/paper/fig_triangle_en.svg" > /dev/null
+python3 "$ROOT/scripts/koide_bridges.py" --svg-compton "$ROOT/docs/paper/fig_compton_en.svg" > /dev/null
+python3 "$ROOT/scripts/koide_bridges.py" --svg-line "$ROOT/docs/paper/fig_line_en.svg" > /dev/null
 cat > "$TMP/shot.js" <<'JS'
 const { chromium } = require('playwright');
 (async () => {
@@ -20,7 +21,7 @@ const { chromium } = require('playwright');
   await b.close();
 })();
 JS
-NODE_PATH="$(npm root -g)" node "$TMP/shot.js" "$ROOT/docs/paper/fig_triangle_en" "$ROOT/docs/paper/fig_compton_en"
+NODE_PATH="$(npm root -g)" node "$TMP/shot.js" "$ROOT/docs/paper/fig_triangle_en" "$ROOT/docs/paper/fig_compton_en" "$ROOT/docs/paper/fig_line_en"
 python3 - "$ROOT" "$TMP" <<'PY'
 import sys
 root, tmp = sys.argv[1], sys.argv[2]

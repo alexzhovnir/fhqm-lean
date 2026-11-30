@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""E8 from four copies of the hexagonal lattice (the lattice of the Flower of Life).
+"""E8 from four copies of the hexagonal lattice (the hexagonal lattice).
 
 Construction (Conway & Sloane, "Sphere Packings, Lattices and Groups", ch. 7): Eisenstein
 integers a + b*w (w a cube root of unity) form the hexagonal lattice; theta = w - conj(w) = sqrt(-3)
@@ -63,7 +63,7 @@ def main():
     print("   an even unimodular lattice of rank 8 is E8.")
 
     print("\ndensest packings (from the literature):")
-    rows = [(2, "hexagonal (Flower of Life)", 6, math.pi / math.sqrt(12), "Thue 1890, Fejes Toth 1940"),
+    rows = [(2, "hexagonal", 6, math.pi / math.sqrt(12), "Thue 1890, Fejes Toth 1940"),
             (3, "face-centred cubic", 12, math.pi / math.sqrt(18), "Kepler's conjecture; Hales 1998/2014"),
             (8, "E8", 240, math.pi ** 4 / 384, "Viazovska 2016"),
             (24, "Leech lattice", 196560, math.pi ** 12 / math.factorial(12),

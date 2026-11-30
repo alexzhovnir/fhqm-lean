@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Oleksandr Zhovnirovych. All rights reserved.
 -/
-import FHQM.FlavourMerkaba
+import FHQM.FlavourStarTetrahedron
 
 /-!
 # What a discrete symmetry conserves

@@ -7,7 +7,7 @@ import FHQM.KoideSecond
 # The Airy cubic: where a phase of `2/3` radians lives
 
 If the lepton angle is exactly `δ = 2/9`, then `cos δ` is transcendental (Lindemann), so no
-polyhedron, finite group or polynomial potential can produce it (`docs/THETA_NOTE.md`). A mechanism
+polyhedron, finite group or polynomial potential can produce it (the working notes). A mechanism
 has to be *arc-like*: the angle must be a phase — an action, a flux, a period. This file records
 the simplest place in mathematics where such a phase is a plain rational number and where, at the
 same time, a three-fold structure is built in: the cubic `f(t) = t³/3 − t` of the Airy integral
@@ -71,7 +71,7 @@ elementary objects for a particle in a uniform field (units `ħ = 1`, `2m = 1`, 
 
 The two families of this file and the one of `FHQM.KoideUnitCell` (modulus squared `1/(1 + k₀²)`,
 phase `(2/3) k₀³`) are three different curves through the lepton point; none of them describes the
-quarks (`docs/KOIDE_BRIDGES.md`).
+quarks (`the working log`).
 
 **Koide as three-phase current.**
 * `three_phase_rms`: the alternating parts `√2 a cos(θ + 2πk/3)` have root-mean-square `a`, equal

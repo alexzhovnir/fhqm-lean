@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bridges: where could an angle of 2/9 RADIANS come from?  (search for the mechanism, 2026-11-29)
 
-Lindemann (docs/THETA_NOTE.md): if delta = 2/9 exactly, cos(delta) is transcendental, so no
+Lindemann (the working notes): if delta = 2/9 exactly, cos(delta) is transcendental, so no
 polyhedron, finite group or polynomial potential can produce it.  A mechanism must be "arc-like":
 a phase equal to an action / flux / period.  This script checks, with numbers, five bridges to
 places in mathematics where such phases live, and tests the natural hypotheses each one suggests.
@@ -194,7 +194,7 @@ def round_trip():
     print("   (1) momentum at the bottom x height of the bounce = hbar   (2) energy x return time = 2 hbar")
     q = (ME + MMU + MTAU) / (math.sqrt(ME) + math.sqrt(MMU) + math.sqrt(MTAU)) ** 2
     print(f"   (3) with energy = mean mass and time = hbar/(mean sqrt-mass)^2:  E T / 2 hbar = 3Q/2 = {1.5 * q:.7f}, i.e. Koide itself;")
-    print("       then the flux is Phi = E T/3 hbar = Q ('flux equals Q', hypothesis E of docs/KOIDE_SECOND.md).")
+    print("       then the flux is Phi = E T/3 hbar = Q ('flux equals Q', hypothesis E of the working notes).")
     print("circle against parabola: one-way action at Lambda = 1 (rectangle x_max * p_max = hbar) for V ~ |x|^nu,")
     print("   W/hbar = Gamma(1 + 1/nu) Gamma(3/2) / Gamma(3/2 + 1/nu):")
     for nu, tag in ((1, "linear: the parabola, 2/3  -> the leptons"), (2, "harmonic: the quarter circle, pi/4  -> the massless point")):
@@ -797,7 +797,7 @@ def review():
         print(f"   {lab:30s} at m_tau = {m:.5f} MeV: there kappa - 1 = {math.sqrt(4 / (r * r) - 1) - 1:+.2e}, (4.5 delta)^(1/3) - 1 = {(4.5 * d) ** (1 / 3) - 1:+.2e}")
     print(f"   -> no value of m_tau makes both equal to one (the {((x[1] / x[0]) / (MMU / ME) - 1) / (2.3e-6 / MMU):.0f} sigma of m_mu/m_e in other words).")
     print(f"   the literally exact model gives m_tau = {MMU * x[2] / x[1]:.4f} MeV normalised to m_mu and {ME * x[2] / x[0]:.4f} MeV normalised to m_e:")
-    print("   its own ambiguity is 0.018 MeV, larger than the registered band 1776.964 +- 0.005 of docs/PREDICTIONS.md.")
+    print("   its own ambiguity is 0.018 MeV, larger than the registered band 1776.964 +- 0.005 of the pre-registration log.")
 
     print("3. the zero of energy.  For H = k^2 + q + c the leg amplitude is multiplied by exp(-i c k0):")
     for c in (0.0, 0.7):
@@ -1051,87 +1051,6 @@ def unit_cell_geometry():
     print("      Not explained: why the path is the parabola (and why the cell is the zero-point circle).")
 
 
-def write_svg_cell(path):
-    """The zero-point circle with the inscribed parabola; the three fluxes as areas."""
-    W_, H_ = 1500, 760
-    ink, grey, blue, red, green, gold = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f"
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
-           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
-    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
-        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
-    line = lambda x1, y1, x2, y2, col=grey, w=1.2, dash="": out.append(
-        f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col}" stroke-width="{w}"'
-        + (f' stroke-dasharray="{dash}"' if dash else "") + '/>')
-    dot = lambda x, y, col, r=7: out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{col}" stroke="#ffffff" stroke-width="1.5"/>')
-    poly = lambda pts, fill, stroke="none", w=0: out.append(
-        '<polygon points="%s" fill="%s" stroke="%s" stroke-width="%s"/>' % (" ".join(f"{x:.1f},{y:.1f}" for x, y in pts), fill, stroke, w))
-    curve = lambda pts, col, w=3.5: out.append(
-        '<polyline fill="none" stroke="%s" stroke-width="%s" points="%s"/>' % (col, w, " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)))
-    txt(60, 44, "Клетка нулевых колебаний: круг против параболы", 21, weight="bold")
-    txt(60, 72, "Плоскость «координата — импульс»; единицы — размах покоящегося пакета", 15, grey)
-    # ---- left: the cell
-    ox, oy, sc = 120.0, 650.0, 500.0
-    X, Y = lambda q: ox + sc * q, lambda k: oy - sc * k
-    arc_c = [(X(math.sin(PI / 2 * i / 120)), Y(math.cos(PI / 2 * i / 120))) for i in range(121)]      # circle from (0,1) to (1,0)
-    arc_p = [(X(1 - (1 - i / 120) ** 2), Y(1 - i / 120)) for i in range(121)]                           # parabola q = 1 - k^2
-    poly([(X(0), Y(0))] + arc_p, "#d9f0e1")
-    poly(arc_c + arc_p[::-1], "#fbe3d6")
-    poly([(X(0), Y(0)), (X(1), Y(0)), (X(1), Y(1)), (X(0), Y(1))], "none", grey, 1)
-    line(X(0), Y(0), X(1.08), Y(0), ink, 1.6)
-    line(X(0), Y(0), X(0), Y(1.08), ink, 1.6)
-    line(X(0), Y(1), X(1), Y(0), grey, 1.2, "5 5")
-    curve(arc_c, red)
-    curve(arc_p, green)
-    dot(X(0), Y(1), ink, 6)
-    dot(X(1), Y(0), ink, 6)
-    dot(X(0), Y(0), ink, 5)
-    txt(X(1.08) + 6, Y(0) + 5, "координата", 14, ink)
-    txt(X(0) - 8, Y(1.08) - 8, "импульс", 14, ink, "middle")
-    txt(X(0) - 12, Y(1) + 5, "1", 14, ink, "end")
-    txt(X(1), Y(0) + 22, "1", 14, ink, "middle")
-    txt(X(0.20), Y(0.36), "2/3", 44, green, "start", "bold")
-    txt(X(0.20), Y(0.36) + 26, "под параболой:", 15, green)
-    txt(X(0.20), Y(0.36) + 46, "поток заряженных лептонов", 15, green)
-    txt(X(0.66), Y(0.93), "между параболой и дугой круга:", 14, red)
-    txt(X(0.66), Y(0.93) + 20, "π/4 − 2/3 = 0,119", 14, red)
-    line(X(0.74), Y(0.93) + 28, X(0.63), Y(0.69), red, 1)
-    txt(X(0.44), Y(0.20), "хорда: 1/2", 13, grey)
-    txt(X(1.0) + 10, Y(1.0) + 5, "квадрат: 1", 13, grey)
-    txt(X(0.02), Y(1) - 14, "толчок", 14, ink)
-    txt(X(1) + 10, Y(0) - 12, "остановка", 14, ink)
-    txt(X(0.5), Y(0) + 44, "сдвиг назад", 13, grey, "middle")
-    txt(60, 714, "Путь одного «плеча»: толчок вверх, свободное падение по параболе, сдвиг назад в начало.", 14, grey)
-    txt(60, 734, "Дуга круга — движение того же пакета в его собственной яме (нулевые колебания).", 14, grey)
-    # ---- right: three tiles
-    tx, ty, ts = 800.0, 130.0, 105.0
-
-    def tile(y0, parts, col, head, l1, l2):
-        cx_, cy_ = tx + ts, y0 + ts
-        line(cx_ - ts - 6, cy_, cx_ + ts + 6, cy_, grey, 1)
-        line(cx_, cy_ + 6, cx_, cy_ - ts - 6, grey, 1)
-        for kind, sign in parts:
-            if kind == "circle":
-                pts = [(cx_ + sign * ts * math.sin(PI / 2 * i / 60), cy_ - ts * math.cos(PI / 2 * i / 60)) for i in range(61)]
-            else:
-                pts = [(cx_ + sign * ts * (1 - (1 - i / 60) ** 2), cy_ - ts * (1 - i / 60)) for i in range(61)]
-            poly([(cx_, cy_)] + pts, "#fbe3d6" if kind == "circle" else "#d9f0e1")
-            curve(pts, red if kind == "circle" else green, 2.5)
-        txt(tx + 2 * ts + 40, y0 + 34, head, 24, col, "start", "bold")
-        txt(tx + 2 * ts + 40, y0 + 62, l1, 15, ink)
-        txt(tx + 2 * ts + 40, y0 + 84, l2, 15, grey)
-
-    tile(ty, [("circle", 1)], red, "π/4 = 0,785", "четверть круга: наибольшее произведение", "разностей, электрон без массы")
-    tile(ty + 190, [("parabola", 1)], green, "2/3 = 0,667", "под параболой: заряженные лептоны", "измерено 0,66667 ± 0,00002")
-    tile(ty + 380, [("circle", -1), ("parabola", 1)], gold, "π/4 + 2/3 = 1,452", "круг и парабола: нейтрино у Бреннена",
-         "подгонка 1,438 ± 0,008")
-    txt(tx, 714, "Два числа модели, положенные равными единице, — одно условие: парабола соединяет", 14, grey)
-    txt(tx, 734, "две крайние точки круга. Почему путь — парабола, а не дуга круга, не объяснено.", 14, grey)
-    out.append("</svg>")
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(out))
-    print("wrote", path)
-
-
 def one_qubit():
     section("N. One qubit, any angle: sqrt(m_k)/sum sqrt(m) as weak values of the trine measurement")
     print("spin-1/2 kets in one plane, |phi> = (cos(phi/2), sin(phi/2)).  Generations: a trine at theta_k = delta + 2 pi k/3,")
@@ -1329,7 +1248,7 @@ def triangle_square():
           + f"   max difference {max(abs(a - b) for a, b in zip(dn, br)):.1e}")
     mm = sorted(v * v for v in dn)
     print(f"   -> the negative root is the vertex beyond that side; masses ~ squares: dm21/dm31 = "
-          f"{(mm[1] ** 2 - mm[0] ** 2) / (mm[2] ** 2 - mm[0] ** 2):.5f} (test with JUNO: scripts/koide_spin.py, docs/PREDICTIONS.md)")
+          f"{(mm[1] ** 2 - mm[0] ** 2) / (mm[2] ** 2 - mm[0] ** 2):.5f} (test with JUNO: scripts/koide_spin.py, the pre-registration log)")
     print("   Triangle (period 120 deg) and the two squares (period 45 deg): the figure repeats after a turn by 15 deg and a mirror;")
     print(f"   charged leptons: 2/9 rad from the axis through a side of the first square; neutrinos (conjecture): 2/9 rad past its vertex.")
     part = [sum((1 - math.cos(2 * PI * n / 3)) / (PI * n) ** 2 for n in range(1, m + 1)) for m in (10, 100, 10000, 1000000)]
@@ -1340,117 +1259,6 @@ def triangle_square():
     print("   has a construction close to section N (two-component seed, symmetric square, Koide cone, masses as squares) and the")
     print("   same tests (theta = -0.222222047074(388), residual -9.83e-6, 451.7 sigma).  It predates this work.")
     print("   -> two independent homes of the same number, each with one undetermined unit coefficient (Lambda here, lambda_B there).")
-
-
-def write_svg_square(path):
-    """Equilateral triangle and square inscribed in one circle; distances from the triangle's vertices to a side of the square."""
-    W_, H_ = 1500, 950
-    ink, grey, blue, red, green, gold = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f"
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
-           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
-    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
-        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
-    line = lambda x1, y1, x2, y2, col=grey, w=1.2, dash="": out.append(
-        f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col}" stroke-width="{w}"'
-        + (f' stroke-dasharray="{dash}"' if dash else "") + '/>')
-    dot = lambda x, y, col, r=7: out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{col}" stroke="#ffffff" stroke-width="1.5"/>')
-    poly = lambda pts, fill, stroke, w: out.append(
-        '<polygon points="%s" fill="%s" stroke="%s" stroke-width="%s"/>' % (" ".join(f"{x:.1f},{y:.1f}" for x, y in pts), fill, stroke, w))
-    txt(60, 44, "Треугольник и квадрат в одном круге", 21, weight="bold")
-    txt(60, 72, "Расстояния от вершин треугольника до стороны квадрата — корни из масс лептонов", 15, grey)
-    cx, cy, rad = 430.0, 430.0, 290.0
-    P = lambda deg, rr=1.0: (cx + rad * rr * math.cos(math.radians(deg)), cy - rad * rr * math.sin(math.radians(deg)))
-    out.append(f'<circle cx="{cx}" cy="{cy}" r="{rad}" fill="none" stroke="{ink}" stroke-width="1.6"/>')
-    sq = [P(a) for a in (45, 135, 225, 315)]
-    poly(sq, "none", red, 2.5)
-    purple = "#6b46c1"
-    # neutrinos (Alikhanov's relation): the side cuts the diameter into two parts
-    line(P(180)[0], cy, P(180)[0] + rad * (1 - 1 / R2), cy, purple, 5)
-    line(P(180)[0] + rad * (1 - 1 / R2), cy, P(0)[0], cy, purple, 2.2)
-    txt(P(180)[0] + rad * (1 - 1 / R2) / 2, cy - 10, "ν₂", 16, purple, "middle", "bold")
-    txt(cx + rad * 0.45, cy + 22, "ν₃", 16, purple, "middle", "bold")
-    dl = math.degrees(D29)
-    tri = {"τ": P(dl), "e": P(dl + 120), "μ": P(dl + 240)}
-    poly(list(tri.values()), "none", blue, 2.5)
-    xl = cx - rad / R2
-    line(xl, cy - rad * 1.12, xl, cy + rad * 1.12, red, 1.2, "6 5")
-    cols = {"τ": gold, "μ": green, "e": blue}
-    for nm, (px, py) in tri.items():
-        line(px, py, xl, py, cols[nm], 3)
-        dot(px, py, cols[nm], 7)
-    dot(*P(135), red, 5)
-    txt(tri["τ"][0] + 14, tri["τ"][1] + 6, "τ", 24, gold, weight="bold")
-    txt(tri["μ"][0] + 4, tri["μ"][1] + 32, "μ", 24, green, weight="bold")
-    txt(tri["e"][0] - 4, tri["e"][1] - 16, "e", 24, blue, "end", "bold")
-    txt((tri["τ"][0] + xl) / 2, tri["τ"][1] - 12, "√m_τ", 16, gold, "middle")
-    txt((tri["μ"][0] + xl) / 2 + 4, tri["μ"][1] - 10, "√m_μ", 16, green, "middle")
-    txt(xl - 10, cy - rad * 1.12 + 4, "сторона квадрата", 13, red, "end")
-    dot(cx, cy, grey, 3)
-    # right: text
-    tx = 820.0
-    rows = [
-        ("Что нарисовано", ink, 18, "bold"),
-        ("В круг вписаны равносторонний треугольник (синий) и квадрат (красный).", ink, 15, "normal"),
-        ("Цветные отрезки — расстояния от вершин треугольника до стороны квадрата.", ink, 15, "normal"),
-        ("", ink, 8, "normal"),
-        ("Что получается", ink, 18, "bold"),
-        ("Расстояния относятся как 0,0170 : 0,2439 : 1 — как √m_e : √m_μ : √m_τ.", ink, 15, "normal"),
-        ("Соотношение Коиде выполняется при любом повороте треугольника,", ink, 15, "normal"),
-        ("если вторая фигура — именно квадрат:", ink, 15, "normal"),
-        ("треугольник 1;  квадрат 2/3;  пятиугольник 0,588;  шестиугольник 5/9.", grey, 14, "normal"),
-        ("", ink, 8, "normal"),
-        ("Что задаёт массы", ink, 18, "bold"),
-        ("Только поворот треугольника относительно квадрата.", ink, 15, "normal"),
-        ("Общая вершина двух фигур — электрон без массы.", ink, 15, "normal"),
-        ("У лептонов до общей вершины не хватает 2,27°: треугольник повёрнут", ink, 15, "normal"),
-        ("на 2/9 радиана от симметричного положения.", ink, 15, "normal"),
-        ("", ink, 8, "normal"),
-        ("Нейтрино (фиолетовые отрезки)", ink, 18, "bold"),
-        ("Та же сторона квадрата делит диаметр на два отрезка. Их отношение, 0,1716,", ink, 15, "normal"),
-        ("равно отношению масс двух тяжёлых нейтрино, если самое лёгкое не имеет массы", ink, 15, "normal"),
-        ("(соотношение Алиханова, 2026). Измерено в опыте JUNO: 0,1716 ± 0,0013.", ink, 15, "normal"),
-        ("", ink, 8, "normal"),
-        ("Чего рисунок не объясняет", ink, 18, "bold"),
-        ("Почему поворот равен 2/9 радиана. Дугу длиной в 2/9 радиуса нельзя", ink, 15, "normal"),
-        ("построить циркулем и линейкой: это тот же запрет, что в задаче", ink, 15, "normal"),
-        ("о квадратуре круга.", ink, 15, "normal"),
-    ]
-    y = 130.0
-    for t, col, size, weight in rows:
-        if t:
-            txt(tx, y, t, size, col, "start", weight)
-        y += 28 if t else 12
-    # inset: zoom on the e-vertex and the vertex of the square (placed under the text)
-    ix, iy, iw, ih, zoom = tx, y + 6.0, 330.0, 150.0, 8.0
-    out.append(f'<rect x="{ix}" y="{iy}" width="{iw}" height="{ih}" fill="#ffffff" stroke="{grey}" stroke-width="1"/>')
-    mid = P(133.9)
-    Z = lambda p: (ix + iw * 0.5 + (p[0] - mid[0]) * zoom, iy + ih * 0.5 + (p[1] - mid[1]) * zoom)
-    out.append(f'<clipPath id="ins"><rect x="{ix}" y="{iy}" width="{iw}" height="{ih}"/></clipPath>')
-    arc = [Z(P(122 + 0.1 * i)) for i in range(221)]
-    out.append('<polyline fill="none" stroke="%s" stroke-width="1.6" clip-path="url(#ins)" points="%s"/>'
-               % (ink, " ".join(f"{x:.1f},{y_:.1f}" for x, y_ in arc)))
-    zl = Z((xl, cy))[0]
-    out.append(f'<line x1="{zl:.1f}" y1="{iy}" x2="{zl:.1f}" y2="{iy + ih}" stroke="{red}" stroke-width="2" clip-path="url(#ins)"/>')
-    ze, zs = Z(tri["e"]), Z(P(135))
-    line(ze[0], ze[1], zl, ze[1], blue, 3)
-    dot(ze[0], ze[1], blue, 6)
-    dot(zs[0], zs[1], red, 5)
-    txt(ze[0] + 12, ze[1] + 6, "e", 18, blue, weight="bold")
-    txt(zs[0] - 10, zs[1] - 6, "вершина", 12, red, "end")
-    txt(zs[0] - 10, zs[1] + 9, "квадрата", 12, red, "end")
-    txt((ze[0] + zl) / 2, ze[1] - 9, "√m_e", 13, blue, "middle")
-    txt(ix + iw + 14, iy + 22, "Увеличено в 8 раз:", 14, ink)
-    txt(ix + iw + 14, iy + 44, "вершина e треугольника", 14, ink)
-    txt(ix + iw + 14, iy + 66, "и вершина квадрата.", 14, ink)
-    txt(ix + iw + 14, iy + 96, "Между ними 2,27°.", 14, ink, weight="bold")
-    # the zoomed region on the main drawing
-    q = P(133.9)
-    out.append(f'<rect x="{q[0] - 20:.1f}" y="{q[1] - 9:.1f}" width="41" height="19" fill="none" stroke="{grey}" '
-               f'stroke-width="1" stroke-dasharray="3 3"/>')
-    out.append("</svg>")
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(out))
-    print("wrote", path)
 
 
 def unit_origins():
@@ -1958,7 +1766,7 @@ def twisted_vacuum():
     for mu in (0.04, 0.02):
         shift = e_dirac(mu, 3) - 3 * e_dirac(mu, 1) - D29
         print(f"       m R = {mu}: cost - 2/9 = {shift:+.6e}   (-3 ln3 (mR)^2 = {-3 * math.log(3) * mu * mu:+.6e})")
-    # unequal masses on the three sheets: second order in the mass term (derivation in docs/KOIDE_BRIDGES.md, pass 20)
+    # unequal masses on the three sheets: second order in the mass term (derivation in the working log, pass 20)
     def digamma(x):
         r = 0.0
         while x < 8:
@@ -2265,7 +2073,7 @@ def point_source():
     section("EE. Twenty-ninth pass: 'everything from a point' - a wave through the common point of three sheets")
     print("Model: the plane covered by N sheets with one branch point; a plane wave falls on it (Sommerfeld's exact series)")
     print("   u(r, psi) = (1/N) sum_m exp(-i pi |m|/(2N)) J_{|m|/N}(kr) exp(i m psi/N);  a = u on the same sheet, b = u on the next sheet.")
-    print("   Hypotheses, quantities and tolerances were fixed in docs/PREDICTIONS.md, section 12, before this was run.")
+    print("   Hypotheses, quantities and tolerances were fixed in the pre-registration log, section 12, before this was run.")
 
     def bessel(nu, z):
         t = (z / 2) ** nu / math.gamma(nu + 1)
@@ -2330,10 +2138,10 @@ def point_source():
     print("   it gives neither the hop probability 1/2 nor an angle of 2/9 rad.  The simplest 'wave through a point' model is rejected.")
 
 
-def astral_geometry():
-    section("FF. Thirtieth pass: astral (Lobachevsky) geometry - the ideal triangle, its inscribed circle and horocycles")
+def ideal_triangle_geometry():
+    section("FF. Thirtieth pass: hyperbolic (Lobachevsky) geometry - the ideal triangle, its inscribed circle and horocycles")
     print("Along a horocycle the direction turns by exactly the arc length: a length IS an angle in radians, with no pi.")
-    print("Tests T1-T5 were fixed in docs/PREDICTIONS.md, section 13, before this was run.")
+    print("Tests T1-T5 were fixed in the pre-registration log, section 13, before this was run.")
 
     def figure(n, which):
         # Poincare disc: ideal regular n-gon, vertex V = 1; incircle of Euclidean radius rho about 0.
@@ -2400,89 +2208,9 @@ def astral_geometry():
     print("   Koide distance C is not in this figure: the 1/2 here is not the hop probability of the leptons.  Not a mechanism.")
 
 
-def write_svg_astral(path):
-    """The ideal triangle of Lobachevsky's plane (Poincare disc), its inscribed circle and the horocycles at one vertex."""
-    W_, H_ = 1500, 900
-    ink, grey, blue, red, green, gold, purple = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f", "#6b46c1"
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
-           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
-    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
-        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
-    halo = lambda x, y, t, size, col, anchor="start", weight="bold": out.append(
-        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}" '
-        f'paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">{t}</text>')
-    txt(60, 44, "Цветок в астральной геометрии", 21, weight="bold")
-    txt(60, 72, "Идеальный треугольник Лобачевского, вписанный круг и орициклы при вершине", 15, grey)
-    R, cx, cy = 360.0, 430.0, 500.0
-    P = lambda x, y: (cx + R * x, cy - R * y)
-    out.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="#f7fafc" stroke="{ink}" stroke-width="2"/>')
-    ang = [PI / 2, PI / 2 + 2 * PI / 3, PI / 2 + 4 * PI / 3]
-    pts = []
-    for k in range(3):                                   # sides: circles orthogonal to the boundary
-        a0, a1 = ang[k], ang[(k + 1) % 3]
-        mid = (a0 + a1) / 2 if k < 2 else (a0 + a1 + 2 * PI) / 2
-        ox, oy = 2 * math.cos(mid), 2 * math.sin(mid)
-        t0 = math.atan2(math.sin(a0) - oy, math.cos(a0) - ox)
-        t1 = math.atan2(math.sin(a1) - oy, math.cos(a1) - ox)
-        d = (t1 - t0 + PI) % (2 * PI) - PI
-        pts += [P(ox + R3 * math.cos(t0 + d * i / 60), oy + R3 * math.sin(t0 + d * i / 60)) for i in range(60)]
-    poly = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
-    out.append(f'<clipPath id="tri"><polygon points="{poly}"/></clipPath>')
-    out.append(f'<polygon points="{poly}" fill="#ffffff" stroke="{ink}" stroke-width="2.4"/>')
-    rho = 2 - R3
-    tx, ty = rho * math.cos(PI / 3), rho * math.sin(PI / 3)   # where the inscribed circle touches a side at the vertex 1
-    st = ((1 - tx) ** 2 + ty ** 2) / (2 * (1 - tx))           # Euclidean radius of the mutually tangent horocycles
-    for a in ang:                                        # the three mutually tangent horocycles: the three petals
-        x, y = P((1 - st) * math.cos(a), (1 - st) * math.sin(a))
-        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{R * st:.1f}" fill="none" stroke="#cbd5e0" stroke-width="1.4" stroke-dasharray="5 4"/>')
-    out.append(f'<circle cx="{cx}" cy="{cy}" r="{R * rho:.1f}" fill="#ebf4ff" stroke="{blue}" stroke-width="2.2"/>')
-    out.append(f'<circle cx="{cx}" cy="{cy}" r="4" fill="{blue}"/>')
-    arcs = ((-rho, gold, "2"), (1 - 2 * st, grey, "1"), (rho, red, "2/3"), (math.tanh(3 * math.atanh(rho)), purple, "2/9"))
-    for p, col, lab in arcs:                             # horocycle at the top vertex through the axis point p
-        s = (1 - p) / 2
-        x, y = P(0.0, 1 - s)
-        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{R * s:.1f}" fill="none" stroke="{col}" stroke-width="1" opacity="0.25"/>')
-        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{R * s:.1f}" fill="none" stroke="{col}" stroke-width="4.5" clip-path="url(#tri)"/>')
-        px, py = P(0.0, p)
-        halo(px, py + (22 if lab != "2/9" else 24), lab, 19, col, "middle")
-    for a, nm in zip(ang, ("вершина (бесконечно далеко)", "", "")):
-        x, y = P(math.cos(a), math.sin(a))
-        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="{ink}"/>')
-        if nm:
-            txt(x + 14, y - 8, nm, 14, grey)
-    halo(cx + R * rho + 10, cy + 30, "вписанный круг: th r = 1/2", 14, blue, "start", "normal")
-    x0, y0 = 860, 150
-    txt(x0, y0, "Что на рисунке", 17, weight="bold")
-    rows = (("Круг — вся плоскость Лобачевского; его край бесконечно далёк.", ink),
-            ("Треугольник с тремя вершинами на краю — самый симметричный", ink),
-            ("«трилистник». В него вписан круг (синий).", ink),
-            ("Цветные дуги — орициклы при верхней вершине, внутри треугольника.", ink),
-            ("", ink),
-            ("Вдоль орицикла направление поворачивается ровно на длину дуги:", ink),
-            ("длина здесь и есть угол в радианах — без числа π.", ink),
-            ("", ink),
-            ("Длины дуг:", ink),
-            ("2 — через дальнюю точку вписанного круга", gold),
-            ("1 — орицикл, касающийся двух соседних (пунктир: три «лепестка»)", grey),
-            ("2/3 — через ближнюю точку круга", red),
-            ("2/9 — ещё на один диаметр круга ближе к вершине", purple),
-            ("", ink),
-            ("Каждый шаг на диаметр круга делит дугу ровно на три.", ink),
-            ("", ink),
-            ("Проверка: так получается только для трёх вершин.", ink),
-            ("Для четырёх, пяти, шести закон не выполняется, а расстояния,", ink),
-            ("отвечающего соотношению Коиде, в этой фигуре нет.", ink),
-            ("Это точное совпадение для трёх поколений, не причина.", ink))
-    for i, (t, col) in enumerate(rows):
-        txt(x0, y0 + 34 + 27 * i, t, 15, col, weight="bold" if col not in (ink,) else "normal")
-    out.append("</svg>")
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(out))
-
-
 def ten_ideas():
-    section("GG. Thirty-first pass: ten ideas from astral geometry and the flower, against rules fixed in advance")
-    print("Rules (docs/PREDICTIONS.md, section 14): a match must (a) hold as a law in the number of generations N and")
+    section("GG. Thirty-first pass: ten ideas from hyperbolic geometry and the hexagonal circle pattern, against rules fixed in advance")
+    print("Rules (the pre-registration log, section 14): a match must (a) hold as a law in the number of generations N and")
     print("(b) give the Koide distance C = ln(1 + sqrt2) and the number 2/9 from ONE figure.")
     cs = math.log(1 + R2)
     tg = (("2/9", D29), ("2/3", 2 / 3), ("1/2", 0.5), ("1/sqrt2", 1 / R2), ("C", cs), ("1", 1.0))
@@ -2635,8 +2363,8 @@ def ten_ideas():
 
 
 def one_figure():
-    section("HH. Thirty-second pass: ten more ideas from astral geometry - one figure for both numbers?")
-    print("Rules and closed lists: docs/PREDICTIONS.md, section 15 (written before this was run).")
+    section("HH. Thirty-second pass: ten more ideas from hyperbolic geometry - one figure for both numbers?")
+    print("Rules and closed lists: the pre-registration log, section 15 (written before this was run).")
     cs = math.log(1 + R2)
     tg = (("2/9", D29), ("2/3", 2 / 3), ("1/2", 0.5), ("1/sqrt2", 1 / R2), ("C", cs), ("1", 1.0))
 
@@ -2785,8 +2513,8 @@ def write_svg_line(path):
     halo = lambda x, y, t, size, col, anchor="start", weight="bold": out.append(
         f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}" '
         f'paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">{t}</text>')
-    txt(60, 44, "Три массы — одна прямая на плоскости Лобачевского", 21, weight="bold")
-    txt(60, 72, "Каждая вершина идеального треугольника «видит» прямую: орицикл при вершине, касающийся прямой, тем больше, чем тяжелее частица", 15, grey)
+    txt(60, 44, "Three masses: one line of the hyperbolic plane", 21, weight="bold")
+    txt(60, 72, "Each vertex of the ideal triangle 'sees' the line: the horocycle at the vertex that touches the line is larger for a heavier particle", 15, grey)
     R, cx, cy = 360.0, 430.0, 500.0
     P = lambda x, y: (cx + R * x, cy - R * y)
     out.append(f'<clipPath id="disc"><circle cx="{cx}" cy="{cy}" r="{R}"/></clipPath>')
@@ -2813,47 +2541,47 @@ def write_svg_line(path):
     out.append(f'<line x1="{cx}" y1="{cy}" x2="{fx:.1f}" y2="{fy:.1f}" stroke="{blue}" stroke-width="2.2"/>')
     arc = " ".join("%.1f,%.1f" % P(0.26 * math.cos(PI / 6 + D29 * i / 20), 0.26 * math.sin(PI / 6 + D29 * i / 20)) for i in range(21))
     out.append(f'<polyline points="{arc}" fill="none" stroke="{purple}" stroke-width="3"/>')
-    halo(*P(0.30, 0.085), "2/9 рад", 16, purple)
+    halo(*P(0.30, 0.085), "2/9 rad", 16, purple)
     out.append(f'<circle cx="{cx}" cy="{cy}" r="4" fill="{ink}"/>')
     out.append(f'<circle cx="{fx:.1f}" cy="{fy:.1f}" r="5" fill="{blue}"/>')
-    for a, col, nm in zip(ang, (green, gold, purple), ("электрон", "тау", "мюон")):
+    for a, col, nm in zip(ang, (green, gold, purple), ("electron", "tau", "muon")):
         c = abs(-1 + R2 * math.cos(a - phi))
         s_ = c / (1 + c)
         x, y = P((1 - s_) * math.cos(a), (1 - s_) * math.sin(a))
         out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{max(R * s_, 3):.1f}" fill="{col}" fill-opacity="0.10" stroke="{col}" stroke-width="2.2"/>')
         vx, vy = P(math.cos(a), math.sin(a))
         out.append(f'<circle cx="{vx:.1f}" cy="{vy:.1f}" r="6" fill="{ink}"/>')
-        lab = f"{nm}: {c:.3f}".replace(".", ",")
-        if nm == "электрон":
+        lab = f"{nm}: {c:.3f}"
+        if nm == "electron":
             halo(vx + 16, vy - 12, lab, 15, col, "start")
-        elif nm == "тау":
+        elif nm == "tau":
             halo(vx - 4, vy + 34, lab, 15, col, "start")
         else:
             halo(vx + 4, vy + 34, lab, 15, col, "end")
-    halo(*P(-0.30, 0.47), "прямая лептонов", 15, red, "middle")
-    halo(cx - R * rk - 8, cy + 44, "окружность Коиде", 13, blue, "end", "normal")
+    halo(*P(-0.30, 0.47), "lepton line", 15, red, "middle")
+    halo(cx - R * rk - 8, cy + 44, "Koide's circle", 13, blue, "end", "normal")
     x0, y0 = 880, 150
-    txt(x0, y0, "Что на рисунке", 17, weight="bold")
-    rows = (("Круг — вся плоскость Лобачевского. Три чёрные точки на краю —", ink),
-            ("бесконечно далёкие вершины идеального треугольника.", ink),
-            ("Красная линия — одна прямая этой плоскости.", red),
+    txt(x0, y0, "In the figure", 17, weight="bold")
+    rows = (("The disc is the whole hyperbolic plane. The three black points", ink),
+            ("on its edge are the vertices of an ideal triangle.", ink),
+            ("The red curve is one line of this plane.", red),
             ("", ink),
-            ("При каждой вершине нарисован орицикл, касающийся прямой.", ink),
-            ("Его размер — корень из массы частицы (в долях среднего):", ink),
-            ("электрон 0,040   мюон 0,580   тау 2,379", ink),
+            ("At each vertex the horocycle touching the line is drawn.", ink),
+            ("Its size is the square root of the mass (in units of the mean):", ink),
+            ("electron 0.040   muon 0.580   tau 2.379", ink),
             ("", ink),
-            ("Соотношение Коиде = прямая лежит на расстоянии", blue),
-            ("ln(1 + √2) от центра (пунктирная окружность).", blue),
+            ("Koide's relation = the line lies at the distance", blue),
+            ("ln(1 + √2) from the centre (dashed circle).", blue),
             ("", ink),
-            ("Угол 2/9 = наклон перпендикуляра к прямой", purple),
-            ("от направления на середину стороны.", purple),
+            ("The phase 2/9 = the direction of the perpendicular", purple),
+            ("to the line, measured from the midpoint of a side.", purple),
             ("", ink),
-            ("Электрон лёгкий, потому что прямая почти проходит через его", ink),
-            ("вершину (не хватает 2,3°). Пройди она точно — масса была бы ноль.", ink),
+            ("The electron is light because the line almost passes through", ink),
+            ("its vertex (it misses by 2.3°); passing through it would give zero mass.", ink),
             ("", ink),
-            ("Оба числа теперь в одной фигуре. Но расстояние прямой и её", ink),
-            ("наклон фигура не задаёт: ни одно естественное положение", ink),
-            ("не даёт 2/9. Это точная запись, не причина.", ink))
+            ("Both numbers are in one figure. The figure does not fix the", ink),
+            ("distance or the direction of the line: no natural position", ink),
+            ("gives 2/9. An exact restatement, not a cause.", ink))
     for i, (t, col) in enumerate(rows):
         txt(x0, y0 + 34 + 27 * i, t, 15, col, weight="bold" if col != ink else "normal")
     out.append("</svg>")
@@ -2863,7 +2591,7 @@ def write_svg_line(path):
 
 def line_tilt():
     section("II. Thirty-third pass: what could fix the tilt of the lepton line - ten ideas")
-    print("Definitions and closed lists: docs/PREDICTIONS.md, section 16 (written before this was run).")
+    print("Definitions and closed lists: the pre-registration log, section 16 (written before this was run).")
     cs = math.log(1 + R2)
     base = [("2/9", D29), ("2/3", 2 / 3), ("1/2", 0.5), ("1/sqrt2", 1 / R2), ("C", cs), ("1", 1.0)]
     pis = [(f"{a}pi/{b}" if a > 1 else f"pi/{b}", a * PI / b) for b in range(2, 13) for a in range(1, b) if math.gcd(a, b) == 1]
@@ -2991,8 +2719,8 @@ def line_tilt():
 
 
 def flower_of_life():
-    section("JJ. Thirty-fourth pass: twenty ideas from the 'Flower of Life' concepts, turned into numbers")
-    print("List and rules: docs/PREDICTIONS.md, section 17 (written before this was run).  The concepts are used as a source of figures only.")
+    section("JJ. Thirty-fourth pass: twenty ideas from the hexagonal circle pattern, turned into numbers")
+    print("List and rules: the pre-registration log, section 17 (written before this was run).  The concepts are used as a source of figures only.")
     eps = PI / 12 - D29
     tg = (("delta = 2/9", D29), ("3 delta = 2/3", 2 / 3), ("gap eps", eps), ("1/sqrt2", 1 / R2))
     sig = {"delta = 2/9": 6.3e-6, "3 delta = 2/3": 1.9e-5, "gap eps": 6.3e-6, "1/sqrt2": 5e-6}
@@ -3053,7 +2781,7 @@ def flower_of_life():
     while len(fib) < 14:
         fib.append(fib[-1] + fib[-2])
     print("      Fibonacci against golden spiral: step ratios " + ", ".join(f"{fib[i + 1] / fib[i]:.4f}" for i in range(4, 9)) + f" -> phi = {phi_:.4f}; nothing near the targets.")
-    print("7. Merkaba: 21/34 = " + chk("21/34", 21 / 34) + ";  rapidity at 0.9 c = " + chk("atanh 0.9", math.atanh(0.9)) + ";  1 - 9/10 = 0.1")
+    print("7. Trial ratios: 21/34 = " + chk("21/34", 21 / 34) + ";  rapidity at 0.9 c = " + chk("atanh 0.9", math.atanh(0.9)) + ";  1 - 9/10 = 0.1")
     print("9. Torus: Villarceau circles are tilted by arcsin(r/R) = " + chk("Villarceau 1/2", math.asin(0.5)) + " (R = 2r), " + chk("Villarceau 1/3", math.asin(1 / 3)) + " (R = 3r)")
     print("10. Squaring the circle: arccos(pi/4) = " + chk("arccos pi/4", math.acos(PI / 4)) + ";  pi/2 - arctan(4/pi) = " + chk("pyramid 4/pi", PI / 2 - math.atan(4 / PI))
           + ";  pi/2 - arctan(sqrt phi) = " + chk("pyramid sqrt phi", PI / 2 - math.atan(math.sqrt(phi_))))
@@ -3078,7 +2806,7 @@ def flower_of_life():
 
 def tilt_from_physics():
     section("KK. Thirty-fifth pass: the tilt from physics - loop potential along the flat direction, a small rotation, mixing angles")
-    print("Formulas, scales and lists: docs/PREDICTIONS.md, section 18 (written before this was run).")
+    print("Formulas, scales and lists: the pre-registration log, section 18 (written before this was run).")
     alpha = 1 / 137.035999084
     xr = lambda d: [1 + R2 * math.cos(d + 2 * PI * k / 3) for k in range(3)]
     xt, mt = max(xr(D29)), max(xr(D29)) ** 2
@@ -3181,7 +2909,7 @@ def tilt_from_physics():
 
 def electroweak_numbers():
     section("LL. Thirty-sixth pass: the lepton numbers against electroweak data, the Higgs and the top, and the charge")
-    print("List: docs/PREDICTIONS.md, section 19.  The closeness of M_W/M_Z to C was noticed BEFORE the list was written: an observation, not a prediction.")
+    print("List: the pre-registration log, section 19.  The closeness of M_W/M_Z to C was noticed BEFORE the list was written: an observation, not a prediction.")
     cs = math.log(1 + R2)
     mz, dmz = 91.1880, 0.0020
     mws = (("direct measurements without CDF", 80.3692, 0.0133), ("all measurements", 80.3946, 0.0115), ("used in the global fit", 80.360, 0.012))
@@ -3232,7 +2960,7 @@ def electroweak_numbers():
 
 def more_triples():
     section("MM. Thirty-seventh pass: quark triples as lines, the couplings, the overall scale, the boson triple")
-    print("List and data: docs/PREDICTIONS.md, section 20 (PDG 2024; quark masses are quoted at different scales - a known caveat).")
+    print("List and data: the pre-registration log, section 20 (PDG 2024; quark masses are quoted at different scales - a known caveat).")
     cs = math.log(1 + R2)
     eps = PI / 12 - D29
 
@@ -3291,7 +3019,7 @@ def more_triples():
 
 def nonstandard_physics():
     section("NN. Thirty-eighth pass: non-standard physical ideas - black-hole orbits, chaotic light, state estimation, logarithms")
-    print("List: docs/PREDICTIONS.md, section 21 (written before this was run; several values were already visible and are marked there).")
+    print("List: the pre-registration log, section 21 (written before this was run; several values were already visible and are marked there).")
     print("1. Circular orbits around a Schwarzschild black hole (G = c = 1), at r = 2 N M:")
     print("      N   radius   f = 1 - 2M/r   (2M/r) f    d tau/dt    local speed    | lepton law: loop (N-1)/N, step (N-1)/N^2, modulus sqrt(N-1)/2")
     for n_, nm in ((1.5, "light ring"), (2, "marginally bound"), (3, "last stable orbit"), (4, ""), (5, "")):
@@ -3349,7 +3077,7 @@ def nonstandard_physics():
 
 def trendy_and_unused():
     section("OO. Thirty-ninth pass: readings from current theory (entanglement, modular flavour, warped dimension) and unused Flower-of-Life items")
-    print("List: docs/PREDICTIONS.md, section 22 (written before this was run).")
+    print("List: the pre-registration log, section 22 (written before this was run).")
     cs = math.log(1 + R2)
     eps = PI / 12 - D29
     tg = (("2/9", D29), ("2/3", 2 / 3), ("1/2", 0.5), ("1/sqrt2", 1 / R2), ("C", cs), ("eps", eps), ("pi/12", PI / 12))
@@ -3414,9 +3142,9 @@ def trendy_and_unused():
     print("   points; with three replicas the same setting carries 2/9.  It is a reformulation in the language of current theory, not a mechanism.")
 
 
-def merkaba_parts():
-    section("PP. Fortieth pass: the Merkaba (star tetrahedron, three fields) taken apart")
-    print("List: docs/PREDICTIONS.md, section 23 (written before this was run).")
+def startet_parts():
+    section("PP. Fortieth pass: the star tetrahedron (star tetrahedron, three fields) taken apart")
+    print("List: the pre-registration log, section 23 (written before this was run).")
     cs = math.log(1 + R2)
     eps = PI / 12 - D29
     tg = (("2/9", D29), ("2/3", 2 / 3), ("1/2", 0.5), ("1/sqrt2", 1 / R2), ("3/4", 0.75), ("C", cs), ("eps", eps), ("pi/12", PI / 12))
@@ -3517,9 +3245,9 @@ def merkaba_parts():
     print("   ratio gives 2/9 (nearest misses are per-cent level).")
 
 
-def merkaba_spin():
-    section("QQ. Forty-first pass: the Merkaba as a spinning object - spin 1 about its axis")
-    print("List: docs/PREDICTIONS.md, section 24.  The decomposition was found before the list was written and is marked so there.")
+def startet_spin():
+    section("QQ. Forty-first pass: the star tetrahedron as a spinning object - spin 1 about its axis")
+    print("List: the pre-registration log, section 24.  The decomposition was found before the list was written and is marked so there.")
     dl = D29
     b = cmath.exp(1j * dl) / R2
     S = [[0, 1, 0], [0, 0, 1], [1, 0, 0]]
@@ -3535,7 +3263,7 @@ def merkaba_spin():
     herm = max(abs(L[i][j] - L[j][i].conjugate()) for i in range(3) for j in range(3))
     l3 = mm(L2, L)
     cube = max(abs(l3[i][j] - L[i][j]) for i in range(3) for j in range(3))
-    print(f"R1. S = the turn by 120 degrees about the cube diagonal (the axis of the Merkaba);  L = (i/sqrt3)(S - S^-1) is Hermitian ({herm:.0e}) with L^3 = L ({cube:.0e}):")
+    print(f"R1. S = the turn by 120 degrees about the cube diagonal (the axis of the star tetrahedron);  L = (i/sqrt3)(S - S^-1) is Hermitian ({herm:.0e}) with L^3 = L ({cube:.0e}):")
     print("    the angular momentum of a spin 1 along that axis, values 0, +1, -1.")
     print(f"    1 + b S + b* S^-1 = alpha + beta (1 - L^2) + gamma L   exactly (largest difference {err:.0e}), with")
     print(f"    alpha = 1 - cos(delta)/sqrt2 = {al:.6f},  beta = 3 cos(delta)/sqrt2 = {be:.6f},  gamma = sqrt(3/2) sin(delta) = {ga:.6f}")
@@ -3565,7 +3293,7 @@ def merkaba_spin():
     print("    -> no simple value.  (At fixed Koide's relation alpha and beta also change with delta, so 'rotation added to a fixed object' is")
     print("       only a picture: R6.)")
     lev = ((al + ga) / (al - ga), be / ga, (be - ga) / (2 * ga))
-    print(f"R4. Drunvalo's rates 34/21 = {34 / 21:.4f}, 21/34 = {21 / 34:.4f}, 55/13 = {55 / 13:.4f} against (alpha+gamma)/(alpha-gamma) = {lev[0]:.4f},"
+    print(f"R4. The trial rates 34/21 = {34 / 21:.4f}, 21/34 = {21 / 34:.4f}, 55/13 = {55 / 13:.4f} against (alpha+gamma)/(alpha-gamma) = {lev[0]:.4f},"
           f" beta/gamma = {lev[1]:.4f}, (tau-mu)/(mu-e) = {lev[2]:.4f} (10/3 is the known 5-sigma miss) -> no.")
     rad = (("through the points of the star", R3), ("touching the edges of the cube", R2), ("inside the cube", 1.0), ("inside the octahedron", 1 / R3))
     hits = []
@@ -3588,91 +3316,9 @@ def merkaba_spin():
     print("   quadrupole term (beta) and a rotation term (gamma).  The size of the rotation term is not fixed by anything found here.")
 
 
-def write_svg_merkaba(path):
-    """The star tetrahedron with its axis and the three levels of the spin-1 form of the root-mass matrix."""
-    W_, H_ = 1500, 900
-    ink, grey, blue, red, green, gold, purple = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f", "#6b46c1"
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
-           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>',
-           '<defs><marker id="ar" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto"><path d="M0,1 L13,7 L0,13 z" fill="#4a5568"/></marker></defs>']
-    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
-        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
-    halo = lambda x, y, t, size, col, anchor="start", weight="bold": out.append(
-        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}" '
-        f'paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">{t}</text>')
-    txt(60, 44, "Меркаба как вращающийся объект: три массы — три состояния вращения", 21, weight="bold")
-    txt(60, 72, "Звёздный тетраэдр в кубе; его ось — диагональ куба. Тау не вращается, мюон и электрон вращаются в противоположные стороны", 15, grey)
-    cx, cy, sc = 330.0, 500.0, 150.0
-    # orthonormal frame with the body diagonal pointing up
-    e3 = (1 / R3, 1 / R3, 1 / R3)
-    e1 = (1 / R2, -1 / R2, 0.0)
-    e2 = (1 / math.sqrt(6), 1 / math.sqrt(6), -2 / math.sqrt(6))
-    tilt = 0.32
-
-    def pr(p):
-        a = sum(p[i] * e1[i] for i in range(3))
-        b_ = sum(p[i] * e2[i] for i in range(3))
-        c = sum(p[i] * e3[i] for i in range(3))
-        a, b_ = a * math.cos(0.35) - b_ * math.sin(0.35), a * math.sin(0.35) + b_ * math.cos(0.35)
-        return cx + sc * a, cy - sc * (c * math.cos(tilt) + b_ * math.sin(tilt))
-    cube = [(x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
-    for p in cube:
-        for q in cube:
-            if p < q and sum(abs(p[i] - q[i]) for i in range(3)) == 2:
-                (x1, y1), (x2, y2) = pr(p), pr(q)
-                out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#cbd5e0" stroke-width="1.2" stroke-dasharray="5 4"/>')
-    ta = [p for p in cube if p[0] * p[1] * p[2] == 1]
-    tb = [p for p in cube if p[0] * p[1] * p[2] == -1]
-    for tet, col in ((tb, gold), (ta, blue)):
-        for i in range(4):
-            for j in range(i + 1, 4):
-                (x1, y1), (x2, y2) = pr(tet[i]), pr(tet[j])
-                out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col}" stroke-width="2.6"/>')
-        for p in tet:
-            x, y = pr(p)
-            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="{col}"/>')
-    (x1, y1), (x2, y2) = pr((-1.55, -1.55, -1.55)), pr((1.55, 1.55, 1.55))
-    out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{red}" stroke-width="3"/>')
-    halo(x2 + 12, y2 + 6, "ось", 16, red)
-    for dy, col, lab, sweep in ((-150, purple, "мюон: вращение в одну сторону", 1), (150, green, "электрон: в другую", 0)):
-        ey = cy + dy * 0.0 + (95 if dy > 0 else -95)
-        out.append(f'<path d="M {cx - 185:.1f} {ey:.1f} A 185 46 0 0 {sweep} {cx + 185:.1f} {ey:.1f}" fill="none" stroke="{col}" stroke-width="2.4" marker-end="url(#ar)"/>')
-        halo(cx + 196, ey + (26 if dy > 0 else -14), lab, 14, col, "start", "normal")
-    halo(cx - 20, 205, "тау: состояние вдоль оси, не вращается", 14, red, "middle", "normal")
-    # level diagram
-    x0, yb, hh = 800.0, 640.0, 185.0
-    al, be, ga = 1 - math.cos(D29) / R2, 3 * math.cos(D29) / R2, math.sqrt(1.5) * math.sin(D29)
-    yv = lambda v: yb - hh * v
-    out.append(f'<line x1="{x0}" y1="{yb}" x2="{x0}" y2="{yv(2.6):.1f}" stroke="{grey}" stroke-width="1.4"/>')
-    for v in (0, 1, 2):
-        out.append(f'<line x1="{x0 - 6}" y1="{yv(v):.1f}" x2="{x0}" y2="{yv(v):.1f}" stroke="{grey}" stroke-width="1.4"/>')
-        txt(x0 - 12, yv(v) + 5, str(v), 13, grey, "end")
-    txt(x0 - 44, yv(2.6) - 12, "корень из массы (в долях среднего)", 13, grey)
-    out.append(f'<line x1="{x0 + 30}" y1="{yv(al):.1f}" x2="{x0 + 600}" y2="{yv(al):.1f}" stroke="{grey}" stroke-width="1.2" stroke-dasharray="6 5"/>')
-    txt(x0 + 606, yv(al) + 5, "α = 0,310", 14, grey)
-    for v, col, lab, xa in ((al + be, red, "тау = α + β = 2,379", 60), (al + ga, purple, "мюон = α + γ = 0,580", 250), (al - ga, green, "электрон = α − γ = 0,040", 430)):
-        out.append(f'<line x1="{x0 + xa}" y1="{yv(v):.1f}" x2="{x0 + xa + 150}" y2="{yv(v):.1f}" stroke="{col}" stroke-width="5"/>')
-        halo(x0 + xa, yv(v) - 12, lab, 15, col)
-    out.append(f'<line x1="{x0 + 135}" y1="{yv(al):.1f}" x2="{x0 + 135}" y2="{yv(al + be) + 6:.1f}" stroke="{red}" stroke-width="1.6" marker-end="url(#ar)"/>')
-    txt(x0 + 144, yv(al + be / 2), "β = 2,069 — «вытянутость» вдоль оси", 14, red)
-    out.append(f'<line x1="{x0 + 325}" y1="{yv(al):.1f}" x2="{x0 + 325}" y2="{yv(al + ga) + 5:.1f}" stroke="{purple}" stroke-width="1.6"/>')
-    out.append(f'<line x1="{x0 + 515}" y1="{yv(al):.1f}" x2="{x0 + 515}" y2="{yv(al - ga) - 4:.1f}" stroke="{green}" stroke-width="1.6"/>')
-    txt(x0 + 60, yb + 40, "γ = 0,270 — вклад вращения: мюону прибавляет, у электрона отнимает", 14, ink)
-    rows = ("Корень из массы = α + β·(вдоль оси) ± γ·(вращение).",
-            "Электрон лёгкий, потому что вращение почти точно гасит α:",
-            "γ/α = 0,870. При γ = α масса была бы ноль.",
-            "Соотношение Коиде связывает β и γ (эллипс); угол 2/9 — положение на нём.",
-            "Что задаёт силу вращения γ, из Меркабы не следует.")
-    for i, t in enumerate(rows):
-        txt(800, yb + 82 + 27 * i, t, 15, ink)
-    out.append("</svg>")
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(out))
-
-
-def merkaba_deeper():
-    section("RR. Forty-second pass: the Merkaba deeper - symmetry, the second tetrahedron, neutrinos")
-    print("List: docs/PREDICTIONS.md, section 25 (written before this was run; what was already visible is marked there).")
+def startet_deeper():
+    section("RR. Forty-second pass: the star tetrahedron deeper - symmetry, the second tetrahedron, neutrinos")
+    print("List: the pre-registration log, section 25 (written before this was run; what was already visible is marked there).")
     cs = math.log(1 + R2)
     dl = D29
     b = cmath.exp(1j * dl) / R2
@@ -3737,9 +3383,9 @@ def merkaba_deeper():
     print("   No number here fixes the size of the rotation.")
 
 
-def merkaba_four():
-    section("SS. Forty-third pass: four properties of the Merkaba - self-duality, 34:21, all in one, tube and torus")
-    print("List: docs/PREDICTIONS.md, section 26 (written before this was run).")
+def startet_four():
+    section("SS. Forty-third pass: four properties of the star tetrahedron - self-duality, 34:21, all in one, tube and torus")
+    print("List: the pre-registration log, section 26 (written before this was run).")
     dl = D29
     S = [[0, 1, 0], [0, 0, 1], [1, 0, 0]]
     T = lambda A: [[A[j][i] for j in range(3)] for i in range(3)]
@@ -3755,7 +3401,7 @@ def merkaba_four():
     H = Hm(dl)
     conj = [[H[i][j].conjugate() for j in range(3)] for i in range(3)]
     UH = mm(mm(U, H), T(U))
-    print(f"U1. Self-duality.  The half-turn about an axis across the Merkaba's axis is a rotation (det = {det}); it sends the vertex (1,1,1)")
+    print(f"U1. Self-duality.  The half-turn about an axis across the star tetrahedron's axis is a rotation (det = {det}); it sends the vertex (1,1,1)")
     print(f"    to {uv}, of the other tetrahedron (x y z = {par(uv)}): it swaps the two tetrahedra.  On the mass matrix:")
     print(f"      swap of the tetrahedra:        H(delta) -> H(-delta)   (difference {dist(UH, Hm(-dl)):.0e})")
     print(f"      reversal of time (conjugation): H(delta) -> H(-delta)   (difference {dist(conj, Hm(-dl)):.0e})")
@@ -3807,7 +3453,7 @@ def merkaba_four():
 
 def tight_schemes():
     section("TT. Forty-fourth pass: no rational Koide triples; one-parameter schemes built from two tetrahedra")
-    print("Claims and lists: docs/PREDICTIONS.md, section 27 (written before this was run).")
+    print("Claims and lists: the pre-registration log, section 27 (written before this was run).")
     bound, sols = 60, 0
     for x in range(-bound, bound + 1):
         for y in range(x, bound + 1):
@@ -3888,9 +3534,9 @@ def tight_schemes():
     print("-> each scheme that reaches Koide's relation then PREDICTS the angle - and none predicts 2/9.")
 
 
-def merkaba_speeds():
-    section("UU. Forty-fifth pass: a hint from the Merkaba - the speeds 1/3, 2/3, 9/10 of light, read relativistically")
-    print("The numbers are quoted FROM MEMORY (the book could not be fetched in this session); list: docs/PREDICTIONS.md, section 28.")
+def startet_speeds():
+    section("UU. Forty-fifth pass: the trial speeds 1/3, 2/3, 9/10 of light, read relativistically")
+    print("The numbers are quoted FROM MEMORY (the source was not at hand); list: the pre-registration log, section 28.")
     cs = math.log(1 + R2)
     add = lambda a, b: (a + b) / (1 + a * b)
     print("V1. speed    rapidity      Doppler factor      Lorentz factor    sqrt(1 - v^2)")
@@ -3914,13 +3560,13 @@ def merkaba_speeds():
     print("    against 1/3, 2/3, 9/10: no match (the muon is 0.7 % below 1/2, the tau is at -0.70).")
     print("-> The first two speeds carry our small numbers exactly (sqrt2 as a Doppler factor, 2/9 as a product), which is what simple thirds")
     print("   do; the third, 9/10, connects to nothing, and the leptons' own 'speeds' are different.  No mechanism; and the quoted numbers still")
-    print("   have to be checked against the book.")
+    print("   have to be checked against the source.")
 
 
 def musical_fractions():
     section("VV. Forty-sixth pass: the musical fractions of volume 1 (2^n/(2^n+1) and the second set) against the lepton numbers")
     from fractions import Fraction as F
-    print("Source: volume 1, read in full; list fixed beforehand in docs/PREDICTIONS.md, section 29.")
+    print("Source: volume 1, read in full; list fixed beforehand in the pre-registration log, section 29.")
     first = [F(2 ** n, 2 ** n + 1) for n in range(5)]
     comp = [1 - f for f in first[1:]]
     second = [F(1, 7), F(1, 4), F(2, 5), F(4, 7), F(8, 11), F(6, 19)]
@@ -3989,14 +3635,14 @@ def volume_two():
         print(f"    {nm:22s} {t:.6f}   nearest {forms[best]:16s} = {float(best):.6f}   rel. diff {rel:+.2e}  {'HIT' if abs(rel) < 1e-4 else ''}")
     print(f"    hits: {hits}")
     print("W2. The grids 8x10, 10x12, 14x18 give 4/5, 5/6, 7/9: only the third is 1 - 2/9, and (N^2-N+1)/N^2 would give 3/4, 7/9, 13/16 -")
-    print("    the book's sequence is not that one.  14/18 = 7/9 is a small-integer coincidence announced beforehand, not a rule.")
+    print("    the trial sequence is not that one.  14/18 = 7/9 is a small-integer coincidence announced beforehand, not a rule.")
     print(f"W3. Earth-Moon 2160/7920 = 3/11 = {3 / 11:.5f} against gamma = {ga:.5f}: 1 % off, a miss.")
     print("-> Volume 2 confirms the quoted numbers but adds no number that fixes the angle.")
 
 
 def secret_key_wheel():
     section("XX. Forty-seventh pass, part two: the 'secret key' wheel of volume 2 (24 circles on a hexagon, rim at 9 small diameters)")
-    print("Observation made beforehand in mind, so a retrodiction: docs/PREDICTIONS.md, section 31.")
+    print("Observation made beforehand in mind, so a retrodiction: the pre-registration log, section 31.")
     pts = []
     for k in range(6):
         a, b = k * math.pi / 3, (k + 1) * math.pi / 3
@@ -4006,8 +3652,8 @@ def secret_key_wheel():
     rad = [math.hypot(*p) for p in pts]
     ang = sorted(math.atan2(p[1], p[0]) % (2 * math.pi) for p in pts)
     on = sum(abs(a / (math.pi / 12) - round(a / (math.pi / 12))) < 1e-9 for a in ang)
-    print(f"K1. 24 circles of diameter 2d on a hexagon of side 8d: all touching = {touch}; rim radius = {max(rad) + 1:.6f} d (the book: nine diameters);")
-    print(f"    24 spokes at 15 degrees pass through the centres of {on} circles (the book: 12).  The figure is as described.")
+    print(f"K1. 24 circles of diameter 2d on a hexagon of side 8d: all touching = {touch}; rim radius = {max(rad) + 1:.6f} d (source: nine diameters);")
+    print(f"    24 spokes at 15 degrees pass through the centres of {on} circles (source: 12).  The figure is as described.")
     steps = sorted(set(round(ang[i + 1] - ang[i], 5) for i in range(23)))
     sizes = sorted(set(round(2 * math.asin(1 / r), 5) for r in rad))
     print(f"K2. angles the figure has by itself: between neighbouring centres {steps}; angular size of a circle {sizes}; spoke step pi/12 = {math.pi / 12:.5f}")
@@ -4019,7 +3665,7 @@ def secret_key_wheel():
     nums = [1, 2, 4, 8, 9, 12, 24]
     pairs = [(a, b) for a in nums for b in nums if a < b]
     print(f"K4. chance: the figure's integers {nums} give {len(pairs)} ratios below one; one of them is 2/9.  Finding 2/9 in a figure that contains 2 and 9 is not evidence.")
-    print("K5. law in N: 9 = N^2 and 2 = N - 1 only by reading; the book's construction (halving, hexagon) has no N.  One figure: the hexagonal")
+    print("K5. law in N: 9 = N^2 and 2 = N - 1 only by reading; the trial construction (halving, hexagon) has no N.  One figure: the hexagonal")
     print("    figure contains sqrt3 and 30-degree angles, not 45 degrees or sqrt2 - Koide's relation is not in it.")
     print("-> A neat way to draw both angles (pi/12 as the spoke step, 2/9 as an arc on the rim), not a mechanism.")
 
@@ -4027,7 +3673,7 @@ def secret_key_wheel():
 def octave_tetrahedron():
     section("YY. Forty-eighth pass: the octave laid on the star tetrahedron (volume 2, chapter 12)")
     import itertools
-    print("List fixed beforehand: docs/PREDICTIONS.md, section 32.")
+    print("List fixed beforehand: the pre-registration log, section 32.")
     sh = 1 / R3
     xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
     mean = sum(xs) / 3
@@ -4037,7 +3683,7 @@ def octave_tetrahedron():
     targets = [("delta", d), ("eps", math.pi / 12 - d), ("root e", r[0]), ("root mu", r[1]), ("root tau", r[2]), ("alpha", al), ("beta", be),
                ("gamma", ga), ("gamma/alpha", ga / al)]
     cands = [("shadow 1/sqrt3", sh), ("sqrt(2/3)", math.sqrt(2 / 3)), ("edge-face angle, rad", math.acos(sh)), ("L/W = sqrt3", R3), ("1 - 1/sqrt3", 1 - sh)]
-    print(f"O1. shadow of an edge on a face = 1/sqrt3 = {sh:.6f} of the edge ('slightly more than half', as the book says); edge-face angle {math.degrees(math.acos(sh)):.3f} deg")
+    print(f"O1. shadow of an edge on a face = 1/sqrt3 = {sh:.6f} of the edge ('slightly more than half', as described); edge-face angle {math.degrees(math.acos(sh)):.3f} deg")
     best = min(((abs(v / t - 1), cn, tn) for cn, v in cands for tn, t in targets))
     print(f"    nearest pair among {len(cands)} x {len(targets)}: {best[1]} against {best[2]}, rel. diff {best[0]:.2e} (tolerance 1e-4) - a miss")
     notes = [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8, 2]
@@ -4053,7 +3699,7 @@ def octave_tetrahedron():
 
 def egg_of_life_spheres():
     section("ZZ. Forty-ninth pass: the Egg of Life - the 'matter' sphere (sqrt2) and the 'light' sphere (sqrt3) of volume 2, chapter 17")
-    print("List fixed beforehand: docs/PREDICTIONS.md, section 33.")
+    print("List fixed beforehand: the pre-registration log, section 33.")
     base = [("1", 1.0), ("sqrt2-1", R2 - 1), ("sqrt3-1", R3 - 1), ("sqrt2", R2), ("sqrt3", R3), ("sqrt8", 2 * R2)]
     forms = {}
     def put(v, nm):
@@ -4087,7 +3733,7 @@ def egg_of_life_spheres():
 
 def two_eyes_lattice():
     section("AB. Fiftieth pass: the lattice with two centres ('two eyes', volume 2, chapter 17)")
-    print("List fixed beforehand: docs/PREDICTIONS.md, section 34.")
+    print("List fixed beforehand: the pre-registration log, section 34.")
     eyes = ((-0.5, 0.0), (0.5, 0.0))
     pts = []
     for i in range(-10, 11):
@@ -4124,7 +3770,7 @@ def two_eyes_lattice():
 def three_analogies():
     section("AC. Fifty-first pass: three analogies - three-phase sequence components, geometric series, the logarithmic spiral")
     import cmath
-    print("List fixed beforehand: docs/PREDICTIONS.md, section 35.")
+    print("List fixed beforehand: the pre-registration log, section 35.")
     w = cmath.exp(2j * math.pi / 3)
     def comps(v):
         z = sum(v) / 3
@@ -4167,7 +3813,7 @@ def three_analogies():
 def horocyclic_coordinates():
     section("AD. Fifty-second pass: Lobachevsky's own unit - the ends of the lepton line in horocyclic coordinates")
     from fractions import Fraction as F
-    print("List fixed beforehand: docs/PREDICTIONS.md, section 36 (one value was seen beforehand in mind).")
+    print("List fixed beforehand: the pre-registration log, section 36 (one value was seen beforehand in mind).")
     xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
     d = math.acos((xs[2] / (sum(xs) / 3) - 1) / R2)
     fr = sorted({F(a, b) for b in range(1, 10) for a in range(0, 60 * b + 1)})
@@ -4190,10 +3836,10 @@ def horocyclic_coordinates():
     print("   distances and horocycle shifts; the lepton line is not simple in these coordinates either.")
 
 
-def merkaba_edges():
-    section("AE. Fifty-third pass: the Merkaba as three rotating tetrahedron edges (Gram matrix of three unit vectors on a cone)")
+def startet_edges():
+    section("AE. Fifty-third pass: the star tetrahedron as three rotating tetrahedron edges (Gram matrix of three unit vectors on a cone)")
     import random
-    print("List and mental estimates fixed beforehand: docs/PREDICTIONS.md, section 37.")
+    print("List and mental estimates fixed beforehand: the pre-registration log, section 37.")
     def gram3(c, p2, p3):
         s = 1 - c
         g12, g13, g23 = c + s * math.cos(p2), c + s * math.cos(p3), c + s * math.cos(p2 - p3)
@@ -4276,10 +3922,10 @@ def generation_cube():
     section("AF. Fifty-fourth pass: the star tetrahedron as one generation of particles (the cube of charges)")
     from fractions import Fraction as F
     import itertools
-    print("Decoding, not a prediction; list fixed beforehand: docs/PREDICTIONS.md, section 38.  The rishon scheme is quoted from memory.")
+    print("Decoding, not a prediction; list fixed beforehand: the pre-registration log, section 38.  The rishon scheme is quoted from memory.")
     names = {0: "neutrino", 1: "anti-down (one colour)", 2: "up (one colour)", 3: "positron"}
     even = odd = F(0)
-    print("C1. the eight vertices of the cube = the two tetrahedra; height along the body diagonal (the Merkaba axis) in units of the diagonal:")
+    print("C1. the eight vertices of the cube = the two tetrahedra; height along the body diagonal (the body-diagonal axis) in units of the diagonal:")
     for v in itertools.product((0, 1), repeat=3):
         h = F(sum(v), 3)
         if sum(v) % 2 == 0:
@@ -4303,13 +3949,13 @@ def generation_cube():
     print(f"C3. Koide numbers: leptons {ql:.4f}, up-type {qu:.4f}, down-type {qd:.4f} (rough quark masses at mixed scales);")
     print(f"    directions of the tetrahedron in the rotating-edge model (pass 53): edge 0.6667, face normal 0.5556, other vertex 0.6049, axis 1;")
     print(f"    the averaged formula would need cos^2 = {cof(qu):.3f} (up-type) and {cof(qd):.3f} (down-type): angles {math.degrees(math.acos(math.sqrt(cof(qu)))):.1f} and {math.degrees(math.acos(math.sqrt(cof(qd)))):.1f} deg - no direction of the cube")
-    print("-> Exact as a picture: charge is the height along the Merkaba axis, three colours are the three vertices at one height, and the two")
+    print("-> Exact as a picture: charge is the height along the body-diagonal axis, three colours are the three vertices at one height, and the two")
     print("   tetrahedra carry equal charge.  Masses do not follow the height, and the quark triples are not explained.")
 
 
 def velocity_plane():
-    section("AG. Fifty-fifth pass: the Merkaba speeds as points of the Lobachevsky plane of velocities")
-    print("Retrodictions, listed beforehand: docs/PREDICTIONS.md, section 39.")
+    section("AG. Fifty-fifth pass: the trial speeds as points of the Lobachevsky plane of velocities")
+    print("Retrodictions, listed beforehand: the pre-registration log, section 39.")
     phi = (1 + math.sqrt(5)) / 2
     sp = (("1/3", 1 / 3), ("1/2", 0.5), ("2/3", 2 / 3), ("1/sqrt2 (Koide)", 1 / R2), ("9/10", 0.9))
     print("L1. speed            rapidity   coth(rapidity/2)   angle of parallelism (cos = v)")
@@ -4344,7 +3990,7 @@ def velocity_plane():
 
 def koide_circle_arc():
     section("AH. Fifty-sixth pass: where 'one radian' comes from - on Koide's circle the arc length equals the angle")
-    print("Statement derived beforehand: docs/PREDICTIONS.md, section 40.")
+    print("Statement derived beforehand: the pre-registration log, section 40.")
     C = math.log(1 + R2)
     xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
     d = math.acos((xs[2] / (sum(xs) / 3) - 1) / R2)
@@ -4373,8 +4019,8 @@ def koide_circle_arc():
 
 
 def area_and_holonomy():
-    section("AI. Fifty-seventh pass: what in the Lobachevsky figure equals 2/9 - arc, area, holonomy; the Flower of Life without closure")
-    print("List fixed beforehand: docs/PREDICTIONS.md, section 41.")
+    section("AI. Fifty-seventh pass: what in the Lobachevsky figure equals 2/9 - arc, area, holonomy; the hexagonal circle pattern without closure")
+    print("List fixed beforehand: the pre-registration log, section 41.")
     # half-plane, ideal triangle with vertices -1, 1, infinity; incircle from y = 1 to y = 3
     def cusp_area(h, n=4000, top=1e7):
         # area of {|x| < 1, y > h} = integral of 2 dy / y^2, midpoint rule in log y
@@ -4438,7 +4084,7 @@ def rule_steps():
     import cmath
     import random
     from fractions import Fraction as F
-    print("List and mental estimates fixed beforehand: docs/PREDICTIONS.md, section 42.  'HIT' = inside the stated tolerance.")
+    print("List and mental estimates fixed beforehand: the pre-registration log, section 42.  'HIT' = inside the stated tolerance.")
     _, RL, DL = brannen((ME, MMU, MTAU))
     TOLD, TOLQ = 2.0e-5, 1.0e-5
     xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
@@ -4707,8 +4353,8 @@ def rule_steps():
     fr = [(f"{a}/{b}", a / b) for b in range(2, 13) for a in range(1, b)]
     print("S15. Koide number of the powers x^p: " + ";  ".join(f"p = {p}: {sum(x ** (2 * p) for x in (xe, xm, xt)) / sum(x ** p for x in (xe, xm, xt)) ** 2:.6f} -> {near(sum(x ** (2 * p) for x in (xe, xm, xt)) / sum(x ** p for x in (xe, xm, xt)) ** 2, fr)}" for p in (0.25, 0.5, 2, 4)))
 
-    # ---- C. Drunvalo's recursions
-    print("C. DRUNVALO'S RECURSIONS")
+    # ---- C. trial recursions
+    print("C. TRIAL RECURSIONS")
     hyp = lambda R: 1 - 7 * math.sinh(R / 6) ** 2 / math.sinh(R / 2) ** 2
     print(f"S16. seven circles in one (scale 1/3): uncovered share of the area, Euclid: {1 - F(7, 9)} exactly;  Lobachevsky: Koide's disc {hyp(C):.4f}, inscribed disc {hyp(RIN):.4f} -> only the trivial 2/9 = 1 - 7/9")
     s1 = sum(F(1, 4 ** k) for k in range(1, 40))
@@ -4829,7 +4475,7 @@ def rule_physics():
     section("AK. Sixtieth pass: the physics of the rule - the observer's sky, the kick of light, the gyroscope; 'where attention goes, energy flows'")
     import cmath
     import random
-    print("Dictionary and checks fixed beforehand: docs/PREDICTIONS.md, section 43.  Known physics (Thomas precession, the BMT equation,")
+    print("Dictionary and checks fixed beforehand: the pre-registration log, section 43.  Known physics (Thomas precession, the BMT equation,")
     print("aberration, the Doppler effect) is quoted from memory.  Velocity space of special relativity (two space dimensions) = Lobachevsky's plane.")
     _, RL, DL = brannen((ME, MMU, MTAU))
     TOLD, TOLQ, SIGD = 2.0e-5, 1.0e-5, 6.3e-6
@@ -5114,93 +4760,17 @@ def rule_physics():
     print("   kicked by the light of a star and flies along its ray); what makes the triple of generations such a gyroscope, and why this loop, is not derived.")
 
 
-FIG_EN = {
-    # figure of the ideal triangle (write_svg_rule)
-    "Правило-обход и его физика": "A closed path in velocity space",
-    "Плоскость Лобачевского как пространство скоростей: вершина — звезда, дуга — толчок её света, прямая — полёт вдоль луча":
-        "The hyperbolic plane as velocity space: a vertex is a light ray, an arc is a transverse kick, a straight segment is motion along the ray",
-    "звезда: вершина на бесконечности": "light ray: an ideal vertex",
-    "дуга 1": "arc 1", "дуга 1/3": "arc 1/3", "прямо: ln 3": "straight: ln 3",
-    "вписанный круг": "incircle", "край круга — скорость света": "edge of the disc = speed of light",
-    "Тот же обход, если звезду унести наверх": "The same path, vertex at infinity",
-    "стороны — вертикали, орициклы — горизонтали": "sides are verticals, horocycles are horizontals",
-    "1. дуга 1": "1. arc 1", "2. прямо: ln 3": "2. straight: ln 3", "3. дуга 1/3": "3. arc 1/3", "4. обратно": "4. back",
-    "площадь": "area", "к звезде": "to the vertex", "край: скорость света": "edge: speed of light",
-    "Плоскость Лобачевского здесь —": "The hyperbolic plane here is", "пространство скоростей.": "velocity space.",
-    "Вершина треугольника — звезда": "A vertex of the triangle is", "(направление луча света).": "the direction of a light ray.",
-    "1. Поле световой волны ведёт скорость": "1. A transverse kick moves the velocity",
-    "по орициклу. Дуга 1 — поперечный": "along a horocycle. Arc 1 is the",
-    "импульс mc.": "transverse momentum mc.",
-    "2. Полёт прямо от звезды, пока её свет": "2. Motion straight away from the vertex",
-    "не покраснеет втрое: ln 3 (скорость 4c/5).": "by the rapidity ln 3 (speed 4c/5).",
-    "3. Свет толкает обратно: дуга 1/3.": "3. The opposite kick: arc 1/3.",
-    "4. Полёт обратно к звезде.": "4. Motion back towards the vertex.",
-    "Гироскоп на частице повернётся": "The axes of the particle turn",
-    "ровно на 2/3 радиана — на площадь": "by exactly 2/3 rad, the area of the",
-    "закрашенной области.": "shaded region (Wigner rotation).",
-    "Спин с g = 2 не повернётся.": "",
-    "2/3 — сумма фаз трёх поколений": "2/3 is the sum of the three phases", "(3 × 2/9).": "(3 × 2/9).",
-    "Это точная запись, но не вывод:": "An exact restatement, not a derivation:",
-    "почему тройка поколений должна быть": "why the three generations should",
-    "таким гироскопом, не выведено.": "follow this path is not derived.",
-    "Верно только для трёх вершин.": "It holds for three vertices only.",
-    "Что это значит": "Reading",
-    # figure of the Compton event (write_svg_compton)
-    "Откуда треугольник и квадрат: свет с энергией покоя электрона": "The triangle and the square from one Compton event",
-    "Одно событие — фотон с энергией mc² (511 кэВ) рассеивается на покоящемся электроне (эффект Комптона)":
-        "A photon of energy mc² (511 keV) scatters on an electron at rest",
-    "В системе покоя электрона": "In the electron's rest frame",
-    "фотон, энергия mc²": "photon, energy mc²", "электрон": "electron", "(и зеркально)": "(and mirrored)",
-    "назад, 180°": "back, 180°", "Как делится энергия фотона": "How the photon's energy is shared",
-    "угол": "angle", "фотону": "photon", "электрону": "electron",
-    "Система центра масс летит со скоростью c/2.": "The centre of mass moves at c/2.",
-    "В ней те же углы — 90°, 120°, 180°:": "There the same angles are 90°, 120°, 180°:",
-    "прямой угол становится третью оборота,": "a right angle becomes a third of a turn,",
-    "а 60° — прямым углом.": "and 60° becomes a right angle.",
-    "Так бывает только при энергии фотона mc².": "This happens only for the photon energy mc².",
-    "В пространстве скоростей (плоскость Лобачевского)": "In velocity space (the hyperbolic plane)",
-    "центр — система центра масс, край — скорость света": "centre = centre-of-mass frame, edge = speed of light",
-    "падающий фотон": "incoming photon", "рассеянный на 90°": "scattered by 90°", "на 60°": "by 60°", "назад": "back",
-    "Точки на синем круге: 1 — электрон до удара, 2 и 3 — после рассеяния под 90°,":
-        "Points on the blue circle: 1 — the electron before; 2 and 3 — after scattering by 90°;",
-    "4 — после удара назад. Зелёная окружность — окружность Коиде, пунктир — квадрат.":
-        "4 — after back-scattering. Green circle: Koide's circle; dashed: the ideal square.",
-    "прямая лептонов": "lepton line", "зазор 2,27° — масса электрона": "gap 2.27° = the electron mass",
-    "Синий круг — все скорости, которые": "Blue circle: all velocities the",
-    "может получить электрон после удара.": "electron can have after the event.",
-    "Это вписанный круг треугольника.": "It is the incircle of the triangle.",
-    "Треугольник — три направления фотона:": "Triangle: three photon directions,",
-    "падающий и два рассеянных под прямым": "incoming and two scattered through",
-    "углом. Электрон «до» и «после» —": "a right angle. The electron before",
-    "точки касания круга.": "and after: the points of contact.",
-    "Квадрат — падающий фотон, два": "Square: the incoming photon, two",
-    "рассеянных под 60° и рассеянный назад.": "scattered by 60° and one scattered back.",
-    "Его вписанный круг — окружность Коиде.": "Its incircle is Koide's circle.",
-    "У треугольника и квадрата общая": "The triangle and the square share",
-    "вершина — падающий фотон. Сторона": "a vertex, the incoming photon. A side",
-    "квадрата упирается в неё: электрон": "of the square ends there: the electron",
-    "вышел бы без массы.": "would be massless.",
-    "Настоящие массы: сторона повёрнута": "Measured masses: the side is turned",
-    "на 2,27°. Чем задан этот поворот,": "by 2.27°. What sets this turn",
-    "само событие не говорит.": "the event does not say.",
-    "Числа события: 1/3, 1/2, 2/3,": "Numbers of the event: 1/3, 1/2, 2/3,",
-    "скорость c/2, быстрота ln 3.": "speed c/2, rapidity ln 3.",
-    "Это словарь, а не вывод угла.": "A dictionary, not a derivation of the angle.",
-}
-
-
-def write_svg_rule(path, lang="ru"):
+def write_svg_rule(path):
     """The canonical loop of pass 59 and its physical reading (pass 60): the disc and its unrolling with the vertex at infinity."""
     W_, H_ = 1500, 900
     ink, grey, blue, red, green, gold, purple = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f", "#6b46c1"
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
            f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
-    tr = (lambda t: t) if lang == "ru" else (lambda t: FIG_EN.get(t, t))
     txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
-        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{tr(t)}</text>')
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
     halo = lambda x, y, t, size, col, anchor="start", weight="bold": out.append(
         f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}" '
-        f'paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">{tr(t)}</text>')
+        f'paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">{t}</text>')
     poly = lambda pts: " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
 
     def arrow(x1, y1, x2, y2, col, w=3.0):
@@ -5211,8 +4781,8 @@ def write_svg_rule(path, lang="ru"):
         out.append(f'<polygon points="{x2 + ux * h:.1f},{y2 + uy * h:.1f} {x2 - uy * h * 0.5:.1f},{y2 + ux * h * 0.5:.1f} '
                    f'{x2 + uy * h * 0.5:.1f},{y2 - ux * h * 0.5:.1f}" fill="{col}"/>')
 
-    txt(60, 44, "Правило-обход и его физика", 21, weight="bold")
-    txt(60, 72, "Плоскость Лобачевского как пространство скоростей: вершина — звезда, дуга — толчок её света, прямая — полёт вдоль луча", 15, grey)
+    txt(60, 44, "A closed path in velocity space", 21, weight="bold")
+    txt(60, 72, "The hyperbolic plane as velocity space: a vertex is a light ray, an arc is a transverse kick, a straight segment is motion along the ray", 15, grey)
 
     # ---- left: the Poincare disc
     R, cx, cy = 300.0, 345.0, 520.0
@@ -5242,26 +4812,26 @@ def write_svg_rule(path, lang="ru"):
         out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.5" fill="{blue}"/>')
     x, y = P(0.0, 1.0)
     out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="7" fill="{red}"/>')
-    halo(x + 14, y + 2, "звезда: вершина на бесконечности", 15, red, "start", "bold")
+    halo(x + 14, y + 2, "light ray: an ideal vertex", 15, red, "start", "bold")
     for a in (-PI / 6, 7 * PI / 6):
         x, y = P(math.cos(a), math.sin(a))
         out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="{ink}"/>')
     x, y = hp(2j)
-    halo(x, y + 21, "дуга 1", 16, gold, "middle")
+    halo(x, y + 21, "arc 1", 16, gold, "middle")
     x, y = hp(6j)
-    halo(x, y - 9, "дуга 1/3", 15, gold, "middle")
+    halo(x, y - 9, "arc 1/3", 15, gold, "middle")
     x, y = hp(complex(1.0, 2 * R3))
-    halo(x + 10, y + 4, "прямо: ln 3", 15, gold, "start")
+    halo(x + 10, y + 4, "straight: ln 3", 15, gold, "start")
     x, y = hp(complex(0.0, 2 * R3))
     halo(x, y + 6, "2/3", 19, ink, "middle")
-    halo(cx, cy + 46, "вписанный круг", 14, blue, "middle", "normal")
-    txt(cx, cy + R + 28, "край круга — скорость света", 14, grey, "middle")
+    halo(cx, cy + 46, "incircle", 14, blue, "middle", "normal")
+    txt(cx, cy + R + 28, "edge of the disc = speed of light", 14, grey, "middle")
 
     # ---- middle: the same loop with the vertex sent to infinity
     X = lambda x: 855 + 56.0 * x
     Y = lambda y: 640 - 56.0 * y
-    txt(700, 122, "Тот же обход, если звезду унести наверх", 15, ink, weight="bold")
-    txt(700, 144, "стороны — вертикали, орициклы — горизонтали", 14, grey)
+    txt(700, 122, "The same path, vertex at infinity", 15, ink, weight="bold")
+    txt(700, 144, "sides are verticals, horocycles are horizontals", 14, grey)
     out.append(f'<line x1="{X(-2.6):.1f}" y1="{Y(0):.1f}" x2="{X(2.6):.1f}" y2="{Y(0):.1f}" stroke="{ink}" stroke-width="2"/>')
     for sx in (-1, 1):
         out.append(f'<line x1="{X(sx):.1f}" y1="{Y(0):.1f}" x2="{X(sx):.1f}" y2="{Y(8.1):.1f}" stroke="{ink}" stroke-width="2.4"/>')
@@ -5276,45 +4846,45 @@ def write_svg_rule(path, lang="ru"):
     arrow(X(-1), Y(4.7), X(-1), Y(3.5), red)
     for z in ((1, 2), (-1, 2), (0, 1)):
         out.append(f'<circle cx="{X(z[0]):.1f}" cy="{Y(z[1]):.1f}" r="4.5" fill="{blue}"/>')
-    halo(X(1) + 12, Y(2) + 20, "1. дуга 1", 14, ink, "start", "normal")
-    halo(X(1) + 12, Y(4) + 5, "2. прямо: ln 3", 14, ink, "start", "normal")
-    halo(X(1) + 12, Y(6) - 8, "3. дуга 1/3", 14, ink, "start", "normal")
-    halo(X(-1) - 12, Y(4) + 5, "4. обратно", 14, ink, "end", "normal")
-    halo(X(0), Y(4.2), "площадь", 14, ink, "middle", "normal")
+    halo(X(1) + 12, Y(2) + 20, "1. arc 1", 14, ink, "start", "normal")
+    halo(X(1) + 12, Y(4) + 5, "2. straight: ln 3", 14, ink, "start", "normal")
+    halo(X(1) + 12, Y(6) - 8, "3. arc 1/3", 14, ink, "start", "normal")
+    halo(X(-1) - 12, Y(4) + 5, "4. back", 14, ink, "end", "normal")
+    halo(X(0), Y(4.2), "area", 14, ink, "middle", "normal")
     halo(X(0), Y(3.75), "2/3", 19, ink, "middle")
-    halo(X(-1) - 12, Y(1.05), "вписанный круг", 13, blue, "end", "normal")
+    halo(X(-1) - 12, Y(1.05), "incircle", 13, blue, "end", "normal")
     arrow(X(0), Y(7.2), X(0), Y(7.9), red, 2.0)
-    halo(X(0) + 12, Y(7.55), "к звезде", 14, red, "start", "normal")
-    txt(X(0), Y(0) + 22, "край: скорость света", 13, grey, "middle")
+    halo(X(0) + 12, Y(7.55), "to the vertex", 14, red, "start", "normal")
+    txt(X(0), Y(0) + 22, "edge: speed of light", 13, grey, "middle")
 
     # ---- right: the text
     x0, y0 = 1100, 122
-    txt(x0, y0, "Что это значит", 17, weight="bold")
-    rows = (("Плоскость Лобачевского здесь —", ink, "normal"),
-            ("пространство скоростей.", ink, "normal"),
-            ("Вершина треугольника — звезда", ink, "normal"),
-            ("(направление луча света).", ink, "normal"),
+    txt(x0, y0, "Reading", 17, weight="bold")
+    rows = (("The hyperbolic plane here is", ink, "normal"),
+            ("velocity space.", ink, "normal"),
+            ("A vertex of the triangle is", ink, "normal"),
+            ("the direction of a light ray.", ink, "normal"),
             ("", ink, "normal"),
-            ("1. Поле световой волны ведёт скорость", ink, "normal"),
-            ("по орициклу. Дуга 1 — поперечный", ink, "normal"),
-            ("импульс mc.", ink, "normal"),
-            ("2. Полёт прямо от звезды, пока её свет", ink, "normal"),
-            ("не покраснеет втрое: ln 3 (скорость 4c/5).", ink, "normal"),
-            ("3. Свет толкает обратно: дуга 1/3.", ink, "normal"),
-            ("4. Полёт обратно к звезде.", ink, "normal"),
+            ("1. A transverse kick moves the velocity", ink, "normal"),
+            ("along a horocycle. Arc 1 is the", ink, "normal"),
+            ("transverse momentum mc.", ink, "normal"),
+            ("2. Motion straight away from the vertex", ink, "normal"),
+            ("by the rapidity ln 3 (speed 4c/5).", ink, "normal"),
+            ("3. The opposite kick: arc 1/3.", ink, "normal"),
+            ("4. Motion back towards the vertex.", ink, "normal"),
             ("", ink, "normal"),
-            ("Гироскоп на частице повернётся", gold, "bold"),
-            ("ровно на 2/3 радиана — на площадь", gold, "bold"),
-            ("закрашенной области.", gold, "bold"),
-            ("Спин с g = 2 не повернётся.", ink, "normal"),
+            ("The axes of the particle turn", gold, "bold"),
+            ("by exactly 2/3 rad, the area of the", gold, "bold"),
+            ("shaded region (Wigner rotation).", gold, "bold"),
             ("", ink, "normal"),
-            ("2/3 — сумма фаз трёх поколений", ink, "normal"),
+            ("", ink, "normal"),
+            ("2/3 is the sum of the three phases", ink, "normal"),
             ("(3 × 2/9).", ink, "normal"),
             ("", ink, "normal"),
-            ("Это точная запись, но не вывод:", red, "bold"),
-            ("почему тройка поколений должна быть", red, "normal"),
-            ("таким гироскопом, не выведено.", red, "normal"),
-            ("Верно только для трёх вершин.", red, "normal"))
+            ("An exact restatement, not a derivation:", red, "bold"),
+            ("why the three generations should", red, "normal"),
+            ("follow this path is not derived.", red, "normal"),
+            ("It holds for three vertices only.", red, "normal"))
     for i, (t, col, wt) in enumerate(rows):
         txt(x0, y0 + 34 + 26 * i, t, 15, col, weight=wt)
     out.append("</svg>")
@@ -5322,18 +4892,17 @@ def write_svg_rule(path, lang="ru"):
         fh.write("\n".join(out))
 
 
-def write_svg_compton(path, lang="ru"):
+def write_svg_compton(path):
     """Pass 61: the triangle and the square of the lepton figure as one Compton event (photon energy = electron rest energy)."""
     W_, H_ = 1500, 900
     ink, grey, blue, red, green, gold = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f"
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
            f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
-    tr = (lambda t: t) if lang == "ru" else (lambda t: FIG_EN.get(t, t))
     txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
-        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{tr(t)}</text>')
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
     halo = lambda x, y, t, size, col, anchor="start", weight="bold": out.append(
         f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}" '
-        f'paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">{tr(t)}</text>')
+        f'paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">{t}</text>')
     poly = lambda pts: " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
 
     def arrow(x1, y1, x2, y2, col, w=3.0, dash=""):
@@ -5347,11 +4916,11 @@ def write_svg_compton(path, lang="ru"):
 
     _, _, DL = brannen((ME, MMU, MTAU))
     EPS = PI / 12 - DL
-    txt(50, 44, "Откуда треугольник и квадрат: свет с энергией покоя электрона", 21, weight="bold")
-    txt(50, 72, "Одно событие — фотон с энергией mc² (511 кэВ) рассеивается на покоящемся электроне (эффект Комптона)", 15, grey)
+    txt(50, 44, "The triangle and the square from one Compton event", 21, weight="bold")
+    txt(50, 72, "A photon of energy mc² (511 keV) scatters on an electron at rest", 15, grey)
 
     # ---- left: the event in the electron's rest frame
-    txt(50, 122, "В системе покоя электрона", 16, weight="bold")
+    txt(50, 122, "In the electron's rest frame", 16, weight="bold")
     ex, ey, L = 225.0, 345.0, 138.0
     pts = []
     for i in range(0, 141):
@@ -5359,34 +4928,34 @@ def write_svg_compton(path, lang="ru"):
         pts.append((x, ey + 7 * math.sin(i * 0.33)))
     out.append(f'<polyline points="{poly(pts)}" fill="none" stroke="{gold}" stroke-width="2.6"/>')
     arrow(190, ey, 205, ey, gold, 2.6)
-    halo(50, ey - 20, "фотон, энергия mc²", 14, gold, "start", "normal")
+    halo(50, ey - 20, "photon, energy mc²", 14, gold, "start", "normal")
     for a, col, w, dash in ((60, green, 2.8, ""), (-60, green, 2.0, "5 4"), (90, ink, 2.8, ""), (-90, ink, 2.0, "5 4")):
         r = math.radians(a)
         arrow(ex + 16 * math.cos(r), ey - 16 * math.sin(r), ex + L * math.cos(r), ey - L * math.sin(r), col, w, dash)
     arrow(ex - 18, ey + 20, ex - L, ey + 20, green, 2.8)
     out.append(f'<circle cx="{ex}" cy="{ey}" r="9" fill="{blue}"/>')
-    halo(ex + 18, ey + 5, "электрон", 14, blue, "start", "normal")
-    txt(ex + 22, ey + L + 4, "(и зеркально)", 13, grey)
+    halo(ex + 18, ey + 5, "electron", 14, blue, "start", "normal")
+    txt(ex + 22, ey + L + 4, "(and mirrored)", 13, grey)
     halo(ex + L * 0.5 + 22, ey - L * 0.866 - 4, "60°", 15, green, "start")
     halo(ex + 12, ey - L - 12, "90°", 15, ink, "start")
-    halo(ex - L + 4, ey + 44, "назад, 180°", 15, green, "start")
+    halo(ex - L + 4, ey + 44, "back, 180°", 15, green, "start")
     ty = 560
-    txt(50, ty, "Как делится энергия фотона", 15, weight="bold")
-    for i, (a, b, c, col) in enumerate((("угол", "фотону", "электрону", grey), ("60°", "2/3", "1/3", green), ("90°", "1/2", "1/2", ink), ("180°", "1/3", "2/3", green))):
+    txt(50, ty, "How the photon's energy is shared", 15, weight="bold")
+    for i, (a, b, c, col) in enumerate((("angle", "photon", "electron", grey), ("60°", "2/3", "1/3", green), ("90°", "1/2", "1/2", ink), ("180°", "1/3", "2/3", green))):
         y = ty + 28 + 26 * i
         txt(60, y, a, 15, col)
         txt(170, y, b, 15, col, "middle")
         txt(290, y, c, 15, col, "middle")
-    rows = ("Система центра масс летит со скоростью c/2.", "В ней те же углы — 90°, 120°, 180°:", "прямой угол становится третью оборота,",
-            "а 60° — прямым углом.", "Так бывает только при энергии фотона mc².")
+    rows = ("The centre of mass moves at c/2.", "There the same angles are 90°, 120°, 180°:", "a right angle becomes a third of a turn,",
+            "and 60° becomes a right angle.", "This happens only for the photon energy mc².")
     for i, t in enumerate(rows):
         txt(50, ty + 152 + 24 * i, t, 14, ink)
 
     # ---- middle: velocity space, centred on the centre-of-mass frame
     R, cx, cy = 285.0, 760.0, 505.0
     P = lambda x, y: (cx + R * x, cy - R * y)
-    txt(cx, 122, "В пространстве скоростей (плоскость Лобачевского)", 16, ink, "middle", "bold")
-    txt(cx, 144, "центр — система центра масс, край — скорость света", 14, grey, "middle")
+    txt(cx, 122, "In velocity space (the hyperbolic plane)", 16, ink, "middle", "bold")
+    txt(cx, 144, "centre = centre-of-mass frame, edge = speed of light", 14, grey, "middle")
 
     def geo(a1, a2, n=80):
         am, dl = (a1 + a2) / 2, abs(a2 - a1)
@@ -5424,14 +4993,14 @@ def write_svg_compton(path, lang="ru"):
         x, y = P(math.cos(d2r(a)), math.sin(d2r(a)))
         out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="{green}"/>')
     x, y = P(0.0, 1.0)
-    halo(x - 14, y - 10, "падающий фотон", 15, gold, "end")
+    halo(x - 14, y - 10, "incoming photon", 15, gold, "end")
     x, y = P(math.cos(d2r(-30)), math.sin(d2r(-30)))
-    halo(x + 14, y + 30, "рассеянный на 90°", 14, ink, "middle", "normal")
+    halo(x + 14, y + 30, "scattered by 90°", 14, ink, "middle", "normal")
     x, y = P(math.cos(d2r(-150)), math.sin(d2r(-150)))
-    halo(x - 14, y + 30, "рассеянный на 90°", 14, ink, "middle", "normal")
-    halo(cx + R + 10, cy + 5, "на 60°", 14, green, "start", "normal")
-    halo(cx - R - 10, cy + 5, "на 60°", 14, green, "end", "normal")
-    halo(cx, cy + R + 24, "назад", 14, green, "middle", "normal")
+    halo(x - 14, y + 30, "scattered by 90°", 14, ink, "middle", "normal")
+    halo(cx + R + 10, cy + 5, "by 60°", 14, green, "start", "normal")
+    halo(cx - R - 10, cy + 5, "by 60°", 14, green, "end", "normal")
+    halo(cx, cy + R + 24, "back", 14, green, "middle", "normal")
     x, y = P(0.0, -rin)
     halo(x, y - 12, "1", 15, blue, "middle")
     x, y = P(rin * math.cos(d2r(30)), rin * math.sin(d2r(30)))
@@ -5440,44 +5009,44 @@ def write_svg_compton(path, lang="ru"):
     halo(x + 16, y + 10, "3", 15, blue, "middle")
     x, y = P(0.0, rin)
     halo(x, y + 24, "4", 15, blue, "middle")
-    txt(cx, cy + R + 48, "Точки на синем круге: 1 — электрон до удара, 2 и 3 — после рассеяния под 90°,", 13.5, ink, "middle")
-    txt(cx, cy + R + 68, "4 — после удара назад. Зелёная окружность — окружность Коиде, пунктир — квадрат.", 13.5, ink, "middle")
+    txt(cx, cy + R + 48, "Points on the blue circle: 1 — the electron before; 2 and 3 — after scattering by 90°;", 13.5, ink, "middle")
+    txt(cx, cy + R + 68, "4 — after back-scattering. Green circle: Koide's circle; dashed: the ideal square.", 13.5, ink, "middle")
     x, y = P(0.42, 0.62)
-    halo(x + 8, y - 4, "прямая лептонов", 14, red, "start")
+    halo(x + 8, y - 4, "lepton line", 14, red, "start")
     # the gap near the top vertex
     gx, gy = P(math.cos(PI / 2 - EPS), math.sin(PI / 2 - EPS))
     out.append(f'<circle cx="{gx:.1f}" cy="{gy:.1f}" r="5" fill="{red}"/>')
     out.append(f'<line x1="{gx + 6:.1f}" y1="{gy - 4:.1f}" x2="{gx + 62:.1f}" y2="{gy - 34:.1f}" stroke="{red}" stroke-width="1.5"/>')
-    halo(gx + 66, gy - 36, "зазор 2,27° — масса электрона", 14, red, "start")
+    halo(gx + 66, gy - 36, "gap 2.27° = the electron mass", 14, red, "start")
 
     # ---- right: the text
     x0, y0 = 1112, 122
-    txt(x0, y0, "Что это значит", 17, weight="bold")
-    rows = (("Синий круг — все скорости, которые", blue, "normal"),
-            ("может получить электрон после удара.", blue, "normal"),
-            ("Это вписанный круг треугольника.", blue, "normal"),
+    txt(x0, y0, "Reading", 17, weight="bold")
+    rows = (("Blue circle: all velocities the", blue, "normal"),
+            ("electron can have after the event.", blue, "normal"),
+            ("It is the incircle of the triangle.", blue, "normal"),
             ("", ink, "normal"),
-            ("Треугольник — три направления фотона:", ink, "normal"),
-            ("падающий и два рассеянных под прямым", ink, "normal"),
-            ("углом. Электрон «до» и «после» —", ink, "normal"),
-            ("точки касания круга.", ink, "normal"),
+            ("Triangle: three photon directions,", ink, "normal"),
+            ("incoming and two scattered through", ink, "normal"),
+            ("a right angle. The electron before", ink, "normal"),
+            ("and after: the points of contact.", ink, "normal"),
             ("", ink, "normal"),
-            ("Квадрат — падающий фотон, два", green, "normal"),
-            ("рассеянных под 60° и рассеянный назад.", green, "normal"),
-            ("Его вписанный круг — окружность Коиде.", green, "normal"),
+            ("Square: the incoming photon, two", green, "normal"),
+            ("scattered by 60° and one scattered back.", green, "normal"),
+            ("Its incircle is Koide's circle.", green, "normal"),
             ("", ink, "normal"),
-            ("У треугольника и квадрата общая", ink, "normal"),
-            ("вершина — падающий фотон. Сторона", ink, "normal"),
-            ("квадрата упирается в неё: электрон", ink, "normal"),
-            ("вышел бы без массы.", ink, "normal"),
+            ("The triangle and the square share", ink, "normal"),
+            ("a vertex, the incoming photon. A side", ink, "normal"),
+            ("of the square ends there: the electron", ink, "normal"),
+            ("would be massless.", ink, "normal"),
             ("", ink, "normal"),
-            ("Настоящие массы: сторона повёрнута", red, "bold"),
-            ("на 2,27°. Чем задан этот поворот,", red, "bold"),
-            ("само событие не говорит.", red, "bold"),
+            ("Measured masses: the side is turned", red, "bold"),
+            ("by 2.27°. What sets this turn", red, "bold"),
+            ("the event does not say.", red, "bold"),
             ("", ink, "normal"),
-            ("Числа события: 1/3, 1/2, 2/3,", ink, "normal"),
-            ("скорость c/2, быстрота ln 3.", ink, "normal"),
-            ("Это словарь, а не вывод угла.", ink, "normal"))
+            ("Numbers of the event: 1/3, 1/2, 2/3,", ink, "normal"),
+            ("speed c/2, rapidity ln 3.", ink, "normal"),
+            ("A dictionary, not a derivation of the angle.", ink, "normal"))
     for i, (t, col, wt) in enumerate(rows):
         txt(x0, y0 + 34 + 26 * i, t, 15, col, weight=wt)
     out.append("</svg>")
@@ -5488,7 +5057,7 @@ def write_svg_compton(path, lang="ru"):
 def compton_event():
     section("AL. Sixty-first pass: where the triangle and the square come from - Compton scattering of a photon with the electron's rest energy")
     import random
-    print("Dictionary and checks fixed beforehand: docs/PREDICTIONS.md, section 44.  Known physics (Compton's formula, the Klein-Nishina")
+    print("Dictionary and checks fixed beforehand: the pre-registration log, section 44.  Known physics (Compton's formula, the Klein-Nishina")
     print("cross-section, the polarisation correlation of annihilation photons) is quoted from memory.  Units m = c = 1; eps = photon energy in the")
     print("electron's rest frame; velocity space = Lobachevsky's plane, as in section AK.")
     _, RL, DL = brannen((ME, MMU, MTAU))
@@ -5820,7 +5389,7 @@ def compton_event():
 
 def creation_process():
     section("AM. Sixty-second pass: a process instead of a figure - one act, a rule for attention, repetition")
-    print("Fixed beforehand: docs/PREDICTIONS.md, section 45.  Act = a photon with energy mc^2 (in the electron's rest frame of the moment)")
+    print("Fixed beforehand: the pre-registration log, section 45.  Act = a photon with energy mc^2 (in the electron's rest frame of the moment)")
     print("scattered through a right angle to the left; attention = the rule for where the next photon comes from; the electron's axes are a gyroscope.")
     _, RL, DL = brannen((ME, MMU, MTAU))
     TOLA, DEG = 3 * 6.3e-6, 180 / PI
@@ -5914,7 +5483,7 @@ def creation_process():
 
 def two_rounds():
     section("AN. Sixty-third pass: two rounds of the act - three steps and four; the turn between them")
-    print("Fixed beforehand: docs/PREDICTIONS.md, section 46.  The act of section AM with any scattering angle; attention always 'to the created light'.")
+    print("Fixed beforehand: the pre-registration log, section 46.  The act of section AM with any scattering angle; attention always 'to the created light'.")
     _, RL, DL = brannen((ME, MMU, MTAU))
     TOLA, DEG = 3 * 6.3e-6, 180 / PI
     EPS = PI / 12 - DL
@@ -5990,7 +5559,7 @@ def two_rounds():
 
 def own_clock():
     section("AO. Sixty-fourth pass: going round the recoil circle by the electron's own clock")
-    print("Fixed beforehand: docs/PREDICTIONS.md, section 47.  Assumption: the electron goes round the recoil circle uniformly, with the")
+    print("Fixed beforehand: the pre-registration log, section 47.  Assumption: the electron goes round the recoil circle uniformly, with the")
     print("frequency equal to the photon's energy in the centre-of-mass frame (as a charge in a circularly polarised wave).  Units hbar = m = c = 1.")
     _, RL, DL = brannen((ME, MMU, MTAU))
     TOLA, DEG = 3 * 6.3e-6, 180 / PI
@@ -6038,7 +5607,7 @@ def own_clock():
 
 def left_and_right():
     section("AP. Sixty-fifth pass: mass as a product of left and right - the two rays of the lepton line as the two halves of the particle")
-    print("Fixed beforehand: docs/PREDICTIONS.md, section 48.  Vertices a_k = 0, 120, 240 deg; ray n+ at psi, ray n- at psi + chi; leptons: chi = 90 deg.")
+    print("Fixed beforehand: the pre-registration log, section 48.  Vertices a_k = 0, 120, 240 deg; ray n+ at psi, ray n- at psi + chi; leptons: chi = 90 deg.")
     _, RL, DL = brannen((ME, MMU, MTAU))
     EPS = PI / 12 - DL
     xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
@@ -6118,7 +5687,7 @@ def left_and_right():
 
 def breaking_the_ideal():
     section("AQ. Sixty-sixth pass: what breaks the ideal - a closed list of ways to give the electron its mass")
-    print("Fixed beforehand: docs/PREDICTIONS.md, section 49.  Start: the ideal triple 0 : (3-sqrt3)/2 : (3+sqrt3)/2 (massless electron, delta = pi/12).")
+    print("Fixed beforehand: the pre-registration log, section 49.  Start: the ideal triple 0 : (3-sqrt3)/2 : (3+sqrt3)/2 (massless electron, delta = pi/12).")
     print("Each way has one parameter, set so that the electron's root becomes the measured one; then Koide's number is read off.")
     _, RL, DL = brannen((ME, MMU, MTAU))
     EPS = PI / 12 - DL
@@ -6232,7 +5801,7 @@ def breaking_the_ideal():
 
 def constant_force_door():
     section("AR. Sixty-seventh pass: the door of the constant force - the parabola, the horocycle and the electron's own clock")
-    print("Fixed beforehand: docs/PREDICTIONS.md, section 50.  Units hbar = m = c = 1.")
+    print("Fixed beforehand: the pre-registration log, section 50.  Units hbar = m = c = 1.")
     _, RL, DL = brannen((ME, MMU, MTAU))
     EPS = PI / 12 - DL
     PHI = (1 + math.sqrt(5)) / 2
@@ -6280,7 +5849,7 @@ def constant_force_door():
 
 def control_angles():
     section("AS. Sixty-eighth pass: a look at ourselves - the numbers of the process against foreign angles")
-    print("Fixed beforehand: docs/PREDICTIONS.md, section 51.  The closed pool of numbers of sections AM-AR is compared with targets built from an angle;")
+    print("Fixed beforehand: the pre-registration log, section 51.  The closed pool of numbers of sections AM-AR is compared with targets built from an angle;")
     print("first the measured angle, then 5000 foreign angles drawn evenly between 0.15 and 0.26.")
     _, RL, DL = brannen((ME, MMU, MTAU))
     TOL = 3 * 6.3e-6
@@ -6333,8 +5902,8 @@ def control_angles():
 
 
 def golden_rival():
-    section("AT. Sixty-ninth pass: through Drunvalo's lens - the golden ratio as a rival for the angle 2/9")
-    print("Fixed beforehand: docs/PREDICTIONS.md, section 52.  Quantities of the lepton point that depend on the angle, against powers of phi")
+    section("AT. Sixty-ninth pass: the golden ratio as a rival for the angle 2/9")
+    print("Fixed beforehand: the pre-registration log, section 52.  Quantities of the lepton point that depend on the angle, against powers of phi")
     print("and ratios of Fibonacci numbers; a hit = the golden number lies within three errors of the angle.")
     _, RL, DL = brannen((ME, MMU, MTAU))
     S3 = 3 * 6.3e-6
@@ -6409,7 +5978,7 @@ def golden_rival():
 
 def average_act():
     section("AU. Seventieth pass: the average act - modulus and phase from the Klein-Nishina law")
-    print("Fixed beforehand: docs/PREDICTIONS.md, section 53 (nothing was computed in the head).  The act of sections AL-AN with a random scattering angle;")
+    print("Fixed beforehand: the pre-registration log, section 53 (nothing was computed in the head).  The act of sections AL-AN with a random scattering angle;")
     print("attention 'to the created light', always the same side: the angle on the recoil circle grows by theta* per act.  Mean <exp(i theta*)> = R exp(i Phi);")
     print("the leptons have b = exp(i delta)/sqrt2.  C3 (circular polarisation): the formula from memory was not found by the search, so it was")
     print("checked from first principles with Dirac matrices (scripts/compton_polarized_check.py) and then used.")
@@ -6500,7 +6069,7 @@ def average_act():
 
 def three_viewpoints():
     section("AV. Seventy-first pass: three points of view - the electron, the photon, the muon")
-    print("Fixed beforehand: docs/PREDICTIONS.md, section 54.  The same lepton line seen from the electron's three states (points of contact),")
+    print("Fixed beforehand: the pre-registration log, section 54.  The same lepton line seen from the electron's three states (points of contact),")
     print("from the three rays of light (vertices) and from the centre.  Centre frame: electron's star at 0 deg, muon's at 120, tau's at 240.")
     _, RL, DL = brannen((ME, MMU, MTAU))
     TOLA, DEG = 3 * 6.3e-6, 180 / PI
@@ -6564,7 +6133,7 @@ def three_viewpoints():
 
 def electron_side():
     section("AW. Seventy-second pass: from the electron's side - its own left and right (chirality) and its clock")
-    print("Fixed beforehand: docs/PREDICTIONS.md, section 55.  For an electron of definite helicity and rapidity eta the two chiral shares are")
+    print("Fixed beforehand: the pre-registration log, section 55.  For an electron of definite helicity and rapidity eta the two chiral shares are")
     print("exp(-eta)/(2 ch eta) and exp(eta)/(2 ch eta), i.e. 1/(1 + u^2) and u^2/(1 + u^2) with u = exp(eta).")
     _, RL, DL = brannen((ME, MMU, MTAU))
     EPS = PI / 12 - DL
@@ -6583,7 +6152,7 @@ def electron_side():
         l = 1 / (1 + math.exp(2 * eta))
         chir += [l, 1 - l]
         print(f"    eta = {nm:32s} shares {l:.6f} and {1 - l:.6f}")
-    print("K2. 9/10 at v = 4c/5 is the third 'Merkaba speed' of the book (1/3, 2/3, 9/10) - a coincidence of small numbers, not a rule.")
+    print("K2. 9/10 at v = 4c/5 is the third of the trial speeds (1/3, 2/3, 9/10) - a coincidence of small numbers, not a rule.")
     rate = math.sinh(math.log(3) / 2) * math.cosh(math.log(3) / 2)
     print(f"K3. way round the recoil circle per radian of a clock three times faster (the clock of the whole triple): {rate / 3:.6f} (2/9);")
     print("    rule in N: " + ", ".join(f"N={N}: {(N * N - 1) / (4 * N * N):.4f}/{(N - 1) / N ** 2:.4f}" for N in range(2, 7)) + "  (equal only at N = 3).")
@@ -6628,9 +6197,9 @@ def electron_side():
     print("   but none of the shares of pass 65 and not Koide's number; 2/9 appears again only as 2/3 divided by three.")
 
 
-def merkaba_shares():
-    section("AX. Seventy-third pass: the three Merkaba speeds (1/3, 2/3, 9/10) as shares of the electron")
-    print("Fixed beforehand: docs/PREDICTIONS.md, section 56.  The book (volume 2, breaths 15-17) ties 9/10 to the electron;")
+def startet_shares():
+    section("AX. Seventy-third pass: the three trial speeds (1/3, 2/3, 9/10) as shares of the electron")
+    print("Fixed beforehand: the pre-registration log, section 56.  A trial assignment ties 9/10 to the electron;")
     print("as physics that statement is wrong (the speed in hydrogen is about c/137) - only the link of the number to the electron is used.")
     from fractions import Fraction as F
     PHI = (1 + math.sqrt(5)) / 2
@@ -6679,13 +6248,13 @@ def merkaba_shares():
         n29 += F(2, 9) in c
         nboth += (F(2, 9) in c) and (F(2, 3) in c)
     print(f"    {N} random triples of simple fractions: 2/9 is reachable for {n29 / N * 100:.0f} per cent, 2/3 and 2/9 together for {nboth / N * 100:.0f} per cent.")
-    print("-> exact: the book's three numbers are the electron's shares at the two main numbers of our figure, sqrt2 and 3, and both states occur")
+    print("-> exact: the trial three numbers are the electron's shares at the two main numbers of our figure, sqrt2 and 3, and both states occur")
     print("   in the process.  As evidence it is weak: 2/9 can be made from most triples of simple fractions.")
 
 
 def left_right_rates():
-    section("AY. Seventy-fourth pass: left and right turning at different rates - the book's 34 : 21 applied to the two rays")
-    print("Fixed beforehand: docs/PREDICTIONS.md, section 57.  Both rays start from one position (the one 'from the electron's side', delta = 0) and part,")
+    section("AY. Seventy-fourth pass: left and right turning at different rates - the trial 34 : 21 applied to the two rays")
+    print("Fixed beforehand: the pre-registration log, section 57.  Both rays start from one position (the one 'from the electron's side', delta = 0) and part,")
     print("the left one at the rate a, the right one at the rate b, until they stand at a right angle (Koide's relation).")
     _, RL, DL = brannen((ME, MMU, MTAU))
     TOLA, DEG = 3 * 6.3e-6, 180 / PI
@@ -6709,7 +6278,7 @@ def left_right_rates():
         row.append(f"{fib[i]}:{fib[i - 1]} -> {d * DEG:.3f}")
     print("    neighbouring Fibonacci numbers: " + "; ".join(row) + f"; limit 45 deg / phi^3 = {45 / ((1 + math.sqrt(5)) / 2) ** 3:.3f}.")
     d34, _ = delta_of(34, 21)
-    print(f"    the book's 34 : 21: delta = {d34 * DEG:.4f} deg = {d34:.6f} rad; measured {DL * DEG:.4f} deg = {DL:.6f} rad ({(d34 - DL) / 6.3e-6:+.0f} errors).")
+    print(f"    the trial 34 : 21: delta = {d34 * DEG:.4f} deg = {d34:.6f} rad; measured {DL * DEG:.4f} deg = {DL:.6f} rad ({(d34 - DL) / 6.3e-6:+.0f} errors).")
     pairs = {(a, b) for a in fib for b in fib if b < a} | {(a, b) for a in range(2, 13) for b in range(1, a)}
     res = sorted((abs(delta_of(a, b)[0] - DL), a, b) for a, b in pairs if math.gcd(a, b) == 1)
     hits = sum(1 for d, _, _ in res if d < TOLA)
@@ -6717,13 +6286,13 @@ def left_right_rates():
           + "; ".join(f"{a}:{b} ({delta_of(a, b)[0] * DEG:.3f} deg, {d / 6.3e-6:.0f} errors)" for d, a, b in res[:4]))
     x = DL / (PI / 4)
     print(f"    the measured angle needs a : b = {(1 + x) / (1 - x):.5f} (phi = {(1 + math.sqrt(5)) / 2:.5f}, an octave = 2).")
-    print("-> exact: with left twice as fast as right the pair stops at the ideal (pi/12).  The book's 34 : 21 gives 10.64 deg, not 12.73 deg;")
+    print("-> exact: with left twice as fast as right the pair stops at the ideal (pi/12).  The trial 34 : 21 gives 10.64 deg, not 12.73 deg;")
     print("   the leptons lie between the golden ratio and the octave, at no simple ratio.")
 
 
 def growth_rules():
-    section("AZ. Seventy-sixth pass: rules instead of numbers - the book's two rules of growth (doubling and Fibonacci) as one family")
-    print("Fixed beforehand: docs/PREDICTIONS.md, section 59.  Rule: the new step is the last one plus k of the one before, a(n+1) = a(n) + k a(n-1);")
+    section("AZ. Seventy-sixth pass: rules instead of numbers - the trial two rules of growth (doubling and Fibonacci) as one family")
+    print("Fixed beforehand: the pre-registration log, section 59.  Rule: the new step is the last one plus k of the one before, a(n+1) = a(n) + k a(n-1);")
     print("the ratio of neighbouring steps tends to r = (1 + sqrt(1 + 4k))/2; applied to the rates of left and right: delta = 45 deg (r - 1)/(r + 1).")
     _, RL, DL = brannen((ME, MMU, MTAU))
     SIG, DEG = 6.3e-6, 180 / PI
@@ -6762,7 +6331,7 @@ def growth_rules():
 
 def value_plus_correction():
     section("BA. Seventy-seventh pass: a pure value plus a small correction; a table of tau masses for the experiment")
-    print("Fixed beforehand: docs/PREDICTIONS.md, section 60.  The two fractions cannot both be exact, so the object is a pair: a pure value P and")
+    print("Fixed beforehand: the pre-registration log, section 60.  The two fractions cannot both be exact, so the object is a pair: a pure value P and")
     print("a correction of a kind known in physics, delta = P (1 +- x).")
     _, RL, DT = brannen((ME, MMU, MTAU))
     ST = 6.3e-6
@@ -6844,7 +6413,7 @@ def value_plus_correction():
 
 def mechanism_constant():
     section("BB. Seventy-eighth pass: the constant of the mechanism - what each scheme needs, against the known constants")
-    print("Fixed beforehand: docs/PREDICTIONS.md, section 61.  Each scheme has one free number; here they are with their errors (angle from the three masses).")
+    print("Fixed beforehand: the pre-registration log, section 61.  Each scheme has one free number; here they are with their errors (angle from the three masses).")
     _, RL, DL = brannen((ME, MMU, MTAU))
     SIG = 6.3e-6
     AL = 1 / 137.035999084
@@ -6898,7 +6467,7 @@ def mechanism_constant():
 
 def angle_as_constant():
     section("BC. Seventy-ninth pass: the angle 2/9 taken as a given constant")
-    print("Fixed beforehand: docs/PREDICTIONS.md, section 63.  These are consequences of the assumption, not tests of it.")
+    print("Fixed beforehand: the pre-registration log, section 63.  These are consequences of the assumption, not tests of it.")
     AL = 1 / 137.035999084
     D = 2 / 9
     DME, DMMU = 1.5e-10, 2.3e-6
@@ -6958,326 +6527,6 @@ def angle_as_constant():
     print("-> consequences only; nothing here counts as a find.")
 
 
-def write_svg_conic(path):
-    """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
-    W_, H_ = 1500, 860
-    ink, grey, blue, red, green, gold = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f"
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
-           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
-    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
-        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
-    line = lambda x1, y1, x2, y2, col=grey, w=1.2, dash="": out.append(
-        f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col}" stroke-width="{w}"'
-        + (f' stroke-dasharray="{dash}"' if dash else "") + '/>')
-    dot = lambda x, y, col, r=7: out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{col}" stroke="#ffffff" stroke-width="1.5"/>')
-    txt(60, 44, "Орбита Кеплера и три луча", 21, weight="bold")
-    txt(60, 72, "Корни из масс лептонов — обратные расстояния от центра притяжения до трёх точек орбиты", 15, grey)
-    # focus at (fx, fy); unit p in pixels
-    fx, fy, u = 470.0, 470.0, 100.0
-    X = lambda x, y: (fx + u * x, fy - u * y)
-    out.append('<clipPath id="win"><rect x="50" y="100" width="710" height="740"/></clipPath>')
-    # the branch
-    pts = []
-    for i in range(-1290, 1291):
-        nu = math.radians(i / 10)
-        r = 1 / (1 + R2 * math.cos(nu))
-        pts.append(X(r * math.cos(nu), r * math.sin(nu)))
-    out.append('<polyline fill="none" stroke="%s" stroke-width="2.6" clip-path="url(#win)" points="%s"/>'
-               % (ink, " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)))
-    # asymptotes through the centre (sqrt2, 0), directions 135 and 225 degrees
-    cxp, cyp = X(R2, 0)
-    for sgn in (1, -1):
-        ex, ey = X(R2 - 6, sgn * 6)
-        out.append(f'<line x1="{cxp:.1f}" y1="{cyp:.1f}" x2="{ex:.1f}" y2="{ey:.1f}" stroke="{red}" stroke-width="1.3" '
-                   f'stroke-dasharray="7 5" clip-path="url(#win)"/>')
-    # right-angle mark at the centre
-    s_ = 14
-    out.append(f'<polyline fill="none" stroke="{red}" stroke-width="1.3" points="{cxp - s_ * 0.7071:.1f},{cyp - s_ * 0.7071:.1f} '
-               f'{cxp - 2 * s_ * 0.7071:.1f},{cyp:.1f} {cxp - s_ * 0.7071:.1f},{cyp + s_ * 0.7071:.1f}"/>')
-    txt(cxp + 10, cyp + 5, "90°", 13, red)
-    txt(X(R2 - 2.2, 2.2)[0] + 12, X(R2 - 2.2, 2.2)[1] - 6, "асимптота", 13, red)
-    # rays and points
-    cols = {"τ": gold, "e": blue, "μ": green}
-    for name, k in (("τ", 0), ("e", 1), ("μ", 2)):
-        nu = D29 + 2 * PI * k / 3
-        uu = 1 + R2 * math.cos(nu)
-        r = 1 / uu
-        far = X(8 * math.cos(nu), 8 * math.sin(nu))
-        out.append(f'<line x1="{fx:.1f}" y1="{fy:.1f}" x2="{far[0]:.1f}" y2="{far[1]:.1f}" stroke="{cols[name]}" stroke-width="1.4" '
-                   f'stroke-dasharray="2 4" clip-path="url(#win)"/>')
-        if r < 4:
-            px, py = X(r * math.cos(nu), r * math.sin(nu))
-            line(fx, fy, px, py, cols[name], 3.2)
-            dot(px, py, cols[name], 7)
-            if name == "τ":
-                txt(px + 12, py - 10, "τ", 24, cols[name], weight="bold")
-            else:
-                txt(px - 16, py + 8, "μ", 24, cols[name], "end", "bold")
-        else:
-            ax, ay = X(3.3 * math.cos(nu), 3.3 * math.sin(nu))
-            line(fx, fy, ax, ay, cols[name], 3.2)
-            out.append(f'<polygon points="{ax - 6:.1f},{ay - 6.5:.1f} {ax + 10:.1f},{ay - 2:.1f} {ax - 1:.1f},{ay + 9:.1f}" fill="{cols[name]}"/>')
-            txt(ax - 20, ay + 14, "e", 24, cols[name], "end", "bold")
-            txt(64, ay + 62, "точка e — в 59 раз", 13, cols[name])
-            txt(64, ay + 80, "дальше, чем τ", 13, cols[name])
-    dot(fx, fy, ink, 6)
-    txt(fx - 30, fy + 5, "центр притяжения", 13, ink, "end")
-    # 120-degree arcs
-    for k in range(3):
-        a0 = D29 + 2 * PI * k / 3
-        arc = [X(0.16 * math.cos(a0 + 2 * PI / 3 * j / 30), 0.16 * math.sin(a0 + 2 * PI / 3 * j / 30)) for j in range(31)]
-        out.append('<polyline fill="none" stroke="%s" stroke-width="1" points="%s"/>'
-                   % (grey, " ".join(f"{x:.1f},{y:.1f}" for x, y in arc)))
-    txt(fx + 2, fy - 24, "120°", 12, grey)
-    txt(X(0.62, -0.72)[0], X(0.62, -0.72)[1], "орбита", 13, ink)
-    tx = 800.0
-    rows = [
-        ("Что нарисовано", ink, 18, "bold"),
-        ("Орбита тела, пролетающего мимо центра притяжения, — как у кометы около", ink, 15, "normal"),
-        ("Солнца. Тело отклоняется ровно на 90°: такая орбита — равнобочная гипербола.", ink, 15, "normal"),
-        ("Три луча из центра идут под углом 120° друг к другу и встречают орбиту", ink, 15, "normal"),
-        ("в трёх точках.", ink, 15, "normal"),
-        ("", ink, 8, "normal"),
-        ("Что получается", ink, 18, "bold"),
-        ("Корни из масс лептонов обратно пропорциональны расстояниям до этих точек:", ink, 15, "normal"),
-        ("расстояния относятся как 1 : 4,10 : 58,97 (τ : μ : e).", ink, 15, "normal"),
-        ("Сами массы пропорциональны угловым скоростям тела в этих точках", ink, 15, "normal"),
-        ("(второй закон Кеплера).", ink, 15, "normal"),
-        ("", ink, 8, "normal"),
-        ("Что означает соотношение Коиде", ink, 18, "bold"),
-        ("Отклонение ровно на 90° — при любом повороте тройки лучей.", ink, 15, "normal"),
-        ("окружность 1/3;  парабола 1/2;  равнобочная гипербола 2/3.", grey, 14, "normal"),
-        ("", ink, 8, "normal"),
-        ("Почему электрон лёгкий", ink, 18, "bold"),
-        ("Его луч почти параллелен асимптоте: не хватает 2,27°. Точка очень далеко,", ink, 15, "normal"),
-        ("тело там почти не поворачивается. Электрон без массы — точка на бесконечности.", ink, 15, "normal"),
-        ("", ink, 8, "normal"),
-        ("Чего рисунок не объясняет", ink, 18, "bold"),
-        ("Почему тройка лучей повёрнута на 2/9 радиана от оси орбиты.", ink, 15, "normal"),
-    ]
-    y = 150.0
-    for t, col, size, weight in rows:
-        if t:
-            txt(tx, y, t, size, col, "start", weight)
-        y += 28 if t else 12
-    out.append("</svg>")
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(out))
-    print("wrote", path)
-
-
-def write_svg_twist(path):
-    """Three copies sewn into one thrice-wound circle; the triangular lattice and its three fixed points."""
-    W_, H_ = 1500, 900
-    ink, grey, blue, red, green, gold = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f"
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
-           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
-    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
-        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
-    dot = lambda x, y, col, r=7: out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{col}" stroke="#ffffff" stroke-width="1.5"/>')
-    txt(60, 44, "Три копии, сшитые в одну", 21, weight="bold")
-    txt(60, 72, "Число 2/9 — цена сшивки: разность энергий нулевых колебаний поля. Свободного множителя в ней нет", 15, grey)
-
-    # --- top: three separate circles -> one circle wound three times
-    cy = 262.0
-    for i, col in enumerate((gold, green, blue)):
-        out.append(f'<circle cx="{120 + 104 * i:.1f}" cy="{cy:.1f}" r="42" fill="none" stroke="{col}" stroke-width="3"/>')
-        txt(120 + 104 * i, cy + 6, "−1/12", 14, col, "middle")
-    txt(224, cy + 78, "три отдельные окружности", 14, ink, "middle")
-    txt(224, cy + 98, "энергия пустоты  3 × (−1/12) = −1/4", 14, grey, "middle")
-    ax0, ax1 = 388.0, 452.0
-    out.append(f'<line x1="{ax0}" y1="{cy}" x2="{ax1 - 8}" y2="{cy}" stroke="{red}" stroke-width="2.4"/>')
-    out.append(f'<polygon points="{ax1},{cy} {ax1 - 14},{cy - 7} {ax1 - 14},{cy + 7}" fill="{red}"/>')
-    txt((ax0 + ax1) / 2, cy - 34, "сшивка", 14, red, "middle")
-    txt((ax0 + ax1) / 2, cy - 14, "+2/9", 17, red, "middle", "bold")
-    cx2, r0, eps = 590.0, 86.0, 0.2
-    for k, col in enumerate((gold, green, blue)):
-        pts = []
-        for j in range(0, 361, 3):
-            th = 2 * PI * k + math.radians(j)
-            r = r0 * (1 + eps * math.cos(th / 3))
-            pts.append((cx2 + r * math.cos(th), cy - r * math.sin(th)))
-        out.append('<polyline fill="none" stroke="%s" stroke-width="3" stroke-linecap="round" points="%s"/>'
-                   % (col, " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)))
-    txt(cx2, cy + 6, "−1/36", 14, ink, "middle")
-    txt(cx2, cy + 128, "одна окружность в три витка", 14, ink, "middle")
-    txt(cx2, cy + 148, "энергия пустоты  −1/36", 14, grey, "middle")
-
-    # --- bottom: the triangular ('flower of life') lattice, a cell and the three fixed points of the 120-degree turn
-    a = 74.0
-    ox, oy = 196.0, 800.0
-    P = lambda x, y: (ox + a * x, oy - a * y)
-    out.append('<clipPath id="lat"><rect x="60" y="470" width="660" height="390"/></clipPath>')
-    e2 = (0.5, R3 / 2)
-    for i in range(-4, 10):
-        for j in range(-2, 7):
-            px, py = P(i + j * e2[0], j * e2[1])
-            out.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{a:.1f}" fill="none" stroke="#c9d1d9" stroke-width="1" clip-path="url(#lat)"/>')
-    fixed = ((0.0, 0.0, red), (0.5, R3 / 6, blue), (1.0, R3 / 3, green))
-    for i in range(-4, 10):
-        for j in range(-2, 7):
-            for fx_, fy_, col in fixed:
-                px, py = P(i + j * e2[0] + fx_, j * e2[1] + fy_)
-                if 66 < px < 714 and 476 < py < 854:
-                    dot(px, py, col, 4)
-    cell = [P(2, R3), P(3, R3), P(3.5, 1.5 * R3), P(2.5, 1.5 * R3)]
-    out.append('<polygon fill="none" stroke="%s" stroke-width="2.4" points="%s"/>'
-               % (ink, " ".join(f"{x:.1f},{y:.1f}" for x, y in cell)))
-    for fx_, fy_, col in fixed:
-        px, py = P(2 + fx_, R3 + fy_)
-        dot(px, py, col, 8)
-    for cxp, cyp in cell[1:]:
-        dot(cxp, cyp, red, 8)
-    out.append('<rect x="60" y="470" width="660" height="390" fill="none" stroke="#c9d1d9" stroke-width="1"/>')
-    txt(60, 456, "Решётка «цветка жизни»: поворот на 120° оставляет на месте три точки ячейки", 14, ink)
-
-    tx = 790.0
-    rows = [
-        ("Что нарисовано", ink, 18, "bold"),
-        ("Сверху: три одинаковых поля на трёх окружностях и одно поле на окружности,", ink, 15, "normal"),
-        ("намотанной трижды, — копии сшиты сдвигом «поколение → следующее».", ink, 15, "normal"),
-        ("Снизу: решётка «цветка жизни», её ячейка и три неподвижные точки.", ink, 15, "normal"),
-        ("", ink, 8, "normal"),
-        ("Что получается", ink, 18, "bold"),
-        ("У пустого поля есть энергия нулевых колебаний. На окружности радиуса R", ink, 15, "normal"),
-        ("она равна −1/12 в единицах ħc/R; на тройной окружности — −1/36.", ink, 15, "normal"),
-        ("Цена сшивки:  −1/36 − 3·(−1/12) = 2/9.  Подгоночных множителей нет.", ink, 15, "normal"),
-        ("В единицах тройной окружности та же цена равна 2/3.", ink, 15, "normal"),
-        ("", ink, 8, "normal"),
-        ("Почему именно три", ink, 18, "bold"),
-        ("Для N копий цена равна (N − 1/N)/12. С числом (N − 1)/N² из прежних", ink, 15, "normal"),
-        ("заходов она совпадает только при N = 3.", ink, 15, "normal"),
-        ("", ink, 8, "normal"),
-        ("Связь с решёткой", ink, 18, "bold"),
-        ("В каждой из трёх точек «сидит» оператор закрутки с тем же числом:", ink, 15, "normal"),
-        ("1/9 + 1/9. В струнных моделях поколения считают по таким точкам.", ink, 15, "normal"),
-        ("", ink, 8, "normal"),
-        ("Чего рисунок не объясняет", ink, 18, "bold"),
-        ("Цена — это энергия. Чтобы получить угол 2/9 радиана, её надо умножить", ink, 15, "normal"),
-        ("на время R/c (свет проходит дугу в один радиан). Почему время", ink, 15, "normal"),
-        ("именно такое — не выведено.", ink, 15, "normal"),
-    ]
-    y = 150.0
-    for t, col, size, weight in rows:
-        if t:
-            txt(tx, y, t, size, col, "start", weight)
-        y += 28 if t else 12
-    out.append("</svg>")
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(out))
-    print("wrote", path)
-
-
-def write_svg_viviani(path):
-    """One point in a triangle of unit height: shares as distances to the sides, three circles, two squares, the spiral."""
-    W_, H_ = 1500, 900
-    ink, grey, blue, red, green, gold, purple = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f", "#6b46c1"
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
-           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
-    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
-        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
-    line = lambda x1, y1, x2, y2, col=grey, w=1.2, dash="": out.append(
-        f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col}" stroke-width="{w}"'
-        + (f' stroke-dasharray="{dash}"' if dash else "") + '/>')
-    dot = lambda x, y, col, r=7: out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{col}" stroke="#ffffff" stroke-width="1.5"/>')
-    halo = lambda x, y, t, size, col, anchor="start", weight="normal": out.append(
-        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}" '
-        f'paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">{t}</text>')
-    circ = lambda r, col, w=1.6, dash="": out.append(
-        f'<circle cx="{cx}" cy="{cy}" r="{r:.1f}" fill="none" stroke="{col}" stroke-width="{w}"'
-        + (f' stroke-dasharray="{dash}"' if dash else "") + '/>')
-    txt(60, 44, "Три массы в одном треугольнике", 21, weight="bold")
-    txt(60, 72, "Расстояния от точки до трёх сторон — доли корней из масс; высота треугольника равна 1", 15, grey)
-    u, cx, cy = 510.0, 400.0, 515.0
-    # polar point: angle measured from the axis towards the tau vertex (straight up), turning to the left
-    P = lambda rho, th: (cx - u * rho * math.sin(th), cy - u * rho * math.cos(th))
-    vt, vm, ve = P(2 / 3, 0), P(2 / 3, 2 * PI / 3), P(2 / 3, -2 * PI / 3)
-    out.append('<polygon fill="#f7fafc" stroke="%s" stroke-width="2.4" points="%s"/>'
-               % (ink, " ".join(f"{x:.1f},{y:.1f}" for x, y in (vt, vm, ve))))
-    # squares: about the inscribed circle (side 2/3) and about the circle of Koide (side 2 sqrt2/3)
-    for half, col in ((u / 3, "#a0aec0"), (u * R2 / 3, "#cbd5e0")):
-        out.append(f'<rect x="{cx - half:.1f}" y="{cy - half:.1f}" width="{2 * half:.1f}" height="{2 * half:.1f}" fill="none" '
-                   f'stroke="{col}" stroke-width="1.2" stroke-dasharray="6 5"/>')
-    circ(u / 3, grey, 1.4)
-    circ(2 * u / 3, grey, 1.4)
-    circ(u * R2 / 3, red, 2.6)
-    # the spiral angle = rho^2
-    sp = [P(math.sqrt(t), t) for t in (i / 400 * 0.4444 for i in range(401))]
-    out.append('<polyline fill="none" stroke="%s" stroke-width="2" points="%s"/>'
-               % (purple, " ".join(f"{x:.1f},{y:.1f}" for x, y in sp)))
-    # axis to the tau vertex and the angle
-    line(cx, cy, vt[0], vt[1], grey, 1.2, "3 4")
-    px, py = P(R2 / 3, D29)
-    line(cx, cy, px, py, red, 1.6)
-    arc = [P(0.2, D29 * j / 20) for j in range(21)]
-    out.append('<polyline fill="none" stroke="%s" stroke-width="1.4" points="%s"/>'
-               % (red, " ".join(f"{x:.1f},{y:.1f}" for x, y in arc)))
-    halo(cx - 30, cy - 0.2 * u - 12, "2/9 рад", 14, red, "end")
-    # perpendiculars to the three sides: shares
-    x = [math.sqrt(v) for v in (ME, MMU, MTAU)]
-    pe, pm, pt = (v / sum(x) for v in x)
-    line(px, py, px, vm[1], gold, 3)                      # to the base (opposite the tau vertex)
-    halo(px - 12, cy + 70, "τ: %s" % f"{pt:.3f}".replace(".", ","), 16, gold, "end", "bold")
-    # foot on the right side (opposite the mu vertex): move along the inward normal of that side by pm
-    nrm = (math.cos(PI / 6), -math.sin(PI / 6))             # unit vector from the mu vertex direction towards the right side
-    fx, fy = px + u * pm * nrm[0], py + u * pm * nrm[1]
-    line(px, py, fx, fy, green, 3)
-    halo(fx + 12, fy - 2, "μ: %s" % f"{pm:.3f}".replace(".", ","), 16, green, "start", "bold")
-    nle = (-math.cos(PI / 6), -math.sin(PI / 6))            # towards the left side (opposite the e vertex)
-    gx, gy = px + u * pe * nle[0], py + u * pe * nle[1]
-    line(px, py, gx, gy, blue, 3)
-    halo(gx - 22, gy - 24, "e: %s" % f"{pe:.3f}".replace(".", ","), 16, blue, "end", "bold")
-    dot(px, py, red, 7)
-    # where the circle leaves the triangle: massless electron at 15 degrees
-    mx, my = P(R2 / 3, PI / 12)
-    out.append(f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="5.5" fill="#ffffff" stroke="{blue}" stroke-width="2"/>')
-    halo(mx - 16, my + 26, "15°: электрон без массы", 13, blue, "end")
-    dot(cx, cy, ink, 4)
-    txt(vt[0], vt[1] - 12, "τ", 22, gold, "middle", "bold")
-    txt(vm[0] - 14, vm[1] + 8, "μ", 22, green, "end", "bold")
-    txt(ve[0] + 14, ve[1] + 8, "e", 22, blue, "start", "bold")
-    txt(cx + u / 3 * 0.72, cy + u / 3 * 0.72 + 16, "1/3", 13, grey)
-    txt(cx + u * R2 / 3 * 0.72 + 4, cy + u * R2 / 3 * 0.72 + 16, "ρ² = 2/9", 13, red)
-    txt(cx + 2 * u / 3 * 0.72 + 6, cy + 2 * u / 3 * 0.72 + 14, "2/3", 13, grey)
-    halo(P(0.667, 0.4444)[0] - 10, P(0.667, 0.4444)[1] - 8, "спираль «угол = ρ²»", 13, purple, "end")
-
-    tx = 800.0
-    rows = [
-        ("Что нарисовано", ink, 18, "bold"),
-        ("Точка внутри равностороннего треугольника высоты 1. Расстояния от неё", ink, 15, "normal"),
-        ("до трёх сторон в сумме всегда дают 1 (теорема Вивиани). Здесь это доли", ink, 15, "normal"),
-        ("корней из масс: τ — 0,793, μ — 0,193, e — 0,013.", ink, 15, "normal"),
-        ("", ink, 8, "normal"),
-        ("Соотношение Коиде", ink, 18, "bold"),
-        ("Точка лежит на красной окружности. Её радиус — среднее геометрическое", ink, 15, "normal"),
-        ("радиусов вписанной (1/3) и описанной (2/3) окружностей: ρ² = 2/9.", ink, 15, "normal"),
-        ("Между окружностями помещаются два квадрата (пунктир).", grey, 14, "normal"),
-        ("", ink, 8, "normal"),
-        ("Угол", ink, 18, "bold"),
-        ("От оси «центр — вершина τ» точка повёрнута на 2/9 радиана — на то же", ink, 15, "normal"),
-        ("число, что квадрат радиуса. Поэтому она лежит на спирали «угол = ρ²».", ink, 15, "normal"),
-        ("", ink, 8, "normal"),
-        ("Почему электрон лёгкий", ink, 18, "bold"),
-        ("Окружность выходит за сторону при угле 15°. Точка остановилась на 12,73°,", ink, 15, "normal"),
-        ("у самой стороны: до неё 0,013 высоты.", ink, 15, "normal"),
-        ("", ink, 8, "normal"),
-        ("Чего рисунок не объясняет", ink, 18, "bold"),
-        ("Почему угол равен квадрату радиуса. Угол в радианах — это дуга, делённая", ink, 15, "normal"),
-        ("на радиус: чтобы получить 2/9, отрезок надо «намотать» на окружность.", ink, 15, "normal"),
-        ("Циркулем и линейкой этого не сделать, и ни одна из найденных записей", ink, 15, "normal"),
-        ("не говорит, откуда берётся эта единица — один радиан.", ink, 15, "normal"),
-    ]
-    y = 150.0
-    for t, col, size, weight in rows:
-        if t:
-            txt(tx, y, t, size, col, "start", weight)
-        y += 28 if t else 12
-    out.append("</svg>")
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(out))
-    print("wrote", path)
-
-
 def summary():
     section("Summary of the tests")
     print("   H-CM     complex-multiplication point            rejected (nearest candidate 85 sigma away)")
@@ -7292,228 +6541,15 @@ def summary():
 
 
 # ---------------------------------------------------------------------------------------------
-def write_svg(path):
-    """Two panels: one wave sampled at three points 120 degrees apart; the same points as roots of the cubic."""
-    W_, H_ = 1500, 640
-    ink, grey, blue, red, green, gold = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f"
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
-           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
-    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
-        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
-    line = lambda x1, y1, x2, y2, col=grey, w=1.2, dash="": out.append(
-        f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col}" stroke-width="{w}"'
-        + (f' stroke-dasharray="{dash}"' if dash else "") + '/>')
-    dot = lambda x, y, col, r=7: out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{col}" stroke="#ffffff" stroke-width="1.5"/>')
-
-    def curve(pts, col, w=2.6):
-        out.append('<polyline fill="none" stroke="%s" stroke-width="%s" points="%s"/>'
-                   % (col, w, " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)))
-
-    names = (("τ", red), ("e", blue), ("μ", green))
-    # ---- left panel: the wave
-    x0, x1, yb, yt = 70, 700, 520, 110
-    X = lambda p: x0 + (x1 - x0) * p / (2 * PI)
-    Y = lambda v: yb - (yb - yt) * (v + 0.6) / 3.2
-    txt(x0, 44, "Одна волна, снятая в трёх точках через 120°", 21, weight="bold")
-    txt(x0, 72, "√m = a·(1 + √2·cos p):  постоянная часть равна действующему значению переменной", 15, grey)
-    line(x0, Y(0), x1, Y(0), ink, 1.4)
-    line(x0, Y(1), x1, Y(1), grey, 1, "5 5")
-    txt(x1 + 6, Y(1) + 5, "a", 15, grey)
-    txt(x1 + 6, Y(0) + 5, "0", 15, grey)
-    curve([(X(2 * PI * k / 400), Y(1 + R2 * math.cos(2 * PI * k / 400))) for k in range(401)], ink)
-    for k, (nm, col) in enumerate(names):
-        pk = D29 + 2 * PI * k / 3
-        v = 1 + R2 * math.cos(pk)
-        line(X(pk), Y(0), X(pk), Y(v), col, 1.6, "3 3")
-        dot(X(pk), Y(v), col)
-        txt(X(pk) + 12, Y(v) - 10, nm, 22, col, weight="bold")
-    pf = 3 * PI / 4
-    out.append(f'<circle cx="{X(pf):.1f}" cy="{Y(0):.1f}" r="5" fill="none" stroke="{gold}" stroke-width="2"/>')
-    txt(X(pf) + 40, Y(0) - 12, "ноль: p = 3π/4", 14, gold)
-    txt(X(D29) - 6, Y(0) + 22, "p = 2/9", 14, red, "middle")
-    txt(x0, Y(0) + 48, "электрон почти на нуле:", 14, blue)
-    txt(x0, Y(0) + 66, "не хватает π/12 − 2/9 = 0,0396", 14, blue)
-    txt(x0, yb + 50, "Если сдвинуть все три точки (изменить 2/9), сумма √m и сумма m не меняются —", 14, grey)
-    txt(x0, yb + 70, "как мощность трёхфазного тока. Соотношение Коиде про сдвиг ничего не знает.", 14, grey)
-    # ---- right panel: the cubic
-    u0, u1 = 830, 1440
-    U = lambda t: u0 + (u1 - u0) * (t + 2.3) / 4.6
-    V = lambda v: yb - (yb - yt) * (v + 1.25) / 2.5
-    f = lambda t: t**3 / 3 - t
-    txt(u0, 44, "Те же три точки — три корня одной кубики", 21, weight="bold")
-    txt(u0, 72, "f(t) = t³/3 − t,  t = 2·cos p:   f(t) = (2/3)·cos(3p) для всех трёх", 15, grey)
-    line(u0, V(0), u1, V(0), ink, 1.2)
-    line(U(0), V(-1.25), U(0), V(1.25), ink, 1.2)
-    for cv in (2 / 3, -2 / 3):
-        line(u0, V(cv), u1, V(cv), gold, 1.2, "6 4")
-    txt(U(0) + 8, V(2 / 3) - 8, "+2/3", 15, gold)
-    txt(u1 - 4, V(-2 / 3) + 20, "−2/3", 15, gold, "end")
-    curve([(U(-2.25 + 4.5 * k / 300), V(f(-2.25 + 4.5 * k / 300))) for k in range(301)], ink)
-    lvl = 2 / 3 * math.cos(2 / 3)
-    line(u0, V(lvl), u1, V(lvl), grey, 1.4)
-    txt(U(0.25), V(lvl) - 8, "уровень (2/3)·cos(2/3)", 14, grey)
-    for k, (nm, col) in enumerate(names):
-        t = 2 * math.cos(D29 + 2 * PI * k / 3)
-        dot(U(t), V(lvl), col)
-        txt(U(t), V(lvl) + 30, nm, 22, col, "middle", "bold")
-    for tc in (-1, 1):
-        out.append(f'<circle cx="{U(tc):.1f}" cy="{V(f(tc)):.1f}" r="5" fill="{gold}"/>')
-    txt(u0, V(2 / 3) - 12, "вершина: высота 2/3, кривизна 2", 14, gold)
-    txt(u0, yb + 50, "Высота вершины 2/3 и кривизна 2 (то есть множитель 1/√2) — это два числа", 14, grey)
-    txt(u0, yb + 70, "спектра лептонов: поток 3·(2/9) = 2/3 и √2 Коиде. Совпадение проверено,", 14, grey)
-    txt(u0, yb + 90, "механизм из него пока не выведен.", 14, grey)
-    out.append("</svg>")
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(out))
-    print("wrote", path)
-
-
-def write_svg_extremal(path):
-    """Left: the triangle of all triples with fixed sum, shaded by the product of differences, with the Koide circle.
-    Right: the same product along the Koide circle as a function of the flux."""
-    W_, H_ = 1500, 760
-    ink, grey, blue, red, green, gold = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f"
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
-           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
-    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
-        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
-    line = lambda x1, y1, x2, y2, col=grey, w=1.2, dash="": out.append(
-        f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col}" stroke-width="{w}"'
-        + (f' stroke-dasharray="{dash}"' if dash else "") + '/>')
-    dot = lambda x, y, col, r=7: out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{col}" stroke="#ffffff" stroke-width="1.5"/>')
-    # ---- left panel: the simplex
-    side, cx, top = 540.0, 370.0, 150.0
-    A, B, C = (cx, top), (cx - side / 2, top + side * R3 / 2), (cx + side / 2, top + side * R3 / 2)
-    P = lambda x: ((x[0] * A[0] + x[1] * B[0] + x[2] * C[0]) / 3, (x[0] * A[1] + x[1] * B[1] + x[2] * C[1]) / 3)
-    vmax = 3 * R3 / 2
-    val = lambda x: abs((x[0] - x[1]) * (x[1] - x[2]) * (x[2] - x[0])) / vmax
-    txt(60, 44, "Все тройки неотрицательных чисел с заданной суммой", 21, weight="bold")
-    txt(60, 72, "Цвет — произведение разностей трёх чисел: чем темнее, тем оно больше", 15, grey)
-    n = 54
-    cells = []
-    for i in range(n):
-        for j in range(n - i):
-            k = n - 1 - i - j
-            cells.append(((i + 1, j, k), (i, j + 1, k), (i, j, k + 1)))
-            if k >= 1:
-                cells.append(((i, j + 1, k), (i + 1, j, k), (i + 1, j + 1, k - 1)))
-    for tri in cells:
-        pts = [tuple(3 * c / n for c in v) for v in tri]
-        cen = tuple(sum(p[m] for p in pts) / 3 for m in range(3))
-        t = val(cen) ** 0.85
-        col = "#%02x%02x%02x" % (round(255 - t * (255 - 0x2b)), round(255 - t * (255 - 0x6c)), round(255 - t * (255 - 0xb0)))
-        out.append('<polygon points="%s" fill="%s" stroke="%s" stroke-width="0.6"/>'
-                   % (" ".join("%.1f,%.1f" % P(p) for p in pts), col, col))
-    out.append('<polygon points="%s" fill="none" stroke="%s" stroke-width="2"/>' % (" ".join("%.1f,%.1f" % v for v in (A, B, C)), ink))
-    G = P((1, 1, 1))
-    for v, m in ((A, P((0, 1.5, 1.5))), (B, P((1.5, 0, 1.5))), (C, P((1.5, 1.5, 0)))):
-        line(v[0], v[1], m[0], m[1], grey, 1, "5 5")
-    rk = side / math.sqrt(6)
-    out.append('<clipPath id="tri"><polygon points="%s"/></clipPath>' % " ".join("%.1f,%.1f" % v for v in (A, B, C)))
-    out.append(f'<circle cx="{G[0]:.1f}" cy="{G[1]:.1f}" r="{rk:.1f}" fill="none" stroke="{gold}" stroke-width="1.5" stroke-dasharray="4 5"/>')
-    out.append(f'<circle cx="{G[0]:.1f}" cy="{G[1]:.1f}" r="{rk:.1f}" fill="none" stroke="{gold}" stroke-width="3.5" clip-path="url(#tri)"/>')
-    lo, hi = (3 - R3) / 2, (3 + R3) / 2
-    for perm in ((hi, 0, lo), (hi, lo, 0), (0, hi, lo), (lo, hi, 0), (0, lo, hi), (lo, 0, hi)):
-        q = P(perm)
-        dot(q[0], q[1], red, 6)
-    lep = sorted((1 + R2 * math.cos(D29 + 2 * PI * k / 3)) for k in range(3))   # e, mu, tau in units of the mean
-    ql = P((lep[2], lep[0], lep[1]))
-    dot(ql[0], ql[1], green, 5)
-    txt(A[0], A[1] - 14, "вся сумма в √m_τ", 14, ink, "middle")
-    txt(B[0] - 6, B[1] + 24, "вся сумма в √m_e", 14, ink, "middle")
-    txt(C[0] + 6, C[1] + 24, "вся сумма в √m_μ", 14, ink, "middle")
-    txt(G[0] + 18, G[1] + 5, "все три равны", 13, grey)
-    dot(G[0], G[1], grey, 4)
-    qm = P((hi, 0, lo))
-    line(qm[0] + 8, qm[1] - 6, 652, 262, red, 1)
-    txt(656, 250, "наибольшее произведение", 14, red)
-    txt(656, 268, "разностей: 0 : 0,63 : 2,37", 14, red)
-    txt(656, 286, "(шесть таких точек)", 14, red)
-    line(ql[0] + 7, ql[1] + 4, 652, 338, green, 1)
-    txt(656, 334, "измеренные лептоны:", 14, green)
-    txt(656, 352, "0,04 : 0,58 : 2,38", 14, green)
-    txt(60, 228, "окружность Коиде", 14, gold)
-    line(150, 234, G[0] - rk * 0.78, G[1] - rk * 0.62, gold, 1)
-    txt(60, top + side * R3 / 2 + 104, "Пунктир внутри — линии, где два числа равны (произведение разностей равно нулю).", 14, grey)
-    # ---- right panel: along the Koide circle
-    x0, x1, yb, yt = 900, 1440, 600, 170
-    X = lambda ph: x0 + (x1 - x0) * ph / 0.95
-    Y = lambda v: yb - (yb - yt) * v / 1.1
-    txt(x0 - 40, 44, "Вдоль окружности Коиде", 21, weight="bold")
-    txt(x0 - 40, 72, "Произведение разностей в долях наибольшего, в зависимости от потока Φ", 15, grey)
-    out.append(f'<rect x="{X(PI / 4):.1f}" y="{yt:.1f}" width="{x1 - X(PI / 4):.1f}" height="{yb - yt:.1f}" fill="#f1f3f5"/>')
-    line(x0, yb, x1, yb, ink, 1.4)
-    line(x0, yb, x0, yt, ink, 1.4)
-    for v in (0.25, 0.5, 0.75, 1.0):
-        line(x0, Y(v), X(PI / 4), Y(v), "#d9dee3", 1)
-        txt(x0 - 8, Y(v) + 5, f"{v:.2f}".replace(".", ","), 13, grey, "end")
-    for ph, lab in ((0.0, "0"), (0.2, "0,2"), (0.4, "0,4"), (2 / 3, "2/3"), (PI / 4, "π/4")):
-        line(X(ph), yb, X(ph), yb + 6, ink, 1.2)
-        txt(X(ph), yb + 24, lab, 14, green if lab == "2/3" else red if lab == "π/4" else ink, "middle")
-    out.append('<polyline fill="none" stroke="%s" stroke-width="3" points="%s"/>' % (
-        blue, " ".join(f"{X(PI / 4 * i / 200):.1f},{Y(R2 * math.sin(PI / 4 * i / 200)):.1f}" for i in range(201))))
-    line(X(2 / 3), yb, X(2 / 3), Y(R2 * math.sin(2 / 3)), green, 1.4, "4 4")
-    line(X(PI / 4), yb, X(PI / 4), Y(1), red, 1.4, "4 4")
-    dot(X(2 / 3), Y(R2 * math.sin(2 / 3)), green)
-    dot(X(PI / 4), Y(1.0), red)
-    txt(X(2 / 3) - 14, Y(R2 * math.sin(2 / 3)) - 14, "лептоны: 87,45 %", 15, green, "end", "bold")
-    txt(X(PI / 4) - 12, Y(1.0) - 16, "наибольшее: электрон без массы", 14, red, "end")
-    txt(X(0.07), yb - 8, "Φ = 0: m_e = m_μ", 13, grey)
-    txt(X(PI / 4) + 8, yt + 22, "запрещено:", 13, grey)
-    txt(X(PI / 4) + 8, yt + 40, "одно число", 13, grey)
-    txt(X(PI / 4) + 8, yt + 58, "отрицательно", 13, grey)
-    txt(x0 - 40, yb + 62, "Наибольшее произведение разностей лежит ровно на окружности Коиде,", 14, grey)
-    txt(x0 - 40, yb + 82, "там, где самое малое число равно нулю. Лептоны лежат на той же", 14, grey)
-    txt(x0 - 40, yb + 102, "окружности, но поток у них 2/3, а не π/4.", 14, grey)
-    txt(x0 - 40, yb + 122, "Почему 2/3 — этот рисунок не объясняет.", 14, grey)
-    out.append("</svg>")
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(out))
-    print("wrote", path)
-
-
 if __name__ == "__main__":
-    if len(sys.argv) > 2 and sys.argv[1] == "--svg":
-        write_svg(sys.argv[2])
-        sys.exit(0)
-    if len(sys.argv) > 2 and sys.argv[1] == "--svg-extremal":
-        write_svg_extremal(sys.argv[2])
-        sys.exit(0)
-    if len(sys.argv) > 2 and sys.argv[1] == "--svg-cell":
-        write_svg_cell(sys.argv[2])
-        sys.exit(0)
-    if len(sys.argv) > 2 and sys.argv[1] == "--svg-square":
-        write_svg_square(sys.argv[2])
-        sys.exit(0)
-    if len(sys.argv) > 2 and sys.argv[1] == "--svg-conic":
-        write_svg_conic(sys.argv[2])
-        sys.exit(0)
-    if len(sys.argv) > 2 and sys.argv[1] == "--svg-twist":
-        write_svg_twist(sys.argv[2])
-        sys.exit(0)
-    if len(sys.argv) > 2 and sys.argv[1] == "--svg-viviani":
-        write_svg_viviani(sys.argv[2])
-        sys.exit(0)
-    if len(sys.argv) > 2 and sys.argv[1] == "--svg-astral":
-        write_svg_astral(sys.argv[2])
-        sys.exit(0)
     if len(sys.argv) > 2 and sys.argv[1] == "--svg-line":
         write_svg_line(sys.argv[2])
-        sys.exit(0)
-    if len(sys.argv) > 2 and sys.argv[1] == "--svg-merkaba":
-        write_svg_merkaba(sys.argv[2])
         sys.exit(0)
     if len(sys.argv) > 2 and sys.argv[1] == "--svg-rule":
         write_svg_rule(sys.argv[2])
         sys.exit(0)
     if len(sys.argv) > 2 and sys.argv[1] == "--svg-compton":
         write_svg_compton(sys.argv[2])
-        sys.exit(0)
-    if len(sys.argv) > 2 and sys.argv[1] == "--svg-rule-en":
-        write_svg_rule(sys.argv[2], lang="en")
-        sys.exit(0)
-    if len(sys.argv) > 2 and sys.argv[1] == "--svg-compton-en":
-        write_svg_compton(sys.argv[2], lang="en")
         sys.exit(0)
     three_phase()
     airy()
@@ -7551,7 +6587,7 @@ if __name__ == "__main__":
     small_discrepancy()
     radiative_stability()
     point_source()
-    astral_geometry()
+    ideal_triangle_geometry()
     ten_ideas()
     one_figure()
     line_tilt()
@@ -7561,12 +6597,12 @@ if __name__ == "__main__":
     more_triples()
     nonstandard_physics()
     trendy_and_unused()
-    merkaba_parts()
-    merkaba_spin()
-    merkaba_deeper()
-    merkaba_four()
+    startet_parts()
+    startet_spin()
+    startet_deeper()
+    startet_four()
     tight_schemes()
-    merkaba_speeds()
+    startet_speeds()
     musical_fractions()
     volume_two()
     secret_key_wheel()
@@ -7575,7 +6611,7 @@ if __name__ == "__main__":
     two_eyes_lattice()
     three_analogies()
     horocyclic_coordinates()
-    merkaba_edges()
+    startet_edges()
     generation_cube()
     velocity_plane()
     koide_circle_arc()
@@ -7594,7 +6630,7 @@ if __name__ == "__main__":
     average_act()
     three_viewpoints()
     electron_side()
-    merkaba_shares()
+    startet_shares()
     left_right_rates()
     growth_rules()
     value_plus_correction()

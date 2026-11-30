@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Oleksandr Zhovnirovych. All rights reserved.
 -/
-import FHQM.KoideMerkaba
+import FHQM.KoideStarTetrahedron
 
 /-!
 # Koide's relation has no rational solutions
