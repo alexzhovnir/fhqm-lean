@@ -1,0 +1,108 @@
+/-
+Copyright (c) 2026 Oleksandr Zhovnirovych. All rights reserved.
+-/
+import FHQM.KoideRule
+
+/-!
+# The triangle and the square as one Compton event
+
+A photon of energy `ε` (units `m = c = 1`) is scattered by an electron at rest through the angle
+with cosine `c` and sine `s`; `ε'` is its energy afterwards. The electron then has the energy
+`γ = 1 + ε − ε'` and the momentum `(ε − ε' c, −ε' s)`.
+
+* `compton_formula`: the mass-shell condition of the recoiling electron is Compton's formula
+  `ε' (1 + ε(1 − c)) = ε`.
+* `compton_circle`: for every scattering angle `(1 + ε) γ − ε p∥ = 1 + ε`. In velocity space (the
+  hyperbolic plane) the recoil velocities therefore lie on a circle about the centre-of-mass
+  velocity `ε/(1 + ε)`, and the circle passes through the rest point.
+* `compton_unit_photon`: for `ε = 1` (a photon with the electron's rest energy). Scattered straight
+  back, the photon keeps `1/3`, the electron has `γ = 5/3` and momentum `4/3` (so `e^η = 3`, the
+  rapidity `ln 3`). Scattered through a right angle, the energy is shared equally and `γ = 3/2`.
+  The analysing power at a right angle is `2/3`.
+* `half_speed_aberration`: the boost to the centre of mass (`β = 1/2`) sends the directions with
+  cosines `0`, `1/2`, `−1` (right angle, `60°`, straight back) to the cosines `−1/2`, `0`, `−1`
+  (`120°`, `90°`, straight back): the photon rays of the right-angle scatterings are the vertices
+  of an ideal triangle about the centre of mass, those of the `60°` and backward scatterings — of
+  an ideal square.
+* `right_angle_third_turn`: `2x² − 1 = −x` with `x > 0` only for `x = 1/2`. Here `x = cos(π/n)` is
+  the speed of the centre of mass for which the recoil circle is the inscribed circle of the ideal
+  `n`-gon, `2x² − 1 = cos(2π/n)` is a step of `1/n` turn there, and `−x` is the image of a right
+  angle of the rest frame. So a right angle is a step of `1/n` turn only for `n = 3`, and then
+  `ε = x/(1 − x) = 1`.
+* `silver_balance`, `silver_root`, `silver_recoil`: an electron with `e^η = u` balances the
+  momentum of a photon of unit energy (`sinh η = 1`) iff `u² − 2u − 1 = 0`, i.e. `u = 1 + √2`; the
+  photon then has the energy `u` in the electron's frame and the recoil circle has
+  `tanh = u/(1 + u) = √2/2`: Koide's circle.
+
+Numerics: `scripts/koide_bridges.py`, section AL. None of this fixes the Brannen angle: sharing the
+incoming photon, the triangle and the square give `δ = π/12`, a massless electron.
+-/
+
+namespace FHQM
+
+/-- Compton's formula is the mass-shell condition of the recoiling electron. -/
+theorem compton_formula (ε ε' c s : ℝ) (hcs : c ^ 2 + s ^ 2 = 1) :
+    (1 + ε - ε') ^ 2 - ((ε - ε' * c) ^ 2 + (ε' * s) ^ 2) = 1 ↔ ε' * (1 + ε * (1 - c)) = ε := by
+  constructor
+  · intro h
+    linear_combination (-1 / 2 : ℝ) * h - ε' ^ 2 / 2 * hcs
+  · intro h
+    linear_combination (-2 : ℝ) * h - ε' ^ 2 * hcs
+
+/-- The recoil velocities lie on a circle about the centre-of-mass velocity: the product of the
+electron's velocity with the total momentum `(1 + ε, ε, 0)` does not depend on the angle. -/
+theorem compton_circle (ε ε' c : ℝ) (h : ε' * (1 + ε * (1 - c)) = ε) :
+    (1 + ε) * (1 + ε - ε') - ε * (ε - ε' * c) = 1 + ε := by
+  linear_combination (-1 : ℝ) * h
+
+/-- The numbers of the event for a photon with the electron's rest energy. -/
+theorem compton_unit_photon :
+    (1 : ℝ) / (1 + 1 * (1 - (-1))) = 1 / 3 ∧ (1 + 1 - 1 / 3 : ℝ) = 5 / 3
+      ∧ (5 / 3 : ℝ) ^ 2 - (4 / 3) ^ 2 = 1 ∧ (5 / 3 : ℝ) + 4 / 3 = 3
+      ∧ (1 : ℝ) / (1 + 1 * (1 - 0)) = 1 / 2 ∧ (3 / 2 : ℝ) ^ 2 - (1 ^ 2 + (1 / 2) ^ 2) = 1
+      ∧ (1 : ℝ) / (1 / 2 + 2 - 1) = 2 / 3 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num
+
+/-- The boost with speed `1/2` sends a right angle to `120°`, `60°` to a right angle and the
+backward direction to itself. -/
+theorem half_speed_aberration :
+    ((0 : ℝ) - 1 / 2) / (1 - 1 / 2 * 0) = -1 / 2 ∧ ((1 / 2 : ℝ) - 1 / 2) / (1 - 1 / 2 * (1 / 2)) = 0
+      ∧ ((-1 : ℝ) - 1 / 2) / (1 - 1 / 2 * (-1)) = -1 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num
+
+/-- A right angle of the rest frame is a step of `1/n` turn about the centre of mass only for
+`cos(π/n) = 1/2`, i.e. `n = 3`. -/
+theorem right_angle_third_turn (x : ℝ) (hx : 0 < x) : 2 * x ^ 2 - 1 = -x ↔ x = 1 / 2 := by
+  constructor
+  · intro h
+    have h1 : (2 * x - 1) * (x + 1) = 0 := by linear_combination h
+    rcases mul_eq_zero.mp h1 with h2 | h2
+    · linarith
+    · linarith
+  · intro h
+    rw [h]
+    norm_num
+
+/-- Momentum balance with a photon of unit energy: `sinh η = 1` for `u = e^η`. -/
+theorem silver_balance (u : ℝ) (hu : u ≠ 0) : (u - u⁻¹) / 2 = 1 ↔ u ^ 2 - 2 * u - 1 = 0 := by
+  have h1 : u * u⁻¹ = 1 := mul_inv_cancel₀ hu
+  constructor
+  · intro h
+    linear_combination (2 * u) * h + h1
+  · intro h
+    linear_combination (u⁻¹ / 2) * h - (u / 2 - 1) * h1
+
+/-- The positive root is the silver ratio `1 + √2 = e^C`, `C` the radius of Koide's circle. -/
+theorem silver_root : (1 + √2) ^ 2 - 2 * (1 + √2) - 1 = 0 := by
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  linear_combination h2
+
+/-- For the photon energy `1 + √2` the centre of mass moves with the speed `√2/2`: the recoil
+circle is Koide's circle. -/
+theorem silver_recoil : (1 + √2) / (1 + (1 + √2)) = √2 / 2 := by
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hpos : (0 : ℝ) < 1 + (1 + √2) := by positivity
+  rw [div_eq_iff hpos.ne']
+  linear_combination (-1 / 2 : ℝ) * h2
+
+end FHQM

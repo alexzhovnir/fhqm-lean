@@ -63,3 +63,4 @@ import FHQM.KoideMerkaba
 import FHQM.KoideRational
 import FHQM.KoideEdges
 import FHQM.KoideRule
+import FHQM.KoideCompton

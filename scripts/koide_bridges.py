@@ -5246,6 +5246,501 @@ def write_svg_rule(path):
         fh.write("\n".join(out))
 
 
+def write_svg_compton(path):
+    """Pass 61: the triangle and the square of the lepton figure as one Compton event (photon energy = electron rest energy)."""
+    W_, H_ = 1500, 900
+    ink, grey, blue, red, green, gold = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f"
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
+           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
+    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
+    halo = lambda x, y, t, size, col, anchor="start", weight="bold": out.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}" '
+        f'paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">{t}</text>')
+    poly = lambda pts: " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+
+    def arrow(x1, y1, x2, y2, col, w=3.0, dash=""):
+        d = math.hypot(x2 - x1, y2 - y1)
+        ux, uy = (x2 - x1) / d, (y2 - y1) / d
+        h = 11.0
+        da = f' stroke-dasharray="{dash}"' if dash else ""
+        out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2 - ux * 2:.1f}" y2="{y2 - uy * 2:.1f}" stroke="{col}" stroke-width="{w}"{da}/>')
+        out.append(f'<polygon points="{x2 + ux * h:.1f},{y2 + uy * h:.1f} {x2 - uy * h * 0.5:.1f},{y2 + ux * h * 0.5:.1f} '
+                   f'{x2 + uy * h * 0.5:.1f},{y2 - ux * h * 0.5:.1f}" fill="{col}"/>')
+
+    _, _, DL = brannen((ME, MMU, MTAU))
+    EPS = PI / 12 - DL
+    txt(50, 44, "Откуда треугольник и квадрат: свет с энергией покоя электрона", 21, weight="bold")
+    txt(50, 72, "Одно событие — фотон с энергией mc² (511 кэВ) рассеивается на покоящемся электроне (эффект Комптона)", 15, grey)
+
+    # ---- left: the event in the electron's rest frame
+    txt(50, 122, "В системе покоя электрона", 16, weight="bold")
+    ex, ey, L = 225.0, 345.0, 138.0
+    pts = []
+    for i in range(0, 141):
+        x = 50 + i
+        pts.append((x, ey + 7 * math.sin(i * 0.33)))
+    out.append(f'<polyline points="{poly(pts)}" fill="none" stroke="{gold}" stroke-width="2.6"/>')
+    arrow(190, ey, 205, ey, gold, 2.6)
+    halo(50, ey - 20, "фотон, энергия mc²", 14, gold, "start", "normal")
+    for a, col, w, dash in ((60, green, 2.8, ""), (-60, green, 2.0, "5 4"), (90, ink, 2.8, ""), (-90, ink, 2.0, "5 4")):
+        r = math.radians(a)
+        arrow(ex + 16 * math.cos(r), ey - 16 * math.sin(r), ex + L * math.cos(r), ey - L * math.sin(r), col, w, dash)
+    arrow(ex - 18, ey + 20, ex - L, ey + 20, green, 2.8)
+    out.append(f'<circle cx="{ex}" cy="{ey}" r="9" fill="{blue}"/>')
+    halo(ex + 18, ey + 5, "электрон", 14, blue, "start", "normal")
+    txt(ex + 22, ey + L + 4, "(и зеркально)", 13, grey)
+    halo(ex + L * 0.5 + 22, ey - L * 0.866 - 4, "60°", 15, green, "start")
+    halo(ex + 12, ey - L - 12, "90°", 15, ink, "start")
+    halo(ex - L + 4, ey + 44, "назад, 180°", 15, green, "start")
+    ty = 560
+    txt(50, ty, "Как делится энергия фотона", 15, weight="bold")
+    for i, (a, b, c, col) in enumerate((("угол", "фотону", "электрону", grey), ("60°", "2/3", "1/3", green), ("90°", "1/2", "1/2", ink), ("180°", "1/3", "2/3", green))):
+        y = ty + 28 + 26 * i
+        txt(60, y, a, 15, col)
+        txt(170, y, b, 15, col, "middle")
+        txt(290, y, c, 15, col, "middle")
+    rows = ("Система центра масс летит со скоростью c/2.", "В ней те же углы — 90°, 120°, 180°:", "прямой угол становится третью оборота,",
+            "а 60° — прямым углом.", "Так бывает только при энергии фотона mc².")
+    for i, t in enumerate(rows):
+        txt(50, ty + 152 + 24 * i, t, 14, ink)
+
+    # ---- middle: velocity space, centred on the centre-of-mass frame
+    R, cx, cy = 285.0, 760.0, 505.0
+    P = lambda x, y: (cx + R * x, cy - R * y)
+    txt(cx, 122, "В пространстве скоростей (плоскость Лобачевского)", 16, ink, "middle", "bold")
+    txt(cx, 144, "центр — система центра масс, край — скорость света", 14, grey, "middle")
+
+    def geo(a1, a2, n=80):
+        am, dl = (a1 + a2) / 2, abs(a2 - a1)
+        c = (math.cos(am) / math.cos(dl / 2), math.sin(am) / math.cos(dl / 2))
+        rg = math.tan(dl / 2)
+        t1 = math.atan2(math.sin(a1) - c[1], math.cos(a1) - c[0])
+        t2 = math.atan2(math.sin(a2) - c[1], math.cos(a2) - c[0])
+        if t2 - t1 > PI:
+            t2 -= 2 * PI
+        if t1 - t2 > PI:
+            t2 += 2 * PI
+        return [P(c[0] + rg * math.cos(t1 + (t2 - t1) * i / n), c[1] + rg * math.sin(t1 + (t2 - t1) * i / n)) for i in range(n + 1)]
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="#f7fafc" stroke="{ink}" stroke-width="2"/>')
+    d2r = math.radians
+    sq = [d2r(a) for a in (90, 0, -90, -180)]
+    for i in range(4):
+        out.append(f'<polyline points="{poly(geo(sq[i], sq[i] - PI / 2))}" fill="none" stroke="{green}" stroke-width="2" stroke-dasharray="7 5"/>')
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="{R * (R2 - 1):.1f}" fill="none" stroke="{green}" stroke-width="2"/>')
+    tri = [d2r(a) for a in (90, -30, -150)]
+    for i in range(3):
+        out.append(f'<polyline points="{poly(geo(tri[i], tri[i] - 2 * PI / 3))}" fill="none" stroke="{ink}" stroke-width="2.6"/>')
+    rin = 2 - R3
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="{R * rin:.1f}" fill="#ebf4ff" stroke="{blue}" stroke-width="2.4"/>')
+    out.append(f'<polyline points="{poly(geo(PI / 2 - EPS, -EPS))}" fill="none" stroke="{red}" stroke-width="3"/>')
+    for a in (-90, 30, 150):
+        x, y = P(rin * math.cos(d2r(a)), rin * math.sin(d2r(a)))
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="{blue}"/>')
+    x, y = P(0.0, rin)
+    out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="#ffffff" stroke="{blue}" stroke-width="2.4"/>')
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="3.5" fill="{ink}"/>')
+    for a in (90, -30, -150):
+        x, y = P(math.cos(d2r(a)), math.sin(d2r(a)))
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="7" fill="{ink}"/>')
+    for a in (0, 180, -90):
+        x, y = P(math.cos(d2r(a)), math.sin(d2r(a)))
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="{green}"/>')
+    x, y = P(0.0, 1.0)
+    halo(x - 14, y - 10, "падающий фотон", 15, gold, "end")
+    x, y = P(math.cos(d2r(-30)), math.sin(d2r(-30)))
+    halo(x + 14, y + 30, "рассеянный на 90°", 14, ink, "middle", "normal")
+    x, y = P(math.cos(d2r(-150)), math.sin(d2r(-150)))
+    halo(x - 14, y + 30, "рассеянный на 90°", 14, ink, "middle", "normal")
+    halo(cx + R + 10, cy + 5, "на 60°", 14, green, "start", "normal")
+    halo(cx - R - 10, cy + 5, "на 60°", 14, green, "end", "normal")
+    halo(cx, cy + R + 24, "назад", 14, green, "middle", "normal")
+    x, y = P(0.0, -rin)
+    halo(x, y - 12, "1", 15, blue, "middle")
+    x, y = P(rin * math.cos(d2r(30)), rin * math.sin(d2r(30)))
+    halo(x - 16, y + 10, "2", 15, blue, "middle")
+    x, y = P(rin * math.cos(d2r(150)), rin * math.sin(d2r(150)))
+    halo(x + 16, y + 10, "3", 15, blue, "middle")
+    x, y = P(0.0, rin)
+    halo(x, y + 24, "4", 15, blue, "middle")
+    txt(cx, cy + R + 48, "Точки на синем круге: 1 — электрон до удара, 2 и 3 — после рассеяния под 90°,", 13.5, ink, "middle")
+    txt(cx, cy + R + 68, "4 — после удара назад. Зелёная окружность — окружность Коиде, пунктир — квадрат.", 13.5, ink, "middle")
+    x, y = P(0.42, 0.62)
+    halo(x + 8, y - 4, "прямая лептонов", 14, red, "start")
+    # the gap near the top vertex
+    gx, gy = P(math.cos(PI / 2 - EPS), math.sin(PI / 2 - EPS))
+    out.append(f'<circle cx="{gx:.1f}" cy="{gy:.1f}" r="5" fill="{red}"/>')
+    out.append(f'<line x1="{gx + 6:.1f}" y1="{gy - 4:.1f}" x2="{gx + 62:.1f}" y2="{gy - 34:.1f}" stroke="{red}" stroke-width="1.5"/>')
+    halo(gx + 66, gy - 36, "зазор 2,27° — масса электрона", 14, red, "start")
+
+    # ---- right: the text
+    x0, y0 = 1112, 122
+    txt(x0, y0, "Что это значит", 17, weight="bold")
+    rows = (("Синий круг — все скорости, которые", blue, "normal"),
+            ("может получить электрон после удара.", blue, "normal"),
+            ("Это вписанный круг треугольника.", blue, "normal"),
+            ("", ink, "normal"),
+            ("Треугольник — три направления фотона:", ink, "normal"),
+            ("падающий и два рассеянных под прямым", ink, "normal"),
+            ("углом. Электрон «до» и «после» —", ink, "normal"),
+            ("точки касания круга.", ink, "normal"),
+            ("", ink, "normal"),
+            ("Квадрат — падающий фотон, два", green, "normal"),
+            ("рассеянных под 60° и рассеянный назад.", green, "normal"),
+            ("Его вписанный круг — окружность Коиде.", green, "normal"),
+            ("", ink, "normal"),
+            ("У треугольника и квадрата общая", ink, "normal"),
+            ("вершина — падающий фотон. Сторона", ink, "normal"),
+            ("квадрата упирается в неё: электрон", ink, "normal"),
+            ("вышел бы без массы.", ink, "normal"),
+            ("", ink, "normal"),
+            ("Настоящие массы: сторона повёрнута", red, "bold"),
+            ("на 2,27°. Чем задан этот поворот,", red, "bold"),
+            ("само событие не говорит.", red, "bold"),
+            ("", ink, "normal"),
+            ("Числа события: 1/3, 1/2, 2/3,", ink, "normal"),
+            ("скорость c/2, быстрота ln 3.", ink, "normal"),
+            ("Это словарь, а не вывод угла.", ink, "normal"))
+    for i, (t, col, wt) in enumerate(rows):
+        txt(x0, y0 + 34 + 26 * i, t, 15, col, weight=wt)
+    out.append("</svg>")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(out))
+
+
+def compton_event():
+    section("AL. Sixty-first pass: where the triangle and the square come from - Compton scattering of a photon with the electron's rest energy")
+    import random
+    print("Dictionary and checks fixed beforehand: docs/PREDICTIONS.md, section 44.  Known physics (Compton's formula, the Klein-Nishina")
+    print("cross-section, the polarisation correlation of annihilation photons) is quoted from memory.  Units m = c = 1; eps = photon energy in the")
+    print("electron's rest frame; velocity space = Lobachevsky's plane, as in section AK.")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SIGD = 6.3e-6
+    TOLA = 3 * SIGD
+    C = math.log(1 + R2)
+    RIN = math.log(3) / 2
+    PHI = (1 + math.sqrt(5)) / 2
+    EPS = PI / 12 - DL
+    DEG = 180 / PI
+    tally = [0, 0]
+    xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
+    mean = sum(xs) / 3
+    roots = [x / mean for x in xs]
+
+    def dot(x, y):
+        return x[0] * y[0] - x[1] * y[1] - x[2] * y[2]
+
+    def dist(x, y):
+        return math.acosh(max(1.0, dot(x, y)))
+
+    def kin(e, th):
+        e1 = e / (1 + e * (1 - math.cos(th)))
+        return e1, (1 + e - e1, e - e1 * math.cos(th), -e1 * math.sin(th))
+
+    def cmv(e):
+        s = math.sqrt(1 + 2 * e)
+        return ((1 + e) / s, e / s, 0.0)
+
+    def to_cm(th, b):
+        return math.atan2(math.sin(th) * math.sqrt(1 - b * b), math.cos(th) - b)
+
+    def to_lab(ths, b):
+        return math.atan2(math.sin(ths) * math.sqrt(1 - b * b), math.cos(ths) + b)
+
+    def ray(a):
+        return (1.0, math.cos(a), math.sin(a))
+
+    def normal(a, b):
+        w = (a[1] * b[2] - a[2] * b[1], -(a[2] * b[0] - a[0] * b[2]), -(a[0] * b[1] - a[1] * b[0]))
+        n = math.sqrt(-dot(w, w))
+        return tuple(t / n for t in w)
+
+    def side_dist(u, a, b):
+        return math.asinh(abs(dot(u, normal(a, b))))
+
+    def tri_area(a, b, c):
+        la, lb, lc = dist(b, c), dist(a, c), dist(a, b)
+
+        def ang(x, y, z):
+            return math.acos(max(-1.0, min(1.0, (math.cosh(y) * math.cosh(z) - math.cosh(x)) / (math.sinh(y) * math.sinh(z)))))
+        return PI - ang(la, lb, lc) - ang(lb, la, lc) - ang(lc, la, lb)
+
+    def uhp(u):
+        D = u[0] - u[1]
+        return u[2] / D, 1 / D
+
+    def rootsqd(t):
+        a = sum(t) / 3
+        d = [x / a - 1 for x in t]
+        r2 = 2 / 3 * sum(v * v for v in d)
+        return (1 + r2 / 2) / 3, math.acos(max(-1.0, min(1.0, max(d) / math.sqrt(r2))))
+
+    def gss(f, a, b):
+        g = (math.sqrt(5) - 1) / 2
+        c, d = b - g * (b - a), a + g * (b - a)
+        for _ in range(200):
+            if f(c) < f(d):
+                b = d
+            else:
+                a = c
+            c, d = b - g * (b - a), a + g * (b - a)
+        return (a + b) / 2
+
+    def simpson(f, a, b, n=20000):
+        h = (b - a) / n
+        s = f(a) + f(b)
+        for i in range(1, n):
+            s += f(a + i * h) * (4 if i % 2 else 2)
+        return s * h / 3
+
+    # ---------------------------------------------------------------- part A
+    rng = random.Random(61)
+    dev = [0.0, 0.0, 0.0]
+    for _ in range(2000):
+        e = math.exp(rng.uniform(-2.5, 2.0))
+        th = rng.uniform(-PI, PI)
+        e1, u = kin(e, th)
+        dev[0] = max(dev[0], abs(dot(u, u) - 1))
+        dev[1] = max(dev[1], abs((1 + e) * u[0] - e * u[1] - (1 + e)) / (1 + e))
+        dev[2] = max(dev[2], abs(dot(u, cmv(e)) - (1 + e) / math.sqrt(1 + 2 * e)))
+    print(f"A1. 2000 random (eps, angle): mass shell to {dev[0]:.1e}; invariant (1+eps) gamma - eps p_par = 1+eps to {dev[1]:.1e};")
+    print(f"    ch of the distance to the centre-of-mass velocity = (1+eps)/sqrt(1+2 eps) to {dev[2]:.1e}: a circle through the rest point, th(radius) = eps/(1+eps).")
+    print(f"A2. eps = 1: th(radius) = 1/2, radius = {math.atanh(0.5):.6f} = (ln 3)/2 = {RIN:.6f} (the incircle of the ideal triangle).")
+    for nm, th in (("60 deg", PI / 3), ("90 deg", PI / 2), ("180 deg", PI)):
+        e1, u = kin(1.0, th)
+        p = math.hypot(u[1], u[2])
+        print(f"    photon scattered by {nm:7s}: photon keeps {e1:.6f}, electron gets {1 - e1:.6f}; gamma = {u[0]:.6f}, p = {p:.6f}, v = {p / u[0]:.6f}, rapidity = {math.asinh(p):.6f}")
+    print(f"    ln 3 = {math.log(3):.6f} (the diameter), 2 ln(phi) = {2 * math.log(PHI):.6f}; sqrt5/3 = {math.sqrt(5) / 3:.6f}.")
+    b = 0.5
+    print(f"A3. eps = 1, boost to the centre of mass (v = 1/2): lab 60, 90, 180 deg -> {to_cm(PI / 3, b) * DEG:.4f}, {to_cm(PI / 2, b) * DEG:.4f}, {to_cm(PI, b) * DEG:.4f} deg.")
+    O = cmv(1.0)
+    T0 = (1.0, 0.0, 0.0)
+    TL, TR, TB = kin(1.0, PI / 2)[1], kin(1.0, -PI / 2)[1], kin(1.0, PI)[1]
+    k0, kp, km = ray(0.0), ray(PI / 2), ray(-PI / 2)
+    print("    half-plane coordinates (x = p_perp/D, y = 1/D, D = gamma - p_par): rest ({:.4f}, {:.4f}); recoil ({:.4f}, {:.4f}) and ({:.4f}, {:.4f}); back ({:.4f}, {:.4f}); centre of mass ({:.4f}, {:.6f}), sqrt3 = {:.6f}".format(
+        *uhp(T0), *uhp(TL), *uhp(TR), *uhp(TB), *uhp(O), R3))
+    touch = [(T0, kp, km), (TL, k0, km), (TR, k0, kp)]
+    on_side = max(abs(dot(t, normal(a, c))) for t, a, c in touch)
+    inr = [side_dist(O, a, c) for _, a, c in touch]
+    rad = [dist(O, t) for t, _, _ in touch]
+    cosang = (math.cosh(rad[0]) * math.cosh(rad[1]) - math.cosh(dist(T0, TL))) / (math.sinh(rad[0]) * math.sinh(rad[1]))
+    print(f"    the three photon rays (incoming; scattered by +90 and -90 deg) are the vertices of an ideal triangle; the electron states")
+    print(f"    (before; after, left; after, right) lie on its sides to {on_side:.1e}; distance centre-side = {inr[0]:.6f}, {inr[1]:.6f}, {inr[2]:.6f};")
+    print(f"    distance centre-state = {rad[0]:.6f}, {rad[1]:.6f}, {rad[2]:.6f}: the states are the points of contact of the incircle;")
+    print(f"    angle between two states seen from the centre = {math.acos(cosang) * DEG:.4f} deg; distance between two states = {dist(T0, TL):.6f} (2 ln phi).")
+    print("A4/B1. n-fold symmetric scattering: eps_n = cos(pi/n)/(1 - cos(pi/n)) makes the recoil circle the incircle of the ideal n-gon;")
+    print("       lab angle of the step of 1/n turn in the centre-of-mass frame:")
+    nright = 0
+    row = []
+    for n in range(2, 13):
+        x = math.cos(PI / n)
+        en = x / (1 - x)
+        lab = to_lab(2 * PI / n, x) * DEG
+        nright += abs(lab - 90) < 1e-9
+        row.append(f"n={n}: eps={en:.4f}, {lab:.3f} deg")
+    print("       " + "; ".join(row[:6]))
+    print("       " + "; ".join(row[6:]))
+    print(f"       right angle in the rest frame: {nright} case (n = 3, eps = 1).  Equation 2x^2 - 1 = -x for x = cos(pi/n): roots 1/2 and -1.")
+
+    def hor_arc(D, p1, p2, n=4000):
+        def pt(p):
+            s = (1 + p * p) / D
+            return ((s + D) / 2, (s - D) / 2, p)
+        tot, prev = 0.0, pt(p1)
+        for i in range(1, n + 1):
+            cur = pt(p1 + (p2 - p1) * i / n)
+            d = tuple(cur[j] - prev[j] for j in range(3))
+            tot += math.sqrt(max(0.0, -dot(d, d)))
+            prev = cur
+        return tot
+    arcs = []
+    for D, p1, p2 in ((1.0, -1.0, 1.0), (0.5, -0.5, 0.5), (1 / 3, -1 / 3, 1 / 3), (1 / 9, -1 / 9, 1 / 9), (0.37, -0.8, 1.9)):
+        arcs.append((D, hor_arc(D, p1, p2), abs(p2 - p1)))
+    print("A5. length of a horocycle arc about the photon's ray against the difference of transverse momenta (units mc):")
+    print("    " + "; ".join(f"D={D:.4f}: {a:.6f} vs {d:.6f}" for D, a, d in arcs))
+    print("    -> arc = difference of transverse momenta at any height; between the sides: 2 at D = 1, 1 at D = 1/2 (the points of contact:")
+    print("       the electrons thrown left and right), 2/3 at D = 1/3 (through the back-scattered state), 2/9 at D = 1/9.")
+    sq_lab = [to_lab(a, b) for a in (0.0, PI / 2, PI, -PI / 2)]
+    sq = [ray(a) for a in sq_lab]
+    inr4 = [side_dist(O, sq[i], sq[(i + 1) % 4]) for i in range(4)]
+    print(f"A6. photon rays at 0, 90, 180, 270 deg in the centre-of-mass frame = lab {sq_lab[0] * DEG:.3f}, {sq_lab[1] * DEG:.3f}, {sq_lab[2] * DEG:.3f}, {sq_lab[3] * DEG:.3f} deg at eps = 1")
+    print(f"    (boundary points x = cot(a/2): infinity, {1 / math.tan(sq_lab[1] / 2):.6f}, {1 / math.tan(sq_lab[2] / 2):.1e}, {1 / math.tan(sq_lab[3] / 2):.6f}; sqrt3 = {R3:.6f});")
+    print(f"    distance centre-side of this ideal square = {inr4[0]:.6f}, {inr4[1]:.6f}, {inr4[2]:.6f}, {inr4[3]:.6f}; C = ln(1+sqrt2) = {C:.6f} (Koide's circle).")
+    stars = [ray(a) for a in (0.0, 2 * PI / 3, 4 * PI / 3)]
+
+    def line_roots(psi):
+        n = normal(ray(psi), ray(psi + PI / 2))
+        t = [dot(v, n) for v in stars]
+        return t if sum(t) > 0 else [-v for v in t]
+    t0 = line_roots(0.0)
+    q0, d0 = rootsqd(t0)
+    print(f"A7. the side of that square which starts at the incoming photon, seen from the three triangle rays: roots {t0[0]:.6f}, {t0[1]:.6f}, {t0[2]:.6f}")
+    print(f"    = 0, (3-sqrt3)/2 = {(3 - R3) / 2:.6f}, (3+sqrt3)/2 = {(3 + R3) / 2:.6f}; Koide number {q0:.6f}, angle {d0:.6f} = pi/12 = {PI / 12:.6f}: a massless electron,")
+    print("    and the zero root belongs to the incoming photon.")
+    t1 = sorted(line_roots(EPS))
+    q1, d1 = rootsqd(t1)
+    print(f"    the same side turned about the centre by pi/12 - delta = {EPS:.6f} rad = {EPS * DEG:.4f} deg: roots {t1[0]:.6f}, {t1[1]:.6f}, {t1[2]:.6f}")
+    print(f"    (measured {roots[0]:.6f}, {roots[1]:.6f}, {roots[2]:.6f}); Koide number {q1:.6f}, angle {d1:.6f}.")
+    u = math.exp(C)
+    print(f"A8. electron with momentum mc against a photon of energy mc^2: total momentum {math.sinh(C) - 1:+.1e}; u = e^C: u^2 - 2u - 1 = {u * u - 2 * u - 1:+.1e};")
+    print(f"    photon energy in the electron's frame = {u:.6f} = 1 + sqrt2; th(radius of its recoil circle) = {u / (1 + u):.6f} = 1/sqrt2 -> radius {math.atanh(u / (1 + u)):.6f} = C.")
+    n1, n2 = ray(EPS), ray(EPS + PI / 2)
+    prod = sorted(2 * dot(v, n1) * dot(v, n2) for v in stars)
+    print(f"A9. m_k = 2 (k_k.n+)(k_k.n-): {prod[0]:.6f}, {prod[1]:.6f}, {prod[2]:.6f} against the squared roots {t1[0] ** 2:.6f}, {t1[1] ** 2:.6f}, {t1[2] ** 2:.6f}"
+          f" (max diff {max(abs(a - c * c) for a, c in zip(prod, t1)):.1e}); the two rays of the line are at {(PI / 2) * DEG:.0f} deg in the centre frame.")
+
+    def kn(c):
+        r = 1 / (2 - c)
+        return 0.5 * r * r * (r + 1 / r - (1 - c * c))
+
+    def apow(c):
+        r = 1 / (2 - c)
+        return (1 - c * c) / (r + 1 / r - (1 - c * c))
+    sig = simpson(kn, -1.0, 1.0) * 2 * PI
+    sigT = 8 * PI / 3
+    mu90 = apow(0.0)
+    print(f"A10. Klein-Nishina at eps = 1 (forward = 1): 60 deg {kn(0.5):.6f} (17/54 = {17 / 54:.6f}); 90 deg {kn(0.0):.6f} (3/16); 120 deg {kn(-0.5):.6f} (43/250); 180 deg {kn(-1.0):.6f} (5/27 = {5 / 27:.6f});")
+    print(f"     analysing power 60/90/120 deg: {apow(0.5):.6f} (9/17 = {9 / 17:.6f}), {mu90:.6f} (2/3), {apow(-0.5):.6f} (15/43 = {15 / 43:.6f}); Pryce-Ward ratio (ideal geometry) at 90 deg {(1 + mu90 ** 2) / (1 - mu90 ** 2):.6f} (13/5);")
+    print(f"     total cross-section / Thomson = {sig / sigT:.6f}; 5/3 - (9/8) ln 3 = {5 / 3 - 9 / 8 * math.log(3):.6f};  for {1000 * ME:.3f} keV photons: Compton edge {1000 * ME * 2 / 3:.2f} keV, back-scatter peak {1000 * ME / 3:.2f} keV.")
+    D, ds, areas = 1.0, [1.0], []
+    for _ in range(6):
+        Dn = D / (1 + 2 * D)
+        areas.append(D - Dn)
+        D = Dn
+        ds.append(D)
+    print("A11. back-scattering again and again off the light of one star: 1/D = " + ", ".join(f"{1 / d:.0f}" for d in ds) + "; areas of the bands on a unit base: "
+          + ", ".join(f"{a:.6f}" for a in areas[:4]) + f" (2/3, 2/15, 2/35, 2/63); sum of all = 1.  2/9 does not occur.")
+
+    # ---------------------------------------------------------------- part B
+    cmin = gss(kn, -1.0, 1.0)
+    cpol = gss(lambda c: -apow(c), -1.0, 1.0)
+    norm = simpson(kn, -1.0, 1.0)
+    mean_th = simpson(lambda c: math.acos(c) * kn(c), -1.0, 1.0) / norm
+    mean_c = simpson(lambda c: c * kn(c), -1.0, 1.0) / norm
+    mean_T = simpson(lambda c: (1 - 1 / (2 - c)) * kn(c), -1.0, 1.0) / norm
+    lo, hi = -1.0, 1.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if simpson(kn, mid, 1.0, 2000) > norm / 2:
+            lo = mid
+        else:
+            hi = mid
+    med_th = math.acos((lo + hi) / 2)
+    th_min, th_pol = math.acos(cmin), math.acos(cpol)
+    rec60 = math.atan2(abs(kin(1.0, PI / 3)[1][2]), kin(1.0, PI / 3)[1][1])
+    rec90 = math.atan2(abs(TL[2]), TL[1])
+    T60 = kin(1.0, PI / 3)[1]
+    w90, w60 = tri_area(T0, O, TL), tri_area(T0, O, T60)
+    a_touch = tri_area(T0, TL, TR)
+    chr_ = math.cosh(RIN)
+    disc = 2 * PI * (chr_ - 1)
+    sec120, sec90 = disc / 3, disc / 4
+    ring = 2 * PI * (R2 - chr_)
+    cands = [("angle of the minimum of the cross-section", th_min), ("angle of the largest analysing power", th_pol),
+             ("mean scattering angle", mean_th), ("median scattering angle", med_th),
+             ("the same four in the centre frame: minimum", to_cm(th_min, b)), ("largest analysing power (centre frame)", to_cm(th_pol, b)),
+             ("mean angle (centre frame)", to_cm(mean_th, b)), ("median angle (centre frame)", to_cm(med_th, b)),
+             ("recoil angle of the electron at 60 deg", rec60), ("recoil angle of the electron at 90 deg", rec90),
+             ("Wigner turn, scattering by 90 deg", w90), ("Wigner turn, scattering by 60 deg", w60),
+             ("sum of the two Wigner turns", w90 + w60), ("difference of the two Wigner turns", w60 - w90),
+             ("area of the triangle of the points of contact", a_touch), ("area of the recoil disc", disc),
+             ("its sector of 120 deg", sec120), ("its sector of 90 deg", sec90),
+             ("segment: sector 120 minus triangle", sec120 - w90), ("segment: sector 90 minus triangle", sec90 - w60),
+             ("ring between the recoil circle and Koide's circle", ring), ("the ring per 30 deg", ring / 12)]
+    end1, end2 = to_lab(EPS, b), to_lab(PI / 2 + EPS, b)
+    targs = [("gap pi/12 - delta", EPS), ("delta", DL), ("3 delta", 3 * DL), ("lab ray of the line, end 1", end1), ("lab ray of the line, end 2", end2),
+             ("centre-frame ray of the line, end 2", PI / 2 + EPS)]
+
+    def fold30(x):
+        x = x % (PI / 6)
+        return PI / 6 - x if x > PI / 12 else x
+    print(f"B2. does the event fix the turn of the square?  Targets: gap {EPS * DEG:.4f} deg, delta {DL * DEG:.4f} deg, 3 delta {3 * DL * DEG:.4f} deg,")
+    print(f"    lab rays of the ends of the lepton line {end1 * DEG:.4f} and {end2 * DEG:.4f} deg; tolerance 3 sigma = {TOLA:.1e} rad = {TOLA * DEG:.4f} deg.")
+    best = (float('inf'), "", "")
+    for nm, v in cands:
+        opts = [(abs(v - t), tn) for tn, t in targs] + [(abs(fold30(v) - DL), "delta (folded mod 30 deg)"), (abs(fold30(v) - EPS), "gap (folded mod 30 deg)")]
+        tally[0] += len(opts)
+        d, tn = min(opts)
+        hit = d < TOLA
+        tally[1] += hit
+        if d < best[0]:
+            best = (d, nm, tn)
+        print(f"    {nm:50s} {v * DEG:9.4f} deg = {v:.6f} rad; nearest: {tn:28s} off by {d / TOLA:9.1f} tolerances{'  HIT' if hit else ''}")
+    print(f"    -> {len(cands)} angles, {tally[0]} comparisons, {tally[1]} inside the tolerance; nearest: {best[1]} to {best[2]}, {best[0] / TOLA:.0f} tolerances.")
+    print(f"    (sum of the two Wigner turns {(w90 + w60) * DEG:.4f} deg against 15 deg: {((w90 + w60) / (PI / 12) - 1) * 100:+.2f} per cent.)")
+
+    base = [("1/3", 1 / 3), ("1/2", 0.5), ("2/3", 2 / 3), ("2/5", 0.4), ("3/5", 0.6), ("5/3", 5 / 3), ("3/2", 1.5), ("4/3", 4 / 3), ("2/sqrt3", 2 / R3),
+            ("4/5", 0.8), ("sqrt5/3", math.sqrt(5) / 3), ("ln3", math.log(3)), ("2lnphi", 2 * math.log(PHI)), ("ln3/2", RIN), ("sqrt3", R3),
+            ("17/54", 17 / 54), ("3/16", 3 / 16), ("43/250", 43 / 250), ("5/27", 5 / 27), ("9/17", 9 / 17), ("15/43", 15 / 43), ("13/5", 2.6),
+            ("sigma/sigmaT", sig / sigT), ("<T>", mean_T), ("<cos>", mean_c), ("mu_max", apow(cpol)), ("theta_pol", th_pol)]
+    forms = {}
+    for nm, v in base:
+        forms.setdefault(round(v, 12), nm)
+    for i, (na, a) in enumerate(base):
+        for nb, bb in base[i:]:
+            for nm, v in ((f"{na}*{nb}", a * bb), (f"{na}+{nb}", a + bb), (f"|{na}-{nb}|", abs(a - bb)), (f"{na}/{nb}", a / bb), (f"{nb}/{na}", bb / a)):
+                if v > 1e-9:
+                    forms.setdefault(round(v, 12), nm)
+    vals = sorted(forms)
+    d = DL
+    al, be, ga = 1 - math.cos(d) / R2, 3 * math.cos(d) / R2, math.sqrt(1.5) * math.sin(d)
+    targets = [("delta", d), ("eps = pi/12 - delta", PI / 12 - d), ("root e", roots[0]), ("root mu", roots[1]), ("root tau", roots[2]),
+               ("alpha", al), ("beta", be), ("gamma", ga), ("gamma/alpha", ga / al), ("m_mu/m_e", MMU / ME), ("m_tau/m_mu", MTAU / MMU),
+               ("ln(m_mu/m_e)", math.log(MMU / ME)), ("ln(m_tau/m_mu)", math.log(MTAU / MMU))]
+    import bisect
+
+    def nearest(t):
+        i = bisect.bisect_left(vals, t)
+        return min((vals[j] for j in (i - 1, i) if 0 <= j < len(vals)), key=lambda v: abs(v / t - 1))
+    print(f"B3. {len(base)} numbers of the event and their pairwise products, sums, differences and ratios: {len(vals)} distinct values against {len(targets)} lepton quantities, tolerance 1e-4.")
+    hits = 0
+    for nm, t in targets:
+        v = nearest(t)
+        rel = v / t - 1
+        flag = abs(rel) < 1e-4
+        hits += flag
+        tally[0] += len(vals)
+        tally[1] += flag
+        print(f"    {nm:22s} {t:.6f}   nearest {forms[v]:22s} = {v:.6f}   rel. diff {rel:+.2e}  {'HIT' if flag else ''}")
+    ctrl = []
+    for _ in range(400):
+        c_h = 0
+        for _, t in targets:
+            tt = t * math.exp(rng.uniform(-0.5, 0.5))
+            c_h += abs(nearest(tt) / tt - 1) < 1e-4
+        ctrl.append(c_h)
+    print(f"    hits: {hits}; control (400 sets of the same 13 quantities, each multiplied by a random factor between e^-0.5 and e^0.5): {sum(ctrl) / len(ctrl):.2f} hits per set on average,")
+    print(f"    {sum(c >= max(hits, 1) for c in ctrl) / len(ctrl) * 100:.0f} per cent of the sets have at least {max(hits, 1)}.  Known beforehand: delta is hit by 2/9 = 1/3 * 2/3.")
+    print("B4. second step - the scattered photon meets the next electron at rest: th(radius of the recoil circle) = eps/(1+eps):")
+    for nm, e in (("after 90 deg", 0.5), ("after 60 deg", 2 / 3), ("after 180 deg", 1 / 3)):
+        bb = e / (1 + e)
+        n_near = min(range(3, 13), key=lambda n: abs(math.cos(PI / n) - bb))
+        print(f"    {nm:14s} eps = {e:.4f}: th = {bb:.4f}; nearest cos(pi/n): n = {n_near}, {math.cos(PI / n_near):.4f}")
+    print("    -> none is cos(pi/n) for n >= 3 (all are below 1/2): the second step gives no regular figure.")
+    print("B5. what holds for any photon energy and what only at eps = 1:")
+    print("    eps      v(c.m.)  radius    = incircle of triangle?  lab angle for 120 deg  for 90 deg   inradius of the c.m. triangle / square")
+    for e in (0.5, 1.0, 2.0, 1 + R2):
+        bb = e / (1 + e)
+        Oe = cmv(e)
+        tri = [ray(to_lab(a, bb)) for a in (0.0, 2 * PI / 3, -2 * PI / 3)]
+        sqr = [ray(to_lab(a, bb)) for a in (0.0, PI / 2, PI, -PI / 2)]
+        r3 = side_dist(Oe, tri[0], tri[1])
+        r4 = side_dist(Oe, sqr[0], sqr[1])
+        print(f"    {e:.4f}   {bb:.4f}   {math.atanh(bb):.6f}  {'yes' if abs(math.atanh(bb) - RIN) < 1e-9 else 'no ':3s}                     {to_lab(2 * PI / 3, bb) * DEG:8.3f}            {to_lab(PI / 2, bb) * DEG:8.3f}     {r3:.6f} / {r4:.6f}")
+    print(f"    -> the inradii {RIN:.6f} and {C:.6f} are properties of any ideal triangle and square; what eps = 1 adds is that the electron's")
+    print("       states are the points of contact and that the lab angles are 90 and 60 deg.  At eps = 1 + sqrt2 the recoil circle is Koide's circle and 90 deg (c.m.) is 45 deg (lab).")
+    M = sum(xs) ** 2
+    dM = 2 * sum(xs) * DMTAU / (2 * xs[2])
+    mp, mn = 938.27208816, 939.56542052
+    print(f"B6. scale: (sum of sqrt m)^2 = {M:.2f} +- {dM:.2f} MeV; a photon of that energy scattered straight back off a particle of that mass keeps one third,")
+    print(f"    {M / 3:.2f} +- {dM / 3:.2f} MeV; proton {mp:.2f} ({(M / 3 / mp - 1) * 100:+.2f} per cent, {(M / 3 - mp) / (dM / 3):+.0f} sigma), neutron {mn:.2f} ({(M / 3 / mn - 1) * 100:+.2f} per cent, {(M / 3 - mn) / (dM / 3):+.0f} sigma);")
+    print(f"    the recoil energy is two thirds, {2 * M / 3:.2f} MeV, against the sum of the lepton masses {ME + MMU + MTAU:.2f} MeV (Koide's relation itself).")
+    print(f"-> {tally[0]} comparisons in this pass, {tally[1]} inside a tolerance (the known 2/9 = 1/3 * 2/3 included, if counted above).")
+    print("   The figure of the earlier passes is the kinematic diagram of one event - a photon with the electron's rest energy scattered")
+    print("   by an electron at rest: the triangle is the right-angle scattering, the incircle the recoil circle, the square the scattering")
+    print("   by 60 deg and straight back.  By itself the event gives a massless electron (pi/12); nothing in it turns the square by 2.27 deg.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -5794,6 +6289,9 @@ if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "--svg-rule":
         write_svg_rule(sys.argv[2])
         sys.exit(0)
+    if len(sys.argv) > 2 and sys.argv[1] == "--svg-compton":
+        write_svg_compton(sys.argv[2])
+        sys.exit(0)
     three_phase()
     airy()
     exact_objects()
@@ -5861,4 +6359,5 @@ if __name__ == "__main__":
     area_and_holonomy()
     rule_steps()
     rule_physics()
+    compton_event()
     summary()

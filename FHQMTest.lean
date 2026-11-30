@@ -63,3 +63,4 @@ import FHQMTest.KoideMerkaba
 import FHQMTest.KoideRational
 import FHQMTest.KoideEdges
 import FHQMTest.KoideRule
+import FHQMTest.KoideCompton

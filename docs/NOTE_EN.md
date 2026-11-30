@@ -127,6 +127,23 @@ is light because its star is seen `3.14°` from abeam. This is a dictionary, not
 nothing we tried fixes the heading (radiation pressure of the three stars selects only the
 symmetric headings `δ = 0` or `π/3`).
 
+**The figure as one event (section AL).** The ideal triangle with its inscribed circle is the
+kinematic diagram of a single known process: Compton scattering of a photon whose energy equals
+the electron's rest energy (`ε = 1`), off an electron at rest. The recoil velocities lie on a
+circle about the centre-of-mass velocity (`v = ε/(1 + ε) = 1/2`) through the rest point; this is
+the inscribed circle (`tanh r = 1/2`). Its diameter `ln 3` is backscattering (the photon keeps
+`1/3`, the electron gets `2/3`, `v = 4c/5`). The boost to the centre of mass turns the laboratory
+angles `60°, 90°, 180°` into `90°, 120°, 180°`: the incoming ray and the two rays scattered through
+a right angle are the vertices of the triangle, and the electron before and after is at the three
+points of contact; the incoming ray, the two rays scattered through `60°` and the backscattered one
+are the vertices of an ideal square about the same centre, whose inscribed circle is the Koide
+circle. A step of `1/n` of a turn about the centre of mass is a right angle in the rest frame only
+for `n = 3` (Lean: `right_angle_third_turn` in `FHQM/KoideCompton.lean`). The triangle and the
+square of one event share the incoming ray, which gives `δ = π/12`, a massless electron; the
+measured masses correspond to the side of the square turned by `2.27°`, and none of 22 natural
+angles of the event (Klein–Nishina extrema and averages, recoil angles, Wigner rotations) fixes
+that turn.
+
 **Koide's number as a rotational average.** Take three unit vectors on a cone about an axis — one
 vector turned by three angles — and the eigenvalues of their Gram matrix (their mean is `1`). The
 Koide number of these eigenvalues, averaged over independent rotations, is
@@ -347,7 +364,7 @@ python3 scripts/koide_chance.py      # section 5
 lake build && bash scripts/check_forbidden.sh
 ```
 
-Lean `v4.36.0` with Mathlib; thirty-five modules `FHQM/Koide*.lean`, each with a test file that restates
+Lean `v4.36.0` with Mathlib; thirty-six modules `FHQM/Koide*.lean`, each with a test file that restates
 theorems and checks that they depend only on `propext`, `Classical.choice`, `Quot.sound`. The
 sources contain no `sorry`, no added axioms and no `native_decide`.
 
