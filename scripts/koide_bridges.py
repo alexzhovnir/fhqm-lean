@@ -4342,6 +4342,36 @@ def velocity_plane():
     print("   The Wigner rotations of these speeds do not give the lepton angle.")
 
 
+def koide_circle_arc():
+    section("AH. Fifty-sixth pass: where 'one radian' comes from - on Koide's circle the arc length equals the angle")
+    print("Statement derived beforehand: docs/PREDICTIONS.md, section 40.")
+    C = math.log(1 + R2)
+    xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
+    d = math.acos((xs[2] / (sum(xs) / 3) - 1) / R2)
+    # Poincare disc: point at hyperbolic distance C and angle a is at Euclidean radius tanh(C/2); ds = 2 |dz| / (1 - |z|^2)
+    rho = math.tanh(C / 2)
+    n = 20000
+    L = 0.0
+    for i in range(n):
+        a0, a1 = d * i / n, d * (i + 1) / n
+        dz = math.hypot(rho * (math.cos(a1) - math.cos(a0)), rho * (math.sin(a1) - math.sin(a0)))
+        L += 2 * dz / (1 - rho * rho)
+    print(f"R1. sinh C = {math.sinh(C):.12f}; arc of Koide's circle swept by the point of contact = {L:.9f}; angle delta = {d:.9f}")
+    print("R2. law in N (tanh p = 1/sqrt(N-1), so sinh p = 1/sqrt(N-2)):  " + ";  ".join(f"N = {N}: sinh p = {1 / math.sqrt(N - 2):.4f}" for N in (3, 4, 5, 6)) + "  -> arc = angle only for N = 3")
+    print(f"R3. geodesic curvature of the circle coth C = {1 / math.tanh(C):.6f} (sqrt2); area of the disc 2 pi (cosh C - 1) = 2 pi * {math.cosh(C) - 1:.6f} (sqrt2 - 1)")
+    r = math.log(3) / 2
+    cands = [("horocycle arc 2", 2.0), ("horocycle arc 1", 1.0), ("horocycle arc 2/3", 2 / 3), ("horocycle arc 2/9", 2 / 9)]
+    for nm, v in (("C", C), ("inradius (1/2) ln 3", r), ("ln 3", 2 * r)):
+        for k in range(1, 10):
+            cands.append((f"{nm} / {k}", v / k))
+    cands.sort(key=lambda t: abs(t[1] / d - 1))
+    print("R4. natural lengths of the figure nearest to the arc:")
+    for nm, v in cands[:4]:
+        print(f"    {nm:24s} {v:.6f}   rel. diff {v / d - 1:+.2e}")
+    print("-> Koide's relation (sinh C = 1) is exactly the condition under which an angle and a length are the same number: the Brannen angle")
+    print("   is a length of 2/9 in Lobachevsky's own unit.  Which length it is, the figure still does not say (only the old horocycle match).")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -4950,4 +4980,5 @@ if __name__ == "__main__":
     merkaba_edges()
     generation_cube()
     velocity_plane()
+    koide_circle_arc()
     summary()
