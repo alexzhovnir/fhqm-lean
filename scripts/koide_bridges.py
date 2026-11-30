@@ -3956,6 +3956,44 @@ def musical_fractions():
     print("-> The musical fractions of volume 1 contain 2/3 and produce 2/9 only as a product of simple thirds; no other lepton number is hit.")
 
 
+def volume_two():
+    section("WW. Forty-seventh pass: numbers of volume 2 (chakra ratios, consciousness grids, Earth-Moon) against the lepton numbers")
+    from fractions import Fraction as F
+    print("Volume 2 read from the user's copy: the speeds 1/3, 2/3, 9/10 and the ratio 34:21 are CONFIRMED (they were tested in passes 40, 43, 45).")
+    forms = {}
+    def put(v, nm):
+        if v > 0:
+            forms.setdefault(F(v), nm)
+    for a, b in ((21, 13), (34, 21), (55, 34)):
+        put(F(a, b), f"{a}/{b}"); put(F(b, a), f"{b}/{a}"); put(F(a - b, a + b), f"({a}-{b})/({a}+{b})"); put(F(b, a + b), f"{b}/({a}+{b})"); put(F(a, a + b), f"{a}/({a}+{b})")
+    for a, b in ((8, 10), (10, 12), (14, 18), (19, 21), (3, 11), (7, 11)):
+        put(F(a, b), f"{a}/{b}"); put(1 - F(a, b), f"1-{a}/{b}"); put(F(b, a), f"{b}/{a}")
+    fib = [1, 2, 3, 5, 8, 13]
+    for n in range(6):
+        for f in fib:
+            put(F(2 ** n, f), f"{2 ** n}/{f}"); put(F(f, 2 ** n), f"{f}/{2 ** n}")
+    xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
+    mean = sum(xs) / 3
+    r = [x / mean for x in xs]
+    d = math.acos((r[2] - 1) / R2)
+    al, be, ga = 1 - math.cos(d) / R2, 3 * math.cos(d) / R2, math.sqrt(1.5) * math.sin(d)
+    targets = [("delta", d), ("1 - delta", 1 - d), ("eps = pi/12 - delta", math.pi / 12 - d), ("root e", r[0]), ("root mu", r[1]), ("root tau", r[2]),
+               ("alpha", al), ("beta", be), ("gamma", ga), ("gamma/alpha", ga / al), ("m_mu/m_e", MMU / ME), ("m_tau/m_mu", MTAU / MMU),
+               ("ln(m_mu/m_e)", math.log(MMU / ME)), ("ln(m_tau/m_mu)", math.log(MTAU / MMU))]
+    print(f"W1. {len(forms)} distinct numbers, {len(targets)} quantities (the 13 of section 29 plus 1 - delta for the pre-announced 7/9), tolerance 1e-4.")
+    hits = 0
+    for nm, t in targets:
+        best = min(forms, key=lambda f: abs(float(f) / t - 1))
+        rel = float(best) / t - 1
+        hits += abs(rel) < 1e-4
+        print(f"    {nm:22s} {t:.6f}   nearest {forms[best]:16s} = {float(best):.6f}   rel. diff {rel:+.2e}  {'HIT' if abs(rel) < 1e-4 else ''}")
+    print(f"    hits: {hits}")
+    print("W2. The grids 8x10, 10x12, 14x18 give 4/5, 5/6, 7/9: only the third is 1 - 2/9, and (N^2-N+1)/N^2 would give 3/4, 7/9, 13/16 -")
+    print("    the book's sequence is not that one.  14/18 = 7/9 is a small-integer coincidence announced beforehand, not a rule.")
+    print(f"W3. Earth-Moon 2160/7920 = 3/11 = {3 / 11:.5f} against gamma = {ga:.5f}: 1 % off, a miss.")
+    print("-> Volume 2 confirms the quoted numbers but adds no number that fixes the angle.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -4554,4 +4592,5 @@ if __name__ == "__main__":
     tight_schemes()
     merkaba_speeds()
     musical_fractions()
+    volume_two()
     summary()
