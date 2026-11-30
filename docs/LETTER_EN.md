@@ -31,7 +31,10 @@ with the parts I believe are correct and checkable:
   frame is `120°` about the centre of mass, and this happens only for three); each mass is a
   product of two shares, and Koide's relation says the two are uncorrelated; the ideal case has a
   massless electron, and only a rigid turn can break it without spoiling Koide's relation;
-* τ-mass values that would discriminate between ways of making both relations exact.
+* τ-mass values that would discriminate between ways of making both relations exact: with the
+  electron and muon masses fixed, `1776.9690` MeV if Koide's relation is exact, `1776.9665` MeV if
+  the angle is exactly `2/9`, `1776.9670` MeV if `3δ = Q` (both fractions exact at once would put
+  `m_μ/m_e` 452 errors from its measured value).
 
 All exact statements are formalised in Lean 4; all numbers are reproduced by two short scripts.
 The note says explicitly what is not claimed and what is already in your and others' papers.

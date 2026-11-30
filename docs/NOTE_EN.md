@@ -370,6 +370,31 @@ fail. In a crude model (eight coefficients drawn uniformly from `[−2.1, −1.6
 occurs by chance in about `1 %` of cases. We know no origin for
 this coefficient (two-loop mass relations do contain `π²/12`, with other rational parts).
 
+*Later checks (passes 73–79 in `docs/KOIDE_BRIDGES.md`).*
+
+* If the two rays turn at rates `a : b`, the angle is `δ = 45°·(a − b)/(a + b)`. The ratio `2 : 1`
+  gives exactly `15° = π/12`, the ideal configuration with a massless electron; the leptons need
+  `1.78919 : 1`. In the family of growth rules `a_{n+1} = a_n + k·a_{n−1}` the value `k = 2` gives
+  the ideal, `k = 1` (Fibonacci) gives `10.62°`, the leptons need `k = 1.412005`, and `k = √2`
+  gives `12.7424°`, twenty-seven errors away.
+* "A simple value times `(1 ± x)`" with `x` from a list of twelve radiative-size corrections gives
+  four hits against the three-mass angle, but so do `41 %` of random values; against the angle
+  with Koide's relation exact there is none.
+* Among the quantities each construction needs, only `δ = 2/9` and `3δ = 2/3` are simple: read as
+  an action, the angle is `2/3 ħ` per triple of generations. This restates the number; it does not
+  derive it.
+* Taking `δ = 2/9` as a given constant together with an exact Koide relation fixes the ratios:
+  `m_μ/m_e = 206.7703160` against the measured `206.7682830 ± 0.0000045` (`+9.8·10⁻⁶`, 452
+  errors), `m_τ/m_e = 3477.473` (`0.6` errors), `m_τ/m_μ = 16.81805` (`0.4` errors). Both fractions
+  would be exact if the electron were `5.0` eV lighter or the muon `1.04` keV heavier — the shift
+  quoted above. With `δ = 2/9` exact and Koide's number free, `Q − 2/3 = −1.4·10⁻⁷`.
+
+So three readings remain: Koide's relation is exact and the angle is only near `2/9`; the angle is
+exact and Koide's number is only near `2/3`; or both are exact and a correction of relative size
+`10⁻⁵` acts on the masses. They predict `m_τ = 1776.9690`, `1776.9665` and, for the
+self-consistent condition `3δ = Q`, `1776.9670` MeV. The outer two differ by `2.5` keV; the
+present error is `90` keV, so about a hundredfold improvement is needed.
+
 ## 9. What is not claimed, and what is already known
 
 * No mechanism for `Q = 2/3` or `δ = 2/9` is derived here. About a hundred geometric and physical
