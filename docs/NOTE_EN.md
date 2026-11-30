@@ -1,6 +1,6 @@
 # Notes on the Koide relation and the Brannen phase
 
-*A no-go statement, a chance estimate, and machine-checked identities*
+*One line in the hyperbolic plane, a no-go statement, a chance estimate, and machine-checked identities*
 
 Oleksandr Zhovnirovych — November 2026 — repository: <https://github.com/alexzhovnir/fhqm-lean>
 
@@ -10,15 +10,20 @@ The charged-lepton pole masses satisfy two simple relations at the level of `10�
 `Q = 2/3` and Brannen's phase `δ = 2/9` rad. **We do not derive either number.** This note collects
 what a search for a mechanism left behind that we believe survives criticism:
 
-1. an exact `2/9` rad cannot come from any mechanism in which the square roots of the masses are
+1. a single figure for both numbers: the three `√m_k` are the Lorentz products of the three
+   vertices of an ideal triangle of the hyperbolic plane with one line; Koide's relation is the
+   distance of the line from the centre, the phase is its direction, the electron mass is the
+   small angle by which the line misses a vertex, and Alikhanov's neutrino masses are the same
+   line seen from boundary points aligned with it (sections 3, 6);
+2. an exact `2/9` rad cannot come from any mechanism in which the square roots of the masses are
    roots of a polynomial with algebraic coefficients (conditional on Lindemann–Weierstrass);
-2. an estimate of how often two such coincidences occur by chance for a fixed family of formulas;
-3. a common form of Koide's relation and Alikhanov's neutrino relation;
-4. a remark on radiative stability of the phase;
+3. an estimate of how often two such coincidences occur by chance for a fixed family of formulas;
+4. radiative corrections: the phase is as protected as `Q`, but simple one-loop potentials along
+   the flat direction do not select `2/9` — they drive the phase to an end of its interval;
 5. the τ-mass values that would discriminate between ways of making both relations exact.
 
 All exact statements are formalised in Lean 4 with Mathlib; all numbers are reproduced by two
-scripts (section 9). Section 8 lists what is not claimed and what is already in the literature.
+scripts (section 10). Section 9 lists what is not claimed and what is already in the literature.
 
 ## 2. Setup
 
@@ -34,7 +39,52 @@ Brannen's parametrisation: `√m_k = a (1 + r cos(δ + 2πk/3))`, `k = 0, 1, 2`.
 Both uncertainties come from `m_τ`. For running masses the relations fail (`Q = 0.66782`,
 `δ = 0.22113` at `M_Z`); this is Sumino's well-known puzzle for `Q`, and it applies to `δ` equally.
 
-## 3. Why an exact 2/9 rad is hard
+## 3. One line seen from three ideal points
+
+![The lepton spectrum as one line of the hyperbolic plane](koide_line.png)
+
+Use the hyperboloid model, with the product `⟨u, w⟩ = −u₀w₀ + u₁w₁ + u₂w₂`. An ideal point in the
+direction `a` is the null vector `v(a) = (1, cos a, sin a)`. A line at the distance `p` from the
+centre, whose perpendicular from the centre points in the direction `φ`, has the unit space-like
+normal `n = (sinh p, cosh p cos φ, cosh p sin φ)`. Then
+
+`⟨v(a), n⟩ = −sinh p + cosh p cos(a − φ)`.
+
+Take the three vertices of an ideal triangle, `a_k = 2πk/3`. With `sinh p = 1` (so `cosh p = √2`,
+`p = ln(1 + √2)`) the three products are, up to an overall sign, Brannen's
+`1 + √2 cos(δ + 2πk/3)`. Geometrically `|⟨v_k, n⟩|` is the size of the horocycle at the vertex `k`
+that touches the line. Hence:
+
+| lepton fact | in the figure |
+|---|---|
+| Koide's relation `Q = 2/3` | the line is at the distance `ln(1 + √2)` from the centre: its angle of parallelism is `45°` |
+| the phase `δ` | the tilt of the perpendicular from the direction to the midpoint of a side |
+| a massless electron (`δ = π/12`) | the line ends at a vertex |
+| the actual electron | the line misses the vertex by `ε = π/12 − δ = 2.27°`, and `√m_e/a = sin ε + 1 − cos ε = ε + ε²/2 + …` (`0.04035`) |
+| `N` generations with modulus `√(N−1)` | `tanh p = 1/√(N−1)`: the cosine of the angle between the diagonal and an edge of the `(N−1)`-cube |
+
+The data reproduce the three sizes `0.04035`, `0.58021`, `2.37944` to `2·10⁻⁵`, which is the known
+`10⁻⁵` discrepancy of section 8, not a new error. The line lies wholly outside the triangle,
+beyond the side joining the electron's and the muon's vertices. So "why is the electron light"
+and "why `2/9`" are one question: why does the line stop `2.27°` short of the vertex.
+
+This is a reformulation, not a mechanism. The first row is Foot's observation (hep-ph/9402242)
+that `(√m_e, √m_μ, √m_τ)` makes `45°` with `(1, 1, 1)`, moved to the hyperbolic plane; Foot's note
+does not discuss the azimuth. We did not find the hyperbolic form, the reading of the phase as a
+direction, or the "gap" form of the electron mass in the literature we searched (two targeted
+queries; not exhaustive).
+
+Lean (`FHQM/KoideAstral.lean`): `lepton_line`, `lepton_line_unit`, `ideal_point_null`,
+`lepton_line_massless`, `electron_gap`, `cube_parallelism`.
+
+**The figure does not fix the direction.** We tested the natural positions of the line with
+respect to the ideal triangle, its inscribed circle and the horocycles at its vertices (lists
+fixed in advance, `docs/PREDICTIONS.md`, sections 15–16): tangency to the horocycle whose arc
+inside the triangle is `2/3` gives `δ = 0.2201` (`−0.95 %`, hundreds of σ); the next nearest
+position is `18 %` away. Extrema of symmetric functions of the masses along the Koide circle sit at the ends of the
+interval `0 ≤ δ ≤ π/12`; cross-ratios of the five boundary points are not rational.
+
+## 4. Why an exact 2/9 rad is hard
 
 **Statement.** For `r = √2` the three numbers `x_k = 1 + √2 cos(δ + 2πk/3)` are the roots of
 `t³ − 3t² + (3/2)t − e₃ = 0` with `e₃ = (√2 cos 3δ − 1)/2`. The coefficient `3` is the normalisation, `3/2` is Koide's
@@ -65,7 +115,13 @@ fix that product to `1.000012 ± 0.000028`. Natural periods give multiples of `�
 algebra cannot give it at all by the statement above. We regard these expressions as restatements
 of one open question — why exactly one radian — not as independent evidence.
 
-## 4. How likely are two such coincidences by chance?
+One of these shape factors holds as a law in the number of generations. A circle of radius `x`
+rolling inside the unit circle traces arcs of length `8x(1 − x)`; for `N` cusps (`x = 1/N`) one
+arc is `(N − 1)/N²` of the cycloid arch `8`, i.e. `2/9` for the deltoid (Lean: `hypocycloid_arc`,
+`hypocycloid_generations`). It is the same `x(1 − x)` as the deflection of a string pressed at the
+point `x`, and it leaves the unit of length open in the same way.
+
+## 5. How likely are two such coincidences by chance?
 
 The procedure was written down and committed before the computation (`docs/PREDICTIONS.md`,
 section 11), but with the lepton coincidences already known: the family is built around them.
@@ -96,27 +152,32 @@ parametrisation was itself found after Koide's relation, so level 2 is partly a 
 not among the targets; the row is kept because it was in the pre-registered list. (vi) Quark
 triples cannot serve as a control: their mass uncertainties are at the percent level.
 
-## 5. A common form of the Koide and Alikhanov relations
+## 6. Neutrinos on the same line: the Koide and Alikhanov relations
 
 Alikhanov (arXiv:2601.18781, 2610.06738) proposed
 `(√Δm²₃₁ + √Δm²₂₁)/(√Δm²₃₁ − √Δm²₂₁) = √2`; with the 207-day JUNO data we recompute the left-hand
 side as `1.4143 ± 0.0037`. Strumia (arXiv:2610.10696) writes both relations as
 `Q_N = (N + 1)/(2N)` and gives textures. Those results are theirs.
 
-What we add is one geometric statement. Let `u(ν) = 1 + e cos ν`, the reciprocal focal distance on
-a conic of eccentricity `e`. Charged leptons: `√m_k ∝ u` at three points `120°` apart, giving
-`Q₃ = (1 + e²/2)/3`. Neutrinos with a massless lightest state: the two vertex values `e + 1` and
-`e − 1`, giving `(m₃ + m₂)/(m₃ − m₂) = e` and `Q₂ = (1 + 1/e²)/2`. Koide's `2/3` and Alikhanov's
-`3/4` are then the same condition `e² = 2` (Lean: `conic_ratio`, `alikhanov_conic`,
-`alikhanov_ratio`, `koide_alikhanov_same`). Note that the quantity on the conic differs: `√m` for the charged
-leptons, `m` itself (with `|u|` at the far vertex, where `u = 1 − e < 0`) for the neutrinos; the
-common element is the eccentricity, not a common mass formula. We did not find this form in the
-parts of the three papers that we read (the third in full, the first two in part); we have not
-searched for it systematically. It explains nothing by itself. The phase `2/9` does
-not enter the neutrino relation, and Brannen's own neutrino formula is disfavoured by the same
-JUNO data at `3.2σ`.
+What we add is the figure of section 3. The same line (`sinh p = 1`), seen from the ideal points
+at `0°`, `45°` and `180°` from its perpendicular, gives `√2 − 1`, `0`, `−(√2 + 1)`: the silver
+texture, i.e. Alikhanov's relation with a massless lightest state (Lean: `neutrino_square_side`).
+The two ends of the line are `90°` apart, so it is a side of the ideal square; the neutrino
+observers are the boundary point above the middle of that side (`√2 − 1`), one of its own ends
+(`0`) and the boundary point opposite to its middle (`√2 + 1`).
+In this picture the two sectors use one line and differ in where the observers stand: aligned
+with the line for the neutrinos, turned by `δ` (as a triangle against a square) for the charged
+leptons. Two differences must be kept in view: the products are `√m` for the charged leptons and
+`m` itself for the neutrinos, and the regular position of triangle against square (`δ = π/12`,
+the twelve-fold star) is the massless electron, not the observed one.
 
-## 6. Radiative stability of the phase
+Equivalently (our earlier form): with `u(ν) = 1 + e cos ν` on a conic of eccentricity `e`, Koide's
+`2/3` and Alikhanov's `3/4` are the same condition `e² = 2` (Lean: `koide_alikhanov_same`).
+We did not find either form in the parts of the three papers that we read (the third in full, the
+first two in part). It explains nothing by itself. Brannen's own neutrino formula is disfavoured
+by the same JUNO data at `3.2σ`.
+
+## 7. Radiative corrections: stability, and no selection of the phase
 
 At one loop the pole–running relation depends on the mass only through `ln m` (Sumino,
 arXiv:0812.2090, eq. (2)), so to first order `m → m^{1+κ}`. Numerically `dQ/dκ = +0.330` and
@@ -128,7 +189,19 @@ it because we did not find the second invariant mentioned explicitly
 (Lean, bookkeeping identities only: `koide_scale_invariant`, `brannen_scale_invariant`,
 `sumino_cancellation`).
 
-## 7. A testable number
+**Do loops select the phase?** In models of the Koide–Sumino type the potential fixes `Q` and
+leaves `δ` as a flat direction, which loop corrections should lift. We computed the one-loop
+potential as a function of `δ` on `0 < δ < π/12` for four contents (charged leptons; nine family
+gauge bosons with `M_ij² ∝ m_i + m_j`; scalars with masses `∝ √m_k`; leptons plus bosons), each at
+three natural renormalisation scales fixed in advance (`docs/PREDICTIONS.md`, section 18). In all
+twelve cases the potential is monotonic: it drives `δ` to `0` (two equal masses) or to `π/12` (a
+massless electron). A stationary point can be placed at `2/9` by tuning the scale (to `0.61`,
+`1.39`, `1.12`, `0.65` of the nearest natural one), but in all four cases it is a maximum.
+Within this simple class `2/9` is not a vacuum at any scale. Caveats: the boson mass formula is
+the standard estimate and was not checked against Sumino's text; only these four potentials were
+tried; a search found no paper that fixes Brannen's phase by a loop potential.
+
+## 8. A testable number
 
 `m_e/m_μ` is known to `2·10⁻⁸`, so the two relations cannot both be exact: with `Q = 2/3` and
 `δ = 2/9` imposed, the predicted `m_μ/m_e` exceeds the measured one by a relative
@@ -152,10 +225,21 @@ fail. In a crude model (eight coefficients drawn uniformly from `[−2.1, −1.6
 occurs by chance in about `1 %` of cases. We know no origin for
 this coefficient (two-loop mass relations do contain `π²/12`, with other rational parts).
 
-## 8. What is not claimed, and what is already known
+## 9. What is not claimed, and what is already known
 
-* No mechanism for `Q = 2/3` or `δ = 2/9` is derived here. About ten simple single-process models
-  were tried and failed; they are listed in `docs/KOIDE_BRIDGES.md`.
+* No mechanism for `Q = 2/3` or `δ = 2/9` is derived here. About a hundred geometric and physical
+  candidates for the phase were tested against lists fixed in advance and failed; they are in
+  `docs/KOIDE_BRIDGES.md` and `docs/PREDICTIONS.md`.
+* The `45°` form of Koide's relation is Foot's (hep-ph/9402242).
+* `M_W/M_Z` equals `ln(1 + √2)`, the distance of the lepton line, within the direct measurements
+  (`0.881357 ± 0.000147` against `0.881374`, PDG 2024 without CDF; `M_W = 80.3707` GeV would be
+  exact). This coincidence is H. de Vries's, quoted by Rivero (hep-ph/0606171) as
+  `cos θ_W = arcsinh 1`. The Standard Model fit gives `cos θ_W = 0.881204 ± 0.000057`, `3σ` lower,
+  and in our count a match of this kind arises by chance in about `1 %` of trials. We attach no
+  meaning to it.
+* The quark triples `(c, b, t)` and `(−√s, √c, √b)` (Rivero, arXiv:1111.7232) have, with PDG 2024
+  masses as tabulated (different scales), `Q = 0.6692 ± 0.0003` (or `0.6626 ± 0.0012` with the
+  MS-bar top mass) and `0.6748 ± 0.0008`: not `2/3` within errors.
 * The spin-½ / two-component construction of Koide's cone and the harmonic sum with unit
   normalisation are in arXiv:2605.10245 (Shulga), where the unit factor `λ_B = 1` is explicitly
   called a normalisation. Our "one radian" is the same open factor.
@@ -167,15 +251,15 @@ this coefficient (two-loop mass relations do contain `π²/12`, with other ratio
 * No second instance of the angle `2/9` was found (quarks, neutrinos).
 * "Not found" in this note means not found in a limited search, not a claim of novelty.
 
-## 9. Reproducibility
+## 10. Reproducibility
 
 ```
-python3 scripts/koide_bridges.py     # the numbers of sections 2, 3, 5–8
-python3 scripts/koide_chance.py      # section 4
+python3 scripts/koide_bridges.py     # the numbers of sections 2–4, 6–9
+python3 scripts/koide_chance.py      # section 5
 lake build && bash scripts/check_forbidden.sh
 ```
 
-Lean `v4.36.0` with Mathlib; thirty modules `FHQM/Koide*.lean`, each with a test file that restates
+Lean `v4.36.0` with Mathlib; thirty-one modules `FHQM/Koide*.lean`, each with a test file that restates
 the theorems and checks that they depend only on `propext`, `Classical.choice`, `Quot.sound`. The
 sources contain no `sorry`, no added axioms and no `native_decide`.
 
@@ -183,9 +267,12 @@ sources contain no `sorry`, no added axioms and no `native_decide`.
 
 * Y. Koide, Lett. Nuovo Cim. 34 (1982) 201; Phys. Lett. B 120 (1983) 161.
 * C. Brannen, "The lepton masses" (2006, unpublished note).
+* R. Foot, arXiv:hep-ph/9402242.
 * Y. Sumino, arXiv:0812.2090, arXiv:0812.2103.
+* A. Rivero, arXiv:hep-ph/0606171; arXiv:1111.7232.
 * I. Alikhanov, arXiv:2601.18781, arXiv:2610.06738.
 * A. Strumia, arXiv:2610.10696.
 * "A Catalog of Lepton Mass Textures from Koide and Alikhanov Relations", arXiv:2610.28143.
 * K. Shulga, arXiv:2605.10245.
 * Running masses at `M_Z`: arXiv:2009.04851.
+* Particle Data Group, Review of Particle Physics 2024 (electroweak review, summary tables).
