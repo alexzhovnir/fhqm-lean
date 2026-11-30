@@ -3177,6 +3177,57 @@ def tilt_from_physics():
     print("   the rotation is not a simple function of alpha; it matches no measured mixing angle.")
 
 
+def electroweak_numbers():
+    section("LL. Thirty-sixth pass: the lepton numbers against electroweak data, the Higgs and the top, and the charge")
+    print("List: docs/PREDICTIONS.md, section 19.  The closeness of M_W/M_Z to C was noticed BEFORE the list was written: an observation, not a prediction.")
+    cs = math.log(1 + R2)
+    mz, dmz = 91.1880, 0.0020
+    mws = (("direct measurements without CDF", 80.3692, 0.0133), ("all measurements", 80.3946, 0.0115), ("used in the global fit", 80.360, 0.012))
+    print(f"C = ln(1 + sqrt2) = {cs:.6f};  M_Z = {mz} +- {dmz} GeV;  M_W = C M_Z would be {cs * mz:.4f} +- {cs * dmz:.4f} GeV")
+    for nm, mw, dw in mws:
+        r, dr = mw / mz, mw / mz * math.hypot(dw / mw, dmz / mz)
+        s2, ds2 = 1 - r * r, 2 * r * dr
+        print(f"   M_W = {mw} +- {dw} ({nm}): M_W/M_Z = {r:.6f} +- {dr:.6f}  -> {(r - cs) / dr:+.2f} sigma from C;"
+              f"   1 - M_W^2/M_Z^2 = {s2:.5f} +- {ds2:.5f} -> {(s2 - D29) / ds2:+.1f} sigma from 2/9")
+    s2f, ds2f = 0.22348, 0.00010
+    cf = math.sqrt(1 - s2f)
+    print(f"   global fit of the Standard Model: s_W^2 = {s2f} +- {ds2f}: cos = {cf:.6f} +- {ds2f / (2 * cf):.6f} -> {(cf - cs) / (ds2f / (2 * cf)):+.1f} sigma from C;"
+          f"  {(s2f - D29) / ds2f:+.1f} sigma from 2/9")
+    print(f"   MS-bar: sin^2 theta(M_Z) = 0.23129 +- 0.00004 -> {(0.23129 - D29) / 0.00004:+.0f} sigma from 2/9")
+    v = (R2 * 1.1663788e-5) ** -0.5
+    mh, dmh, mtq, dmt = 125.20, 0.11, 172.57, 0.29
+    print(f"Higgs and top (v = {v:.3f} GeV): m_t/v = {mtq / v:.5f} +- {dmt / v:.5f} vs 1/sqrt2 = {1 / R2:.5f} ({(mtq / v - 1 / R2) / (dmt / v):+.1f} sigma);"
+          f"  m_H/v = {mh / v:.5f} +- {dmh / v:.5f} vs 1/2 ({(mh / v - 0.5) / (dmh / v):+.1f} sigma)")
+    tg = (("2/9", D29), ("2/3", 2 / 3), ("1/2", 0.5), ("1/sqrt2", 1 / R2), ("C", cs), ("1", 1.0))
+    mw0, dw0 = mws[0][1], mws[0][2]
+    oth = (("M_W/v", mw0 / v, dw0 / v), ("M_Z/v", mz / v, dmz / v), ("m_H/M_Z", mh / mz, dmh / mz), ("m_t/M_Z", mtq / mz, dmt / mz), ("m_H/m_t", mh / mtq, mh / mtq * math.hypot(dmh / mh, dmt / mtq)))
+    for nm, x, dx in oth:
+        tn, tv = min(tg, key=lambda q: abs(x - q[1]) / q[1])
+        print(f"   {nm:8s} = {x:.5f} +- {dx:.5f};  nearest {tn} ({x / tv - 1:+.1%}, {(x - tv) / dx:+.0f} sigma)")
+    rng = random.Random(3)
+    n, hit = 200000, 0
+    win = 2 * mw0 / mz * math.hypot(dw0 / mw0, dmz / mz)
+    for _ in range(n):
+        ok = False
+        for _ in range(5):
+            x = rng.uniform(0.2, 1.4)
+            if any(abs(x - t) < win * x / (mw0 / mz) for _, t in tg):
+                ok = True
+        hit += ok
+    print(f"chance: five ratios drawn uniformly on [0.2, 1.4], six targets, a +-2 sigma window of the same relative width: some match in {hit / n:.1%} of trials")
+    alpha = 1 / 137.035999084
+    print(f"Mass ratios through alpha: m_mu/m_e = {MMU / ME:.4f};  Barut 1 + 3/(2 alpha) = {1 + 1.5 / alpha:.4f} ({(1 + 1.5 / alpha) / (MMU / ME) - 1:+.2%});"
+          f"  3/(2 alpha) = {1.5 / alpha:.4f} ({1.5 / alpha / (MMU / ME) - 1:+.2%}) -> a thousand times too coarse for the Koide precision.")
+    print("Tilt against charge (quark tilts at M_Z from section Z: up-type 0.0519, down-type 0.1002; neutrinos 0, charged leptons 2/9):")
+    for nm, qv, tilt in (("up-type, Q = 2/3", 2 / 3, 0.0519), ("down-type, Q = 1/3", 1 / 3, 0.1002)):
+        print(f"   {nm}: measured {tilt:.4f};  (2/9) Q^2 = {D29 * qv * qv:.4f};  (2/9) |Q| = {D29 * qv:.4f};  2/27 = {2 / 27:.4f}, 4/27 = {4 / 27:.4f}")
+    print("   -> no rule in the charge fits both quark families (and the quark triples do not satisfy Koide's relation in the first place).")
+    print("-> One thing to keep an eye on: M_W/M_Z equals C within 0.1 sigma of the direct measurements (M_W = 80.3707 GeV would be exact),")
+    print("   but the Standard Model fit puts it 3 sigma lower, and a match of this kind arises by chance in about one per cent of trials")
+    print("   (more, if the hundreds of comparisons of the earlier passes are counted).")
+    print("   The weak mixing angle is not 2/9 (4 to 12 sigma).  m_t/v and m_H/v are the known rough coincidences, 5 and 19 sigma off.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -3761,4 +3812,5 @@ if __name__ == "__main__":
     line_tilt()
     flower_of_life()
     tilt_from_physics()
+    electroweak_numbers()
     summary()
