@@ -4051,6 +4051,40 @@ def octave_tetrahedron():
     print("   its numbers (1/sqrt3, sqrt3, the note ratios) do not give the lepton numbers.")
 
 
+def egg_of_life_spheres():
+    section("ZZ. Forty-ninth pass: the Egg of Life - the 'matter' sphere (sqrt2) and the 'light' sphere (sqrt3) of volume 2, chapter 17")
+    print("List fixed beforehand: docs/PREDICTIONS.md, section 33.")
+    base = [("1", 1.0), ("sqrt2-1", R2 - 1), ("sqrt3-1", R3 - 1), ("sqrt2", R2), ("sqrt3", R3), ("sqrt8", 2 * R2)]
+    forms = {}
+    def put(v, nm):
+        if v > 1e-9 and not any(abs(v - w) < 1e-12 for w in forms):
+            forms[v] = nm
+    for nm, v in base:
+        put(v, nm)
+    for i, (na, a) in enumerate(base):
+        for nb, b in base[i:]:
+            put(a + b, f"{na}+{nb}"); put(abs(a - b), f"|{na}-{nb}|"); put(a * b, f"{na}*{nb}"); put(a / b, f"{na}/{nb}"); put(b / a, f"{nb}/{na}")
+    xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
+    mean = sum(xs) / 3
+    r = [x / mean for x in xs]
+    d = math.acos((r[2] - 1) / R2)
+    al, be, ga = 1 - math.cos(d) / R2, 3 * math.cos(d) / R2, math.sqrt(1.5) * math.sin(d)
+    targets = [("delta", d), ("eps = pi/12 - delta", math.pi / 12 - d), ("root e", r[0]), ("root mu", r[1]), ("root tau", r[2]),
+               ("alpha", al), ("beta", be), ("gamma", ga), ("gamma/alpha", ga / al), ("m_mu/m_e", MMU / ME), ("m_tau/m_mu", MTAU / MMU),
+               ("ln(m_mu/m_e)", math.log(MMU / ME)), ("ln(m_tau/m_mu)", math.log(MTAU / MMU))]
+    print(f"E1. {len(forms)} distinct numbers, {len(targets)} lepton quantities, tolerance 1e-4.")
+    hits = 0
+    for nm, t in targets:
+        best = min(forms, key=lambda f: abs(f / t - 1))
+        rel = best / t - 1
+        hits += abs(rel) < 1e-4
+        print(f"    {nm:22s} {t:.6f}   nearest {forms[best]:18s} = {best:.6f}   rel. diff {rel:+.2e}  {'HIT' if abs(rel) < 1e-4 else ''}")
+    print(f"    hits: {hits}; expected by chance about {len(forms) * len(targets) * 2e-4 / 3:.2f}")
+    print("E2. Exact but old: sqrt2 is the modulus of the root formula (Koide), sqrt2 - 1 the silver number of the neutrino texture, 45 degrees the")
+    print("    angle of parallelism; the cube's diagonal and edge gave the N-law of pass 32.  They are in the formula by construction.")
+    print("-> The Egg of Life holds sqrt2 and sqrt3, i.e. Koide's modulus, but nothing that fixes the angle or a single mass.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -4652,4 +4686,5 @@ if __name__ == "__main__":
     volume_two()
     secret_key_wheel()
     octave_tetrahedron()
+    egg_of_life_spheres()
     summary()
