@@ -4085,6 +4085,42 @@ def egg_of_life_spheres():
     print("-> The Egg of Life holds sqrt2 and sqrt3, i.e. Koide's modulus, but nothing that fixes the angle or a single mass.")
 
 
+def two_eyes_lattice():
+    section("AB. Fiftieth pass: the lattice with two centres ('two eyes', volume 2, chapter 17)")
+    print("List fixed beforehand: docs/PREDICTIONS.md, section 34.")
+    eyes = ((-0.5, 0.0), (0.5, 0.0))
+    pts = []
+    for i in range(-10, 11):
+        for j in range(-10, 11):
+            x, y = 0.5 + i + j / 2, j * R3 / 2
+            if 1e-9 < math.hypot(x, y) <= 4 + 1e-9:
+                pts.append((x, y))
+    angs = set()
+    for x, y in pts:
+        a = math.atan2(abs(y), abs(x))
+        for v in (a, math.pi / 2 - a):
+            if 1e-9 < v < math.pi / 2 - 1e-9:
+                angs.add(round(v, 10))
+        if abs(y) > 1e-9 or abs(x) > 0.5 + 1e-9:
+            u = (eyes[0][0] - x, eyes[0][1] - y); w = (eyes[1][0] - x, eyes[1][1] - y)
+            c = (u[0] * w[0] + u[1] * w[1]) / (math.hypot(*u) * math.hypot(*w))
+            p = math.acos(max(-1.0, min(1.0, c)))
+            if p > 1e-9:
+                angs.add(round(p, 10))
+    xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
+    d = math.acos((xs[2] / (sum(xs) / 3) - 1) / R2)
+    print(f"T1. {len(pts)} lattice points within 4 steps of the midpoint; {len(angs)} distinct angles (directions from both axes, parallaxes)")
+    hits = 0
+    for nm, t in (("delta", d), ("2/9", 2 / 9), ("eps = pi/12 - delta", math.pi / 12 - d)):
+        best = min(angs, key=lambda a: abs(a / t - 1))
+        rel = best / t - 1
+        hits += abs(rel) < 1e-4
+        print(f"    {nm:20s} {t:.6f}   nearest angle {best:.6f} ({math.degrees(best):.3f} deg)   rel. diff {rel:+.2e}  {'HIT' if abs(rel) < 1e-4 else ''}")
+    print(f"    hits: {hits}; expected by chance about {len(angs) * 2 * 2e-4:.2f}")
+    print("T2. An exact 2/9 rad is impossible here: an angle between constructed points has an algebraic tangent, tan(2/9) is transcendental (pass 15).")
+    print("-> The two-centre lattice is the same lattice seen from an edge midpoint; it does not contain the lepton angle.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -4687,4 +4723,5 @@ if __name__ == "__main__":
     secret_key_wheel()
     octave_tetrahedron()
     egg_of_life_spheres()
+    two_eyes_lattice()
     summary()
