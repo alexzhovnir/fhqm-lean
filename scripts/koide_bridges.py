@@ -2661,6 +2661,7 @@ def one_figure():
     print("1. One line and three ideal points.  <v_k, n> = -sinh p + cosh p cos(a_k - phi); with sinh p = 1 (the line at the Koide distance C)")
     print(f"   these are the square roots of the masses: largest deviation from the data {best:.1e} (the size of the known 1e-5 discrepancy between the two exact values).")
     print(f"   Brannen's angle = the tilt of the line's perpendicular from the direction to the middle of a side: delta = {dl:.6f}")
+    print("   (computed here with r = sqrt2 imposed; with r taken from the data, as in section E, it is 0.2222248)")
     cases = [("through an ideal vertex (massless electron)", math.acos(1 / R2))]
     for nm, arc in (("2", 2.0), ("2/sqrt3 (through the centre)", 2 / R3), ("1", 1.0), ("2/3", 2 / 3), ("2/9", D29)):
         c = R3 / 2 * arc
@@ -3131,8 +3132,9 @@ def tilt_from_physics():
             print(f"      {nm:26s}: mu = {mu_s:.4f} ({kind}); nearest natural scale '{nearest[0]}' = {nearest[1]:.4f}, ratio {mu_s / nearest[1]:.4f}")
     print("   -> with every natural scale the potential is monotonic: it drives the angle to an END of the interval - to two equal masses")
     print("      (delta = 0, 'rises') or to the regular star with a massless electron (delta = pi/12, 'falls').  A stationary point can be")
-    print("      placed at 2/9 by tuning mu, but in all four cases it is a MAXIMUM: an unstable point, not a vacuum.")
-    print("      In this simple class of potentials 2/9 is not a possible answer at any scale.")
+    print("      placed at 2/9 by tuning mu; for these four contents and signs it is a maximum, with the opposite statistics on the")
+    print("      same spectrum a minimum.  Either way one tuned parameter fixes one number: nothing is predicted.  (The coefficient of")
+    print("      ln mu^2 depends on delta, so tuning mu equals a free tree-level coupling; the 'natural' scales are a heuristic.)")
     # B. a small rotation away from the regular star
     eps0 = PI / 12 - 0.2222248
     xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
@@ -3173,7 +3175,7 @@ def tilt_from_physics():
         best = min((("delta", D29), ("eps", eps0), ("3 delta", 2 / 3)), key=lambda q: abs(v - q[1]) / q[1])
         print(f"      {nm:18s} = {v:.5f} +- {s_:.5f};  nearest: {best[0]} = {best[1]:.5f}  ({v / best[1] - 1:+.1%}, {(v - best[1]) / s_:+.1f} sigma)")
     print("   -> delta is 2 % from the Cabibbo angle (7 sigma) and eps is 5 % from the quark theta23 (3 sigma): no match.")
-    print("-> The physics route gives a clear negative: simple loops push the angle to the regular star or to degeneracy, never to 2/9;")
+    print("-> At natural scales simple loops push the angle to the regular star or to degeneracy; 2/9 needs a tuned parameter;")
     print("   the rotation is not a simple function of alpha; it matches no measured mixing angle.")
 
 
@@ -3285,6 +3287,64 @@ def more_triples():
     bq = line([math.sqrt(t) for t in (mw, mz, mh)])
     print(f"4. Boson triple (W, Z, H): Koide ratio {bq[0]:.5f} (1/3 would be three equal masses), r = {bq[1]:.4f} < 1: not a line at all (no real distance).")
     print("-> No new exact relation.  The W/Z observation of pass 36 is already in the literature as a numerical coincidence (Rivero, hep-ph/0606171).")
+
+
+def nonstandard_physics():
+    section("NN. Thirty-eighth pass: non-standard physical ideas - black-hole orbits, chaotic light, state estimation, logarithms")
+    print("List: docs/PREDICTIONS.md, section 21 (written before this was run; several values were already visible and are marked there).")
+    print("1. Circular orbits around a Schwarzschild black hole (G = c = 1), at r = 2 N M:")
+    print("      N   radius   f = 1 - 2M/r   (2M/r) f    d tau/dt    local speed    | lepton law: loop (N-1)/N, step (N-1)/N^2, modulus sqrt(N-1)/2")
+    for n_, nm in ((1.5, "light ring"), (2, "marginally bound"), (3, "last stable orbit"), (4, ""), (5, "")):
+        r = 2 * n_
+        f = 1 - 2 / r
+        dt = math.sqrt(1 - 3 / r) if r > 3 else 0.0
+        v = math.sqrt(1 / (r - 2))
+        print(f"      {n_:<3}  {r:4.1f} M   {f:.5f}       {2 / r * f:.5f}     {dt:.5f}     {v:.5f}        | {(n_ - 1) / n_:.5f}, {(n_ - 1) / n_**2:.5f}, {math.sqrt(n_ - 1) / 2:.5f}   {nm}")
+    r = 6.0
+    om = math.sqrt(1 / r ** 3)
+    omp = om / math.sqrt(1 - 3 / r)
+    print(f"   at the last stable orbit all four lepton numbers appear together: f = 2/3, (2M/r) f = 2/9, d tau/dt = 1/sqrt2, speed 1/2;")
+    print(f"   energy per unit mass {(1 - 2 / r) / math.sqrt(1 - 3 / r):.6f} = 2 sqrt2/3, twice the radius of Koide's circle.")
+    print(f"   real angles on that orbit: turned while light travels 2M: {om * 2:.5f} (coordinate time), {omp * 2:.5f} (proper time);"
+          f" while light travels r: {om * r:.5f}, {omp * r:.5f}  -> none is 2/9 = 0.22222.")
+    print("   -> the step and loop laws hold for every N (they are x(1 - x) and 1 - x at x = 1/N once more); the modulus law holds for N = 2 and 3")
+    print("      only.  The number three is singled out here by stability, not put in - but 2/9 is a coefficient again, not an angle.")
+    xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
+    mean = sum(xs) / 3
+    g2 = sum(x * x for x in xs) / 3 / mean ** 2
+    g3 = sum(x ** 3 for x in xs) / 3 / mean ** 3
+    sd = math.sqrt(sum((x - mean) ** 2 for x in xs) / 3)
+    print(f"2. Chaotic light: standard deviation of sqrt(m) / mean = {sd / mean:.6f} (Koide's relation is exactly 1: g2 = {g2:.6f} against the thermal 2);")
+    print(f"   third moment g3 = {g3:.5f} (thermal light: 6; the largest value Koide's relation allows is 4 + 1/sqrt2 = {4 + 1 / R2:.5f}, at delta = 0;")
+    print(f"   a massless electron gives 4.5) -> the leptons have the second moment of thermal light but not the third: not thermal statistics.")
+    print("3. Optimal estimation of a d-level state from one copy: fidelity 2/(d+1) = " + ", ".join(f"d = {d}: {2 / (d + 1):.4f}" for d in (2, 3, 4))
+          + ";  lepton laws: Koide (N+1)/(2N) = " + ", ".join(f"{(n_ + 1) / (2 * n_):.4f}" for n_ in (2, 3, 4)) + " -> 2/3 and 1/2 occur, with a different law: coincidence of small fractions.")
+    lg = (("ln(m_mu/m_e)", math.log(MMU / ME), 2.2e-8), ("ln(m_tau/m_mu)", math.log(MTAU / MMU), DMTAU / MTAU), ("ln(m_tau/m_e)", math.log(MTAU / ME), DMTAU / MTAU))
+    cand = {f"{a}/{b}": a / b for b in range(1, 13) for a in range(1, 100) if math.gcd(a, b) == 1}
+    cand.update({"2 sqrt2": 2 * R2, "3 sqrt3": 3 * R3, "pi": PI, "e": math.e, "2 e": 2 * math.e, "3 pi": 3 * PI, "5 sqrt3": 5 * R3, "sqrt2 pi": R2 * PI * 1.0})
+    print("4. Logarithms of the mass ratios against simple numbers:")
+    for nm, v, dv in lg:
+        cn, cv = min(cand.items(), key=lambda q: abs(v - q[1]))
+        print(f"      {nm} = {v:.7f} +- {dv:.1e};  nearest {cn} = {cv:.7f}  ({v / cv - 1:+.3%}, {(v - cv) / dv:+.0f} sigma)")
+    print(f"      ratio ln(m_mu/m_e)/ln(m_tau/m_mu) = {lg[0][1] / lg[1][1]:.5f}")
+    print("   -> with about 1300 candidate numbers the nearest one is always close; none is within the errors.")
+    lo, hi = 1776.5, 1777.5
+
+    def gap(mt):
+        x = [math.sqrt(v) for v in (ME, MMU, mt)]
+        a = sum(x) / 3
+        d = [t / a - 1 for t in x]
+        rr = math.sqrt(2 / 3 * sum(t * t for t in d))
+        return 3 * math.acos(max(d) / rr) - sum(t * t for t in x) / sum(x) ** 2
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if gap(lo) * gap(mid) <= 0:
+            hi = mid
+        else:
+            lo = mid
+    print(f"5. Self-consistency 3 delta = Q: holds at m_tau = {lo:.4f} MeV (Koide exact: 1776.9690, angle exact: 1776.9665) -> the same prediction, nothing new.")
+    print("-> No new law.  The last stable orbit of a black hole is the first physical system found here in which 2/3, 2/9, 1/sqrt2 and 1/2")
+    print("   all occur at one place and the 'three' is selected dynamically; it is an analogy, with no known link to lepton masses.")
 
 
 def write_svg_conic(path):
@@ -3873,4 +3933,5 @@ if __name__ == "__main__":
     tilt_from_physics()
     electroweak_numbers()
     more_triples()
+    nonstandard_physics()
     summary()

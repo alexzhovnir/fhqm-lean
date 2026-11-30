@@ -22,9 +22,10 @@ with the parts I believe are correct and checkable:
   with algebraic coefficients (given Lindemann–Weierstrass);
 * an estimate, by a procedure fixed before the computation, of how often two coincidences of
   this precision occur by chance (about `3.5·10⁻⁶` for a fixed family of ten formulas, with the caveats spelled out);
-* the same line, seen from boundary points aligned with it, gives Alikhanov's neutrino masses;
-* simple one-loop potentials along the flat direction do not select `2/9` (they drive the phase
-  to an end of its interval);
+* the same line, seen from boundary points aligned with it, gives the silver neutrino texture
+  (Alikhanov's relation with a massless lightest state), up to signs;
+* simple one-loop potentials along the flat direction do not predict `2/9` (at natural scales
+  they drive the phase to an end of its interval);
 * τ-mass values that would discriminate between ways of making both relations exact.
 
 All exact statements are formalised in Lean 4; all numbers are reproduced by two short scripts.
@@ -56,13 +57,13 @@ and three single circles, `(1/3 − 3) ζ(−1) = 2/9`, known to you?
 Section 6 of the note puts both relations on one line of the hyperbolic plane; section 9 notes
 that without free phases the circulant-plus-silver mixing has no acceptable variant, consistent
 with your fit. Section 7 reports that simple one-loop potentials along the flat direction `δ` are
-monotonic and put a stationary point at `2/9` only as a maximum. My questions: is this negative
-result known, and is the chance estimate of section 5 a reasonable way to quantify the
+monotonic at natural scales and reach `2/9` only with a tuned scale. My questions: is this
+negative result known, and is the chance estimate of section 5 a reasonable way to quantify the
 look-elsewhere effect here?
 
 **For I. Alikhanov (arXiv:2601.18781, 2610.06738).** Section 6 of the note puts your relation and
 Koide's into one figure: a single line of the hyperbolic plane at the distance `ln(1 + √2)` from the
 centre. Seen from the three vertices of an ideal triangle it gives the charged leptons; seen from
-boundary points aligned with it, it gives `√2 − 1`, `0`, `√2 + 1`. My recomputation of your ratio
+boundary points aligned with it, it gives `√2 − 1`, `0`, `√2 + 1` up to signs. My recomputation of your ratio
 with the 207-day JUNO data, `1.4143 ± 0.0037`, agrees with the value in your arXiv:2610.06738. My question: is this common form already known, and do
 you see a reason why the same line should serve both sectors?

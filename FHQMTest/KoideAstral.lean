@@ -58,3 +58,14 @@ example (ε : ℝ) : -1 + √2 * Real.cos (Real.pi / 4 + ε) = Real.cos ε - Rea
 
 /-- info: 'FHQM.neutrino_square_side' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms neutrino_square_side
+
+example (φ : ℝ) : -(1 : ℝ) ^ 2 + (√2 * Real.cos φ) ^ 2 + (√2 * Real.sin φ) ^ 2 = 1 :=
+  lepton_line_unit φ
+
+example (a : ℝ) : -(1 : ℝ) ^ 2 + Real.cos a ^ 2 + Real.sin a ^ 2 = 0 := ideal_point_null a
+
+example : -1 + √2 * Real.cos (Real.pi / 4) = 0 := lepton_line_massless
+
+example :
+    -1 + √2 * Real.cos 0 = √2 - 1 ∧ -1 + √2 * Real.cos (Real.pi / 4) = 0 ∧
+      -1 + √2 * Real.cos Real.pi = -(√2 + 1) := neutrino_square_side

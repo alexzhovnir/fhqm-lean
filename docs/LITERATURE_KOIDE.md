@@ -485,3 +485,7 @@ De Gruyter Open Physics 2018; блог Дж. Баэза, 2021).
   угол параллельности): **не найдено**. В выдаче — Коцик (круги Декарта), Фут, обзор Коиде
   arXiv:0706.2534 и arXiv:hep-ph/0702288 «Determining quark and lepton mass matrices by a
   geometrical interpretation» (не прочитаны).
+
+* **W. Rodejohann, H. Zhang, arXiv:1101.5525**, «Extended Empirical Fermion Mass Relation»
+  (аннотация прочитана): соотношение может выполняться для троек `(u, d, s)` и `(c, b, t)`. Тройку
+  `(c, b, t)` следует приписывать им, а не Риверо (исправлено в английской заметке).
