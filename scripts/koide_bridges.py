@@ -4372,6 +4372,67 @@ def koide_circle_arc():
     print("   is a length of 2/9 in Lobachevsky's own unit.  Which length it is, the figure still does not say (only the old horocycle match).")
 
 
+def area_and_holonomy():
+    section("AI. Fifty-seventh pass: what in the Lobachevsky figure equals 2/9 - arc, area, holonomy; the Flower of Life without closure")
+    print("List fixed beforehand: docs/PREDICTIONS.md, section 41.")
+    # half-plane, ideal triangle with vertices -1, 1, infinity; incircle from y = 1 to y = 3
+    def cusp_area(h, n=4000, top=1e7):
+        # area of {|x| < 1, y > h} = integral of 2 dy / y^2, midpoint rule in log y
+        a, lo, hi = 0.0, math.log(h), math.log(top)
+        for i in range(n):
+            y = math.exp(lo + (hi - lo) * (i + 0.5) / n)
+            a += 2 / y * (hi - lo) / n
+        return a
+    print("A1. cusp of the ideal triangle beyond the horocycle at height y: arc 2/y, area (numerical), turning of a parallel-transported vector")
+    for y in (1, 2, 3, 9):
+        print(f"    y = {y}: arc = {2 / y:.6f}, area = {cusp_area(y):.6f}; Gauss-Bonnet: -A + arc + (pi/2 + pi/2 + pi) = 2 pi  ->  A = arc")
+    print(f"    three cusps at y = 9: {3 * 2 / 9:.6f} (= 2/3);  three cusps at the points of contact (y = 2): 3, the middle piece: pi - 3 = {math.pi - 3:.6f}")
+    def mink(x, y):
+        return -x[0] * y[0] + x[1] * y[1] + x[2] * y[2]
+    def par(x, v, w, s):
+        a, b = mink(x, w), mink(x, v)
+        return tuple(x[i] + s * (a * v[i] - b * w[i]) - s * s / 2 * b * v[i] for i in range(3))
+    print("B1. parabolic shift about a vertex (keeps that generation's root): where does the shifted symmetric line touch Koide's circle again?")
+    xs = [math.sqrt(m) for m in (ME, MMU, MTAU)]
+    d = math.acos((xs[2] / (sum(xs) / 3) - 1) / R2)
+    for nm, d0 in (("symmetric line (delta = 0)", 0.0), ("lepton line", d)):
+        phi = math.pi - d0
+        nv = (1.0, R2 * math.cos(phi), R2 * math.sin(phi))
+        out = []
+        for a in (0.0, 2 * math.pi / 3, 4 * math.pi / 3):
+            v, w = (1.0, math.cos(a), math.sin(a)), (0.0, -math.sin(a), math.cos(a))
+            A, B = mink(nv, w), mink(nv, v)
+            if abs(A) < 1e-12:
+                out.append("stays (s = 0 only)")
+                continue
+            s = 2 * A / B
+            m = par(nv, v, w, s)
+            phi2 = math.atan2(m[2], m[1])
+            mirror = (2 * a - phi - phi2 + math.pi) % (2 * math.pi) - math.pi
+            out.append(f"s = {s:+.4f}, mirror image: {abs(mirror) < 1e-9}")
+        print(f"    {nm}: " + ";  ".join(out))
+    print("    -> the shift only returns the mirror line (delta -> -delta); no new angle.")
+    C, r = math.log(1 + R2), math.log(3) / 2
+    targets = (("delta", d), ("eps", math.pi / 12 - d), ("2/3", 2 / 3), ("pi/12", math.pi / 12), ("1", 1.0))
+    print("C1. the Genesis step on a circle of the Lobachevsky plane (chord = radius, or arc = radius):")
+    rows = []
+    for nm, R in (("Koide circle C", C), ("incircle (1/2) ln 3", r), ("ln 3", 2 * r), ("1", 1.0)):
+        th1 = 2 * math.asin(1 / (2 * math.cosh(R / 2)))
+        th2 = R / math.sinh(R)
+        for rule, th in (("chord", th1), ("arc", th2)):
+            k = int(2 * math.pi / th)
+            gap = 2 * math.pi - k * th
+            print(f"    {nm:20s} {rule:5s}: step {th:.6f} rad ({math.degrees(th):.3f} deg), short of 60 deg by {math.pi / 3 - th:.6f}, {k} steps fit, gap {gap:.6f}, gap length {gap * math.sinh(R):.6f}")
+            for qn, q in (("step", th), ("deficit", math.pi / 3 - th), ("gap", gap), ("gap length", gap * math.sinh(R))):
+                for tn, tv in targets:
+                    rows.append((abs(q / tv - 1), f"{nm}, {rule}, {qn}", q, tn))
+    rows.sort()
+    print("    nearest to our numbers: " + ";  ".join(f"{nm} = {q:.5f} vs {tn} ({rel:.1e})" for rel, nm, q, tn in rows[:3]))
+    print(f"    hits at 1e-4: {sum(1 for x in rows if x[0] < 1e-4)} of {len(rows)} comparisons")
+    print("-> 2/9 in this figure is at once an arc, an area and a rotation under parallel transport (no pi involved); the hyperbolic Flower of")
+    print("   Life does not close, but its gaps are not the lepton numbers.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -4981,4 +5042,5 @@ if __name__ == "__main__":
     generation_cube()
     velocity_plane()
     koide_circle_arc()
+    area_and_holonomy()
     summary()
