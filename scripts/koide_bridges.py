@@ -2989,6 +2989,92 @@ def line_tilt():
     print("   (10) the lightness of the electron is the smallness of one angle, 2.27 degrees, between the line and a vertex.")
 
 
+def flower_of_life():
+    section("JJ. Thirty-fourth pass: twenty ideas from the 'Flower of Life' concepts, turned into numbers")
+    print("List and rules: docs/PREDICTIONS.md, section 17 (written before this was run).  The concepts are used as a source of figures only.")
+    eps = PI / 12 - D29
+    tg = (("delta = 2/9", D29), ("3 delta = 2/3", 2 / 3), ("gap eps", eps), ("1/sqrt2", 1 / R2))
+    sig = {"delta = 2/9": 6.3e-6, "3 delta = 2/3": 1.9e-5, "gap eps": 6.3e-6, "1/sqrt2": 5e-6}
+    stat = {"n": 0, "close": [], "hit": []}
+
+    def chk(label, v):
+        v = abs(v)
+        stat["n"] += len(tg)
+        nm, t = min(tg, key=lambda q: abs(v - q[1]) / q[1])
+        d = v / t - 1
+        if abs(v - t) < sig[nm]:
+            stat["hit"].append((label, v, nm))
+        elif abs(d) < 0.01:
+            stat["close"].append((label, v, nm, d, abs(v - t) / sig[nm]))
+        return f"{v:.5f} ({nm} {d:+.2%})"
+    phi_ = (1 + math.sqrt(5)) / 2
+    print("1. Vesica piscis: its angles are 30, 60, 90 degrees; against the square on it: 15 degrees = pi/12 (the massless electron). " + chk("vesica", PI / 12))
+    best = None
+    for a in range(0, 13):
+        for b in range(1, 13):
+            if math.gcd(a, b) == 1:
+                v = math.atan(R3 * b / (2 * a + b))
+                chk(f"lattice ({a},{b})", v)
+                for nm, t in tg[:3]:
+                    if best is None or abs(v - t) / sig[nm] < best[0]:
+                        best = (abs(v - t) / sig[nm], a, b, v, nm)
+    print(f"2, 8. Seed of Life / Tree of Life (directions of the triangular lattice, a, b <= 12): nearest in units of the tolerance:"
+          f" ({best[1]},{best[2]}) -> {best[3]:.6f} vs {best[4]}, {best[0]:.1f} sigma away")
+    cube = {"54.74": math.acos(1 / R3), "35.26": math.atan(1 / R2), "70.53": math.acos(1 / 3), "109.47": math.acos(-1 / 3)}
+    refs = {"45": PI / 4, "60": PI / 3, "22.5": PI / 8, "30": PI / 6, "90": PI / 2}
+    out = []
+    for cn, cv in cube.items():
+        for rn, rv in refs.items():
+            out.append((cn + " - " + rn, abs(cv - rv)))
+    for nm, v in out:
+        chk("cube " + nm, v)
+    print("3, 14, 16. Cube, star tetrahedron, cuboctahedron: differences of their angles with 22.5, 30, 45, 60, 90 degrees; nearest: "
+          + ", ".join(f"{nm} deg = {v:.5f}" for nm, v in sorted(out, key=lambda q: min(abs(q[1] - t[1]) / t[1] for t in tg))[:3]))
+    cen = [0j] + [cmath.exp(1j * PI * k / 3) for k in range(6)] + [2 * cmath.exp(1j * PI * k / 3) for k in range(6)]
+    dirs = sorted({round(cmath.phase(q - p) % PI, 9) for p in cen for q in cen if p != q})
+    angs = sorted({round(min(abs(a - b), PI - abs(a - b)), 9) for a in dirs for b in dirs if a != b})
+    angs = [v for v in angs if v > 1e-6]
+    for v in angs:
+        chk("Metatron", v)
+    print(f"4. Fruit of Life / Metatron's cube: {len(dirs)} directions, {len(angs)} distinct angles; smallest {math.degrees(angs[0]):.2f} deg;"
+          f" nearest to 12.732 deg: {math.degrees(min(angs, key=lambda v: abs(v - D29))):.3f} deg; to 38.197 deg: {math.degrees(min(angs, key=lambda v: abs(v - 2 / 3))):.3f} deg")
+    sol = {"tetra": math.acos(1 / 3), "cube": PI / 2, "octa": math.acos(-1 / 3), "dodeca": math.acos(-1 / math.sqrt(5)), "icosa": math.acos(-math.sqrt(5) / 3),
+           "icosa central": math.atan(2.0), "dodeca central": math.acos(math.sqrt(5) / 3)}
+    pv = list(sol.items())
+    pd = [(f"{pv[i][0]} - {pv[j][0]}", abs(pv[i][1] - pv[j][1])) for i in range(len(pv)) for j in range(i)]
+    for nm, v in pd:
+        chk("solids " + nm, v)
+    bp = min(pd, key=lambda q: min(abs(q[1] - t[1]) / t[1] for t in tg))
+    print(f"5. Platonic solids: {len(pd)} differences of dihedral and central angles; nearest: {bp[0]} = {bp[1]:.5f}")
+    print("6, 15. Golden ratio: 1/phi^3 = " + chk("1/phi^3", phi_ ** -3) + ";  1/phi^2 = " + chk("1/phi^2", phi_ ** -2) + ";  arcsin(1/phi) = "
+          + chk("arcsin 1/phi", math.asin(1 / phi_)) + ";  arctan(1/phi^3) = " + chk("atan 1/phi^3", math.atan(phi_ ** -3)))
+    fib = [1, 1]
+    while len(fib) < 14:
+        fib.append(fib[-1] + fib[-2])
+    print("      Fibonacci against golden spiral: step ratios " + ", ".join(f"{fib[i + 1] / fib[i]:.4f}" for i in range(4, 9)) + f" -> phi = {phi_:.4f}; nothing near the targets.")
+    print("7. Merkaba: 21/34 = " + chk("21/34", 21 / 34) + ";  rapidity at 0.9 c = " + chk("atanh 0.9", math.atanh(0.9)) + ";  1 - 9/10 = 0.1")
+    print("9. Torus: Villarceau circles are tilted by arcsin(r/R) = " + chk("Villarceau 1/2", math.asin(0.5)) + " (R = 2r), " + chk("Villarceau 1/3", math.asin(1 / 3)) + " (R = 3r)")
+    print("10. Squaring the circle: arccos(pi/4) = " + chk("arccos pi/4", math.acos(PI / 4)) + ";  pi/2 - arctan(4/pi) = " + chk("pyramid 4/pi", PI / 2 - math.atan(4 / PI))
+          + ";  pi/2 - arctan(sqrt phi) = " + chk("pyramid sqrt phi", PI / 2 - math.atan(math.sqrt(phi_))))
+    print("      Earth and Moon: (4 - pi)/pi = " + chk("(4-pi)/pi", (4 - PI) / PI) + ";  3/11 = " + chk("3/11", 3 / 11))
+    print("11. Vitruvian canon: circle radius / square side = " + chk("Vitruvius", 0.6066) + ";  1/phi = " + chk("1/phi", 1 / phi_))
+    print("12. Harmonics: 2/3 is the fifth; a string stopped at 1/N has parts 1/N and (N-1)/N with the product (N-1)/N^2 - the law for every N.")
+    print("      This IS the harmonic sum of pass 13: the static deflection of a string pressed at the point x is x(1 - x).  A known form, in plain words.")
+    print("13. Simplex instead of the triangle: done in pass 21 (the triangle of shares); nothing to add.")
+    print("17. Counts of circles 1, 7, 13, 19, 37: 2/9 = 6/27 needs 27, which is not among them -> number play, no.")
+    print(f"18. Triangle and square together make the twelve-fold star: its step is pi/12 = 15 deg - exactly the massless electron.")
+    print(f"      The real tilt is 12.732 deg: the world sits {math.degrees(eps):.3f} deg away from the regular star.")
+    print("19. Straight against curved: arc minus chord in the flower = pi/3 - 1 = " + chk("pi/3 - 1", PI / 3 - 1) + ";  60 deg minus one radian = "
+          + f"{60 - math.degrees(1):.3f} deg (gap eps = {math.degrees(eps):.3f} deg)")
+    print("20. Area instead of length: the sector of the unit circle with the angle delta has the area delta/2 = 1/9 = the square on the inradius 1/3;")
+    print("      for N: (N-1)/(2 N^2) against 1/N^2 -> equal for N = 3 only.")
+    print(f"Counted comparisons: {stat['n']};  within the tolerance of the data: {len(stat['hit'])};  within 1 % but outside the tolerance: {len(stat['close'])}")
+    for lab, v, nm, d, sg in sorted(stat["close"], key=lambda q: abs(q[3]))[:8]:
+        print(f"      close: {lab:22s} {v:.6f} vs {nm:14s} {d:+.3%}   ({sg:.0f} sigma)")
+    print("-> Nothing fixes the tilt.  What the flower does say, exactly: triangle + square = the twelve-fold star = a massless electron;")
+    print("   the measured world is 2.27 degrees off that star, and that offset is the electron's mass.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -3571,4 +3657,5 @@ if __name__ == "__main__":
     ten_ideas()
     one_figure()
     line_tilt()
+    flower_of_life()
     summary()
