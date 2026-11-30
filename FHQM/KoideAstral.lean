@@ -30,6 +30,13 @@ arc of `y = h` between the two sides has hyperbolic length `∫ dx / h = 2/h`.
 * `half_sine_arch`, `hypocycloid_arc`, `hypocycloid_generations`: one arc of the `N`-cusped
   hypocycloid is `(N − 1)/N²` of the cycloid arch, for every `N`.
 
+* `lepton_line`, `lepton_line_unit`, `ideal_point_null`, `lepton_line_massless`: the three square
+  roots of the masses are the products of the three ideal vertices with ONE line at the Koide
+  distance; the angle is the direction of that line;
+* `hexagon_inradius`, `hexagon_half_side`: the regular right-angled hexagon has the Koide distance
+  as inradius and Koide's modulus in its half side;
+* `cube_parallelism`: the law in the number of generations for the distance of the line.
+
 Nothing here derives the angle: the coincidence holds for three generations only, and the Koide
 distance `ln(1 + √2)` does not occur in this figure (`scripts/koide_bridges.py`, section FF).
 -/
@@ -142,5 +149,54 @@ theorem hypocycloid_generations (N : ℝ) (hN : N ≠ 0) :
   have h8 : 8 * (1 / N * (1 - 1 / N)) / 8 = 1 / N * (1 - 1 / N) := by ring
   rw [h8, eq_div_iff (pow_ne_zero 2 hN)]
   field_simp
+
+/-! ## One line seen from three ideal points (pass 32) -/
+
+/-- **The lepton spectrum is one line of Lobachevsky's plane.** In the hyperboloid model (product
+`−tt' + xx' + yy'`) the ideal point in the direction `a` is `(1, cos a, sin a)` and the line at the
+distance `p` from the centre, with perpendicular in the direction `φ`, has the unit normal
+`(sinh p, cosh p cos φ, cosh p sin φ)`. For `sinh p = 1`, `cosh p = √2` their product is
+`−(1 − √2 cos(a − φ))`: Brannen's expression. Koide's relation is the distance of the line; the
+angle is its direction. -/
+theorem lepton_line (a φ : ℝ) :
+    -(1 : ℝ) * 1 + Real.cos a * (√2 * Real.cos φ) + Real.sin a * (√2 * Real.sin φ) =
+      -1 + √2 * Real.cos (a - φ) := by
+  rw [Real.cos_sub]
+  ring
+
+/-- That normal is a unit space-like vector: it is a line. -/
+theorem lepton_line_unit (φ : ℝ) :
+    -(1 : ℝ) ^ 2 + (√2 * Real.cos φ) ^ 2 + (√2 * Real.sin φ) ^ 2 = 1 := by
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  linear_combination (Real.cos φ ^ 2 + Real.sin φ ^ 2) * h2 + 2 * Real.cos_sq_add_sin_sq φ
+
+/-- The ideal point is a null vector. -/
+theorem ideal_point_null (a : ℝ) : -(1 : ℝ) ^ 2 + Real.cos a ^ 2 + Real.sin a ^ 2 = 0 := by
+  linear_combination Real.cos_sq_add_sin_sq a
+
+/-- The line passes through an ideal vertex (a massless lepton) when the vertex is `45°` away from
+the perpendicular: the angle of parallelism of the Koide distance. -/
+theorem lepton_line_massless : -1 + √2 * Real.cos (π / 4) = 0 := by
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  rw [Real.cos_pi_div_four]
+  linear_combination (1 / 2 : ℝ) * h2
+
+/-- The regular right-angled hexagon: `cosh` of its inradius is `cos(π/4)/sin(π/6) = √2`, the
+Koide distance. -/
+theorem hexagon_inradius : Real.cos (π / 4) / Real.sin (π / 6) = √2 := by
+  rw [Real.cos_pi_div_four, Real.sin_pi_div_six]
+  ring
+
+/-- Its half side has `cosh² = cos²(π/6)/sin²(π/4) = 3/2`, so `sinh² = 1/2`: Koide's modulus. -/
+theorem hexagon_half_side : Real.cos (π / 6) ^ 2 = 3 / 2 * Real.sin (π / 4) ^ 2 := by
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have h3 : (√3 : ℝ) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  rw [Real.cos_pi_div_six, Real.sin_pi_div_four]
+  linear_combination (1 / 4 : ℝ) * h3 - (3 / 8 : ℝ) * h2
+
+/-- For `N` generations the line has `tanh p = 1/√(N − 1)`: the cosine of the angle between the
+main diagonal and an edge of the `(N − 1)`-dimensional cube. -/
+theorem cube_parallelism (N : ℝ) (hN : 1 < N) : (1 / √(N - 1)) ^ 2 = 1 / (N - 1) := by
+  rw [div_pow, one_pow, Real.sq_sqrt (by linarith)]
 
 end FHQM

@@ -39,3 +39,17 @@ example (N : ℝ) (hN : N ≠ 0) : 8 * (1 / N * (1 - 1 / N)) / 8 = (N - 1) / N ^
 
 /-- info: 'FHQM.hypocycloid_arc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms hypocycloid_arc
+
+example (a φ : ℝ) :
+    -(1 : ℝ) * 1 + Real.cos a * (√2 * Real.cos φ) + Real.sin a * (√2 * Real.sin φ) =
+      -1 + √2 * Real.cos (a - φ) := lepton_line a φ
+
+example : Real.cos (Real.pi / 4) / Real.sin (Real.pi / 6) = √2 := hexagon_inradius
+
+example (N : ℝ) (hN : 1 < N) : (1 / √(N - 1)) ^ 2 = 1 / (N - 1) := cube_parallelism N hN
+
+/-- info: 'FHQM.lepton_line' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms lepton_line
+
+/-- info: 'FHQM.hexagon_half_side' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms hexagon_half_side

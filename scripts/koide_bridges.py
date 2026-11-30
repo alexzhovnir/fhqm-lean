@@ -2634,6 +2634,232 @@ def ten_ideas():
     print("   They live in different figures, and neither says why the number is read in radians.")
 
 
+def one_figure():
+    section("HH. Thirty-second pass: ten more ideas from astral geometry - one figure for both numbers?")
+    print("Rules and closed lists: docs/PREDICTIONS.md, section 15 (written before this was run).")
+    cs = math.log(1 + R2)
+    tg = (("2/9", D29), ("2/3", 2 / 3), ("1/2", 0.5), ("1/sqrt2", 1 / R2), ("C", cs), ("1", 1.0))
+
+    def near(v):
+        nm, t = min(tg, key=lambda q: abs(v - q[1]) / q[1])
+        d = v / t - 1
+        return f"{v:.6f} (= {nm})" if abs(d) < 1e-9 else f"{v:.6f} ({nm} {d:+.1%})"
+
+    fold = lambda x: abs(x % (2 * PI / 3) - PI / 3)
+    rows = []
+    # 1. one line seen from three ideal points
+    xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
+    mean = sum(xs) / 3
+    dl = math.acos(max(x / mean - 1 for x in xs) / R2)          # Brannen's angle from the data
+    best = None
+    for sgn in (1, -1):
+        for k0 in range(3):
+            phi = PI / 3 + sgn * dl + 2 * PI * k0 / 3
+            pr = sorted(1 - R2 * math.cos(2 * PI * k / 3 - phi) for k in range(3))
+            err = max(abs(p / (sum(pr) / 3) - x / mean) for p, x in zip(pr, sorted(xs)))
+            best = err if best is None else min(best, err)
+    print("1. One line and three ideal points.  <v_k, n> = -sinh p + cosh p cos(a_k - phi); with sinh p = 1 (the line at the Koide distance C)")
+    print(f"   these are the square roots of the masses: largest deviation from the data {best:.1e} (the size of the known 1e-5 discrepancy between the two exact values).")
+    print(f"   Brannen's angle = the tilt of the line's perpendicular from the direction to the middle of a side: delta = {dl:.6f}")
+    cases = [("through an ideal vertex (massless electron)", math.acos(1 / R2))]
+    for nm, arc in (("2", 2.0), ("2/sqrt3 (through the centre)", 2 / R3), ("1", 1.0), ("2/3", 2 / 3), ("2/9", D29)):
+        c = R3 / 2 * arc
+        for s_, lab in ((-1, "inner"), (1, "outer")):
+            w = (1 + s_ * c) / R2
+            if abs(w) <= 1:
+                cases.append((f"touches the horocycle with the arc {nm} ({lab})", math.acos(w)))
+    cases.append(("perpendicular to a side", PI / 3 + math.acos(0.5 / R2)))
+    for nm, ang in cases:
+        d = fold(ang)
+        print(f"      {nm:52s}: delta = {d:.6f}   ({d / D29 - 1:+.2%} from 2/9)")
+    print("      through a point where the inscribed circle touches a side: impossible (it would need cos = sqrt2 > 1)")
+    print("   -> an exact common figure: Koide's relation = the distance of the line, the angle = its direction.  No natural position")
+    print("      gives 2/9: touching the horocycle with the arc 2/3 gives 0.2200, 1 % off, i.e. hundreds of sigma.  The direction stays free.")
+    rows.append(("1 one line, three ideal points", "exact common figure", "direction free"))
+    # 2. the right-angled hexagon {6,4}
+    r6, big, half = math.acosh(R2), math.acosh(R3), math.asinh(1 / R2)
+    alt = 2 * math.acosh(math.cosh(r6) * math.sin(PI / 3)) if math.cosh(r6) * math.sin(PI / 3) > 1 else 0.0
+    print(f"2. Right-angled hexagon: inradius {near(r6)}, sinh(half side) {near(math.sinh(half))}, circumradius {big:.6f} (cosh = sqrt3)")
+    print("   " + ";  ".join(f"{nm} = {near(v)}" for nm, v in (("side", 2 * half), ("half side", half), ("R - r", big - r6), ("r - s/2", r6 - half),
+                                                           ("R - s/2", big - half), ("between alternate sides", alt))))
+    print("   -> C and 1/sqrt2 are both in this cell; r - s/2 = 0.2229 is 0.3 % above 2/9 (a hundred sigma): close, not counted.")
+    rows.append(("2 right-angled hexagon", "C and 1/sqrt2, exact", "2/9 only to 0.3 %"))
+    # 3. rolling inside the circle of radius C (its circumference is exactly 2 pi)
+
+    def roll(n):
+        rho = math.asinh(1 / n)
+        m, tot, prev = 20000, 0.0, None
+        for i in range(m + 1):
+            ph = 2 * PI / n * i / m
+            c = math.tanh((cs - rho) / 2) * cmath.exp(1j * ph)
+            w = math.tanh(rho / 2) * cmath.exp(1j * (ph - n * ph))
+            z = (w + c) / (1 + c.conjugate() * w)
+            if prev is not None:
+                zm = (z + prev) / 2
+                tot += 2 * abs(z - prev) / (1 - abs(zm) ** 2)
+            prev = z
+        return tot
+    print(f"3. Rolling inside the circle of radius C (circumference 2 pi sinh C = {2 * PI * math.sinh(cs):.6f}): one arc of the N-cusped curve")
+    print("   " + ";  ".join(f"N = {n}: {roll(n):.5f} vs 8(N-1)/N^2 = {8 * (n - 1) / n**2:.5f}" for n in (2, 3, 4, 5, 6)))
+    print(f"   -> the curvature of the plane spoils the flat law: for N = 3 the arc is {roll(3):.5f}, i.e. {roll(3) / 8:.5f} of 8 (2/9 = 0.22222).  No.")
+    rows.append(("3 rolling inside the Koide circle", "none", "flat law broken"))
+    # 4. the equidistant lines of Kocik's circles
+    kr = 6 + 3 * math.sqrt(5)
+    kd = math.sqrt(1 + kr * kr + 4 * kr / 3)
+    cen = [kd * cmath.exp(2j * PI * k / 3) for k in range(3)]
+
+    def meet(i, j):
+        d = cen[j] - cen[i]
+        h = math.sqrt(kr * kr - abs(d) ** 2 / 4)
+        cand = [cen[i] + d / 2 + s_ * 1j * d / abs(d) * h for s_ in (1, -1)]
+        return min(cand, key=abs)
+    p1, p2 = meet(0, 1), meet(0, 2)
+    if abs(p1) >= 1:
+        print(f"4. Kocik's equidistant lines (tanh d = 2/3): the three circles cross at |z| = {abs(p1):.4f} > 1, beyond the edge of the plane:")
+        print(f"   inside the plane they do not meet, there is no triangle; nearest approach to the centre {near(2 * math.atanh(kd - kr))} -> no.")
+    else:
+        a1, a2 = cmath.phase(p1 - cen[0]), cmath.phase(p2 - cen[0])
+        da = (a2 - a1 + PI) % (2 * PI) - PI
+        m, side = 20000, 0.0
+        for i in range(m):
+            z = cen[0] + kr * cmath.exp(1j * (a1 + da * (i + 0.5) / m))
+            side += 2 * kr * abs(da) / m / (1 - abs(z) ** 2)
+        print(f"4. Kocik's equidistant lines (tanh d = 2/3): they meet at the distance {near(2 * math.atanh(abs(p1)))} from the centre;")
+        print(f"   side of their triangle {near(side)}; side x tanh d (the turning along it) {near(side * 2 / 3)}")
+    rows.append(("4 Kocik's equidistant lines", "none", "-"))
+    # 5. ideal square and ideal triangle
+    print("5. Triangle and square: horocycle arcs of the ideal triangle through the points at +-C from the centre: "
+          + near(2 / (R3 * (1 + R2))) + ", " + near(2 * (1 + R2) / R3) + ";")
+    print("   of the ideal square (inscribed circle of radius C) through the points at +-r: " + near(2 / R3) + ", " + near(2 * R3) + " -> no.")
+    rows.append(("5 ideal square with the triangle", "C (inradius of the square)", "no 2/9"))
+    # 6. a rolling horocycle
+
+    def horo(smax):
+        m, tot, prev = 20000, 0.0, None
+        for i in range(m + 1):
+            s_ = smax * i / m
+            ch, sh = math.cosh(s_ / 2), math.sinh(s_ / 2)
+            z0 = complex(-s_, 1.0)
+            z = (ch * z0 + sh) / (sh * z0 + ch)
+            if prev is not None:
+                tot += abs(z - prev) / ((z.imag + prev.imag) / 2)
+            prev = z
+        return tot
+    print("6. A horocycle rolling on a line: length of the trace of the contact point after the path 2/9, 2/3, 1: "
+          + ", ".join(near(horo(t)) for t in (D29, 2 / 3, 1.0)) + " -> no.")
+    rows.append(("6 rolling horocycle", "none", "-"))
+    # 7. the law in N for the line
+    print("7. For N generations the line has coth p = sqrt(N-1); its angle of parallelism has cos = 1/sqrt(N-1): "
+          + ", ".join(f"N = {n}: {math.degrees(math.acos(1 / math.sqrt(n - 1))):.2f} deg" for n in (3, 4, 5, 10)))
+    print("   = the angle between the main diagonal and an edge of the (N-1)-dimensional cube (45 deg for the square, 54.74 deg for the cube).")
+    rows.append(("7 the line for N generations", "angle of the (N-1)-cube", "holds for every N (modulus only)"))
+    # 8. Lambert quadrilateral
+    lam = lambda a: PI / 2 - math.acos(min(1.0, math.sinh(a) ** 2))
+    print(f"8. Lambert quadrilateral with equal sides a: area at a = C/2: {near(lam(cs / 2))};  at a = C: {lam(cs):.6f} = pi/2 (the fourth vertex is ideal);")
+    print(f"   the area is 2/9 at a = {math.asinh(math.sqrt(math.sin(D29))):.5f} (C/2 = {cs / 2:.5f}) and 2/3 at a = {math.asinh(math.sqrt(math.sin(2 / 3))):.5f} -> no.")
+    rows.append(("8 Lambert quadrilateral", "pi/2 at a = C", "-"))
+    print("9. Penner's lengths: with horocycles whose arcs are proportional to sqrt(m), Koide's relation reads 'sum of squared arcs =")
+    print("   (2/3) x squared sum of arcs' - the definition again; no new number.")
+    rows.append(("9 Penner's lengths", "restatement", "-"))
+    par = lambda r: 2 * math.atan(1 / r)
+    print("10. Angles of parallelism of the leptons: " + ", ".join(near(par(math.sqrt(a / b))) for a, b in ((MTAU, MMU), (MTAU, ME), (MMU, ME))) + " -> no.")
+    rows.append(("10 angles of parallelism", "none", "-"))
+    print("Summary (idea | exact result | what is missing):")
+    for r in rows:
+        print(f"   {r[0]:34s} | {r[1]:28s} | {r[2]}")
+    print("-> One real gain: the whole lepton spectrum is ONE line of Lobachevsky's plane seen from the three vertices of the ideal triangle.")
+    print("   Koide's relation is the distance of that line from the centre (angle of parallelism 45 deg); the angle 2/9 is its direction.")
+    print("   Both numbers now sit in one figure, but nothing in the figure fixes the direction: two near misses (1 % and 0.3 %) are")
+    print("   what chance gives for about 70 comparisons.  Still no mechanism.")
+
+
+def write_svg_line(path):
+    """The lepton spectrum as one line of Lobachevsky's plane seen from the three vertices of the ideal triangle."""
+    W_, H_ = 1500, 900
+    ink, grey, blue, red, green, gold, purple = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f", "#6b46c1"
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
+           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
+    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
+    halo = lambda x, y, t, size, col, anchor="start", weight="bold": out.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}" '
+        f'paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">{t}</text>')
+    txt(60, 44, "Три массы — одна прямая на плоскости Лобачевского", 21, weight="bold")
+    txt(60, 72, "Каждая вершина идеального треугольника «видит» прямую: орицикл при вершине, касающийся прямой, тем больше, чем тяжелее частица", 15, grey)
+    R, cx, cy = 360.0, 430.0, 500.0
+    P = lambda x, y: (cx + R * x, cy - R * y)
+    out.append(f'<clipPath id="disc"><circle cx="{cx}" cy="{cy}" r="{R}"/></clipPath>')
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="#f7fafc" stroke="{ink}" stroke-width="2"/>')
+    ang = [PI / 2, PI / 2 + 2 * PI / 3, PI / 2 + 4 * PI / 3]
+    pts = []
+    for k in range(3):
+        a0, a1 = ang[k], ang[(k + 1) % 3]
+        mid = (a0 + a1) / 2 if k < 2 else (a0 + a1 + 2 * PI) / 2
+        ox, oy = 2 * math.cos(mid), 2 * math.sin(mid)
+        t0 = math.atan2(math.sin(a0) - oy, math.cos(a0) - ox)
+        t1 = math.atan2(math.sin(a1) - oy, math.cos(a1) - ox)
+        d = (t1 - t0 + PI) % (2 * PI) - PI
+        pts += [P(ox + R3 * math.cos(t0 + d * i / 60), oy + R3 * math.sin(t0 + d * i / 60)) for i in range(60)]
+    out.append('<polygon points="%s" fill="#ffffff" stroke="%s" stroke-width="2.2"/>' % (" ".join(f"{x:.1f},{y:.1f}" for x, y in pts), ink))
+    rk = math.tanh(math.log(1 + R2) / 2)
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="{R * rk:.1f}" fill="none" stroke="{blue}" stroke-width="1.6" stroke-dasharray="6 5"/>')
+    phi = PI / 6 + D29                                    # perpendicular: 2/9 rad from the direction to the middle of a side
+    lx, ly = P(R2 * math.cos(phi), R2 * math.sin(phi))
+    out.append(f'<circle cx="{lx:.1f}" cy="{ly:.1f}" r="{R:.1f}" fill="none" stroke="{red}" stroke-width="4" clip-path="url(#disc)"/>')
+    fx, fy = P(rk * math.cos(phi), rk * math.sin(phi))
+    mx, my = P(0.62 * math.cos(PI / 6), 0.62 * math.sin(PI / 6))
+    out.append(f'<line x1="{cx}" y1="{cy}" x2="{mx:.1f}" y2="{my:.1f}" stroke="{grey}" stroke-width="1.3" stroke-dasharray="4 4"/>')
+    out.append(f'<line x1="{cx}" y1="{cy}" x2="{fx:.1f}" y2="{fy:.1f}" stroke="{blue}" stroke-width="2.2"/>')
+    arc = " ".join("%.1f,%.1f" % P(0.26 * math.cos(PI / 6 + D29 * i / 20), 0.26 * math.sin(PI / 6 + D29 * i / 20)) for i in range(21))
+    out.append(f'<polyline points="{arc}" fill="none" stroke="{purple}" stroke-width="3"/>')
+    halo(*P(0.30, 0.085), "2/9 рад", 16, purple)
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="4" fill="{ink}"/>')
+    out.append(f'<circle cx="{fx:.1f}" cy="{fy:.1f}" r="5" fill="{blue}"/>')
+    for a, col, nm in zip(ang, (green, gold, purple), ("электрон", "тау", "мюон")):
+        c = abs(-1 + R2 * math.cos(a - phi))
+        s_ = c / (1 + c)
+        x, y = P((1 - s_) * math.cos(a), (1 - s_) * math.sin(a))
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{max(R * s_, 3):.1f}" fill="{col}" fill-opacity="0.10" stroke="{col}" stroke-width="2.2"/>')
+        vx, vy = P(math.cos(a), math.sin(a))
+        out.append(f'<circle cx="{vx:.1f}" cy="{vy:.1f}" r="6" fill="{ink}"/>')
+        lab = f"{nm}: {c:.3f}".replace(".", ",")
+        if nm == "электрон":
+            halo(vx + 16, vy - 12, lab, 15, col, "start")
+        elif nm == "тау":
+            halo(vx - 4, vy + 34, lab, 15, col, "start")
+        else:
+            halo(vx + 4, vy + 34, lab, 15, col, "end")
+    halo(*P(-0.30, 0.47), "прямая лептонов", 15, red, "middle")
+    halo(cx - R * rk - 8, cy + 44, "окружность Коиде", 13, blue, "end", "normal")
+    x0, y0 = 880, 150
+    txt(x0, y0, "Что на рисунке", 17, weight="bold")
+    rows = (("Круг — вся плоскость Лобачевского. Три чёрные точки на краю —", ink),
+            ("бесконечно далёкие вершины идеального треугольника.", ink),
+            ("Красная линия — одна прямая этой плоскости.", red),
+            ("", ink),
+            ("При каждой вершине нарисован орицикл, касающийся прямой.", ink),
+            ("Его размер — корень из массы частицы (в долях среднего):", ink),
+            ("электрон 0,040   мюон 0,580   тау 2,379", ink),
+            ("", ink),
+            ("Соотношение Коиде = прямая лежит на расстоянии", blue),
+            ("ln(1 + √2) от центра (пунктирная окружность).", blue),
+            ("", ink),
+            ("Угол 2/9 = наклон перпендикуляра к прямой", purple),
+            ("от направления на середину стороны.", purple),
+            ("", ink),
+            ("Электрон лёгкий, потому что прямая почти проходит через его", ink),
+            ("вершину (не хватает 2,3°). Пройди она точно — масса была бы ноль.", ink),
+            ("", ink),
+            ("Оба числа теперь в одной фигуре. Но расстояние прямой и её", ink),
+            ("наклон фигура не задаёт: ни одно естественное положение", ink),
+            ("не даёт 2/9. Это точная запись, не причина.", ink))
+    for i, (t, col) in enumerate(rows):
+        txt(x0, y0 + 34 + 27 * i, t, 15, col, weight="bold" if col != ink else "normal")
+    out.append("</svg>")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(out))
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -3173,6 +3399,9 @@ if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "--svg-astral":
         write_svg_astral(sys.argv[2])
         sys.exit(0)
+    if len(sys.argv) > 2 and sys.argv[1] == "--svg-line":
+        write_svg_line(sys.argv[2])
+        sys.exit(0)
     three_phase()
     airy()
     exact_objects()
@@ -3211,4 +3440,5 @@ if __name__ == "__main__":
     point_source()
     astral_geometry()
     ten_ideas()
+    one_figure()
     summary()
