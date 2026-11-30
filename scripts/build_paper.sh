@@ -4,16 +4,33 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
+# English figures: SVG from the main script, PNG by a screenshot in headless Chromium.
+python3 "$ROOT/scripts/koide_bridges.py" --svg-rule-en "$ROOT/docs/paper/fig_triangle_en.svg" > /dev/null
+python3 "$ROOT/scripts/koide_bridges.py" --svg-compton-en "$ROOT/docs/paper/fig_compton_en.svg" > /dev/null
+cat > "$TMP/shot.js" <<'JS'
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch();
+  for (const f of process.argv.slice(2)) {
+    const p = await b.newPage({ viewport: { width: 1500, height: 900 }, deviceScaleFactor: 2 });
+    await p.goto('file://' + f + '.svg');
+    await p.screenshot({ path: f + '.png' });
+    await p.close();
+  }
+  await b.close();
+})();
+JS
+NODE_PATH="$(npm root -g)" node "$TMP/shot.js" "$ROOT/docs/paper/fig_triangle_en" "$ROOT/docs/paper/fig_compton_en"
 python3 - "$ROOT" "$TMP" <<'PY'
 import sys
 root, tmp = sys.argv[1], sys.argv[2]
 s = open(root + '/docs/PAPER_EN.md', encoding='utf-8').read()
-fig = lambda f, cap: f'\n![{cap}]({root}/docs/{f})\n\n'
+fig = lambda f, cap: f'\n![{cap}]({root}/docs/paper/{f})\n\n'
 a = '## 3. The figure as Compton kinematics\n'
 b = '## 4. Koide\'s relation as independence of two shares\n'
 assert s.count(a) == 1 and s.count(b) == 1
-s = s.replace(a, fig('koide_rule.png', 'Figure 1. The ideal triangle in velocity space with its incircle and horocycle arcs (labels in Russian).') + a)
-s = s.replace(b, fig('koide_compton.png', 'Figure 2. Compton scattering at the electron\'s rest energy: rest frame and velocity space (labels in Russian).') + b)
+s = s.replace(a, fig('fig_triangle_en.png', 'Figure 1. The ideal triangle in velocity space with its incircle and horocycle arcs.') + a)
+s = s.replace(b, fig('fig_compton_en.png', 'Figure 2. Compton scattering at the electron\'s rest energy: rest frame and velocity space.') + b)
 open(tmp + '/paper.md', 'w', encoding='utf-8').write(s)
 open(tmp + '/style.html', 'w').write('''<style>
 html{font-size:11pt}

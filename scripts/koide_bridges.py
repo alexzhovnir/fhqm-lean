@@ -5114,17 +5114,93 @@ def rule_physics():
     print("   kicked by the light of a star and flies along its ray); what makes the triple of generations such a gyroscope, and why this loop, is not derived.")
 
 
-def write_svg_rule(path):
+FIG_EN = {
+    # figure of the ideal triangle (write_svg_rule)
+    "Правило-обход и его физика": "A closed path in velocity space",
+    "Плоскость Лобачевского как пространство скоростей: вершина — звезда, дуга — толчок её света, прямая — полёт вдоль луча":
+        "The hyperbolic plane as velocity space: a vertex is a light ray, an arc is a transverse kick, a straight segment is motion along the ray",
+    "звезда: вершина на бесконечности": "light ray: an ideal vertex",
+    "дуга 1": "arc 1", "дуга 1/3": "arc 1/3", "прямо: ln 3": "straight: ln 3",
+    "вписанный круг": "incircle", "край круга — скорость света": "edge of the disc = speed of light",
+    "Тот же обход, если звезду унести наверх": "The same path, vertex at infinity",
+    "стороны — вертикали, орициклы — горизонтали": "sides are verticals, horocycles are horizontals",
+    "1. дуга 1": "1. arc 1", "2. прямо: ln 3": "2. straight: ln 3", "3. дуга 1/3": "3. arc 1/3", "4. обратно": "4. back",
+    "площадь": "area", "к звезде": "to the vertex", "край: скорость света": "edge: speed of light",
+    "Плоскость Лобачевского здесь —": "The hyperbolic plane here is", "пространство скоростей.": "velocity space.",
+    "Вершина треугольника — звезда": "A vertex of the triangle is", "(направление луча света).": "the direction of a light ray.",
+    "1. Поле световой волны ведёт скорость": "1. A transverse kick moves the velocity",
+    "по орициклу. Дуга 1 — поперечный": "along a horocycle. Arc 1 is the",
+    "импульс mc.": "transverse momentum mc.",
+    "2. Полёт прямо от звезды, пока её свет": "2. Motion straight away from the vertex",
+    "не покраснеет втрое: ln 3 (скорость 4c/5).": "by the rapidity ln 3 (speed 4c/5).",
+    "3. Свет толкает обратно: дуга 1/3.": "3. The opposite kick: arc 1/3.",
+    "4. Полёт обратно к звезде.": "4. Motion back towards the vertex.",
+    "Гироскоп на частице повернётся": "The axes of the particle turn",
+    "ровно на 2/3 радиана — на площадь": "by exactly 2/3 rad, the area of the",
+    "закрашенной области.": "shaded region (Wigner rotation).",
+    "Спин с g = 2 не повернётся.": "",
+    "2/3 — сумма фаз трёх поколений": "2/3 is the sum of the three phases", "(3 × 2/9).": "(3 × 2/9).",
+    "Это точная запись, но не вывод:": "An exact restatement, not a derivation:",
+    "почему тройка поколений должна быть": "why the three generations should",
+    "таким гироскопом, не выведено.": "follow this path is not derived.",
+    "Верно только для трёх вершин.": "It holds for three vertices only.",
+    "Что это значит": "Reading",
+    # figure of the Compton event (write_svg_compton)
+    "Откуда треугольник и квадрат: свет с энергией покоя электрона": "The triangle and the square from one Compton event",
+    "Одно событие — фотон с энергией mc² (511 кэВ) рассеивается на покоящемся электроне (эффект Комптона)":
+        "A photon of energy mc² (511 keV) scatters on an electron at rest",
+    "В системе покоя электрона": "In the electron's rest frame",
+    "фотон, энергия mc²": "photon, energy mc²", "электрон": "electron", "(и зеркально)": "(and mirrored)",
+    "назад, 180°": "back, 180°", "Как делится энергия фотона": "How the photon's energy is shared",
+    "угол": "angle", "фотону": "photon", "электрону": "electron",
+    "Система центра масс летит со скоростью c/2.": "The centre of mass moves at c/2.",
+    "В ней те же углы — 90°, 120°, 180°:": "There the same angles are 90°, 120°, 180°:",
+    "прямой угол становится третью оборота,": "a right angle becomes a third of a turn,",
+    "а 60° — прямым углом.": "and 60° becomes a right angle.",
+    "Так бывает только при энергии фотона mc².": "This happens only for the photon energy mc².",
+    "В пространстве скоростей (плоскость Лобачевского)": "In velocity space (the hyperbolic plane)",
+    "центр — система центра масс, край — скорость света": "centre = centre-of-mass frame, edge = speed of light",
+    "падающий фотон": "incoming photon", "рассеянный на 90°": "scattered by 90°", "на 60°": "by 60°", "назад": "back",
+    "Точки на синем круге: 1 — электрон до удара, 2 и 3 — после рассеяния под 90°,":
+        "Points on the blue circle: 1 — the electron before; 2 and 3 — after scattering by 90°;",
+    "4 — после удара назад. Зелёная окружность — окружность Коиде, пунктир — квадрат.":
+        "4 — after back-scattering. Green circle: Koide's circle; dashed: the ideal square.",
+    "прямая лептонов": "lepton line", "зазор 2,27° — масса электрона": "gap 2.27° = the electron mass",
+    "Синий круг — все скорости, которые": "Blue circle: all velocities the",
+    "может получить электрон после удара.": "electron can have after the event.",
+    "Это вписанный круг треугольника.": "It is the incircle of the triangle.",
+    "Треугольник — три направления фотона:": "Triangle: three photon directions,",
+    "падающий и два рассеянных под прямым": "incoming and two scattered through",
+    "углом. Электрон «до» и «после» —": "a right angle. The electron before",
+    "точки касания круга.": "and after: the points of contact.",
+    "Квадрат — падающий фотон, два": "Square: the incoming photon, two",
+    "рассеянных под 60° и рассеянный назад.": "scattered by 60° and one scattered back.",
+    "Его вписанный круг — окружность Коиде.": "Its incircle is Koide's circle.",
+    "У треугольника и квадрата общая": "The triangle and the square share",
+    "вершина — падающий фотон. Сторона": "a vertex, the incoming photon. A side",
+    "квадрата упирается в неё: электрон": "of the square ends there: the electron",
+    "вышел бы без массы.": "would be massless.",
+    "Настоящие массы: сторона повёрнута": "Measured masses: the side is turned",
+    "на 2,27°. Чем задан этот поворот,": "by 2.27°. What sets this turn",
+    "само событие не говорит.": "the event does not say.",
+    "Числа события: 1/3, 1/2, 2/3,": "Numbers of the event: 1/3, 1/2, 2/3,",
+    "скорость c/2, быстрота ln 3.": "speed c/2, rapidity ln 3.",
+    "Это словарь, а не вывод угла.": "A dictionary, not a derivation of the angle.",
+}
+
+
+def write_svg_rule(path, lang="ru"):
     """The canonical loop of pass 59 and its physical reading (pass 60): the disc and its unrolling with the vertex at infinity."""
     W_, H_ = 1500, 900
     ink, grey, blue, red, green, gold, purple = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f", "#6b46c1"
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
            f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
+    tr = (lambda t: t) if lang == "ru" else (lambda t: FIG_EN.get(t, t))
     txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
-        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{tr(t)}</text>')
     halo = lambda x, y, t, size, col, anchor="start", weight="bold": out.append(
         f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}" '
-        f'paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">{t}</text>')
+        f'paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">{tr(t)}</text>')
     poly = lambda pts: " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
 
     def arrow(x1, y1, x2, y2, col, w=3.0):
@@ -5246,17 +5322,18 @@ def write_svg_rule(path):
         fh.write("\n".join(out))
 
 
-def write_svg_compton(path):
+def write_svg_compton(path, lang="ru"):
     """Pass 61: the triangle and the square of the lepton figure as one Compton event (photon energy = electron rest energy)."""
     W_, H_ = 1500, 900
     ink, grey, blue, red, green, gold = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f"
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
            f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
+    tr = (lambda t: t) if lang == "ru" else (lambda t: FIG_EN.get(t, t))
     txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
-        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{tr(t)}</text>')
     halo = lambda x, y, t, size, col, anchor="start", weight="bold": out.append(
         f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}" '
-        f'paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">{t}</text>')
+        f'paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">{tr(t)}</text>')
     poly = lambda pts: " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
 
     def arrow(x1, y1, x2, y2, col, w=3.0, dash=""):
@@ -7431,6 +7508,12 @@ if __name__ == "__main__":
         sys.exit(0)
     if len(sys.argv) > 2 and sys.argv[1] == "--svg-compton":
         write_svg_compton(sys.argv[2])
+        sys.exit(0)
+    if len(sys.argv) > 2 and sys.argv[1] == "--svg-rule-en":
+        write_svg_rule(sys.argv[2], lang="en")
+        sys.exit(0)
+    if len(sys.argv) > 2 and sys.argv[1] == "--svg-compton-en":
+        write_svg_compton(sys.argv[2], lang="en")
         sys.exit(0)
     three_phase()
     airy()
