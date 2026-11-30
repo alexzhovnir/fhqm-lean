@@ -6039,6 +6039,120 @@ def left_and_right():
     print("   The electron is light because it is almost absent from one half.  Nothing here fixes psi: the measures have no inner special point at the leptons.")
 
 
+def breaking_the_ideal():
+    section("AQ. Sixty-sixth pass: what breaks the ideal - a closed list of ways to give the electron its mass")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 49.  Start: the ideal triple 0 : (3-sqrt3)/2 : (3+sqrt3)/2 (massless electron, delta = pi/12).")
+    print("Each way has one parameter, set so that the electron's root becomes the measured one; then Koide's number is read off.")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    EPS = PI / 12 - DL
+    xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
+    mean = sum(xs) / 3
+    XE = xs[0] / mean
+    QM = sum(x * x for x in xs) / sum(xs) ** 2
+    SQ = 1.0e-5
+    A3 = (0.0, 2 * PI / 3, 4 * PI / 3)
+
+    def rr(pl, pr):
+        return [math.sqrt(2 * (1 - math.cos(a - pl)) * (1 - math.cos(a - pr))) for a in A3]
+
+    def stat(r):
+        m = sum(r) / 3
+        return min(r) / m, sum(x * x for x in r) / sum(r) ** 2
+
+    def solve(f, lo, hi):
+        for _ in range(200):
+            mid = (lo + hi) / 2
+            if stat(f(mid))[0] < XE:
+                lo = mid
+            else:
+                hi = mid
+        return (lo + hi) / 2
+
+    def eig3(M):
+        # eigenvalues of a 3x3 Hermitian matrix by the trigonometric formula
+        tr = (M[0][0] + M[1][1] + M[2][2]).real
+        q = tr / 3
+        B = [[M[i][j] - (q if i == j else 0) for j in range(3)] for i in range(3)]
+        p2 = sum(abs(B[i][j]) ** 2 for i in range(3) for j in range(3))
+        p = math.sqrt(p2 / 6)
+        det = (B[0][0] * (B[1][1] * B[2][2] - B[1][2] * B[2][1]) - B[0][1] * (B[1][0] * B[2][2] - B[1][2] * B[2][0])
+               + B[0][2] * (B[1][0] * B[2][1] - B[1][1] * B[2][0])).real
+        r = max(-1.0, min(1.0, det / (2 * p ** 3)))
+        ph = math.acos(r) / 3
+        return [q + 2 * p * math.cos(ph + 2 * PI * k / 3) for k in range(3)]
+    b0 = cmath.exp(1j * PI / 12) / R2
+
+    def ring(t_site, scale):
+        b = b0 * scale
+        M = [[1 + (t_site if i == j == 0 else 0) if i == j else (b if (j - i) % 3 == 1 else b.conjugate()) for j in range(3)] for i in range(3)]
+        return eig3(M)
+    ideal = rr(0.0, PI / 2)
+    ways = [("N1 rigid turn of both rays (flux pi/4 -> 3 delta)", lambda t: rr(t, PI / 2 + t), 0.0, 0.2),
+            ("N2 turn of the left ray only", lambda t: rr(t, PI / 2), 0.0, 0.2),
+            ("N4 the same addition to every root", lambda t: [x + t for x in ideal], 0.0, 0.3),
+            ("N5 the same addition to every mass", lambda t: [math.sqrt(x * x + t) for x in ideal], 0.0, 0.3),
+            ("N7a one generation singled out (one site of the ring)", lambda t: ring(t, 1.0), 0.0, 0.5),
+            ("N7b weaker coupling of the sites", lambda t: ring(0.0, 1 - t), 0.0, 0.3)]
+    print(f"    measured: electron's root {XE:.6f} of the mean, Koide number {QM:.6f} +- {SQ:.0e}")
+    for nm, f, lo, hi in ways:
+        t = solve(f, lo, hi)
+        xe, q = stat(f(t))
+        r = sorted(f(t))
+        m = sum(r) / 3
+        print(f"    {nm:54s} parameter {t:.6f}: roots {r[0] / m:.6f}, {r[1] / m:.6f}, {r[2] / m:.6f}; Koide number {q:.6f} ({(q - 2 / 3) / SQ:+9.0f} sigma from 2/3)")
+    r3 = rr(0.0, PI / 2 + 0.1)
+    print(f"    N3 turn of the right ray only (by 0.1 rad): smallest root {min(r3):.1e} - the electron stays massless")
+    print("    N6 a correction proportional to the mass or to its logarithm: zero stays zero")
+
+    def dot(x, y):
+        return x[0] * y[0] - x[1] * y[1] - x[2] * y[2]
+    stars = [(1.0, math.cos(a), math.sin(a)) for a in A3]
+    rng = random.Random(66)
+    worst, qs = 0.0, []
+    for _ in range(200):
+        s, be = rng.uniform(0.05, 1.0), rng.uniform(0, 2 * PI)
+        v = math.tanh(s)
+        th = -be                                   # the incoming ray (angle 0) relative to the direction of the displacement
+        thp = math.atan2(math.sin(th) * math.sqrt(1 - v * v), math.cos(th) - v)
+        t2 = thp + PI / 2
+        back = math.atan2(math.sin(t2) * math.sqrt(1 - v * v), math.cos(t2) + v) + be
+        a, c = stars[0], (1.0, math.cos(back), math.sin(back))
+        w = (a[1] * c[2] - a[2] * c[1], -(a[2] * c[0] - a[0] * c[2]), -(a[0] * c[1] - a[1] * c[0]))
+        t_ = [abs(dot(vk, w)) for vk in stars]
+        worst = max(worst, min(t_) / (sum(t_) / 3))
+        qs.append(sum(x * x for x in t_) / sum(t_) ** 2)
+    print(f"    N8 two centres (the square about its own centre, shifted by 0.05..1 in any direction, still sharing the incoming light), 200 cases:")
+    print(f"       electron's root at most {worst:.1e}; Koide number from {min(qs):.4f} to {max(qs):.4f}  -> the mass stays zero, only Koide's number drifts")
+    print("    -> only the rigid turn keeps Koide's number; every other way either misses it by a per cent or leaves the electron massless.")
+    rho = math.log(3) / 2
+    chr_ = math.cosh(rho)
+    disc = 2 * PI * (chr_ - 1)
+
+    def Wn(n):
+        beta = math.atan(1 / (chr_ * math.tan(PI / n)))
+        return n * (PI - 2 * PI / n - 2 * beta)
+    w90 = PI / 3 - 2 * math.atan(0.5)
+    w60 = PI / 2 - 2 * math.atan(1 / chr_)
+    cands = [("Wigner turn of one right-angle act", w90), ("Wigner turn of one 60-degree act", w60), ("area of the recoil disc", disc),
+             ("its sector of 120 deg", disc / 3), ("its sector of 90 deg", disc / 4), ("segment 120", disc / 3 - w90), ("segment 90", disc / 4 - w60),
+             ("turn per round of 3", Wn(3)), ("of 4", Wn(4)), ("of 5", Wn(5)), ("of 6", Wn(6)), ("pi - 3", PI - 3)]
+    comp = hits = 0
+    best = (9e9, "", "")
+    for nm, v in cands:
+        for tn, t, tol in (("the flux deficit pi/4 - 3 delta", 3 * EPS, 3 * 1.9e-5), ("the gap pi/12 - delta", EPS, 1.9e-5)):
+            for mult, lab in ((1, ""), (1 / 3, "/3"), (1 / 9, "/9")):
+                d = abs(v * mult - t) / tol
+                comp += 1
+                hits += d < 1
+                if d < best[0]:
+                    best = (d, nm + lab, tn, v * mult, t)
+    print(f"    second check: {len(cands)} quantities of the process (and their thirds and ninths) against the flux deficit {3 * EPS:.6f} and the gap {EPS:.6f}:")
+    print(f"       {comp} comparisons, {hits} inside the tolerance; nearest: {best[1]} = {best[3]:.6f} against {best[2]} = {best[4]:.6f}, {best[0]:.0f} tolerances")
+    print(f"       ({(w90 / (3 * EPS) - 1) * 100:+.2f} per cent for the Wigner turn of one act against the flux deficit).")
+    print(f"    known beforehand: 2/3 = the area under the parabola 1 - x^2, pi/4 = under the quarter circle; ratio 8/(3 pi) = {8 / (3 * PI):.6f}; measured 3 delta/(pi/4) = {3 * DL / (PI / 4):.6f}.")
+    print("-> the breaking has to be a pure turn (a change of the flux through the ring of three, pi/4 -> 2/3) and nothing else; what makes it is not found.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -6662,4 +6776,5 @@ if __name__ == "__main__":
     two_rounds()
     own_clock()
     left_and_right()
+    breaking_the_ideal()
     summary()
