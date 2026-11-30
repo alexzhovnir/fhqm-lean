@@ -3994,6 +3994,36 @@ def volume_two():
     print("-> Volume 2 confirms the quoted numbers but adds no number that fixes the angle.")
 
 
+def secret_key_wheel():
+    section("XX. Forty-seventh pass, part two: the 'secret key' wheel of volume 2 (24 circles on a hexagon, rim at 9 small diameters)")
+    print("Observation made beforehand in mind, so a retrodiction: docs/PREDICTIONS.md, section 31.")
+    pts = []
+    for k in range(6):
+        a, b = k * math.pi / 3, (k + 1) * math.pi / 3
+        for j in range(4):
+            pts.append((8 * (math.cos(a) + (math.cos(b) - math.cos(a)) * j / 4), 8 * (math.sin(a) + (math.sin(b) - math.sin(a)) * j / 4)))
+    touch = all(abs(math.dist(pts[i], pts[(i + 1) % 24]) - 2) < 1e-12 for i in range(24))
+    rad = [math.hypot(*p) for p in pts]
+    ang = sorted(math.atan2(p[1], p[0]) % (2 * math.pi) for p in pts)
+    on = sum(abs(a / (math.pi / 12) - round(a / (math.pi / 12))) < 1e-9 for a in ang)
+    print(f"K1. 24 circles of diameter 2d on a hexagon of side 8d: all touching = {touch}; rim radius = {max(rad) + 1:.6f} d (the book: nine diameters);")
+    print(f"    24 spokes at 15 degrees pass through the centres of {on} circles (the book: 12).  The figure is as described.")
+    steps = sorted(set(round(ang[i + 1] - ang[i], 5) for i in range(23)))
+    sizes = sorted(set(round(2 * math.asin(1 / r), 5) for r in rad))
+    print(f"K2. angles the figure has by itself: between neighbouring centres {steps}; angular size of a circle {sizes}; spoke step pi/12 = {math.pi / 12:.5f}")
+    print(f"    none is 2/9 = {2 / 9:.5f}.  2/9 rad appears only as 'the diameter 2d laid along the rim of radius 9d' (arc / radius).")
+    xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
+    mean = sum(xs) / 3
+    d = math.acos((xs[2] / mean - 1) / R2)
+    print(f"K3. with that reading: spoke step - arc = pi/12 - 2/9 = {math.pi / 12 - 2 / 9:.6f}; the lepton gap eps = pi/12 - delta = {math.pi / 12 - d:.6f}.")
+    nums = [1, 2, 4, 8, 9, 12, 24]
+    pairs = [(a, b) for a in nums for b in nums if a < b]
+    print(f"K4. chance: the figure's integers {nums} give {len(pairs)} ratios below one; one of them is 2/9.  Finding 2/9 in a figure that contains 2 and 9 is not evidence.")
+    print("K5. law in N: 9 = N^2 and 2 = N - 1 only by reading; the book's construction (halving, hexagon) has no N.  One figure: the hexagonal")
+    print("    figure contains sqrt3 and 30-degree angles, not 45 degrees or sqrt2 - Koide's relation is not in it.")
+    print("-> A neat way to draw both angles (pi/12 as the spoke step, 2/9 as an arc on the rim), not a mechanism.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -4593,4 +4623,5 @@ if __name__ == "__main__":
     merkaba_speeds()
     musical_fractions()
     volume_two()
+    secret_key_wheel()
     summary()
