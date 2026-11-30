@@ -4164,6 +4164,32 @@ def three_analogies():
     print("-> None of the three analogies fixes the angle; the first is an exact restatement worth keeping.")
 
 
+def horocyclic_coordinates():
+    section("AD. Fifty-second pass: Lobachevsky's own unit - the ends of the lepton line in horocyclic coordinates")
+    from fractions import Fraction as F
+    print("List fixed beforehand: docs/PREDICTIONS.md, section 36 (one value was seen beforehand in mind).")
+    xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
+    d = math.acos((xs[2] / (sum(xs) / 3) - 1) / R2)
+    fr = sorted({F(a, b) for b in range(1, 10) for a in range(0, 60 * b + 1)})
+    def coord(theta, v):
+        # vertex v -> infinity, next vertex (v + 120 deg) -> 0, the third -> 1
+        return (1 - R3 / math.tan((theta - v) / 2)) / 2
+    vals = []
+    for nm, v in (("tau, 0 deg", 0.0), ("e, 120 deg", 2 * math.pi / 3), ("mu, 240 deg", 4 * math.pi / 3)):
+        e1, e2 = (coord(math.pi - d + s * math.pi / 4, v) for s in (1, -1))
+        vals += [(nm + " end 1", e1), (nm + " end 2", e2), (nm + " difference", abs(e1 - e2))]
+    hits = 0
+    for nm, x in vals:
+        best = min(fr, key=lambda f: abs(float(f) - abs(x)))
+        rel = abs(x) / float(best) - 1 if best else float('inf')
+        hits += abs(rel) < 1e-4
+        print(f"    {nm:24s} {x:+12.5f}   nearest fraction {str(best):>6s}   rel. diff {rel:+.2e}  {'HIT' if abs(rel) < 1e-4 else ''}")
+    dd = 2 * (7 * math.pi / 24 - math.atan(R3 / (1 + 2 / 3)))
+    print(f"    hits: {hits}.  The end near -1/3 would be exact for delta = {dd:.5f}; measured {d:.5f} +- 0.00001.")
+    print("-> Lobachevsky's geometry has its own unit of length (arcs of limit circles shrink by e per unit), and pi-free quantities are")
+    print("   distances and horocycle shifts; the lepton line is not simple in these coordinates either.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -4768,4 +4794,5 @@ if __name__ == "__main__":
     egg_of_life_spheres()
     two_eyes_lattice()
     three_analogies()
+    horocyclic_coordinates()
     summary()
