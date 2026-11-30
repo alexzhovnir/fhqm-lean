@@ -6330,6 +6330,89 @@ def golden_rival():
     print("-> the golden ratio gives no better account of the angle than chance; 2/9 stays the simplest number that fits.")
 
 
+def average_act():
+    section("AU. Seventieth pass: the average act - modulus and phase from the Klein-Nishina law")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 53 (nothing was computed in the head).  The act of sections AL-AN with a random scattering angle;")
+    print("attention 'to the created light', always the same side: the angle on the recoil circle grows by theta* per act.  Mean <exp(i theta*)> = R exp(i Phi);")
+    print("the leptons have b = exp(i delta)/sqrt2.  C3 (circular polarisation) is left out: the formula quoted from memory was not confirmed by the search.")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    TOLA, DEG = 3 * 6.3e-6, 180 / PI
+    EPS = PI / 12 - DL
+    PHI = (1 + math.sqrt(5)) / 2
+
+    def kn(e, c):
+        r = 1 / (1 + e * (1 - c))
+        return 0.5 * r * r * (r + 1 / r - (1 - c * c))
+
+    def mean(e, frame, dim, n=4000):
+        b = e / (1 + e)
+        sr = si = sw = 0.0
+        h = PI / n
+        for i in range(n + 1):
+            th = i * h
+            wq = (1 if i in (0, n) else (4 if i % 2 else 2)) * h / 3
+            w = kn(e, math.cos(th)) * (math.sin(th) if dim == 3 else 1.0) * wq
+            a = math.atan2(math.sin(th) * math.sqrt(1 - b * b), math.cos(th) - b) if frame == "cm" else th
+            sr += w * math.cos(a)
+            si += w * math.sin(a)
+            sw += w
+        return math.hypot(sr, si) / sw, math.atan2(si, sr)
+    kinds = [("centre-of-mass angle, weight by solid angle", "cm", 3), ("centre-of-mass angle, weight by plane angle", "cm", 2),
+             ("rest-frame angle, weight by solid angle", "lab", 3), ("rest-frame angle, weight by plane angle", "lab", 2)]
+    ptargs = [("delta", DL), ("delta + 120 deg", DL + 2 * PI / 3), ("delta + 240 deg - 360", 2 * PI - (DL + 4 * PI / 3)), ("gap", EPS), ("pi/12", PI / 12)]
+    comp = hits = both = 0
+
+    def judge(R, P, fitted=False):
+        nonlocal comp, hits, both
+        dr = 1.0 if fitted else abs(R * R2 - 1)
+        dp, pn = min((abs(P - t), tn) for tn, t in ptargs)
+        comp += 1 + len(ptargs)
+        hr, hp = dr < 1e-4, dp < TOLA
+        hits += hr + hp
+        both += hr and hp
+        return f"R = {R:.6f} (1/sqrt2 = {1 / R2:.6f}, rel. diff {R * R2 - 1:+.1e}); Phi = {P * DEG:.4f} deg, nearest {pn} ({dp / TOLA:.0f} tolerances){'  HIT' if hr or hp else ''}{'  (modulus set by the choice of energy)' if fitted else ''}"
+    print(f"C1. photon energy mc^2 (delta = {DL * DEG:.4f} deg, delta + 120 = {(DL + 2 * PI / 3) * DEG:.4f} deg):")
+    for nm, fr, dm in kinds:
+        R, P = mean(1.0, fr, dm)
+        print(f"    {nm:46s} {judge(R, P)}")
+    print("C2. the photon energy as the one parameter: where is R = 1/sqrt2, and what is the phase there?")
+    nat = [("1", 1.0), ("1+sqrt2", 1 + R2), ("1/2", 0.5), ("2", 2.0), ("sqrt2", R2), ("sqrt3", R3), ("phi", PHI)]
+    for nm, fr, dm in kinds:
+        grid = [math.exp(-5 + 10 * i / 200) for i in range(201)]
+        vals = [mean(e, fr, dm, 600)[0] - 1 / R2 for e in grid]
+        found = []
+        for i in range(200):
+            if vals[i] * vals[i + 1] < 0:
+                lo, hi = grid[i], grid[i + 1]
+                for _ in range(50):
+                    mid = math.sqrt(lo * hi)
+                    if (mean(mid, fr, dm, 1200)[0] - 1 / R2) * vals[i] > 0:
+                        lo = mid
+                    else:
+                        hi = mid
+                found.append(math.sqrt(lo * hi))
+        if not found:
+            print(f"    {nm:46s} R never equals 1/sqrt2 (it runs from {min(vals) + 1 / R2:.4f} to {max(vals) + 1 / R2:.4f})")
+        for e in found:
+            R, P = mean(e, fr, dm)
+            en, ev = min(nat, key=lambda t: abs(e / t[1] - 1))
+            comp += len(nat)
+            he = abs(e / ev - 1) < 1e-3
+            hits += he
+            print(f"    {nm:46s} eps = {e:.6f} (nearest natural: {en}, rel. diff {e / ev - 1:+.1e}{' HIT' if he else ''}); {judge(R, P, True)}")
+    rng = random.Random(70)
+    one = two = 0
+    N = 200000
+    for _ in range(N):
+        R, P = rng.uniform(0.3, 0.9), rng.uniform(0, PI)
+        hr = abs(R * R2 - 1) < 1e-4
+        hp = min(abs(P - t) for _, t in ptargs) < TOLA
+        one += hr or hp
+        two += hr and hp
+    print(f"C4. control: a random pair (modulus 0.3-0.9, phase 0-180 deg) hits one of the two numbers with probability {one / N:.1e}, both at once in {two} of {N} cases.")
+    print(f"-> {comp} comparisons, {hits} single hits, {both} hits of modulus and phase together.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -6957,4 +7040,5 @@ if __name__ == "__main__":
     constant_force_door()
     control_angles()
     golden_rival()
+    average_act()
     summary()
