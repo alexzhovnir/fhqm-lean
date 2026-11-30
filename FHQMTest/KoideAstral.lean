@@ -53,3 +53,8 @@ example (N : ℝ) (hN : 1 < N) : (1 / √(N - 1)) ^ 2 = 1 / (N - 1) := cube_para
 
 /-- info: 'FHQM.hexagon_half_side' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms hexagon_half_side
+
+example (ε : ℝ) : -1 + √2 * Real.cos (Real.pi / 4 + ε) = Real.cos ε - Real.sin ε - 1 := electron_gap ε
+
+/-- info: 'FHQM.neutrino_square_side' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms neutrino_square_side

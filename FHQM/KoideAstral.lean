@@ -199,4 +199,23 @@ main diagonal and an edge of the `(N − 1)`-dimensional cube. -/
 theorem cube_parallelism (N : ℝ) (hN : 1 < N) : (1 / √(N - 1)) ^ 2 = 1 / (N - 1) := by
   rw [div_pow, one_pow, Real.sq_sqrt (by linarith)]
 
+/-! ## Neutrinos on the same line; the electron as a gap (pass 33) -/
+
+/-- **Neutrinos.** The same line (distance `C`), seen from the ideal points at `0`, `45°` and `180°`
+from its perpendicular, gives `√2 − 1`, `0`, `−(√2 + 1)`: the masses of the silver texture
+(Alikhanov's relation with a massless lightest state). The ends of the line are `90°` apart: it is
+a side of the ideal square. -/
+theorem neutrino_square_side :
+    -1 + √2 * Real.cos 0 = √2 - 1 ∧ -1 + √2 * Real.cos (π / 4) = 0 ∧
+      -1 + √2 * Real.cos π = -(√2 + 1) :=
+  ⟨by rw [Real.cos_zero]; ring, lepton_line_massless, by rw [Real.cos_pi]; ring⟩
+
+/-- **The electron is a gap.** If the vertex is `ε` beyond the end of the line, its product with
+the line is `cos ε − sin ε − 1 = −ε − ε²/2 + …`: the square root of the lightest mass is the angle
+by which the line misses the vertex. -/
+theorem electron_gap (ε : ℝ) : -1 + √2 * Real.cos (π / 4 + ε) = Real.cos ε - Real.sin ε - 1 := by
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  rw [Real.cos_add, Real.cos_pi_div_four, Real.sin_pi_div_four]
+  linear_combination ((Real.cos ε - Real.sin ε) / 2) * h2
+
 end FHQM

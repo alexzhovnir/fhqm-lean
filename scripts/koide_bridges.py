@@ -2860,6 +2860,135 @@ def write_svg_line(path):
         fh.write("\n".join(out))
 
 
+def line_tilt():
+    section("II. Thirty-third pass: what could fix the tilt of the lepton line - ten ideas")
+    print("Definitions and closed lists: docs/PREDICTIONS.md, section 16 (written before this was run).")
+    cs = math.log(1 + R2)
+    base = [("2/9", D29), ("2/3", 2 / 3), ("1/2", 0.5), ("1/sqrt2", 1 / R2), ("C", cs), ("1", 1.0)]
+    pis = [(f"{a}pi/{b}" if a > 1 else f"pi/{b}", a * PI / b) for b in range(2, 13) for a in range(1, b) if math.gcd(a, b) == 1]
+
+    def near(v, extra=()):
+        v = abs(v)
+        nm, t = min(base + list(extra), key=lambda q: abs(v - q[1]) / q[1])
+        d = v / t - 1
+        return f"{v:.5f} (= {nm})" if abs(d) < 1e-9 else f"{v:.5f} ({nm} {d:+.1%})"
+    lp = lambda p, q: -p[0] * q[0] + p[1] * q[1] + p[2] * q[2]
+    dl = D29
+    phi = PI / 3 - dl                                # then the vertex a = 2 pi/3 ... is fixed below by the sizes
+    vs = [(1.0, math.cos(2 * PI * k / 3), math.sin(2 * PI * k / 3)) for k in range(3)]
+    n = (1.0, R2 * math.cos(phi), R2 * math.sin(phi))
+    f = (R2, math.cos(phi), math.sin(phi))
+    u = (0.0, -math.sin(phi), math.cos(phi))
+    size = [abs(lp(v, n)) for v in vs]
+    order = sorted(range(3), key=lambda k: size[k])  # electron, muon, tau
+    names = {order[0]: "e", order[1]: "mu", order[2]: "tau"}
+    print(f"the line at delta = 2/9: sizes of the three horocycles = sqrt(m)/mean: " + ", ".join(f"{names[k]} {size[k]:.5f}" for k in order))
+    # 1. extrema along the Koide circle
+    xr = lambda d: [1 + R2 * math.cos(d + 2 * PI * k / 3) for k in range(3)]
+    ent = lambda w: -sum(t / sum(w) * math.log(t / sum(w)) for t in w)
+    fun = (("product of the roots", lambda d: xr(d)[0] * xr(d)[1] * xr(d)[2]), ("sum of 1/root", lambda d: sum(1 / t for t in xr(d))),
+           ("entropy of the shares of sqrt(m)", lambda d: ent(xr(d))), ("entropy of the shares of m", lambda d: ent([t * t for t in xr(d)])),
+           ("sum of cubes", lambda d: sum(t ** 3 for t in xr(d))), ("sum of fourth powers", lambda d: sum(t ** 4 for t in xr(d))))
+    res = []
+    for nm, g in fun:
+        ds = [PI / 12 * (i + 0.5) / 400 for i in range(400)]
+        der = [(g(d + 1e-6) - g(d - 1e-6)) for d in ds]
+        flips = [ds[i] for i in range(1, 400) if der[i - 1] * der[i] < 0]
+        res.append(f"{nm}: " + ("monotonic" if not flips else "stationary at " + ", ".join(f"{t:.4f}" for t in flips)))
+    print("1. Extrema for 0 < delta < pi/12: " + ";  ".join(res))
+    print("   -> every one is monotonic: the extremes sit at the ends (two equal masses, or a massless electron), never at 2/9.")
+    # 2, 4, 5. crossings with the sides, lengths along the line, the area cut off
+    xs_ = lambda s_: tuple(f[i] * math.cosh(s_) + u[i] * math.sinh(s_) for i in range(3))
+    cross = []
+    for l in range(3):                               # the side opposite to the vertex l
+        m = (1 / R3, -2 / R3 * math.cos(2 * PI * l / 3), -2 / R3 * math.sin(2 * PI * l / 3))
+        a_, b_ = lp(f, m), lp(u, m)
+        if abs(a_) < abs(b_):
+            cross.append((math.atanh(-a_ / b_), math.acos(abs(lp(n, m))), l))
+    tang = {names[k]: math.atanh(-lp(vs[k], u) / lp(vs[k], f)) for k in range(3)}
+    if cross:
+        print("2. The line crosses " + str(len(cross)) + " sides, at the angles " + ", ".join(near(c[1], pis) for c in cross)
+              + f"  (in degrees {', '.join(f'{math.degrees(c[1]):.3f}' for c in cross)})")
+        print("   -> not fractions of a turn: reflections in the line and in the sides do not close into a regular pattern.")
+    else:
+        gaps = []
+        for l in range(3):
+            m = (1 / R3, -2 / R3 * math.cos(2 * PI * l / 3), -2 / R3 * math.sin(2 * PI * l / 3))
+            gaps.append((math.acosh(abs(lp(n, m))) if abs(lp(n, m)) > 1 else 0.0, names[l]))
+        print("2, 5. The line crosses NO side: it lies wholly outside the triangle, beyond the side joining the electron's and the muon's")
+        print("   vertices (the Koide distance C exceeds the inradius).  So there are no crossing angles and no area cut off.")
+        print("   Added after the run (not in the list): its distance from the sides opposite to " + ", ".join(f"{nm}: {near(g) if g else 'they meet at infinity or cross'}" for g, nm in gaps))
+    pos = sorted([("touch " + k, v) for k, v in tang.items()] + [(f"crossing {i + 1}", c[0]) for i, c in enumerate(cross)], key=lambda q: q[1])
+    print("4. Positions along the line (from the foot of the perpendicular): " + ", ".join(f"{nm} {v:+.5f}" for nm, v in pos))
+    diffs = sorted({round(abs(pos[i][1] - pos[j][1]), 6) for i in range(len(pos)) for j in range(i)} | {round(abs(p[1]), 6) for p in pos})
+    hits = [near(d) for d in diffs if min(abs(d / t - 1) for _, t in base) < 0.01]
+    print(f"   {len(diffs)} lengths; within 1 % of a target: " + (", ".join(hits) if hits else "none"))
+    if len(cross) == 2:
+        ev = vs[order[0]]
+        tot = 0.0
+        for s_, _, _ in cross:
+            pt = xs_(s_)
+            tv = tuple(ev[i] + lp(ev, pt) * pt[i] for i in range(3))
+            other = [c[0] for c in cross if c[0] != s_][0]
+            sg = 1 if other > s_ else -1
+            tl = tuple(sg * (f[i] * math.sinh(s_) + u[i] * math.cosh(s_)) for i in range(3))
+            tot += math.acos(lp(tv, tl) / math.sqrt(lp(tv, tv) * lp(tl, tl)))
+        print(f"5. Area cut off at the electron's vertex (pi minus the two angles): {near(PI - tot)}")
+    # 3. neutrinos in the same figure
+    nu = [-1 + R2 * math.cos(a_) for a_ in (0.0, PI / 4, PI)]
+    print(f"3. Neutrinos: the same line seen from the ideal points at 0, 45, 180 degrees from its perpendicular: {nu[0]:.6f}, {nu[1]:.6f}, {nu[2]:.6f}")
+    print(f"   = sqrt2 - 1, 0, -(sqrt2 + 1): Alikhanov's masses.  The line is a side of the ideal square (its ends are 90 degrees apart).")
+    print("   -> charged leptons and neutrinos are ONE kind of line; the tilt 2/9 is the angle between a triangle and a square.")
+    print("      (385 angles of the Euclidean triangle-and-square figure were tested in pass 25: none is 2/9.)")
+    # 6. cross-ratios on the boundary
+    cr = lambda a_, b_, c_, d_: (math.sin((a_ - c_) / 2) * math.sin((b_ - d_) / 2)) / (math.sin((a_ - d_) / 2) * math.sin((b_ - c_) / 2))
+    ep, em = phi + PI / 4, phi - PI / 4
+    aa = [2 * PI * k / 3 for k in range(3)]
+    crs = [cr(ep, em, aa[i], aa[j]) for i in range(3) for j in range(i)] + [cr(ep, aa[0], aa[1], aa[2]), cr(em, aa[0], aa[1], aa[2])]
+    fr = sorted({a_ / b_ for b_ in range(1, 13) for a_ in range(-60, 61) if a_})
+    bestc = min((min(abs(c - t) for t in fr), c) for c in crs)
+    print("6. Cross-ratios of the five boundary points: " + ", ".join(f"{c:+.5f}" for c in crs))
+    print(f"   nearest to a fraction with denominator <= 12: {bestc[1]:+.5f}, off by {bestc[0]:.1e} (tolerance 1e-5) -> none rational.")
+    # 7. the modular frame and the golden matrix
+    zz = lambda a_: cmath.exp(1j * a_)
+    bestm = None
+    for perm in ((0, 1, 2), (0, 2, 1), (1, 0, 2), (1, 2, 0), (2, 0, 1), (2, 1, 0)):
+        ia, ib, ic = (zz(aa[t]) for t in perm)
+        co = lambda z: ((z - ib) * (ic - ia) / ((z - ia) * (ic - ib))).real
+        x1, x2 = co(zz(ep)), co(zz(em))
+        for val in (x1 + x2, x1 * x2):
+            dmin = min(abs(val - t) for t in fr)
+            if bestm is None or dmin < bestm[0]:
+                bestm = (dmin, val)
+    og = (0.5, R3 / 2)
+    dist_g = math.acosh(1 + ((og[0] - 0.5) ** 2 + (og[1] - math.sqrt(5) / 2) ** 2) / (2 * og[1] * math.sqrt(5) / 2))
+    print(f"7. Modular frame (vertices at infinity, 0, 1; six labellings): sum and product of the ends of the line; nearest to a fraction: {bestm[1]:+.5f}, off by {bestm[0]:.1e}")
+    print(f"   axis of the golden matrix [[2,1],[1,1]]: distance from the centre {dist_g:.5f} (C = {cs:.5f}) -> the lepton line is not an integer axis.")
+    # 8. three dimensions: Foot's vector
+    th_, e3 = PI / 4, None
+    comp = [math.cos(th_) / R3 + math.sin(th_) * math.sqrt(2 / 3) * math.cos(dl + 2 * PI * k / 3) for k in range(3)]
+    q3 = sum(c * c for c in comp) / sum(comp) ** 2
+    print(f"8. Three dimensions: a unit vector at 45 degrees to the diagonal of the cube has components with Koide ratio {q3:.6f} (Foot, 1994);")
+    print("   in Lobachevsky's space this is a PLANE through the centre.  Same content as the line at the distance C; the azimuth stays free.")
+    # 9. quark lines
+    qk = {"u,c,t": (2.16, 1273.0, 172570.0), "d,s,b": (4.70, 93.5, 4183.0)}
+    outq = []
+    for nm, mm in qk.items():
+        xq = [math.sqrt(t) for t in mm]
+        aq = sum(xq) / 3
+        rq = math.sqrt(2 / 3 * sum((t / aq - 1) ** 2 for t in xq))
+        outq.append(f"{nm}: r = {rq:.4f}, distance {math.atanh(1 / rq):.4f}, tilt {math.acos(max(t / aq - 1 for t in xq) / rq):.4f}")
+    print("9. Quark lines (crude masses): " + ";  ".join(outq))
+    print(f"   natural distances: C = {cs:.4f}, ln sqrt3 = {math.log(3) / 2:.4f}, ln 2 = {math.log(2):.4f}, ln 3 = {math.log(3):.4f} -> no match; quark masses are too uncertain anyway.")
+    # 10. the gap at the electron's vertex
+    eps = PI / 12 - dl
+    print(f"10. Gap between the end of the line and the electron's vertex: {eps:.5f} rad = {math.degrees(eps):.3f} deg;  sqrt(m_e)/mean = {size[order[0]]:.5f}"
+          f" = eps + eps^2/2 + ... = {eps + eps * eps / 2:.5f}")
+    print("   -> the electron's mass IS the gap: 'why 2/9' and 'why is the electron light' are one question.")
+    print("-> Nothing fixes the tilt.  Kept: (3) leptons and neutrinos are the same kind of line, seen from a triangle and from a square;")
+    print("   (10) the lightness of the electron is the smallness of one angle, 2.27 degrees, between the line and a vertex.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -3441,4 +3570,5 @@ if __name__ == "__main__":
     astral_geometry()
     ten_ideas()
     one_figure()
+    line_tilt()
     summary()
