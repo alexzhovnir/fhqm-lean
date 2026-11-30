@@ -4121,6 +4121,49 @@ def two_eyes_lattice():
     print("-> The two-centre lattice is the same lattice seen from an edge midpoint; it does not contain the lepton angle.")
 
 
+def three_analogies():
+    section("AC. Fifty-first pass: three analogies - three-phase sequence components, geometric series, the logarithmic spiral")
+    import cmath
+    print("List fixed beforehand: docs/PREDICTIONS.md, section 35.")
+    w = cmath.exp(2j * math.pi / 3)
+    def comps(v):
+        z = sum(v) / 3
+        p = (v[0] + w * v[1] + w * w * v[2]) / 3
+        n = (v[0] + w * w * v[1] + w * v[2]) / 3
+        return z, p, n
+    def koide(v):
+        return sum(x * x for x in v) / sum(v) ** 2
+    xs = [math.sqrt(v) for v in (MTAU, ME, MMU)]
+    z, p, n = comps(xs)
+    print(f"A1. leptons as three phases (tau, e, mu): zero sequence {z:.5f}, positive |{abs(p):.5f}|, negative |{abs(n):.5f}|;")
+    print(f"    (|pos|^2 + |neg|^2) / zero^2 = {(abs(p) ** 2 + abs(n) ** 2) / z ** 2:.6f} (Koide: 1);  |pos|/zero = {abs(p) / z:.6f} (1/sqrt2 = {1 / R2:.6f});")
+    print(f"    phase of the positive sequence = {abs(cmath.phase(p)):.6f} rad (delta).  Exact identity: 3 Q = 1 + (|pos|^2 + |neg|^2)/zero^2.")
+    print("A2. standard unbalanced cases:  " + ";  ".join(f"{nm}: Q = {koide(v):.4f}" for nm, v in (("one phase (1,0,0)", (1, 0, 0)), ("two phases (1,1,0)", (1, 1, 0)),
+          ("(1,1,2)", (1, 1, 2)), ("(1,2,3)", (1, 2, 3)), ("(1,2,4)", (1, 2, 4)))) + ";  two in antiphase (1,-1,0): sum zero, undefined")
+    print("    none is 2/3 (integer ratios cannot be, pass 44).  The analogy is exact as a description and fixes nothing.")
+    phi = (1 + math.sqrt(5)) / 2
+    def geo(r):
+        v = (1, r, r * r)
+        q = koide(v)
+        m = sum(v) / 3
+        b = math.sqrt(max(0.0, 2 * (3 * q - 1)))
+        d = math.acos(max(-1.0, min(1.0, (v[2] / m - 1) / b))) if b > 0 else float('nan')
+        return q, d
+    rk = (5 + math.sqrt(21)) / 2
+    print(f"B1. geometric triples of roots: ratio 2: Q = {geo(2)[0]:.5f};  ratio phi: Q = {geo(phi)[0]:.5f};  Q = 2/3 needs ratio (5 + sqrt21)/2 = {rk:.5f} (r + 1/r = 5)")
+    print(f"    with angle {geo(rk)[1]:.5f} rad (leptons 0.22222); lepton root ratios are {xs[2] / xs[1]:.3f} and {xs[0] / xs[2]:.3f} - not a geometric series.")
+    lm, lt = math.log(MMU / ME), math.log(MTAU / MMU)
+    ratio = lm / lt
+    dt = 0.09 / 1776.93
+    err = ratio * dt / lt
+    print(f"C1. spiral: ln(m_mu/m_e)/ln(m_tau/m_mu) = {ratio:.6f} +- {err:.6f} (tau mass error only); 17/9 = {17 / 9:.6f}; difference {(ratio - 17 / 9) / err:+.1f} sigma")
+    cnt = len({round(a / b, 9) for b in range(1, 10) for a in range(b, 3 * b + 1)})
+    print(f"    chance: {cnt} fractions with denominator <= 9 between 1 and 3; probability of landing this close to one of them about {cnt * 2 * abs(ratio - 17 / 9) / 2:.3f}")
+    for nm, s in (("sqrt3", R3), ("phi", phi), ("2", 2.0)):
+        print(f"    step {nm} per quarter turn: e -> mu {lm / 2 / math.log(s):.3f} quarters, mu -> tau {lt / 2 / math.log(s):.3f} quarters")
+    print("-> None of the three analogies fixes the angle; the first is an exact restatement worth keeping.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -4724,4 +4767,5 @@ if __name__ == "__main__":
     octave_tetrahedron()
     egg_of_life_spheres()
     two_eyes_lattice()
+    three_analogies()
     summary()
