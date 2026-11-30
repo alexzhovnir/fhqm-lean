@@ -26,6 +26,11 @@ with the parts I believe are correct and checkable:
   (Alikhanov's relation with a massless lightest state), up to signs;
 * simple one-loop potentials along the flat direction do not predict `2/9` (at natural scales
   they drive the phase to an end of its interval);
+* a physical reading of the figure: it is the kinematic diagram of Compton scattering of a photon
+  with the electron's rest energy (recoil circle = inscribed circle; a right angle in the rest
+  frame is `120°` about the centre of mass, and this happens only for three); each mass is a
+  product of two shares, and Koide's relation says the two are uncorrelated; the ideal case has a
+  massless electron, and only a rigid turn can break it without spoiling Koide's relation;
 * τ-mass values that would discriminate between ways of making both relations exact.
 
 All exact statements are formalised in Lean 4; all numbers are reproduced by two short scripts.

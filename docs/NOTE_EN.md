@@ -166,6 +166,40 @@ position is `18 %` away. Extrema of symmetric functions of the masses along the 
 interval `0 ≤ δ ≤ π/12`; the cross-ratios of the five boundary points are not simple fractions
 (denominators up to 12).
 
+**A process instead of a figure (sections AM–AW).** Take as the elementary act the scattering of a
+photon of energy `mc²` (in the electron's rest frame of the moment) through a right angle. The
+scattered photon then again has the energy `mc²` in the frame of the recoiled electron, so the act
+reproduces its own conditions. If the next photon travels along the one just created, the centre of
+mass is the same for every act, the electron's states lie on one recoil circle, and the path closes
+after exactly three acts (the triangle of the points of contact; Lean: `creation_closes`); with
+the opposite choice the path is a horocycle with unit arcs (`creation_horocycle`). Scattering
+through `60°` closes after four acts on the same circle. Averaged over a closed round the electron
+holds `1/3` of the photon's energy and the light `2/3`, for any number of acts.
+
+*Mass as a product.* With `c = cos A`, `s = sin A`, `2(1 − c)(1 − s) = (1 − c − s)²`
+(`left_right_product`): each `m_k` is the product of two shares, `m_k = 18 p^L_k p^R_k`,
+`p^L_k = (1 − cos(a_k − ψ))/3`, `p^R_k = (1 − cos(a_k − ψ − π/2))/3`, the two rays of the lepton
+line. The probability that the two distributions meet in one generation is `(1 + cos χ/2)/3` for
+rays at the angle `χ`; Koide's relation (`χ = π/2`) says it equals `1/3`, i.e. "left" and "right"
+are uncorrelated. The electron is light because it is almost absent from one of the two
+(`p^L_e = 2.6·10⁻⁴`); in the ideal act that share is exactly zero.
+
+*What can break the ideal.* Starting from the ideal triple `0 : (3−√3)/2 : (3+√3)/2` and fitting
+one parameter to the electron's root, only a rigid turn of the pair of rays keeps Koide's number;
+a turn of one ray, a common shift of the roots or of the masses, singling out one generation all
+miss `2/3` by `1–3 %` (thousands of standard errors); corrections proportional to the mass or its
+logarithm, and a second centre sharing the incoming ray, leave the electron massless.
+
+*Controls and negatives.* None of this fixes the angle. A pool of 146 numbers of the process comes
+as close to foreign angles as to the measured one (11 % of 5000 random angles do better). The
+Klein–Nishina average of the turn per act, `⟨e^{iθ*}⟩`, has neither the modulus `1/√2` nor the
+phase, at `ε = 1`, at any other photon energy, or for circularly polarised light on a polarised
+electron (formula checked from Dirac matrices, `scripts/compton_polarized_check.py`). The golden
+ratio is no better a rival than chance. Seen from the electron's own state the line is turned by
+`2/9` rad, seen from the incoming ray by `2.27°`; the plain number belongs to the first view only.
+The exact decodings above hold for any value of the angle: they account for Koide's relation and
+for "three", not for `2/9`.
+
 ## 4. Why an exact 2/9 rad is hard
 
 **Statement.** For `r = √2` the three numbers `x_k = 1 + √2 cos(δ + 2πk/3)` are the roots of

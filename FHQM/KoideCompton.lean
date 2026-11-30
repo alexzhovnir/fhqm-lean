@@ -126,4 +126,12 @@ theorem left_right_product (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) :
     2 * (1 - c) * (1 - s) = (1 - c - s) ^ 2 := by
   linear_combination (-1 : ℝ) * h
 
+/-- The chiral shares of a moving electron of definite helicity are `1/(1 + u²)` and
+`u²/(1 + u²)`, `u = e^η`. On the recoil circle (`u² = 3`) they are `1/4` and `3/4`; after
+back-scattering (`u = 3`, speed `4/5`) they are `1/10` and `9/10` (section AW). -/
+theorem chirality_shares :
+    (1 : ℝ) / (1 + 3) = 1 / 4 ∧ (3 : ℝ) / (1 + 3) = 3 / 4
+      ∧ (1 : ℝ) / (1 + 3 ^ 2) = 1 / 10 ∧ (3 : ℝ) ^ 2 / (1 + 3 ^ 2) = 9 / 10 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num
+
 end FHQM

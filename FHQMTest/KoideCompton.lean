@@ -41,3 +41,5 @@ example : √5 / 2 * (2 * (√5)⁻¹) = 1 := creation_horocycle
 
 example (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) : 2 * (1 - c) * (1 - s) = (1 - c - s) ^ 2 :=
   left_right_product c s h
+
+example : (3 : ℝ) ^ 2 / (1 + 3 ^ 2) = 9 / 10 := chirality_shares.2.2.2

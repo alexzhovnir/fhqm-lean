@@ -6485,6 +6485,72 @@ def three_viewpoints():
     print("   Only the first is a plain number; the other two are it plus or minus a twelfth or a sixth of pi.  No own frame makes the line special.")
 
 
+def electron_side():
+    section("AW. Seventy-second pass: from the electron's side - its own left and right (chirality) and its clock")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 55.  For an electron of definite helicity and rapidity eta the two chiral shares are")
+    print("exp(-eta)/(2 ch eta) and exp(eta)/(2 ch eta), i.e. 1/(1 + u^2) and u^2/(1 + u^2) with u = exp(eta).")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    EPS = PI / 12 - DL
+    PHI = (1 + math.sqrt(5)) / 2
+    dv = 0.0
+    for eta in (0.1, 0.5, 1.0, 2.0, 3.3):
+        E, p = math.cosh(eta), math.sinh(eta)
+        a, b = math.sqrt(E + 1), p / math.sqrt(E + 1)            # Dirac spinor (a chi, b chi), helicity +
+        left = (a - b) ** 2 / 2 / (a * a + b * b)                # (1 - gamma5)/2 in the Dirac representation
+        dv = max(dv, abs(left - math.exp(-eta) / (2 * E)))
+    print(f"K1. checked on Dirac spinors to {dv:.1e}.")
+    can = [("(ln 3)/2, recoil circle", math.log(3) / 2), ("ln 3, straight back, v = 4c/5", math.log(3)), ("ln(1+sqrt2), Koide's circle", math.log(1 + R2)),
+           ("2 ln phi, right angle", 2 * math.log(PHI)), ("ln phi", math.log(PHI))]
+    chir = []
+    for nm, eta in can:
+        l = 1 / (1 + math.exp(2 * eta))
+        chir += [l, 1 - l]
+        print(f"    eta = {nm:32s} shares {l:.6f} and {1 - l:.6f}")
+    print("K2. 9/10 at v = 4c/5 is the third 'Merkaba speed' of the book (1/3, 2/3, 9/10) - a coincidence of small numbers, not a rule.")
+    rate = math.sinh(math.log(3) / 2) * math.cosh(math.log(3) / 2)
+    print(f"K3. way round the recoil circle per radian of a clock three times faster (the clock of the whole triple): {rate / 3:.6f} (2/9);")
+    print("    rule in N: " + ", ".join(f"N={N}: {(N * N - 1) / (4 * N * N):.4f}/{(N - 1) / N ** 2:.4f}" for N in range(2, 7)) + "  (equal only at N = 3).")
+    A3 = (0.0, 2 * PI / 3, 4 * PI / 3)
+    pL = [(1 - math.cos(a - EPS)) / 3 for a in A3]
+    pR = [(1 - math.cos(a - EPS - PI / 2)) / 3 for a in A3]
+    ours = [("left share, electron", pL[0]), ("left share, muon", pL[1]), ("left share, tau", pL[2]),
+            ("right share, electron", pR[0]), ("right share, muon", pR[1]), ("right share, tau", pR[2])]
+    targs = ours + [("1/3", 1 / 3), ("2/3", 2 / 3), ("1/2", 0.5)]
+    comp = hits = 0
+    best = (9e9, 0, "")
+    for c in chir:
+        for tn, t in targs:
+            d = abs(c / t - 1)
+            comp += 1
+            hits += d < 1e-4
+            if d < best[0]:
+                best = (d, c, tn)
+    print(f"B1. ten chiral shares against the six shares of pass 65 and 1/3, 2/3, 1/2: {comp} comparisons, {hits} hits; nearest {best[1]:.6f} to {best[2]} (rel. diff {best[0]:.1e}).")
+    print("B2. the rapidity at which the chiral share equals each share of pass 65:")
+    for tn, t in ours:
+        eta = 0.5 * math.log(1 / t - 1)
+        cn, cv = min(can, key=lambda q: abs(abs(eta) / q[1] - 1))
+        d = abs(abs(eta) / cv - 1)
+        comp += len(can)
+        hits += d < 1e-3
+        print(f"    {tn:22s} {t:.6f}: eta = {eta:+.6f}; nearest canonical {cn.split(',')[0]} (rel. diff {d:.1e}){'  HIT' if d < 1e-3 else ''}")
+    rho = math.log(3) / 2
+    print("B3. 'mass' as the product of the two chiral shares, 1/(4 ch^2 eta), for the three states of the round of three acts:")
+    for nm, etas in (("in the centre-of-mass frame", [rho, rho, rho]), ("in the rest frame of the first state", [0.0, 2 * math.log(PHI), 2 * math.log(PHI)])):
+        m = [1 / (4 * math.cosh(e) ** 2) for e in etas]
+        q_m = sum(m) / sum(math.sqrt(x) for x in m) ** 2
+        q_r = sum(x * x for x in m) / sum(m) ** 2
+        comp += 2
+        hits += (abs(q_m - 2 / 3) < 1e-4) + (abs(q_r - 2 / 3) < 1e-4)
+        print(f"    {nm:38s} products {m[0]:.6f}, {m[1]:.6f}, {m[2]:.6f}; Koide number taking them as masses {q_m:.6f}, as roots {q_r:.6f}")
+    rng = random.Random(72)
+    N = 20000
+    c_h = sum(any(abs(rng.random() / t - 1) < 1e-4 for _ in range(10) for _, t in targs) for _ in range(N))
+    print(f"B4. control: {c_h / N * 100:.2f} per cent of random sets of ten numbers get a hit in B1.")
+    print(f"-> {comp} comparisons, {hits} inside a tolerance.  The electron's own chirality gives 1/4, 1/10, 1/9 and the like - simple numbers,")
+    print("   but none of the shares of pass 65 and not Koide's number; 2/9 appears again only as 2/3 divided by three.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -7114,4 +7180,5 @@ if __name__ == "__main__":
     golden_rival()
     average_act()
     three_viewpoints()
+    electron_side()
     summary()
