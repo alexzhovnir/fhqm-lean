@@ -4272,6 +4272,41 @@ def merkaba_edges():
     print("   (only in three dimensions).  The angle is not fixed: neither the 34:21 moments nor the average give 2/9.")
 
 
+def generation_cube():
+    section("AF. Fifty-fourth pass: the star tetrahedron as one generation of particles (the cube of charges)")
+    from fractions import Fraction as F
+    import itertools
+    print("Decoding, not a prediction; list fixed beforehand: docs/PREDICTIONS.md, section 38.  The rishon scheme is quoted from memory.")
+    names = {0: "neutrino", 1: "anti-down (one colour)", 2: "up (one colour)", 3: "positron"}
+    even = odd = F(0)
+    print("C1. the eight vertices of the cube = the two tetrahedra; height along the body diagonal (the Merkaba axis) in units of the diagonal:")
+    for v in itertools.product((0, 1), repeat=3):
+        h = F(sum(v), 3)
+        if sum(v) % 2 == 0:
+            even += h
+        else:
+            odd += h
+        print(f"    {v}  height {str(h):>3s}  {'tetrahedron A' if sum(v) % 2 == 0 else 'tetrahedron B'}  charge {str(h):>3s}  {names[sum(v)]}")
+    print(f"    sum of charges: tetrahedron A (neutrino + three up) = {even}; tetrahedron B (positron + three anti-down) = {odd}")
+    print(f"    -> equal sums = the charges of one generation add up to zero (neutrino 0, electron -1, three up +2, three down -1): {0 - 1 + 3 * F(2, 3) - 3 * F(1, 3)}")
+    gens = (("first", (0.0, 4.70, 2.16, ME)), ("second", (0.0, 93.5, 1273.0, MMU)), ("third", (0.0, 4183.0, 172570.0, MTAU)))
+    print("C2. masses (MeV, rough table values; neutrino ~ 0) against the height 0, 1/3, 2/3, 1:")
+    for nm, m in gens:
+        order = "monotonic" if all(m[i] <= m[i + 1] for i in range(3)) else "not monotonic"
+        print(f"    {nm:6s} generation: " + ", ".join(f"{x:g}" for x in m) + f"   -> {order}")
+    def q(ms):
+        return sum(ms) / sum(math.sqrt(x) for x in ms) ** 2
+    qu, qd, ql = q((2.16, 1273.0, 172570.0)), q((4.70, 93.5, 4183.0)), q((ME, MMU, MTAU))
+    def cof(Q):
+        disc = 4 - 12 * (2 - 3 * Q)
+        return (2 + math.sqrt(disc)) / 6 if disc >= 0 else float('nan')
+    print(f"C3. Koide numbers: leptons {ql:.4f}, up-type {qu:.4f}, down-type {qd:.4f} (rough quark masses at mixed scales);")
+    print(f"    directions of the tetrahedron in the rotating-edge model (pass 53): edge 0.6667, face normal 0.5556, other vertex 0.6049, axis 1;")
+    print(f"    the averaged formula would need cos^2 = {cof(qu):.3f} (up-type) and {cof(qd):.3f} (down-type): angles {math.degrees(math.acos(math.sqrt(cof(qu)))):.1f} and {math.degrees(math.acos(math.sqrt(cof(qd)))):.1f} deg - no direction of the cube")
+    print("-> Exact as a picture: charge is the height along the Merkaba axis, three colours are the three vertices at one height, and the two")
+    print("   tetrahedra carry equal charge.  Masses do not follow the height, and the quark triples are not explained.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -4878,4 +4913,5 @@ if __name__ == "__main__":
     three_analogies()
     horocyclic_coordinates()
     merkaba_edges()
+    generation_cube()
     summary()
