@@ -6606,6 +6606,44 @@ def merkaba_shares():
     print("   in the process.  As evidence it is weak: 2/9 can be made from most triples of simple fractions.")
 
 
+def left_right_rates():
+    section("AY. Seventy-fourth pass: left and right turning at different rates - the book's 34 : 21 applied to the two rays")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 57.  Both rays start from one position (the one 'from the electron's side', delta = 0) and part,")
+    print("the left one at the rate a, the right one at the rate b, until they stand at a right angle (Koide's relation).")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    TOLA, DEG = 3 * 6.3e-6, 180 / PI
+    A3 = (0.0, 2 * PI / 3, 4 * PI / 3)
+
+    def delta_of(a, b):
+        t = (PI / 2) / (a + b)
+        f0 = PI / 3                                  # the state of the electron opposite the tau's star
+        lp, rp = f0 + a * t, f0 - b * t
+        r = [math.sqrt(max(0.0, 2 * (1 - math.cos(x - lp)) * (1 - math.cos(x - rp)))) for x in A3]
+        m = sum(r) / 3
+        d = [x / m - 1 for x in r]
+        q = sum(x * x for x in r) / sum(r) ** 2
+        return math.acos(max(-1.0, min(1.0, max(d) / math.sqrt(2 / 3 * sum(x * x for x in d))))), q
+    d21, q21 = delta_of(2, 1)
+    print(f"    a : b = 2 : 1 (an octave): delta = {d21 * DEG:.4f} deg = pi/12 ({PI / 12 * DEG:.4f}), Koide number {q21:.6f} - the ideal, a massless electron.")
+    fib = [1, 2, 3, 5, 8, 13, 21, 34, 55]
+    row = []
+    for i in range(1, len(fib)):
+        d, q = delta_of(fib[i], fib[i - 1])
+        row.append(f"{fib[i]}:{fib[i - 1]} -> {d * DEG:.3f}")
+    print("    neighbouring Fibonacci numbers: " + "; ".join(row) + f"; limit 45 deg / phi^3 = {45 / ((1 + math.sqrt(5)) / 2) ** 3:.3f}.")
+    d34, _ = delta_of(34, 21)
+    print(f"    the book's 34 : 21: delta = {d34 * DEG:.4f} deg = {d34:.6f} rad; measured {DL * DEG:.4f} deg = {DL:.6f} rad ({(d34 - DL) / 6.3e-6:+.0f} errors).")
+    pairs = {(a, b) for a in fib for b in fib if b < a} | {(a, b) for a in range(2, 13) for b in range(1, a)}
+    res = sorted((abs(delta_of(a, b)[0] - DL), a, b) for a, b in pairs if math.gcd(a, b) == 1)
+    hits = sum(1 for d, _, _ in res if d < TOLA)
+    print(f"    {len(res)} pairs a : b, {hits} within three errors of the measured angle.  Nearest: "
+          + "; ".join(f"{a}:{b} ({delta_of(a, b)[0] * DEG:.3f} deg, {d / 6.3e-6:.0f} errors)" for d, a, b in res[:4]))
+    x = DL / (PI / 4)
+    print(f"    the measured angle needs a : b = {(1 + x) / (1 - x):.5f} (phi = {(1 + math.sqrt(5)) / 2:.5f}, an octave = 2).")
+    print("-> exact: with left twice as fast as right the pair stops at the ideal (pi/12).  The book's 34 : 21 gives 10.64 deg, not 12.73 deg;")
+    print("   the leptons lie between the golden ratio and the octave, at no simple ratio.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -7237,4 +7275,5 @@ if __name__ == "__main__":
     three_viewpoints()
     electron_side()
     merkaba_shares()
+    left_right_rates()
     summary()
