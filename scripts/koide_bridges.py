@@ -3888,6 +3888,35 @@ def tight_schemes():
     print("-> each scheme that reaches Koide's relation then PREDICTS the angle - and none predicts 2/9.")
 
 
+def merkaba_speeds():
+    section("UU. Forty-fifth pass: a hint from the Merkaba - the speeds 1/3, 2/3, 9/10 of light, read relativistically")
+    print("The numbers are quoted FROM MEMORY (the book could not be fetched in this session); list: docs/PREDICTIONS.md, section 28.")
+    cs = math.log(1 + R2)
+    add = lambda a, b: (a + b) / (1 + a * b)
+    print("V1. speed    rapidity      Doppler factor      Lorentz factor    sqrt(1 - v^2)")
+    for nm, v in (("1/3", 1 / 3), ("1/2", 0.5), ("2/3", 2 / 3), ("1/sqrt2 (Koide)", 1 / R2), ("9/10", 0.9)):
+        print(f"    {nm:16s} {math.atanh(v):.6f}      {math.sqrt((1 + v) / (1 - v)):.6f}            {1 / math.sqrt(1 - v * v):.6f}        {math.sqrt(1 - v * v):.6f}")
+    print(f"    our numbers: sqrt2 = {R2:.6f}, sqrt3 = {R3:.6f}, 1 + sqrt2 = {1 + R2:.6f}, C = {cs:.6f}, (1/2) ln 2 = {math.log(2) / 2:.6f}, (1/2) ln 5 = {math.log(5) / 2:.6f}, 2 sqrt2/3 = {2 * R2 / 3:.6f}")
+    print("    -> exact: the Doppler factor at 1/3 is sqrt2 (Koide's modulus); at 1/2 it is sqrt3; sqrt(1 - 1/9) = 2 sqrt2/3 (the energy on the last")
+    print("       stable orbit, twice the radius of Koide's circle); the rapidity at 2/3 is (1/2) ln 5, that of Kocik's equidistant lines (pass 31).")
+    print("       9/10 gives sqrt19 and 2.294: nothing of ours.")
+    print("V2. relativistic sums: " + ";  ".join(f"{a} + {b} = {add(x, y):.5f}" for a, x, b, y in (("1/3", 1 / 3, "1/3", 1 / 3), ("1/3", 1 / 3, "2/3", 2 / 3), ("2/3", 2 / 3, "2/3", 2 / 3),
+          ("1/3", 1 / 3, "9/10", 0.9), ("2/3", 2 / 3, "9/10", 0.9))) + f";  1/3 + 1/3 + 1/3 = {add(add(1 / 3, 1 / 3), 1 / 3):.5f}")
+    print("    -> 1/3 + 2/3 = 9/11 = 1/(1 + 2/9); none equals 1/sqrt2 = 0.70711, 1/2 or 9/10.")
+    print("V3. the correction term in the addition of 1/3 and 2/3 is their product, 2/9; for the pair 1/N and (N-1)/N it is (N-1)/N^2 for every N:")
+    print("    x(1 - x) once more, with x now a speed.")
+    eta = math.atanh(1 / 3)
+    print(f"V4. speed 1/3 and the Koide speed: exp(C) = {math.exp(cs):.6f} = 1 + exp(rapidity of 1/3) = {1 + math.exp(eta):.6f}; equivalently 1/v_Koide = Doppler factor at 1/3.")
+    xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
+    mean = sum(xs) / 3
+    sp = [math.tanh(math.log(mean / x)) for x in xs]
+    print(f"V5. 'speeds' of the leptons themselves, tanh(ln(mean/sqrt(m))): electron {sp[0]:+.5f}, muon {sp[1]:+.5f}, tau {sp[2]:+.5f}")
+    print("    against 1/3, 2/3, 9/10: no match (the muon is 0.7 % below 1/2, the tau is at -0.70).")
+    print("-> The first two speeds carry our small numbers exactly (sqrt2 as a Doppler factor, 2/9 as a product), which is what simple thirds")
+    print("   do; the third, 9/10, connects to nothing, and the leptons' own 'speeds' are different.  No mechanism; and the quoted numbers still")
+    print("   have to be checked against the book.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -4484,4 +4513,5 @@ if __name__ == "__main__":
     merkaba_deeper()
     merkaba_four()
     tight_schemes()
+    merkaba_speeds()
     summary()

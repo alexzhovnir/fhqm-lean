@@ -102,4 +102,20 @@ theorem merkaba_balance : Real.cos (π / 4) ^ 2 = 1 / 2 ∧ Real.sin (π / 4) ^ 
   rw [Real.cos_pi_div_four, Real.sin_pi_div_four]
   constructor <;> linear_combination (1 / 4 : ℝ) * h2
 
+/-! ## The speeds one third and two thirds (pass 45) -/
+
+/-- At one third of the speed of light the squared Doppler factor `(1 + v)/(1 − v)` is `2`: the
+Doppler factor is `√2`, Koide's modulus. At one half it is `3`. -/
+theorem doppler_third_half :
+    ((1 : ℝ) + 1 / 3) / (1 - 1 / 3) = 2 ∧ ((1 : ℝ) + 1 / 2) / (1 - 1 / 2) = 3 := by
+  constructor <;> norm_num
+
+/-- Relativistic addition of the speeds `1/3` and `2/3`: the correction term is their product
+`2/9`, and the sum is `9/11`. For the pair `1/N`, `(N − 1)/N` the correction is `(N − 1)/N²`. -/
+theorem velocity_addition_thirds (N : ℝ) (hN : N ≠ 0) :
+    (1 / 3 : ℝ) * (2 / 3) = 2 / 9 ∧ ((1 : ℝ) / 3 + 2 / 3) / (1 + 1 / 3 * (2 / 3)) = 9 / 11 ∧
+      1 / N * ((N - 1) / N) = (N - 1) / N ^ 2 := by
+  refine ⟨by norm_num, by norm_num, ?_⟩
+  field_simp
+
 end FHQM

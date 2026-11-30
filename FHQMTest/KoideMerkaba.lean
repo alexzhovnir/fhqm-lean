@@ -42,3 +42,10 @@ example : Real.cos (Real.pi / 4) ^ 2 = 1 / 2 ∧ Real.sin (Real.pi / 4) ^ 2 = 1 
 
 /-- info: 'FHQM.merkaba_duality' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms merkaba_duality
+
+example : ((1 : ℝ) + 1 / 3) / (1 - 1 / 3) = 2 ∧ ((1 : ℝ) + 1 / 2) / (1 - 1 / 2) = 3 :=
+  doppler_third_half
+
+example (N : ℝ) (hN : N ≠ 0) :
+    (1 / 3 : ℝ) * (2 / 3) = 2 / 9 ∧ ((1 : ℝ) / 3 + 2 / 3) / (1 + 1 / 3 * (2 / 3)) = 9 / 11 ∧
+      1 / N * ((N - 1) / N) = (N - 1) / N ^ 2 := velocity_addition_thirds N hN
