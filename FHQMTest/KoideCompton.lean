@@ -1,0 +1,45 @@
+import FHQM.KoideCompton
+open FHQM
+
+/-! The triangle and the square as one Compton event: Compton's formula, the recoil circle, the
+numbers for a photon with the electron's rest energy, "a right angle is a third of a turn" only for
+three, the silver ratio. -/
+
+example (ε ε' c s : ℝ) (hcs : c ^ 2 + s ^ 2 = 1) :
+    (1 + ε - ε') ^ 2 - ((ε - ε' * c) ^ 2 + (ε' * s) ^ 2) = 1 ↔ ε' * (1 + ε * (1 - c)) = ε :=
+  compton_formula ε ε' c s hcs
+
+example (ε ε' c : ℝ) (h : ε' * (1 + ε * (1 - c)) = ε) :
+    (1 + ε) * (1 + ε - ε') - ε * (ε - ε' * c) = 1 + ε := compton_circle ε ε' c h
+
+example : (5 / 3 : ℝ) ^ 2 - (4 / 3) ^ 2 = 1 := compton_unit_photon.2.2.1
+
+example : (1 : ℝ) / (1 / 2 + 2 - 1) = 2 / 3 := compton_unit_photon.2.2.2.2.2.2
+
+example : ((0 : ℝ) - 1 / 2) / (1 - 1 / 2 * 0) = -1 / 2 := half_speed_aberration.1
+
+example (x : ℝ) (hx : 0 < x) : 2 * x ^ 2 - 1 = -x ↔ x = 1 / 2 := right_angle_third_turn x hx
+
+example (u : ℝ) (hu : u ≠ 0) : (u - u⁻¹) / 2 = 1 ↔ u ^ 2 - 2 * u - 1 = 0 := silver_balance u hu
+
+example : (1 + √2) ^ 2 - 2 * (1 + √2) - 1 = 0 := silver_root
+
+example : (1 + √2) / (1 + (1 + √2)) = √2 / 2 := silver_recoil
+
+/-- info: 'FHQM.compton_formula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms compton_formula
+
+/-- info: 'FHQM.right_angle_third_turn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms right_angle_third_turn
+
+/-- info: 'FHQM.silver_recoil' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms silver_recoil
+
+example : √5 / 2 * (√5)⁻¹ = 1 / 2 := creation_closes
+
+example : √5 / 2 * (2 * (√5)⁻¹) = 1 := creation_horocycle
+
+example (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) : 2 * (1 - c) * (1 - s) = (1 - c - s) ^ 2 :=
+  left_right_product c s h
+
+example : (3 : ℝ) ^ 2 / (1 + 3 ^ 2) = 9 / 10 := chirality_shares.2.2.2
