@@ -5835,6 +5835,82 @@ def creation_process():
     print("   attention turned against it gives a horocycle with unit arcs.  Neither fixes the angle 2/9.")
 
 
+def two_rounds():
+    section("AN. Sixty-third pass: two rounds of the act - three steps and four; the turn between them")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 46.  The act of section AM with any scattering angle; attention always 'to the created light'.")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    TOLA, DEG = 3 * 6.3e-6, 180 / PI
+    EPS = PI / 12 - DL
+    tally = [0, 0]
+
+    def dot(x, y):
+        return x[0] * y[0] - x[1] * y[1] - x[2] * y[2]
+
+    def comb(*terms):
+        return tuple(sum(c * v[i] for c, v in terms) for i in range(3))
+
+    def act(fr, a, th, e=1.0):
+        u, e1, e2 = fr
+        eo = e / (1 + e * (1 - math.cos(th)))
+        kout = comb((eo, u), (eo * math.cos(a + th), e1), (eo * math.sin(a + th), e2))
+        g = 1 + e - eo
+        p1, p2 = e * math.cos(a) - eo * math.cos(a + th), e * math.sin(a) - eo * math.sin(a + th)
+        un = comb((g, u), (p1, e1), (p2, e2))
+        f1 = comb((1, e1), (p1 / (g + 1), u), (p1 / (g + 1), un))
+        f2 = comb((1, e2), (p2 / (g + 1), u), (p2 / (g + 1), un))
+        return (un, f1, f2), kout
+    F0 = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
+    O = (2 / R3, 1 / R3, 0.0)
+    chr_ = 2 / R3
+    W = {}
+    print("  n   lab angle    back at rest   centre kept    gyroscope turn per round (measured / polygon area)   mean kinetic energy of the electron")
+    for n in range(2, 13):
+        ths = 2 * PI / n
+        th = math.atan2(math.sin(ths) * math.sqrt(0.75), math.cos(ths) + 0.5)
+        fr, a, dev, Ts = F0, 0.0, 0.0, []
+        for _ in range(n):
+            Ts.append(fr[0][0] - 1)
+            fr, kout = act(fr, a, th)
+            a = math.atan2(-dot(kout, fr[2]), -dot(kout, fr[1]))
+            dev = max(dev, abs(dot(fr[0], O) - chr_))
+        rot = abs(math.atan2(-dot(fr[1], F0[2]), -dot(fr[1], F0[1])))
+        beta = math.atan(1 / (chr_ * math.tan(PI / n))) if n > 2 else 0.0
+        area = n * (PI - ths - 2 * beta) if n > 2 else 0.0
+        W[n] = area
+        print(f"  {n:2d}   {th * DEG:8.4f}     {math.acosh(max(1.0, fr[0][0])):.1e}        {dev:.1e}        {rot:.6f} / {area:.6f} rad = {area * DEG:7.4f} deg                 {sum(Ts) / n:.6f}")
+    print(f"  limit: the area of the recoil disc {2 * PI * (chr_ - 1):.6f} rad = {2 * PI * (chr_ - 1) * DEG:.4f} deg;  lab angle for n = 6: arctan(3/4) = {math.atan(0.75) * DEG:.4f} deg.")
+    print("  -> the centre of mass is the same for every act, so every round runs on the one recoil circle and all rounds share the rest point:")
+    print("     the round of three (triangle) and the round of four (square) come out unturned - the 'ideal' position again.")
+    print("     Mean kinetic energy of the electron over a round = sh^2(radius) = 1/3 of the photon's energy for every n; the light keeps 2/3 on average.")
+    row = []
+    for e in (0.5, 1.0, 2.0, 1 + R2):
+        row.append(f"eps={e:.4f}: {e / (1 + 2 * e):.4f}")
+    print("     For other photon energies the electron's mean share is eps/(1+2 eps): " + "; ".join(row))
+
+    def fold30(x):
+        x = abs(x) % (PI / 6)
+        return PI / 6 - x if x > PI / 12 else x
+    targs = [("delta", DL), ("gap", EPS), ("3 delta", 3 * DL), ("2/3", 2 / 3), ("2/9", 2 / 9)]
+    cands = [(f"W{n}", W[n]) for n in range(3, 13)]
+    for i in range(3, 13):
+        for j in range(i + 1, 13):
+            cands.append((f"W{j}-W{i}", W[j] - W[i]))
+            cands.append((f"W{j}+W{i}", W[j] + W[i]))
+    best = []
+    for nm, v in cands:
+        opts = [(abs(v - t), tn) for tn, t in targs] + [(abs(fold30(v) - DL), "delta (mod 30 deg)"), (abs(fold30(v) - EPS), "gap (mod 30 deg)")]
+        tally[0] += len(opts)
+        d, tn = min(opts)
+        tally[1] += d < TOLA
+        best.append((d, nm, v, tn))
+    best.sort()
+    print(f"  turns per round, their pairwise differences and sums: {len(cands)} numbers, {tally[0]} comparisons, {tally[1]} inside the tolerance {TOLA:.1e} rad.  Nearest five:")
+    for d, nm, v, tn in best[:5]:
+        print(f"    {nm:10s} = {v:.6f} rad = {v * DEG:8.4f} deg; {tn:20s} off by {d / TOLA:7.1f} tolerances")
+    print(f"  W4 - W3 = {W[4] - W[3]:.6f} against delta = {DL:.6f}: {((W[4] - W[3]) / DL - 1) * 100:+.2f} per cent.   'Turn equals energy': W3 = {W[3]:.6f} against 1/3: {(W[3] * 3 - 1) * 100:+.2f} per cent.")
+    print("-> the process gives the triangle, the square, 'three' and the share 2/3 of the light, and again a massless electron; the turn 2/9 is not in it.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -6455,4 +6531,5 @@ if __name__ == "__main__":
     rule_physics()
     compton_event()
     creation_process()
+    two_rounds()
     summary()
