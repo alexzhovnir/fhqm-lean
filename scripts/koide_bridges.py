@@ -4024,6 +4024,33 @@ def secret_key_wheel():
     print("-> A neat way to draw both angles (pi/12 as the spoke step, 2/9 as an arc on the rim), not a mechanism.")
 
 
+def octave_tetrahedron():
+    section("YY. Forty-eighth pass: the octave laid on the star tetrahedron (volume 2, chapter 12)")
+    import itertools
+    print("List fixed beforehand: docs/PREDICTIONS.md, section 32.")
+    sh = 1 / R3
+    xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
+    mean = sum(xs) / 3
+    r = [x / mean for x in xs]
+    d = math.acos((r[2] - 1) / R2)
+    al, be, ga = 1 - math.cos(d) / R2, 3 * math.cos(d) / R2, math.sqrt(1.5) * math.sin(d)
+    targets = [("delta", d), ("eps", math.pi / 12 - d), ("root e", r[0]), ("root mu", r[1]), ("root tau", r[2]), ("alpha", al), ("beta", be),
+               ("gamma", ga), ("gamma/alpha", ga / al)]
+    cands = [("shadow 1/sqrt3", sh), ("sqrt(2/3)", math.sqrt(2 / 3)), ("edge-face angle, rad", math.acos(sh)), ("L/W = sqrt3", R3), ("1 - 1/sqrt3", 1 - sh)]
+    print(f"O1. shadow of an edge on a face = 1/sqrt3 = {sh:.6f} of the edge ('slightly more than half', as the book says); edge-face angle {math.degrees(math.acos(sh)):.3f} deg")
+    best = min(((abs(v / t - 1), cn, tn) for cn, v in cands for tn, t in targets))
+    print(f"    nearest pair among {len(cands)} x {len(targets)}: {best[1]} against {best[2]}, rel. diff {best[0]:.2e} (tolerance 1e-4) - a miss")
+    notes = [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8, 2]
+    qs = []
+    for tr in itertools.combinations(notes, 3):
+        qs.append(sum(x * x for x in tr) / sum(tr) ** 2)
+        qs.append(sum(tr) / sum(math.sqrt(x) for x in tr) ** 2)
+    print(f"O2. Koide number of the 56 triples of just-intonation notes (as roots and as masses): from {min(qs):.4f} to {max(qs):.4f}; needed 0.6667 - none")
+    print(f"O3. real semitone / tone = ln(16/15)/ln(9/8) = {math.log(16 / 15) / math.log(9 / 8):.4f} against the shadow {sh:.4f}: different")
+    print("-> The picture (three notes in a face 120 degrees apart, a fourth vertex on the axis, two tetrahedra) is the layout of pass 41;")
+    print("   its numbers (1/sqrt3, sqrt3, the note ratios) do not give the lepton numbers.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -4624,4 +4651,5 @@ if __name__ == "__main__":
     musical_fractions()
     volume_two()
     secret_key_wheel()
+    octave_tetrahedron()
     summary()
