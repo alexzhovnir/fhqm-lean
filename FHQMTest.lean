@@ -61,3 +61,4 @@ import FHQMTest.KoideStability
 import FHQMTest.KoideAstral
 import FHQMTest.KoideMerkaba
 import FHQMTest.KoideRational
+import FHQMTest.KoideEdges

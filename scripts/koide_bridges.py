@@ -4190,6 +4190,88 @@ def horocyclic_coordinates():
     print("   distances and horocycle shifts; the lepton line is not simple in these coordinates either.")
 
 
+def merkaba_edges():
+    section("AE. Fifty-third pass: the Merkaba as three rotating tetrahedron edges (Gram matrix of three unit vectors on a cone)")
+    import random
+    print("List and mental estimates fixed beforehand: docs/PREDICTIONS.md, section 37.")
+    def gram3(c, p2, p3):
+        s = 1 - c
+        g12, g13, g23 = c + s * math.cos(p2), c + s * math.cos(p3), c + s * math.cos(p2 - p3)
+        sg = g12 * g12 + g13 * g13 + g23 * g23
+        return (3 + 2 * sg) / 9, 1 + 2 * g12 * g13 * g23 - sg
+    n = 240
+    print("G1. Koide number averaged over the two rotation angles (grid 240 x 240); c = cos^2 of the angle between a vector and the axis:")
+    for nm, c in (("2/3 (axis - edge)", 2 / 3), ("1/3 (axis - face normal)", 1 / 3), ("1/9 (axis - other vertex)", 1 / 9), ("1/2", 0.5), ("0 (plane)", 0.0)):
+        acc = sum(gram3(c, 2 * math.pi * (i + 0.5) / n, 2 * math.pi * (j + 0.5) / n)[0] for i in range(n) for j in range(n)) / n / n
+        print(f"    c = {nm:26s} <Q> = {acc:.6f}   formula (1 + 2 c^2 + (1 - c)^2)/3 = {(1 + 2 * c * c + (1 - c) ** 2) / 3:.6f}   {'= 2/3' if abs(acc - 2 / 3) < 1e-6 else ''}")
+    rng = random.Random(53)
+    def mcq(N, c, trials=20000):
+        acc = 0.0
+        for _ in range(trials):
+            us = []
+            for _ in range(N):
+                u = [rng.gauss(0, 1) for _ in range(N - 1)]
+                r = math.sqrt(sum(x * x for x in u))
+                us.append([x / r for x in u])
+            sg = 0.0
+            for i in range(N):
+                for j in range(i + 1, N):
+                    g = c + (1 - c) * sum(a * b for a, b in zip(us[i], us[j]))
+                    sg += g * g
+            acc += (N + 2 * sg) / N ** 2
+        return acc / trials
+    print("G2. N vectors in N dimensions (random directions on the cone, 20000 trials): target (N + 1)/(2N)")
+    for N in (2, 3, 4, 5):
+        cf = (1 + math.sqrt((N - 1) * (N - 2) / 2)) / N
+        cs = (N + 1) / (2 * N)
+        print(f"    N = {N}: target {cs:.4f};  c by formula {cf:.4f} -> <Q> = {mcq(N, cf):.4f};  c of the simplex edge {cs:.4f} -> <Q> = {mcq(N, cs):.4f}")
+    print("    -> the edge of the regular simplex gives the target only for N = 3: a property of three dimensions, not a rule in N.")
+    c = 2 / 3
+    target, tol = 0.2222248, 2.0e-5
+    phi = (1 + math.sqrt(5)) / 2
+    print("G3. counter-rotation a : b at c = 2/3: moments with Koide's number exactly 2/3 and the angle delta there (wanted 0.22222 +- 0.00002)")
+    tot = 0
+    for nm, a, b, T in (("34:21", 34, 21, 2 * math.pi), ("21:13", 21, 13, 2 * math.pi), ("55:34", 55, 34, 2 * math.pi), ("phi:1", phi, 1.0, 100 * math.pi),
+                        ("1:1", 1, 1, 2 * math.pi), ("2:1", 2, 1, 2 * math.pi)):
+        f = lambda t: gram3(c, a * t, -b * t)[0] - 2 / 3
+        M = 200000
+        ds = []
+        prev = f(0.0)
+        for k in range(1, M + 1):
+            t = T * k / M
+            cur = f(t)
+            if prev == 0.0 or prev * cur < 0:
+                lo, hi = T * (k - 1) / M, t
+                flo = f(lo)
+                for _ in range(60):
+                    mid = (lo + hi) / 2
+                    fm = f(mid)
+                    if flo * fm <= 0:
+                        hi = mid
+                    else:
+                        lo, flo = mid, fm
+                det = gram3(c, a * lo, -b * lo)[1]
+                ds.append(math.acos(max(-1.0, min(1.0, R2 * (det + 0.5)))) / 3)
+            prev = cur
+        tot += len(ds)
+        if ds:
+            best = min(ds, key=lambda x: abs(x - target))
+            print(f"    {nm:6s} {len(ds):4d} moments; delta from {min(ds):.4f} to {max(ds):.4f}; nearest to the lepton angle {best:.5f} (off by {best - target:+.5f})  {'HIT' if abs(best - target) < tol else ''}")
+        else:
+            print(f"    {nm:6s}    0 moments")
+    print(f"    all moments lie between 0.2003 and pi/12 = {math.pi / 12:.4f} (a quarter of the possible range; the lepton angle is inside);")
+    print(f"    chance of one accidental hit inside that window: about {tot * 2 * tol / (math.pi / 12 - 0.2003):.2f}")
+    acc = sum(gram3(c, 2 * math.pi * (i + 0.5) / n, 2 * math.pi * (j + 0.5) / n)[1] for i in range(n) for j in range(n)) / n / n
+    de = math.acos(R2 * (acc + 0.5)) / 3
+    print(f"G4. mean determinant at c = 2/3: {acc:.6f} (1/9 = {1 / 9:.6f}); 'mean' angle acos(sqrt2 (det + 1/2))/3 = {de:.5f} against {target:.5f}: a miss")
+    lam = ((3 - R3) / 2, (3 + R3) / 2)
+    r21 = math.sqrt(7.5e-5 / 2.5e-3)
+    print(f"G5. c = 0 (vectors in a plane): eigenvalues 0, {lam[0]:.4f}, {lam[1]:.4f}; ratio {lam[0] / lam[1]:.4f} = 2 - sqrt3;")
+    print(f"    neutrinos with a massless lightest state (dm21 ~ 7.5e-5, dm31 ~ 2.5e-3 eV^2, rounded): m2/m3 = {r21:.3f}, sqrt = {math.sqrt(r21):.3f}; silver (sqrt2-1)/(sqrt2+1) = {(R2 - 1) / (R2 + 1):.4f}: no match")
+    print("-> New and exact: for three copies of a tetrahedron edge turned about the axis, Koide's number averaged over the rotation is 2/3")
+    print("   (only in three dimensions).  The angle is not fixed: neither the 34:21 moments nor the average give 2/9.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -4795,4 +4877,5 @@ if __name__ == "__main__":
     two_eyes_lattice()
     three_analogies()
     horocyclic_coordinates()
+    merkaba_edges()
     summary()
