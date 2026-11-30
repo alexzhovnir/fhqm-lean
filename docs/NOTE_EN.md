@@ -100,6 +100,17 @@ but it removes the oddity of a rational number of radians: lengths and areas in 
 rotation of a vector carried around that cusp. We do not know why the third of them should be
 selected (`scripts/koide_bridges.py`, sections AH, AI).
 
+Two further exact restatements (section AJ of the script). (i) The loop "along the horocycle
+between the two points of contact of the inscribed circle (its length is exactly `1`), straight
+towards the vertex by the diameter `ln 3` of that circle, back along the horocycle, straight back"
+encloses the area `1 − 1/3 = 2/3 = 3δ`; a vector carried around it turns by this amount. This
+singles out a canonical region but holds for three vertices only. (ii) If the three roots are
+taken as boundary points of a second hyperbolic plane, the order-three Möbius map permuting them
+is a rotation about `z₀ = 1 − e^{−3iδ}/√2`; the centres of all Koide triples lie on the line with
+ends `1 ± 1/√2`, at distance `C` from the line joining `0` and `∞`, the massless-electron triple
+being the nearest point, and `3δ` is the angle of parallelism for the distance of `z₀` from the
+top of that line. The lepton values of these lengths are not simple.
+
 **Koide's number as a rotational average.** Take three unit vectors on a cone about an axis — one
 vector turned by three angles — and the eigenvalues of their Gram matrix (their mean is `1`). The
 Koide number of these eigenvalues, averaged over independent rotations, is
@@ -143,6 +154,13 @@ A second, unconditional restriction concerns Koide's relation alone. For the roo
 rational ratios, and no spectrum given by integer quantum numbers satisfies Koide's relation
 (Lean: `koide_no_integer_solution` in `FHQM/KoideRational.lean`). The statement is elementary; one
 search did not find it in the literature.
+
+A corollary for the figure of section 3. A line preserved by a composition of reflections in the
+sides of the ideal triangle and of its symmetries (an element of `PGL(2, ℤ)`) has its ends at the
+roots of an integer form `[A, B, C]`, and its three products with the vertices are proportional to
+`A`, `C`, `A + B + C` (checked numerically). Koide's relation for this triple is
+`3(B² − 4AC) = (2A + B + 2C)²`, which has only the zero solution, so no such line is a Koide line
+(Lean: `modular_axis_not_koide` in `FHQM/KoideRule.lean`).
 
 Lean: `lepton_cubic`, `lepton_product_transcendental`, `lepton_root_transcendental`
 (`FHQM/KoideAlgebraic.lean`), `rational_radian_infinite_order` (`FHQM/KoideExtremal.lean`).
@@ -312,7 +330,7 @@ python3 scripts/koide_chance.py      # section 5
 lake build && bash scripts/check_forbidden.sh
 ```
 
-Lean `v4.36.0` with Mathlib; thirty-four modules `FHQM/Koide*.lean`, each with a test file that restates
+Lean `v4.36.0` with Mathlib; thirty-five modules `FHQM/Koide*.lean`, each with a test file that restates
 theorems and checks that they depend only on `propext`, `Classical.choice`, `Quot.sound`. The
 sources contain no `sorry`, no added axioms and no `native_decide`.
 

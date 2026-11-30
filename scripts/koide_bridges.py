@@ -4433,6 +4433,398 @@ def area_and_holonomy():
     print("   Life does not close, but its gaps are not the lepton numbers.")
 
 
+def rule_steps():
+    section("AJ. Fifty-ninth pass: a rule that repeats - twenty-four ideas for the step between generations")
+    import cmath
+    import random
+    from fractions import Fraction as F
+    print("List and mental estimates fixed beforehand: docs/PREDICTIONS.md, section 42.  'HIT' = inside the stated tolerance.")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    TOLD, TOLQ = 2.0e-5, 1.0e-5
+    xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
+    mean = sum(xs) / 3
+    xe, xm, xt = (x / mean for x in xs)
+    C = math.log(1 + R2)
+    RIN = math.log(3) / 2
+    EPS = PI / 12 - DL
+    tally = [0, 0]
+
+    def qd(t):
+        a = sum(t) / 3
+        if abs(a) < 1e-12:
+            return float('inf'), float('nan')
+        d = [x / a - 1 for x in t]
+        r2 = 2 / 3 * sum(u * u for u in d)
+        if r2 < 1e-24:
+            return 1 / 3, float('nan')
+        return (1 + r2 / 2) / 3, math.acos(max(-1.0, min(1.0, max(d) / math.sqrt(r2))))
+
+    def score(q, d):
+        if d != d or q == float('inf'):
+            return float('inf')
+        return max(abs(q - 2 / 3) / TOLQ, abs(d - DL) / TOLD)
+
+    def near(val, cands):
+        nm, v = min(cands, key=lambda t: abs(val / t[1] - 1))
+        tally[0] += len(cands)
+        hit = abs(val / v - 1) < 1e-4
+        tally[1] += hit
+        return f"{nm} = {v:.6f} (rel. diff {val / v - 1:+.1e}){' HIT' if hit else ''}"
+
+    def mink(x, y):
+        return -x[0] * y[0] + x[1] * y[1] + x[2] * y[2]
+
+    VA = (0.0, 2 * PI / 3, 4 * PI / 3)
+    VERT = [(1.0, math.cos(a), math.sin(a)) for a in VA]
+
+    def line_qd(n):
+        return qd([mink(v, n) for v in VERT])
+
+    print(f"    lepton line: Koide number {qd((xe, xm, xt))[0]:.6f}, angle {DL:.7f}; tolerances {TOLQ:g} and {TOLD:g}")
+
+    # ---- A. the creation step as a motion of the Lobachevsky figure
+    print("A. THE CREATION STEP AS A MOTION OF THE FIGURE")
+    rho = cmath.exp(1j * PI / 3)
+    rng = random.Random(59)
+    worst, cnt, qmin = 0.0, 0, 9.0
+    while cnt < 200:
+        A, B, C0 = (rng.randint(-30, 30) for _ in range(3))
+        D = B * B - 4 * A * C0
+        if A == 0 or C0 == 0 or A + B + C0 == 0 or D <= 0:
+            continue
+        t1, t2 = (-B + math.sqrt(D)) / (2 * A), (-B - math.sqrt(D)) / (2 * A)
+        th = [cmath.phase((t - rho) / (t - rho.conjugate())) for t in (t1, t2)]
+        dl, sg = (th[0] - th[1]) / 2, (th[0] + th[1]) / 2
+        n = (math.cos(dl) / math.sin(dl), math.cos(sg) / math.sin(dl), math.sin(sg) / math.sin(dl))
+        x = [mink(v, n) for v in VERT]
+        ref = (A, C0, A + B + C0)
+        for k in (1, 2):
+            worst = max(worst, abs(x[k] / x[0] - ref[k] / ref[0]) / (1 + abs(ref[k] / ref[0])))
+        qmin = min(qmin, abs(qd(ref)[0] - 2 / 3))
+        cnt += 1
+    print(f"S1. modular group (reflections of the ideal triangle and its symmetries): 200 random integer forms [A, B, C], D > 0;")
+    print(f"    roots seen from the vertices (infinity, 0, 1) against (A, C, A + B + C): largest relative deviation {worst:.1e}")
+    print(f"    -> the roots are in integer ratios; Koide's relation has no integer solution (pass 44; Lean: modular_axis_not_koide),")
+    print(f"       so no line preserved by such steps is a Koide line.  Nearest among the 200: |Q - 2/3| = {qmin:.1e}")
+    best = []
+    ntr = 0
+    for x in range(1, 81):
+        for y in range(x, 81):
+            for z in range(y, 81):
+                for sgn in (1, -1):
+                    q, d = qd((sgn * x, y, z))
+                    s = score(q, d)
+                    ntr += 1
+                    if len(best) < 3 or s < best[-1][0]:
+                        best.append((s, sgn * x, y, z, q, d))
+                        best.sort()
+                        best = best[:3]
+    tally[0] += ntr
+    tally[1] += sum(1 for b in best if b[0] < 1)
+    print(f"S2. integer triples up to 80 ({ntr} of them, one sign allowed): nearest to the leptons in (Koide number, angle):")
+    for s, x, y, z, q, d in best:
+        print(f"    ({x}, {y}, {z}): Q = {q:.6f} ({(q - 2 / 3) / TOLQ:+.1f} tol), angle = {d:.6f} ({(d - DL) / TOLD:+.1f} tol){'  HIT' if s < 1 else ''}")
+
+    def refl(n):
+        g = (-n[0], n[1], n[2])
+        return [[(1.0 if i == k else 0.0) - 2 * n[i] * g[k] for k in range(3)] for i in range(3)]
+
+    def mm(a, b):
+        return [[a[i][0] * b[0][k] + a[i][1] * b[1][k] + a[i][2] * b[2][k] for k in range(3)] for i in range(3)]
+
+    def axis(m, lam):
+        r = [[m[i][k] - (lam if i == k else 0.0) for k in range(3)] for i in range(3)]
+        bestv, bestn = None, 0.0
+        for i, j in ((0, 1), (0, 2), (1, 2)):
+            a, b = r[i], r[j]
+            v = (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+            nv = v[0] * v[0] + v[1] * v[1] + v[2] * v[2]
+            if nv > bestn:
+                bestv, bestn = v, nv
+        scale = max(abs(t) for row in r for t in row) ** 4
+        if bestv is None or bestn < 1e-14 * max(1.0, scale):
+            return None
+        q = mink(bestv, bestv)
+        if q <= 1e-9 * bestn:
+            return None
+        s = 1 / math.sqrt(q)
+        n = tuple(t * s for t in bestv)
+        return n if n[0] >= 0 else tuple(-t for t in n)
+
+    print("S3. right-angled hexagon around Koide's circle: axes of all words of up to 6 reflections in its sides")
+    for onm, phi0 in (("sides opposite/towards the vertices", 0.0), ("sides turned by 30 deg", PI / 6)):
+        gens = [refl((1.0, R2 * math.cos(phi0 + j * PI / 3), R2 * math.sin(phi0 + j * PI / 3))) for j in range(6)]
+        frontier = [(j, gens[j]) for j in range(6)]
+        lines = {}
+        nwords = 0
+        for length in range(1, 7):
+            lam = -1.0 if length % 2 else 1.0
+            for last, m in frontier:
+                nwords += 1
+                n = axis(m, lam)
+                if n is not None:
+                    lines.setdefault(tuple(round(t, 6) for t in n), n)
+            if length < 6:
+                frontier = [(j, mm(m, gens[j])) for last, m in frontier for j in range(6) if j != last]
+        res = [(line_qd(n), n) for n in lines.values()]
+        tang = sorted({round(d, 6) for (q, d), n in res if abs(q - 2 / 3) < 1e-7})
+        sc = sorted((score(q, d), q, d) for (q, d), n in res)
+        tally[0] += len(res)
+        tally[1] += sum(1 for t in sc if t[0] < 1)
+        print(f"    {onm}: {nwords} words, {len(res)} distinct invariant lines; tangent to Koide's circle: {len(tang)} direction(s), angles {tang};")
+        print(f"      nearest to the leptons: Q = {sc[0][1]:.6f}, angle = {sc[0][2]:.6f} ({sc[0][0]:.0f} tolerances away); hits: {sum(1 for t in sc if t[0] < 1)}")
+
+    x78 = math.acos(11 / 14)
+    print(f"      the non-trivial tangent lines lie at arccos(11/14) = {x78:.6f} = 2 arctan(sqrt3/5) from a side (the 38.21 deg angle of the 5-7-8 triangle;")
+    print(f"      checks: {abs(x78 - 0.666946) < 1e-6}, {abs(PI / 3 - x78 - 0.380251) < 1e-6}, {abs(x78 - PI / 6 - 0.143348) < 1e-6}, {abs(PI / 2 - x78 - 0.90385) < 1e-6}); as a number it is near")
+    print(f"      3 delta of the leptons, {3 * DL:.6f} +- {3 * 6.3e-6:.6f}, but {(x78 - 3 * DL) / (3 * 6.3e-6):+.0f} sigma away; the lepton angle itself is not among the tangent lines")
+
+    def boost(a, t):
+        u = (math.cos(a), math.sin(a))
+        ch, sh = math.cosh(t), math.sinh(t)
+
+        def f(x):
+            par = x[1] * u[0] + x[2] * u[1]
+            p2 = x[0] * sh + par * ch
+            return (x[0] * ch + par * sh, x[1] - par * u[0] + p2 * u[0], x[2] - par * u[1] + p2 * u[1])
+        return f
+
+    nat = []
+    for a in VA:
+        nat.append(("side", (1 / R3, 2 / R3 * math.cos(a + PI), 2 / R3 * math.sin(a + PI))))
+        nat.append(("altitude", (0.0, -math.sin(a), math.cos(a))))
+        nat.append(("symmetric line", (1.0, R2 * math.cos(PI + a), R2 * math.sin(PI + a))))
+        for sgn in (1, -1):
+            nat.append(("massless line", (1.0, R2 * math.cos(PI + sgn * PI / 12 + a), R2 * math.sin(PI + sgn * PI / 12 + a))))
+    maps = [boost(a, t) for a in VA for t in (math.log(3), -math.log(3))]
+    imgs = [(nm, m1(n)) for nm, n in nat for m1 in maps] + [(nm, m2(m1(n))) for nm, n in nat for m1 in maps for m2 in maps]
+    sc = sorted((score(*line_qd(n)), nm, line_qd(n)) for nm, n in imgs)
+    tally[0] += len(imgs)
+    tally[1] += sum(1 for t in sc if t[0] < 1)
+    print(f"S4. tripling (shift by the diameter of the inscribed circle, ln 3) along the three axes, one and two steps, applied to {len(nat)} natural lines:")
+    print(f"    {len(imgs)} images; nearest to the leptons: image of a {sc[0][1]}: Q = {sc[0][2][0]:.6f}, angle = {sc[0][2][1]:.6f} ({sc[0][0]:.0f} tolerances away); hits: {sum(1 for t in sc if t[0] < 1)}")
+
+    z = 0.3 + 0.7j
+    kk = lambda N, s: ((N * (z - s) + s) / N - z).real
+    print("S5. commutator of the straight step (contraction N) and the curved step (horocyclic shift s):  G^-1 P_s G P_s^-1 = shift by -s (1 - 1/N)")
+    print(f"    N = 3: s = 1 -> {kk(3, 1.0):+.6f} (loop 2/3);  s = 1/3 -> {kk(3, 1 / 3):+.6f} (angle 2/9);  N = 4, 5: s = 1/N -> {kk(4, 0.25):+.6f}, {kk(5, 0.2):+.6f} = -(N-1)/N^2")
+    print("    contraction over the diameter of the inscribed circle of the ideal N-gon, cot^2(pi/2N): " + ", ".join(f"N = {N}: {1 / math.tan(PI / (2 * N)) ** 2:.4f}" for N in (3, 4, 5, 6)) + "  -> equals N only for N = 3")
+
+    Pi = lambda x: 2 * math.atan(math.exp(-x))
+    print(f"S6. Lobachevsky's rule for the angle of parallelism: Pi(2C) = {Pi(2 * C):.9f}, arcsin(1/3) = {math.asin(1 / 3):.9f} ({math.degrees(Pi(2 * C)):.4f} deg, the latitude of a tetrahedron's vertices);")
+    print(f"    Pi(3C) = {Pi(3 * C):.6f}, Pi(C/2) = {Pi(C / 2):.6f};  Pi(ln 9) = 2 arctan(1/9) = {Pi(math.log(9)):.7f} against the measured angle {DL:.7f}: {(Pi(math.log(9)) - DL) / 6.3e-6:+.0f} sigma -> the arc 2/9, not the angle of parallelism")
+    targ = (("2/3", 2 / 3), ("2/9", 2 / 9), ("eps", EPS))
+    print("S7. first and second movement in the Lobachevsky plane (radius = distance between centres):")
+    for nm, r in (("1", 1.0), ("C", C), ("(1/2) ln 3", RIN), ("ln 3", 2 * RIN), ("ln 2", math.log(2))):
+        al = math.acos(math.cosh(r) / (1 + math.cosh(r)))
+        tri, lens = PI - 3 * al, 4 * al * math.cosh(r) + 2 * al - 2 * PI
+        print(f"    radius {nm:10s}: triangle of three centres {tri:.6f} -> nearest {near(tri, targ)};  vesica {lens:.6f} -> nearest {near(lens, targ)}")
+    r0 = 1e-3
+    al = math.acos(math.cosh(r0) / (1 + math.cosh(r0)))
+    print(f"    (check of the vesica formula at small radius: area / r^2 = {(4 * al * math.cosh(r0) + 2 * al - 2 * PI) / r0 ** 2:.5f}, Euclid 2 pi/3 - sqrt3/2 = {2 * PI / 3 - R3 / 2:.5f})")
+    sL = math.log(1 / math.tan(1.5 * DL))
+    lens8 = (("C", C), ("(1/2) ln 3", RIN), ("ln 3", 2 * RIN), ("s (idea 12)", sL), ("s - C", sL - C))
+    print("S8. the Genesis vortex in the Lobachevsky plane: radius at which the step 'chord = radius' closes after n steps:")
+    print("    " + ";  ".join(f"n = {n}: {2 * math.acosh(1 / (2 * math.sin(PI / n))):.4f} -> nearest {near(2 * math.acosh(1 / (2 * math.sin(PI / n))), lens8)}" for n in (7, 8, 9, 12)))
+
+    # ---- B. a rule that closes in three steps
+    print("B. A RULE THAT CLOSES IN THREE STEPS")
+
+    def quad_cycle(t):
+        x0, x1, x2 = t
+        y0, y1, y2 = x1, x2, x0
+        d0, d1, d2 = (x0 - x1) * (x0 - x2), (x1 - x0) * (x1 - x2), (x2 - x0) * (x2 - x1)
+        a = y0 / d0 + y1 / d1 + y2 / d2
+        b = -(y0 * (x1 + x2) / d0 + y1 * (x0 + x2) / d1 + y2 * (x0 + x1) / d2)
+        c0 = y0 * x1 * x2 / d0 + y1 * x0 * x2 / d1 + y2 * x0 * x1 / d2
+        return a * c0 + b / 2 - b * b / 4, (2 * a * x0 + b) * (2 * a * x1 + b) * (2 * a * x2 + b)
+
+    cform = lambda d, sg: -7 / 4 - 27 / 16 * (1 / math.tan(3 * d) - sg * R3 / 9) ** 2
+    err = 0.0
+    for i in range(1, 60):
+        d = i * PI / 180
+        if i % 60 == 0:
+            continue
+        tr = [math.cos(d + 2 * PI * k / 3) for k in range(3)]
+        err = max(err, abs(quad_cycle(tr)[0] - cform(d, 1)) / abs(cform(d, 1)), abs(quad_cycle((tr[0], tr[2], tr[1]))[0] - cform(d, -1)) / abs(cform(d, -1)))
+    cp, lp = quad_cycle((xt, xe, xm))
+    cn, ln_ = quad_cycle((xt, xm, xe))
+    c9 = [quad_cycle(tuple(math.cos(2 * PI / 9 + 2 * PI * k / 3) for k in o))[0] for o in ((0, 1, 2), (0, 2, 1))]
+    dbirth = math.atan(9 / R3) / 3
+    print(f"S9. period three: the map z -> z^2 + c for which the three roots form a 3-cycle;  c = -7/4 - (27/16)(cot 3 delta -+ sqrt3/9)^2:")
+    print(f"    largest relative deviation of the formula from the direct construction over 1..59 deg: {err:.1e};  birth of the cycle c = -7/4 at delta = {dbirth:.5f};")
+    print(f"    delta = 2 pi/9: c = {c9[0]:.6f} and {c9[1]:.6f} (c = -2: the fully chaotic map);  leptons: c = {cp:.6f} and {cn:.6f} (formula: {cform(DL, 1):.6f}, {cform(DL, -1):.6f}), multipliers {lp:.3f}, {ln_:.3f}")
+    spec = (("-7/4", -1.75), ("-1.754878 (superstable)", -1.7548776662), ("-2", -2.0), ("-11/4", -2.75), ("-3", -3.0), ("-13/4", -3.25), ("-7/2", -3.5),
+            ("-15/4", -3.75), ("-4", -4.0), ("-5", -5.0), ("-21/4", -5.25), ("-11/2", -5.5), ("-6", -6.0))
+    cm = [quad_cycle(t)[0] for t in ((MTAU, ME, MMU), (MTAU, MMU, ME))]
+    print(f"    nearest special values: {near(cp, spec)};  {near(cn, spec)};  for the masses: c = {cm[0]:.4f} and {cm[1]:.4f}: {near(cm[0], spec)}; {near(cm[1], spec)}")
+
+    def fold(x):
+        x = x % (2 * PI / 3)
+        return 2 * PI / 3 - x if x > PI / 3 else x
+    orb = [2 / 9]
+    for _ in range(12):
+        orb.append(fold(3 * orb[-1]))
+    back = min(abs(v - orb[0]) for v in orb[1:])
+    print("S10. tripling of the angle (modulo delta -> -delta, delta -> delta + 2 pi/3): " + " -> ".join(f"{v:.4f}" for v in orb[:8]) + " ...")
+    print(f"     closest return to 2/9 in 12 steps: {back:.4f} (no cycle);  pi/12 -> {fold(PI / 4):.6f} -> {fold(3 * PI / 4):.6f} = pi/12: the massless point is a 2-cycle")
+    print(f"S11. ladder of families by tripling (numbers of pass 37): (s, c, b) 0.6499 +- 0.0011 against 2/3: {(0.6499 - 2 / 3) / 0.0011:+.1f} sigma;")
+    print(f"     (c, b, t) 0.0686 +- 0.0002 and 0.0710 +- 0.0005 against |2 - 2 pi/3| = {abs(2 - 2 * PI / 3):.4f}: {(0.0686 - abs(2 - 2 * PI / 3)) / 0.0002:+.0f} and {(0.0710 - abs(2 - 2 * PI / 3)) / 0.0005:+.0f} sigma -> a miss")
+
+    def centre(a, b, c):
+        return (c * (b - a) * rho + a * (c - b)) / ((b - a) * rho + (c - b))
+    err = 0.0
+    for i in range(1, 26):
+        d = 0.01 * i
+        tr = sorted(1 + R2 * math.cos(d + 2 * PI * k / 3) for k in range(3))
+        err = max(err, abs(centre(*tr) - (1 - cmath.exp(-3j * d) / R2)))
+    z0 = centre(xe, xm, xt)
+    zf = 1 - RL / 2 * cmath.exp(-3j * DL)
+    d0 = math.asinh(z0.real / z0.imag)
+    print("S12. Moebius map of order 3 permuting the three roots (roots = points on the boundary of a second Lobachevsky plane): its centre z0")
+    print(f"     z0 = 1 - exp(-3 i delta)/sqrt2 for Koide triples: largest deviation over delta = 0.01..0.25: {err:.1e};  leptons: z0 = {z0.real:.6f} + {z0.imag:.6f} i (formula with the fitted modulus: {zf.real:.6f} + {zf.imag:.6f} i)")
+    print(f"     all centres lie on the line with ends 1 -+ 1/sqrt2; its distance from the zero-mass axis (0, infinity): arcosh(2/sqrt2) = {math.acosh(2 / R2):.6f} = C = {C:.6f};")
+    print(f"     distance from its top: s = ln cot(3 delta/2); massless electron: s = {math.log(1 / math.tan(PI / 8)):.6f} = C (the point nearest to the axis);  Pi(s) = 3 delta: {Pi(sL):.7f} = {3 * DL:.7f}")
+    natl = [(f"{nm}/{k}" if k > 1 else nm, v / k) for nm, v in (("C", C), ("(1/2) ln 3", RIN), ("ln 3", 2 * RIN), ("ln 2", math.log(2)), ("1", 1.0), ("2/3", 2 / 3), ("2/9", 2 / 9), ("1/3", 1 / 3)) for k in range(1, 10)]
+    print(f"     leptons: s = {sL:.6f} -> nearest {near(sL, natl)};  s - C = {sL - C:.6f} -> nearest {near(sL - C, natl)};  d0 - C = {d0 - C:.6f} -> nearest {near(d0 - C, natl)}")
+    zm = centre(ME, MMU, MTAU)
+    dm = math.asinh(zm.real / zm.imag)
+    print(f"S13. the same for the masses: distance of the centre from the zero-mass axis d = {dm:.6f} (cosh = {math.cosh(dm):.6f}, sinh = {math.sinh(dm):.6f}) -> nearest {near(dm, natl)}")
+    f1 = lambda d: abs(cmath.exp(1j * d) / R2 + cmath.exp(-2j * d) / 4) - 1 / R2
+    sol = []
+    grid = [PI / 3 * (i + 0.5) / 4000 for i in range(4000)]
+    for u, v in zip(grid, grid[1:]):
+        if f1(u) * f1(v) < 0:
+            sol.append(("|b2| = |b|", (u + v) / 2))
+        for k in (-2, -1, 1, 2):
+            g = lambda d: math.sin(cmath.phase(cmath.exp(1j * d) / R2 + cmath.exp(-2j * d) / 4) - k * d)
+            if g(u) * g(v) < 0 and abs(g(u)) < 0.1:
+                sol.append((f"arg b2 = {k} delta", (u + v) / 2))
+    tally[0] += 5
+    hit14 = [s for s in sol if abs(s[1] - DL) < TOLD]
+    tally[1] += len(hit14)
+    print("S14. self-similarity (the mass matrix is a circulant with b2 = b + conj(b)^2/2): " + ";  ".join(f"{nm} at delta = {v:.4f}" for nm, v in sol) + f";  lepton angle {DL:.4f}: {'HIT' if hit14 else 'no'}")
+    fr = [(f"{a}/{b}", a / b) for b in range(2, 13) for a in range(1, b)]
+    print("S15. Koide number of the powers x^p: " + ";  ".join(f"p = {p}: {sum(x ** (2 * p) for x in (xe, xm, xt)) / sum(x ** p for x in (xe, xm, xt)) ** 2:.6f} -> {near(sum(x ** (2 * p) for x in (xe, xm, xt)) / sum(x ** p for x in (xe, xm, xt)) ** 2, fr)}" for p in (0.25, 0.5, 2, 4)))
+
+    # ---- C. Drunvalo's recursions
+    print("C. DRUNVALO'S RECURSIONS")
+    hyp = lambda R: 1 - 7 * math.sinh(R / 6) ** 2 / math.sinh(R / 2) ** 2
+    print(f"S16. seven circles in one (scale 1/3): uncovered share of the area, Euclid: {1 - F(7, 9)} exactly;  Lobachevsky: Koide's disc {hyp(C):.4f}, inscribed disc {hyp(RIN):.4f} -> only the trivial 2/9 = 1 - 7/9")
+    s1 = sum(F(1, 4 ** k) for k in range(1, 40))
+    s2 = sum(F(k, 4 ** k) for k in range(1, 60))
+    print(f"S17. radius as diameter (scale 1/2): sum 4^-k = {float(s1):.9f} (1/3), sum k 4^-k = {float(s2):.9f} (4/9);  2/9 = 2 (1/3)^2 = (1/2) sum k 4^-k - one identity (the square of the series)")
+    lep = (("eps", EPS), ("3 eps", 3 * EPS), ("x_e", xe), ("x_e/x_mu", xe / xm), ("x_mu/x_tau", xm / xt), ("m_mu/m_tau", MMU / MTAU))
+    print(f"S18. 'each step takes two parts of three': 2/3 + 2/9 + 2/27 + ... = 1;  third term {2 / 27:.6f} -> nearest {near(2 / 27, lep)};  in N: (N-1)/N^k")
+    print(f"S19. 'a step = one radius' (reading, no new number): 3 steps x 2/9 = {3 * F(2, 9)}, 6 steps = {6 * F(2, 9)}")
+
+    # ---- D. averaging over the paths
+    print("D. 'YOU CANNOT MAKE A MISTAKE': AVERAGES OVER THE PATHS")
+    cc, ss = 2 / 3, 1 / 3
+
+    def gq(A, B):
+        g1, g2, g3 = cc + ss * math.cos(A), cc + ss * math.cos(B), cc + ss * math.cos(A - B)
+        return g1 * g1 + g2 * g2 + g3 * g3, g1 * g2 * g3
+
+    def ang(A, B):
+        sg, pr = gq(A, B)
+        r2 = 4 / 3 * sg
+        return math.acos(max(-1.0, min(1.0, 4 * (2 * pr - sg + 0.75 * r2) / r2 ** 1.5))) / 3
+
+    M = 12000
+    rad = []
+    for i in range(M):
+        ps = 2 * PI * (i + 0.5) / M
+        cs, sn = math.cos(ps), math.sin(ps)
+        lo, hi = 0.0, 0.05
+        while gq(hi * cs, hi * sn)[0] > 1.5:
+            hi += 0.05
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            if gq(mid * cs, mid * sn)[0] > 1.5:
+                lo = mid
+            else:
+                hi = mid
+        rad.append((lo + hi) / 2)
+    pts = []
+    for i in range(M):
+        ps = 2 * PI * (i + 0.5) / M
+        r = rad[i]
+        dr = (rad[(i + 1) % M] - rad[i - 1]) / (4 * PI / M)
+        A, B = r * math.cos(ps), r * math.sin(ps)
+        g1, g2, g3 = cc + ss * math.cos(A), cc + ss * math.cos(B), cc + ss * math.cos(A - B)
+        ga = -2 * ss * (g1 * math.sin(A) + g3 * math.sin(A - B))
+        gb = -2 * ss * (g2 * math.sin(B) - g3 * math.sin(A - B))
+        ds = math.hypot(r, dr)
+        pts.append((ang(A, B), ds, ds / (2 / 9 * math.hypot(ga, gb))))
+    wl, wa = sum(p[1] for p in pts), sum(p[2] for p in pts)
+    ml, ma = sum(p[0] * p[1] for p in pts) / wl, sum(p[0] * p[2] for p in pts) / wa
+    cl, ca = sum(math.cos(3 * p[0]) * p[1] for p in pts) / wl, sum(math.cos(3 * p[0]) * p[2] for p in pts) / wa
+    acc, med = 0.0, None
+    for p in sorted(pts):
+        acc += p[2]
+        if acc >= wa / 2:
+            med = p[0]
+            break
+    NT = 200000
+    tavg = sum(ang(34 * 2 * PI * (i + 0.5) / NT, -21 * 2 * PI * (i + 0.5) / NT) for i in range(NT)) / NT
+    stats = (("mean, measure of the torus", ma), ("median, measure of the torus", med), ("mean, arc length", ml), ("from the mean cos 3 delta, torus", math.acos(ca) / 3),
+             ("from the mean cos 3 delta, arc length", math.acos(cl) / 3), ("time average of the momentary angle, 34:21", tavg))
+    tally[0] += len(stats)
+    print(f"S20. three rotating edges of a tetrahedron (pass 53): the curve where Koide's number is exactly 2/3: angle from {min(p[0] for p in pts):.4f} to {max(p[0] for p in pts):.4f}")
+    for nm, v in stats:
+        hit = abs(v - DL) < TOLD
+        tally[1] += hit
+        print(f"     {nm:42s} {v:.6f}   ({(v - DL) / TOLD:+.0f} tolerances from the lepton angle){'  HIT' if hit else ''}")
+
+    # ---- E. simple walks
+    print("E. SIMPLE WALKS: STRAIGHT - ALONG AN ARC - BACK")
+    print("S21. the rectangle 'along a horocycle - straight - back along a horocycle - straight back' in the ideal triangle with its inscribed circle")
+    print("     (half-plane, sides x = -1 and 1, inscribed circle between y = 1 and y = 3); area = turning of a carried arrow = base (1 - exp(-height)):")
+    levels = (("bottom of the circle, arc 2", 1.0), ("points of contact, arc 1", 2.0), ("centre, arc 2/sqrt3", R3), ("top of the circle, arc 2/3", 3.0))
+    heights = (("radius", RIN), ("diameter ln 3", 2 * RIN), ("C", C), ("2C", 2 * C))
+    nh = 0
+    for lnm, y1 in levels:
+        row = []
+        for hnm, h in heights:
+            y2 = y1 * math.exp(h)
+            nq = 4000
+            area = sum(2 / math.exp(math.log(y1) + (math.log(y2) - math.log(y1)) * (i + 0.5) / nq) for i in range(nq)) * (math.log(y2) - math.log(y1)) / nq
+            turn = sum((2 / 2000) / y1 for _ in range(2000)) - sum((2 / 2000) / y2 for _ in range(2000))
+            mark = " = 2/3" if abs(area - 2 / 3) < 1e-6 else (" = 2/9" if abs(area - 2 / 9) < 1e-6 else "")
+            nh += bool(mark)
+            row.append(f"{hnm}: {area:.6f}/{turn:.6f}{mark}")
+        print(f"     base at the {lnm:28s} " + ";  ".join(row))
+    tally[0] += 16
+    print(f"     {nh} of 16 combinations give 2/3 or 2/9: the base of unit length (between the points of contact) and the height of one diameter give 2/3;")
+    print(f"     the next band of the same height (base 1/3): {1 / 3 * (1 - 1 / 3):.6f} = 2/9;  the band that just contains the inscribed circle: {2 * (1 - 1 / 3):.6f} = 4/3")
+    print("     law in N (ideal N-gon, unit base -> 2 cos(pi/N), contraction cot^2(pi/2N)): " + ", ".join(f"N = {N}: {4 * math.cos(PI / N) ** 2 / (1 + math.cos(PI / N)):.4f} vs {(N - 1) / N:.4f}" for N in (3, 4, 5, 6)) + "  -> N = 3 only")
+    tg4 = (("2/3", 2 / 3), ("2/9", 2 / 9), ("eps", EPS), ("1", 1.0))
+    print("S22. sectors of ordinary circles (area = turning of a carried arrow):")
+    for nm, r in (("Koide's circle", C), ("inscribed circle", RIN)):
+        print(f"     {nm}: " + ";  ".join(f"{dg} deg: {math.radians(dg) * (math.cosh(r) - 1):.6f} -> {near(math.radians(dg) * (math.cosh(r) - 1), tg4)}" for dg in (60, 90, 120, 180)))
+    print("S23. 'walk along the circle a distance equal to its radius or diameter': central angle / turning of the heading:")
+    for nm, r in (("Koide's circle", C), ("inscribed circle", RIN)):
+        row = []
+        for lnm, l in (("radius", r), ("diameter", 2 * r), ("1", 1.0)):
+            ca, tu = l / math.sinh(r), l / math.tanh(r)
+            if nm.startswith("Koide") and lnm == "1":
+                row.append(f"length 1: {ca:.6f} (= 1 by pass 56, arc equals angle; a tautology, not counted) / {tu:.6f} -> {near(tu, tg4)}")
+            else:
+                row.append(f"length {lnm}: {ca:.6f} -> {near(ca, tg4)} / {tu:.6f} -> {near(tu, tg4)}")
+        print(f"     {nm}: " + ";  ".join(row))
+    print("S24. 'forward by a, turn by a third of a full turn', three times: one step is a rotation by theta', cos(theta'/2) = cosh(a/2)/2:")
+    row = []
+    for nm, a in (("C", C), ("(1/2) ln 3", RIN), ("1", 1.0), ("ln 3", 2 * RIN), ("ln 2", math.log(2))):
+        tp = 2 * math.acos(math.cosh(a / 2) / 2)
+        tr = math.cosh(a) * 0.5 - 0.5          # trace of rotation(120 deg) * boost(a) = 1 + 2 cos theta'
+        assert abs(1 + 2 * math.cos(tp) - tr) < 1e-12
+        row.append(f"a = {nm}: theta' = {math.degrees(tp):.4f} deg, shortfall {2 * PI - 3 * tp:.6f} -> {near(2 * PI - 3 * tp, tg4)}")
+    print("     " + ";  ".join(row))
+    print(f"     a = ln 3 (the diameter of the inscribed circle): theta' = arccos(-1/3) = {math.degrees(math.acos(-1 / 3)):.4f} deg, the angle of the tetrahedron, exactly")
+    print(f"-> {tally[0]} comparisons in this pass, {tally[1]} inside a tolerance.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -5043,4 +5435,5 @@ if __name__ == "__main__":
     velocity_plane()
     koide_circle_arc()
     area_and_holonomy()
+    rule_steps()
     summary()
