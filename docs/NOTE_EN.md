@@ -111,6 +111,22 @@ ends `1 ± 1/√2`, at distance `C` from the line joining `0` and `∞`, the mas
 being the nearest point, and `3δ` is the angle of parallelism for the distance of `z₀` from the
 top of that line. The lepton values of these lengths are not simple.
 
+**A physical reading (section AK).** The hyperbolic plane is the velocity space of special
+relativity; an ideal point is the direction of a light ray ("a star"), a horocycle about it is the
+set of velocities at which that light has a fixed Doppler factor, and a line to it is flight
+straight along the ray. The field of a light wave (crossed fields, `E = cB`) moves the velocity of
+a charge along a horocycle, the arc being the transverse momentum in units of `mc`. The loop
+above is then: a kick of unit arc, flight away from the star until its light is red-shifted three
+times (`v = 4c/5`), the kick back, the flight back. A torque-free gyroscope carried around it turns
+by exactly `2/3` (Thomas–Wigner rotation = enclosed area); the four Lorentz transformations
+multiply to the identity, so a spin with `g = 2` does not turn, and for general `g` the turn is
+`(1 − g/2)·2/3` (checked numerically with the BMT equation). In the same language the Koide circle
+is the speed `c/√2`, i.e. `p = mc`, and the three `√m_k` are the longitudinal momenta, in the frame
+of an observer flying at that speed, of the light of three equal stars `120°` apart; the electron
+is light because its star is seen `3.14°` from abeam. This is a dictionary, not a derivation:
+nothing we tried fixes the heading (radiation pressure of the three stars selects only the
+symmetric headings `δ = 0` or `π/3`).
+
 **Koide's number as a rotational average.** Take three unit vectors on a cone about an axis — one
 vector turned by three angles — and the eigenvalues of their Gram matrix (their mean is `1`). The
 Koide number of these eigenvalues, averaged over independent rotations, is
@@ -160,7 +176,8 @@ sides of the ideal triangle and of its symmetries (an element of `PGL(2, ℤ)`) 
 roots of an integer form `[A, B, C]`, and its three products with the vertices are proportional to
 `A`, `C`, `A + B + C` (checked numerically). Koide's relation for this triple is
 `3(B² − 4AC) = (2A + B + 2C)²`, which has only the zero solution, so no such line is a Koide line
-(Lean: `modular_axis_not_koide` in `FHQM/KoideRule.lean`).
+(Lean: `modular_axis_not_koide` in `FHQM/KoideRule.lean`). The same holds for every line with
+rational ends in the frame where the vertices are `0`, `1`, `∞` (`rational_line_not_koide`).
 
 Lean: `lepton_cubic`, `lepton_product_transcendental`, `lepton_root_transcendental`
 (`FHQM/KoideAlgebraic.lean`), `rational_radian_infinite_order` (`FHQM/KoideExtremal.lean`).

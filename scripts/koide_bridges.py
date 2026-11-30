@@ -4825,6 +4825,427 @@ def rule_steps():
     print(f"-> {tally[0]} comparisons in this pass, {tally[1]} inside a tolerance.")
 
 
+def rule_physics():
+    section("AK. Sixtieth pass: the physics of the rule - the observer's sky, the kick of light, the gyroscope; 'where attention goes, energy flows'")
+    import cmath
+    import random
+    print("Dictionary and checks fixed beforehand: docs/PREDICTIONS.md, section 43.  Known physics (Thomas precession, the BMT equation,")
+    print("aberration, the Doppler effect) is quoted from memory.  Velocity space of special relativity (two space dimensions) = Lobachevsky's plane.")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    TOLD, TOLQ, SIGD = 2.0e-5, 1.0e-5, 6.3e-6
+    xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
+    mean = sum(xs) / 3
+    xe, xm, xt = (x / mean for x in xs)
+    QL = (xe * xe + xm * xm + xt * xt) / 9
+    C = math.log(1 + R2)
+    RIN = math.log(3) / 2
+    PHI = (1 + math.sqrt(5)) / 2
+    EPS = PI / 12 - DL
+    tally = [0, 0]
+
+    def qd(t):
+        a = sum(t) / 3
+        if abs(a) < 1e-12:
+            return float('inf'), float('nan')
+        d = [x / a - 1 for x in t]
+        r2 = 2 / 3 * sum(u * u for u in d)
+        if r2 < 1e-24:
+            return 1 / 3, float('nan')
+        return (1 + r2 / 2) / 3, math.acos(max(-1.0, min(1.0, max(d) / math.sqrt(r2))))
+
+    def score(q, d):
+        if d != d or q == float('inf'):
+            return float('inf')
+        return max(abs(q - 2 / 3) / TOLQ, abs(d - DL) / TOLD)
+
+    def near(val, cands):
+        nm, v = min(cands, key=lambda t: abs(val / t[1] - 1))
+        tally[0] += len(cands)
+        hit = abs(val / v - 1) < 1e-4
+        tally[1] += hit
+        return f"{nm} = {v:.6f} (rel. diff {val / v - 1:+.1e}){' HIT' if hit else ''}"
+
+    def fold(x):
+        x = x % (2 * PI / 3)
+        return 2 * PI / 3 - x if x > PI / 3 else x
+
+    def mink(x, y):
+        return -x[0] * y[0] + x[1] * y[1] + x[2] * y[2]
+
+    VA = (0.0, 2 * PI / 3, 4 * PI / 3)
+    VERT = [(1.0, math.cos(a), math.sin(a)) for a in VA]
+    WERT = [(0.0, -math.sin(a), math.cos(a)) for a in VA]
+
+    def line_qd(n):
+        return qd([mink(v, n) for v in VERT])
+
+    def par(x, v, w, s):
+        a, b = mink(x, w), mink(x, v)
+        return tuple(x[i] + s * (a * v[i] - b * w[i]) - s * s / 2 * b * v[i] for i in range(3))
+
+    def bst(x, ang, eta):
+        u = (math.cos(ang), math.sin(ang))
+        ch, sh = math.cosh(eta), math.sinh(eta)
+        p = x[1] * u[0] + x[2] * u[1]
+        p2 = x[0] * sh + p * ch
+        return (x[0] * ch + p * sh, x[1] - p * u[0] + p2 * u[0], x[2] - p * u[1] + p2 * u[1])
+
+    # ---- A. the dictionary
+    print("A. THE DICTIONARY (derived beforehand; the numbers below only check it)")
+    vA, wA, u0 = VERT[0], WERT[0], (1.0, 0.0, 0.0)
+    ut = bst(u0, 1.1, 0.7)
+    dev = max(abs(mink(vA, par(ut, vA, wA, s)) - mink(vA, ut)) for s in (0.3, 1.0, 2.5))
+    dop = [-mink(vA, bst(u0, 0.0, eta)) for eta in (0.0, math.log(3), -math.log(3))]
+    print(f"A1. a star = an ideal point (a light ray k).  Along a horocycle about it the Doppler factor -k.u is constant (largest change {dev:.1e});")
+    print(f"    along the straight line to it the factor is multiplied by exp(-rapidity): {dop[0]:.4f}, {dop[1]:.4f}, {dop[2]:.4f} for rapidities 0, ln 3, -ln 3.")
+    uk = par(u0, vA, wA, 1.0)
+    gen = lambda x: tuple(mink(x, wA) * vA[i] - mink(x, vA) * wA[i] for i in range(3))
+    g3 = max(abs(t) for e in ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)) for t in gen(gen(gen(e))))
+    Tp = (2 / R3, math.cos(PI / 3) / R3, math.sin(PI / 3) / R3)
+    Tm = (2 / R3, math.cos(PI / 3) / R3, -math.sin(PI / 3) / R3)
+    print(f"A2. the field of a light wave (E perpendicular to B, E = cB) turns the velocity about k: its generator G has G^3 = 0 (largest entry {g3:.1e}).")
+    print(f"    unit arc from rest: u = ({uk[0]:.4f}, {uk[1]:.4f}, {uk[2]:.4f}) in units of c: transverse momentum 1 mc, longitudinal 1/2 mc, energy 3/2 mc^2,")
+    print(f"    speed {math.hypot(uk[1], uk[2]) / uk[0]:.6f} (sqrt5/3 = {math.sqrt(5) / 3:.6f}), rapidity {math.acosh(uk[0]):.6f} = 2 ln(golden ratio) = {2 * math.log(PHI):.6f};")
+    print(f"    distance between two points of contact of the inscribed circle: {math.acosh(-mink(Tp, Tm)):.6f} (cosh = {-mink(Tp, Tm):.6f}) - the same.")
+    print(f"A3. height ln 3 = flying straight away from the star until its light is reddened 3 times: speed {math.tanh(math.log(3)):.4f} c (4/5), gamma = {math.cosh(math.log(3)):.6f} (5/3);")
+    print(f"    the triangle of the three points of contact has the angle arccos(3/5) = {math.degrees(math.acos(1.5 / 2.5)):.4f} deg.")
+
+    cvv = mink(vA, VERT[1])
+    sides = {1: (lambda x: tuple((mink(x, VERT[1]) * vA[i] - mink(x, vA) * VERT[1][i]) / cvv for i in range(3))),
+             2: (lambda x: tuple((mink(x, VERT[2]) * vA[i] - mink(x, vA) * VERT[2][i]) / cvv for i in range(3)))}
+    s0 = 2 / R3
+    legs = ((gen, 1.0, s0), (sides[1], 1.0, math.log(3)), (gen, -1.0, s0), (sides[2], -1.0, math.log(3)))
+
+    def carry(g):
+        u = Tm
+        S = tuple(wA[i] + u[i] * mink(wA, u) for i in range(3))
+        nS = math.sqrt(mink(S, S))
+        S = tuple(t / nS for t in S)
+        S0 = S
+
+        def deriv(st, G, sg):
+            uu, ss = st[:3], st[3:]
+            du = tuple(sg * t for t in G(uu))
+            GS = tuple(sg * t for t in G(ss))
+            proj = mink(GS, uu)
+            dS = tuple(uu[i] * mink(ss, du) + g / 2 * (GS[i] + uu[i] * proj) for i in range(3))
+            return du + dS
+        st = u + S
+        n = 2000
+        for G, sg, T in legs:
+            h = T / n
+            for _ in range(n):
+                k1 = deriv(st, G, sg)
+                k2 = deriv(tuple(st[i] + h / 2 * k1[i] for i in range(6)), G, sg)
+                k3 = deriv(tuple(st[i] + h / 2 * k2[i] for i in range(6)), G, sg)
+                k4 = deriv(tuple(st[i] + h * k3[i] for i in range(6)), G, sg)
+                st = tuple(st[i] + h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]) for i in range(6))
+        uf, Sf = st[:3], st[3:]
+        gu, ge = (-u[0], u[1], u[2]), (-S0[0], S0[1], S0[2])
+        e2 = (gu[1] * ge[2] - gu[2] * ge[1], gu[2] * ge[0] - gu[0] * ge[2], gu[0] * ge[1] - gu[1] * ge[0])
+        n2 = math.sqrt(mink(e2, e2))
+        e2 = tuple(t / n2 for t in e2)
+        return math.atan2(mink(Sf, e2), mink(Sf, S0)), max(abs(uf[i] - u[i]) for i in range(3))
+
+    def loop_map(x):
+        x = par(x, vA, wA, s0)
+        al, be = mink(x, VERT[1]) / cvv, mink(x, vA) / cvv
+        x = tuple(x[i] + 2 * al * vA[i] + (1 / 3 - 1) * be * VERT[1][i] for i in range(3))
+        x = par(x, vA, wA, -s0)
+        al, be = mink(x, VERT[2]) / cvv, mink(x, vA) / cvv
+        return tuple(x[i] + (1 / 3 - 1) * al * vA[i] + 2 * be * VERT[2][i] for i in range(3))
+    ident = max(abs(loop_map(e)[i] - e[i]) for e in ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)) for i in range(3))
+    a0, clos = carry(0.0)
+    print(f"A4. the canonical loop (arc 1 between the points of contact - straight ln 3 along a side - arc 1/3 back - straight back): closes to {clos:.1e};")
+    print(f"    the four Lorentz transformations multiply to the identity (largest deviation {ident:.1e});")
+    print("    turning of a carried spin after the loop:  " + ";  ".join(
+        f"g = {g:g}: {carry(g)[0]:+.6f} ((1 - g/2) x {a0:+.6f} = {(1 - g / 2) * a0:+.6f})" for g in (0.0, 1.0, 2.0, 2.00231930436, 3.0)))
+    print(f"    -> a torque-free gyroscope (g = 0, Fermi-Walker transport) turns by {abs(a0):.6f} = 2/3; a spin with g = 2 does not turn.")
+
+    def rot_diag(vec, A):
+        k = 1 / R3
+        c, s = math.cos(A), math.sin(A)
+        dk = k * sum(vec)
+        cr = (k * (vec[2] - vec[1]), k * (vec[0] - vec[2]), k * (vec[1] - vec[0]))
+        return tuple(vec[i] * c + cr[i] * s + k * dk * (1 - c) for i in range(3))
+    sym = (1 + R2, 1 - 1 / R2, 1 - 1 / R2)
+    rt = sorted(rot_diag(sym, 2 / 9))
+    print(f"A5. turning the triple of roots about the diagonal (1,1,1) by A shifts delta by A: the symmetric triple (m_e = m_mu) turned by 2/9 has delta = {qd(rot_diag(sym, 2 / 9))[1]:.7f};")
+    print(f"    its roots {rt[0]:.6f}, {rt[1]:.6f}, {rt[2]:.6f} against the measured {xe:.6f}, {xm:.6f}, {xt:.6f} (differences {rt[0] / xe - 1:+.1e}, {rt[1] / xm - 1:+.1e}, {rt[2] / xt - 1:+.1e}).")
+    vK = 1 / RL
+    gK = 1 / math.sqrt(1 - vK * vK)
+    print(f"A6. Koide's speed c/sqrt2: gamma v = {1 / math.sqrt(1 - 0.5) / R2:.6f} (p = mc: the de Broglie wavelength equals the Compton wavelength); light travelling at 45 deg to the flight is seen")
+    print(f"    exactly abeam.  Three equal stars 120 deg apart, an observer flying at v = 1/modulus = {vK:.6f} c (1/sqrt2 = {1 / R2:.6f}):")
+    sky = []
+    for nm, k, xr in (("tau", 0, xt), ("e", 1, xe), ("mu", 2, xm)):
+        th = PI - DL - 2 * PI * k / 3
+        D = gK * (1 - vK * math.cos(th))
+        thp = math.atan2(math.sin(th) / D, gK * (math.cos(th) - vK) / D)
+        pl = D * math.cos(thp)
+        star0 = (math.degrees(th) + 180 + 180) % 360 - 180
+        star1 = (math.degrees(thp) + 180 + 180) % 360 - 180
+        sky.append((nm, D, thp, abs(star1)))
+        print(f"    {nm:3s}: star at {star0:+8.3f} deg from the course (star frame), seen at {star1:+8.3f} deg; Doppler factor {D:.5f} = (1 + x)/modulus = {(1 + xr) / RL:.5f}; "
+              f"longitudinal momentum of its light / (gamma v) = {-pl / (gK * vK):.6f} (root {xr:.6f})")
+    print(f"    -> the roots of the masses are the longitudinal momenta of the light of the three stars; the electron's star is {90 - sky[1][3]:.3f} deg ahead of abeam.")
+    ph = [x * x / 9 for x in (xe, xm, xt)]
+    print(f"A7. wave plane (position, reduced wavelength): phase = horocycle arc; canonical loop = lag of the triple wavelength over one reduced wavelength: 1 - 1/3.")
+    print(f"    Compton phases of the three leptons over the path hbar/((sum sqrt m)^2 c): {ph[0]:.6f} + {ph[1]:.6f} + {ph[2]:.6f} = {sum(ph):.6f};  3 delta = {3 * DL:.6f}")
+    rho = cmath.exp(1j * PI / 3)
+    rng = random.Random(60)
+    worst, cnt, qmin = 0.0, 0, 9.0
+    while cnt < 500:
+        p1, q1, p2, q2 = rng.randint(-40, 40), rng.randint(1, 40), rng.randint(-40, 40), rng.randint(1, 40)
+        A, B, C0 = q1 * q2, -(p1 * q2 + p2 * q1), p1 * p2
+        ref = (A, C0, A + B + C0)
+        if p1 * q2 == p2 * q1 or 0 in ref:
+            continue
+        thh = [cmath.phase((t - rho) / (t - rho.conjugate())) for t in (p1 / q1, p2 / q2)]
+        dl, sg = (thh[0] - thh[1]) / 2, (thh[0] + thh[1]) / 2
+        n = (math.cos(dl) / math.sin(dl), math.cos(sg) / math.sin(dl), math.sin(sg) / math.sin(dl))
+        x = [mink(v, n) for v in VERT]
+        for k in (1, 2):
+            worst = max(worst, abs(x[k] / x[0] - ref[k] / ref[0]) / (1 + abs(ref[k] / ref[0])))
+        qmin = min(qmin, abs(qd(ref)[0] - 2 / 3))
+        cnt += 1
+    print(f"A8. 500 random lines with rational ends: roots in the integer ratio A : C : A + B + C (largest deviation {worst:.1e}); none is a Koide line")
+    print(f"    (nearest |Q - 2/3| = {qmin:.1e}; Lean: rational_line_not_koide).  Tripling and rational horocycle shifts applied to the sides stay in this class.")
+
+    # ---- V. the user's principle
+    print("V. 'WHERE ATTENTION GOES, ENERGY FLOWS' (energy per generation = squared projection of one attention vector: Malus / Born)")
+    nrm = math.sqrt(xe * xe + xm * xm + xt * xt)
+    print(f"V1. angles of the attention vector to the axes e, mu, tau: {math.degrees(math.acos(xe / nrm)):.2f}, {math.degrees(math.acos(xm / nrm)):.2f}, {math.degrees(math.acos(xt / nrm)):.2f} deg; "
+          f"to the diagonal (1,1,1): {math.degrees(math.acos(3 / (R3 * nrm))):.4f} deg (Koide: 45);  shares of the energy: {xe * xe / nrm ** 2:.6f}, {xm * xm / nrm ** 2:.6f}, {xt * xt / nrm ** 2:.6f}")
+    print(f"V2. Koide's number is the purity of the matrix of shares rho = Phi/Tr Phi: Tr rho^2 = {QL:.6f} (1/3 = attention spread evenly, 1 = all on one)")
+    print(f"V3. two balances: (a) constant part = alternating part: 2|b|^2 = {RL * RL / 2:.6f} (Koide: 1);  (b) 'the turn equals the energy': 3 delta - Q = {3 * DL - QL:+.2e} "
+          f"= {(3 * DL - QL) / (3 * SIGD):+.2f} sigma.  Together: delta = (1 + 2|b|^2)/9 = 2/9.  (The known 'flux equals Q', read anew.)")
+    gmap = lambda d: abs(cmath.phase(cmath.exp(1j * d) / R2 + cmath.exp(-2j * d) / 4))
+    orb = [DL]
+    for _ in range(6):
+        orb.append(gmap(orb[-1]))
+    print(f"V4. feedback 'attention follows energy' (delta -> arg(b + conj(b)^2/2)): from the lepton angle " + " -> ".join(f"{v:.4f}" for v in orb) + " -> 0;")
+    print(f"    slope at 0: {gmap(1e-6) / 1e-6:.4f};  from pi/12: {gmap(PI / 12):.4f}, from pi/6: {gmap(PI / 6):.4f}, from pi/4: {gmap(PI / 4):.4f} (arctan(1/2) = {math.atan(0.5):.4f}) -> it runs to delta = 0, not to the leptons")
+
+    # ---- B. what fixes the course?
+    print("B. WHAT FIXES THE COURSE?")
+    fperp = lambda t0, v, q: sum((1 - v * math.cos(t0 + 2 * PI * k / 3)) ** q * math.sin(t0 + 2 * PI * k / 3) for k in range(3))
+    speeds = (0.1, 0.3, 0.5, 1 / R2, 0.8, 0.9, 0.95, 0.99)
+    zero0 = max(abs(fperp(2 * PI / 3 * i / 500, v, q)) for i in range(500) for v in speeds for q in (0, 1))
+    extra, stab = [], []
+    ng = 3000
+    for p in (-3, -2, -0.5, 0.5, 1, 2, 3, 4):
+        q = 1 + p
+        for v in speeds:
+            prev = fperp(1e-9, v, q)
+            for i in range(1, ng + 1):
+                t = 2 * PI / 3 * i / ng - 1e-9
+                cur = fperp(t, v, q)
+                if prev * cur < 0:
+                    tz = 2 * PI / 3 * (i - 0.5) / ng
+                    if min(abs(tz - PI / 3), tz, 2 * PI / 3 - tz) > 2e-3:
+                        extra.append((p, v, tz, fold(PI - tz)))
+                prev = cur
+        d0 = (fperp(PI / 3 + 1e-5, 1 / R2, q) - fperp(PI / 3 - 1e-5, 1 / R2, q)) / 2e-5
+        stab.append(f"p = {p:g}: {'towards a star (delta = 0)' if d0 > 0 else 'away from a star (delta = pi/3)'}")
+    tally[0] += 8 * len(speeds)
+    tally[1] += sum(1 for e in extra if abs(e[3] - DL) < TOLD)
+    print(f"B1. pressure of the light of three stars on a moving absorber (cross-section ~ photon energy^p): transverse force sum D^(1+p) sin(theta);")
+    print(f"    p = -1 and p = 0: identically zero (largest value {zero0:.1e});  other p, {len(speeds)} speeds: {len(extra)} zeros away from the symmetric courses" + (
+        "" if not extra else ": " + ", ".join(f"p={e[0]:g}, v={e[1]:.2f}: delta={e[3]:.4f}" for e in extra[:6])))
+    print("    stable course at Koide's speed:  " + ";  ".join(stab))
+
+    nat = []
+    for a in VA:
+        nat.append((1 / R3, 2 / R3 * math.cos(a + PI), 2 / R3 * math.sin(a + PI)))
+        nat.append((0.0, -math.sin(a), math.cos(a)))
+        for sgn in (1, -1):
+            nat.append((1.0, R2 * math.cos(PI + sgn * PI / 12 + a), R2 * math.sin(PI + sgn * PI / 12 + a)))
+    for j in range(12):
+        nat.append((1.0, R2 * math.cos(j * PI / 6), R2 * math.sin(j * PI / 6)))
+    maps = []
+    for a, v, w in zip(VA, VERT, WERT):
+        for dx in (2 / 9, 1 / 3, 4 / 9, 2 / 3, 1.0, 4 / 3, 2.0):
+            for sgn in (1, -1):
+                maps.append(lambda x, v=v, w=w, s=sgn * dx / R3: par(x, v, w, s))
+        for t in (math.log(3), -math.log(3)):
+            maps.append(lambda x, a=a, t=t: bst(x, a, t))
+    best, nimg, nhit = (float('inf'), 0.0, 0.0), 0, 0
+    for n0 in nat:
+        firsts = [m(n0) for m in maps]
+        for n1 in firsts:
+            for n2 in [n1] + [m(n1) for m in maps]:
+                q, d = line_qd(n2)
+                s = score(q, d)
+                nimg += 1
+                nhit += s < 1
+                if s < best[0]:
+                    best = (s, q, d)
+    tally[0] += nimg
+    tally[1] += nhit
+    print(f"B2. canonical steps (horocycle shifts 2/9 ... 2 about each vertex, tripling) on {len(nat)} canonical lines, one and two steps: {nimg} images;")
+    print(f"    nearest to the leptons: Q = {best[1]:.6f}, angle = {best[2]:.6f} ({best[0]:.0f} tolerances away); hits: {nhit}")
+    simple = (("2/9", 2 / 9), ("1/3", 1 / 3), ("2/3", 2 / 3), ("1", 1.0), ("2", 2.0), ("C", C), ("ln 3", 2 * RIN), ("(1/2) ln 3", RIN))
+    print("B3. size of the kick of light that brings a particle from rest to a given speed (s = sqrt(2 (gamma - 1)), direction arctan(2/s) from the ray):")
+    for nm, v in (("c/sqrt2 (Koide)", 1 / R2), ("1/3", 1 / 3), ("2/3", 2 / 3), ("9/10", 0.9)):
+        s = math.sqrt(2 * (1 / math.sqrt(1 - v * v) - 1))
+        print(f"    speed {nm:16s} kick {s:.6f} ({math.degrees(math.atan(2 / s)):.3f} deg) -> nearest {near(s, simple)}")
+    th1 = 2 * PI * (R2 - 1)
+    print(f"B4. gyroscope on a circular orbit at Koide's speed: Thomas turn per revolution {th1:.6f} (as an angle of the triple: {fold(th1):.4f}), per third {th1 / 3:.6f} ({fold(th1 / 3):.4f}),")
+    print(f"    per radian {R2 - 1:.6f}; the course turns against the gyroscope by sqrt2 per radian: 2/9 after {math.degrees(2 / 9 / R2):.4f} deg of orbit; sqrt2 pi/20 = {R2 * PI / 20:.6f} is {(R2 * PI / 20 - DL) / SIGD:+.0f} sigma from the measured angle")
+    ae = 0.00115965218
+    print("B5. a spin with the electron's measured anomaly: turn (1 - g/2) x arc = " + ", ".join(f"{-ae * a:+.6f}" for a in (2 / 9, 1 / 3, 2 / 3, 1.0, 2.0)) + " for arcs 2/9, 1/3, 2/3, 1, 2: nothing of ours")
+    fr = [(f"{a}/{b}", a / b) for b in range(1, 13) for a in range(1, 4 * b + 1)]
+    quant = [(f"seen angle of {nm} / 360", ang / 360) for nm, D, thp, ang in sky] + [(f"Doppler factor of {nm}", D) for nm, D, thp, ang in sky]
+    quant += [(f"Doppler {a[0]}/{b[0]}", a[1] / b[1]) for a, b in ((sky[1], sky[2]), (sky[1], sky[0]), (sky[2], sky[0]))]
+    quant += [(f"angle {a[0]}/{b[0]}", a[3] / b[3]) for a, b in ((sky[0], sky[1]), (sky[0], sky[2]), (sky[2], sky[1]))]
+    print("B6. the sky of the lepton observer against fractions with denominators up to 12:")
+    for nm, v in quant:
+        print(f"    {nm:28s} {v:.6f} -> nearest {near(v, fr)}")
+    tg = (("delta", DL), ("3 delta", 3 * DL))
+    print("B7. Thomas turn for loops made of straight lines (spin 1: the area; spin 1/2: half of it):")
+    for nm, ar in (("triangle of the points of contact, pi - 3 arccos(3/5)", PI - 3 * math.acos(0.6)), ("three points of Koide's circle 120 deg apart, pi - 3 arccos(5/7)", PI - 3 * math.acos(5 / 7)),
+                   ("unit horocycle arc and its chord, 1 - 2 arctan(1/2)", 1 - 2 * math.atan(0.5))):
+        print(f"    {nm}: {ar:.6f} -> {near(ar, tg)};  half: {ar / 2:.6f} -> {near(ar / 2, tg)}")
+    print("B8. laws in N for the 'lag':   N    (1/N)(1 - 1/N)   (N^2 - 1)/(12 N)   2/N^2   (N - 1)/N^2   (N + 1)/(2 N^2)")
+    for N in range(2, 7):
+        print(f"                              {N}    {(1 - 1 / N) / N:.5f}          {(N * N - 1) / (12 * N):.5f}            {2 / N ** 2:.5f}  {(N - 1) / N ** 2:.5f}       {(N + 1) / (2 * N * N):.5f}")
+    print("    -> all five coincide (2/9) only at N = 3.")
+    print(f"-> {tally[0]} comparisons in this pass, {tally[1]} inside a tolerance.  The rule has a physical reading (a gyroscope carried by a particle that is")
+    print("   kicked by the light of a star and flies along its ray); what makes the triple of generations such a gyroscope, and why this loop, is not derived.")
+
+
+def write_svg_rule(path):
+    """The canonical loop of pass 59 and its physical reading (pass 60): the disc and its unrolling with the vertex at infinity."""
+    W_, H_ = 1500, 900
+    ink, grey, blue, red, green, gold, purple = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f", "#6b46c1"
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
+           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
+    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
+    halo = lambda x, y, t, size, col, anchor="start", weight="bold": out.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}" '
+        f'paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">{t}</text>')
+    poly = lambda pts: " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+
+    def arrow(x1, y1, x2, y2, col, w=3.0):
+        out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col}" stroke-width="{w}"/>')
+        d = math.hypot(x2 - x1, y2 - y1)
+        ux, uy = (x2 - x1) / d, (y2 - y1) / d
+        h = 11.0
+        out.append(f'<polygon points="{x2 + ux * h:.1f},{y2 + uy * h:.1f} {x2 - uy * h * 0.5:.1f},{y2 + ux * h * 0.5:.1f} '
+                   f'{x2 + uy * h * 0.5:.1f},{y2 - ux * h * 0.5:.1f}" fill="{col}"/>')
+
+    txt(60, 44, "Правило-обход и его физика", 21, weight="bold")
+    txt(60, 72, "Плоскость Лобачевского как пространство скоростей: вершина — звезда, дуга — толчок её света, прямая — полёт вдоль луча", 15, grey)
+
+    # ---- left: the Poincare disc
+    R, cx, cy = 300.0, 345.0, 520.0
+    P = lambda x, y: (cx + R * x, cy - R * y)
+
+    def hp(z):                                  # half-plane (vertex at infinity, sides x = -1 and 1, centre i sqrt3) -> disc, vertex on top
+        w = 1j * (z - 1j * R3) / (z + 1j * R3)
+        return P(w.real, w.imag)
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="#f7fafc" stroke="{ink}" stroke-width="2"/>')
+    tri = [hp(cmath.exp(1j * PI * i / 80)) for i in range(81)]
+    tri += [hp(complex(-1.0, math.exp(-6 + 12 * i / 100))) for i in range(101)]
+    tri += [hp(complex(1.0, math.exp(6 - 12 * i / 100))) for i in range(101)]
+    out.append(f'<polygon points="{poly(tri)}" fill="#ffffff" stroke="{ink}" stroke-width="2.4"/>')
+    st = 2 * R3 - 3                              # Euclidean radius of the three mutually tangent horocycles
+    for a in (PI / 2, -PI / 6, 7 * PI / 6):
+        x, y = P((1 - st) * math.cos(a), (1 - st) * math.sin(a))
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{R * st:.1f}" fill="none" stroke="#a0aec0" stroke-width="1.5" stroke-dasharray="6 4"/>')
+    rho = 2 - R3
+    out.append(f'<circle cx="{cx}" cy="{cy}" r="{R * rho:.1f}" fill="#ebf4ff" stroke="{blue}" stroke-width="2.2"/>')
+    loop = [hp(complex(-1 + 2 * i / 40, 2.0)) for i in range(41)]
+    loop += [hp(complex(1.0, 2 * 3 ** (i / 40))) for i in range(41)]
+    loop += [hp(complex(1 - 2 * i / 20, 6.0)) for i in range(21)]
+    loop += [hp(complex(-1.0, 6 / 3 ** (i / 40))) for i in range(41)]
+    out.append(f'<polygon points="{poly(loop)}" fill="{gold}" fill-opacity="0.38" stroke="{gold}" stroke-width="3"/>')
+    for z in (complex(1, 2), complex(-1, 2), 1j):
+        x, y = hp(z)
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.5" fill="{blue}"/>')
+    x, y = P(0.0, 1.0)
+    out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="7" fill="{red}"/>')
+    halo(x + 14, y + 2, "звезда: вершина на бесконечности", 15, red, "start", "bold")
+    for a in (-PI / 6, 7 * PI / 6):
+        x, y = P(math.cos(a), math.sin(a))
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="{ink}"/>')
+    x, y = hp(2j)
+    halo(x, y + 21, "дуга 1", 16, gold, "middle")
+    x, y = hp(6j)
+    halo(x, y - 9, "дуга 1/3", 15, gold, "middle")
+    x, y = hp(complex(1.0, 2 * R3))
+    halo(x + 10, y + 4, "прямо: ln 3", 15, gold, "start")
+    x, y = hp(complex(0.0, 2 * R3))
+    halo(x, y + 6, "2/3", 19, ink, "middle")
+    halo(cx, cy + 46, "вписанный круг", 14, blue, "middle", "normal")
+    txt(cx, cy + R + 28, "край круга — скорость света", 14, grey, "middle")
+
+    # ---- middle: the same loop with the vertex sent to infinity
+    X = lambda x: 855 + 56.0 * x
+    Y = lambda y: 640 - 56.0 * y
+    txt(700, 122, "Тот же обход, если звезду унести наверх", 15, ink, weight="bold")
+    txt(700, 144, "стороны — вертикали, орициклы — горизонтали", 14, grey)
+    out.append(f'<line x1="{X(-2.6):.1f}" y1="{Y(0):.1f}" x2="{X(2.6):.1f}" y2="{Y(0):.1f}" stroke="{ink}" stroke-width="2"/>')
+    for sx in (-1, 1):
+        out.append(f'<line x1="{X(sx):.1f}" y1="{Y(0):.1f}" x2="{X(sx):.1f}" y2="{Y(8.1):.1f}" stroke="{ink}" stroke-width="2.4"/>')
+        out.append(f'<circle cx="{X(sx):.1f}" cy="{Y(1):.1f}" r="56" fill="none" stroke="#a0aec0" stroke-width="1.5" stroke-dasharray="6 4"/>')
+    out.append(f'<path d="M {X(-1):.1f} {Y(0):.1f} A 56 56 0 0 1 {X(1):.1f} {Y(0):.1f}" fill="none" stroke="{ink}" stroke-width="2.4"/>')
+    out.append(f'<line x1="{X(-2.6):.1f}" y1="{Y(2):.1f}" x2="{X(2.6):.1f}" y2="{Y(2):.1f}" stroke="#a0aec0" stroke-width="1.5" stroke-dasharray="6 4"/>')
+    out.append(f'<circle cx="{X(0):.1f}" cy="{Y(2):.1f}" r="56" fill="#ebf4ff" stroke="{blue}" stroke-width="2.2"/>')
+    out.append(f'<rect x="{X(-1):.1f}" y="{Y(6):.1f}" width="{X(1) - X(-1):.1f}" height="{Y(2) - Y(6):.1f}" fill="{gold}" fill-opacity="0.38" stroke="{gold}" stroke-width="3"/>')
+    arrow(X(-0.45), Y(2), X(0.35), Y(2), red)
+    arrow(X(1), Y(3.3), X(1), Y(4.5), red)
+    arrow(X(0.45), Y(6), X(-0.35), Y(6), red)
+    arrow(X(-1), Y(4.7), X(-1), Y(3.5), red)
+    for z in ((1, 2), (-1, 2), (0, 1)):
+        out.append(f'<circle cx="{X(z[0]):.1f}" cy="{Y(z[1]):.1f}" r="4.5" fill="{blue}"/>')
+    halo(X(1) + 12, Y(2) + 20, "1. дуга 1", 14, ink, "start", "normal")
+    halo(X(1) + 12, Y(4) + 5, "2. прямо: ln 3", 14, ink, "start", "normal")
+    halo(X(1) + 12, Y(6) - 8, "3. дуга 1/3", 14, ink, "start", "normal")
+    halo(X(-1) - 12, Y(4) + 5, "4. обратно", 14, ink, "end", "normal")
+    halo(X(0), Y(4.2), "площадь", 14, ink, "middle", "normal")
+    halo(X(0), Y(3.75), "2/3", 19, ink, "middle")
+    halo(X(-1) - 12, Y(1.05), "вписанный круг", 13, blue, "end", "normal")
+    arrow(X(0), Y(7.2), X(0), Y(7.9), red, 2.0)
+    halo(X(0) + 12, Y(7.55), "к звезде", 14, red, "start", "normal")
+    txt(X(0), Y(0) + 22, "край: скорость света", 13, grey, "middle")
+
+    # ---- right: the text
+    x0, y0 = 1100, 122
+    txt(x0, y0, "Что это значит", 17, weight="bold")
+    rows = (("Плоскость Лобачевского здесь —", ink, "normal"),
+            ("пространство скоростей.", ink, "normal"),
+            ("Вершина треугольника — звезда", ink, "normal"),
+            ("(направление луча света).", ink, "normal"),
+            ("", ink, "normal"),
+            ("1. Поле световой волны ведёт скорость", ink, "normal"),
+            ("по орициклу. Дуга 1 — поперечный", ink, "normal"),
+            ("импульс mc.", ink, "normal"),
+            ("2. Полёт прямо от звезды, пока её свет", ink, "normal"),
+            ("не покраснеет втрое: ln 3 (скорость 4c/5).", ink, "normal"),
+            ("3. Свет толкает обратно: дуга 1/3.", ink, "normal"),
+            ("4. Полёт обратно к звезде.", ink, "normal"),
+            ("", ink, "normal"),
+            ("Гироскоп на частице повернётся", gold, "bold"),
+            ("ровно на 2/3 радиана — на площадь", gold, "bold"),
+            ("закрашенной области.", gold, "bold"),
+            ("Спин с g = 2 не повернётся.", ink, "normal"),
+            ("", ink, "normal"),
+            ("2/3 — сумма фаз трёх поколений", ink, "normal"),
+            ("(3 × 2/9).", ink, "normal"),
+            ("", ink, "normal"),
+            ("Это точная запись, но не вывод:", red, "bold"),
+            ("почему тройка поколений должна быть", red, "normal"),
+            ("таким гироскопом, не выведено.", red, "normal"),
+            ("Верно только для трёх вершин.", red, "normal"))
+    for i, (t, col, wt) in enumerate(rows):
+        txt(x0, y0 + 34 + 26 * i, t, 15, col, weight=wt)
+    out.append("</svg>")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(out))
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -5370,6 +5791,9 @@ if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "--svg-merkaba":
         write_svg_merkaba(sys.argv[2])
         sys.exit(0)
+    if len(sys.argv) > 2 and sys.argv[1] == "--svg-rule":
+        write_svg_rule(sys.argv[2])
+        sys.exit(0)
     three_phase()
     airy()
     exact_objects()
@@ -5436,4 +5860,5 @@ if __name__ == "__main__":
     koide_circle_arc()
     area_and_holonomy()
     rule_steps()
+    rule_physics()
     summary()

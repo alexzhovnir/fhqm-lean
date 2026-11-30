@@ -21,3 +21,16 @@ example (u : ℝ) : -29 / 16 + 3 * √3 / 8 * u - 27 / 16 * u ^ 2 ≤ -7 / 4 := 
 
 /-- info: 'FHQM.period_three_parameter' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms period_three_parameter
+
+example (a b c : ℤ) (t : ℚ) (ht : t ≠ 0)
+    (h : 3 * ((t * b) ^ 2 - 4 * (t * a) * (t * c)) = (2 * (t * a) + t * b + 2 * (t * c)) ^ 2) :
+    a = 0 ∧ b = 0 ∧ c = 0 := rational_line_not_koide a b c t ht h
+
+example : (1 + √5) / 2 * ((√5 - 1) / 2) = 1 := golden_inverse
+
+example : ((1 + √5) / 2) ^ 2 + ((√5 - 1) / 2) ^ 2 = 3 := unit_kick_golden
+
+example : ((3 : ℝ) - 1 / 3) / (3 + 1 / 3) = 4 / 5 := doppler_three
+
+/-- info: 'FHQM.rational_line_not_koide' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms rational_line_not_koide

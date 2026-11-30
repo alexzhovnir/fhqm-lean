@@ -21,6 +21,14 @@ import FHQM.KoideEdges
   this equals `−7/4 − (27/16)(u − √3/9)²`, so `c ≤ −7/4`, the value at which a cycle of length
   three is born.
 
+* `rational_line_not_koide`: the same for a line with rational ends, i.e. for any rational multiple
+  `t·(a, b, c)` of an integer triple: tripling and rational horocycle shifts applied to the sides of
+  the ideal triangle never give a Koide line.
+* `unit_kick_golden`, `golden_inverse`, `doppler_three`: the numbers of the physical reading of the
+  canonical loop (section AK). A unit kick by the field of a light wave gives the rapidity
+  `2 ln φ` (`cosh = (φ² + φ⁻²)/2 = 3/2`, the distance between two points of contact of the inscribed
+  circle); a Doppler factor `3` is the speed `4/5`.
+
 None of this fixes the Brannen angle.
 -/
 
@@ -42,6 +50,33 @@ theorem modular_axis_not_koide (A B C : ℤ)
       4 * (A * C + C * (A + B + C) + (A + B + C) * A) := sub_eq_zero.mp h3
   obtain ⟨hA, hC, hS⟩ := koide_no_integer_solution A C (A + B + C) h5
   exact ⟨hA, by linarith, hC⟩
+
+/-- A line with rational ends is never a Koide line: for a rational multiple `t·(a, b, c)` of an
+integer triple the relation forces `a = b = c = 0`. -/
+theorem rational_line_not_koide (a b c : ℤ) (t : ℚ) (ht : t ≠ 0)
+    (h : 3 * ((t * b) ^ 2 - 4 * (t * a) * (t * c)) = (2 * (t * a) + t * b + 2 * (t * c)) ^ 2) :
+    a = 0 ∧ b = 0 ∧ c = 0 := by
+  have h1 : t ^ 2 * (3 * ((b : ℚ) ^ 2 - 4 * a * c) - (2 * a + b + 2 * c) ^ 2) = 0 := by
+    linear_combination h
+  have h2 : 3 * ((b : ℚ) ^ 2 - 4 * a * c) - (2 * a + b + 2 * c) ^ 2 = 0 :=
+    (mul_eq_zero.mp h1).resolve_left (pow_ne_zero 2 ht)
+  have h4 : 3 * ((b : ℚ) ^ 2 - 4 * a * c) = (2 * a + b + 2 * c) ^ 2 := sub_eq_zero.mp h2
+  have h5 : 3 * (b ^ 2 - 4 * a * c) = (2 * a + b + 2 * c) ^ 2 := by exact_mod_cast h4
+  exact modular_axis_not_koide a b c h5
+
+/-- The golden ratio `φ = (1 + √5)/2` and its inverse `(√5 − 1)/2`. -/
+theorem golden_inverse : (1 + √5) / 2 * ((√5 - 1) / 2) = 1 := by
+  have h5 : (√5 : ℝ) ^ 2 = 5 := Real.sq_sqrt (by norm_num)
+  linear_combination (1 / 4 : ℝ) * h5
+
+/-- `φ² + φ⁻² = 3`: the rapidity `2 ln φ` has `cosh = 3/2` (a unit kick of light from rest; the
+distance between two points of contact of the inscribed circle of the ideal triangle). -/
+theorem unit_kick_golden : ((1 + √5) / 2) ^ 2 + ((√5 - 1) / 2) ^ 2 = 3 := by
+  have h5 : (√5 : ℝ) ^ 2 = 5 := Real.sq_sqrt (by norm_num)
+  linear_combination (1 / 2 : ℝ) * h5
+
+/-- A Doppler factor `3` (rapidity `ln 3`) is the speed `4/5`. -/
+theorem doppler_three : ((3 : ℝ) - 1 / 3) / (3 + 1 / 3) = 4 / 5 := by norm_num
 
 /-- The commutator of a contraction by `N` and a shift by `s` is a shift by `−s(1 − 1/N)`. -/
 theorem step_commutator (N s z : ℝ) (hN : N ≠ 0) : (N * (z - s) + s) / N = z - s * (1 - 1 / N) := by
