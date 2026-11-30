@@ -357,6 +357,13 @@ correction acts on the τ:
 Measured: `1776.93 ± 0.09` MeV. The values are `0.0175` MeV apart; separating
 neighbours clearly needs a precision of about `0.005` MeV.
 
+*What this means for the question itself.* If Koide's relation is exact, the angle follows from
+`m_μ/m_e` alone: `δ = 0.222222047 ± 4·10⁻¹⁰`, which differs from `2/9` by `1.75·10⁻⁷`. So "why is
+the angle exactly `2/9`" may be the wrong question: at most one of the two fractions is exact, and
+the other holds to about one part in a million. That is the pattern of a simple leading value with
+a small correction, or of an accident; the mass data cannot tell these apart, and neither can any
+of the constructions in this note. Only a better `m_τ` can say which fraction survives.
+
 An observation, not a result: the required shift is `ε_μ − ε_e = −1.8223(41)·(α/π)²`. Of twenty
 candidate forms fixed in advance, `−(1 + π²/12)(α/π)²` fits at `0.05σ` (and `−11/6` lies at `−2.7σ`); mass-dependent forms
 fail. In a crude model (eight coefficients drawn uniformly from `[−2.1, −1.6]`) a fit this close
