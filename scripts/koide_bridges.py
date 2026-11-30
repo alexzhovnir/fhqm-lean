@@ -4307,6 +4307,41 @@ def generation_cube():
     print("   tetrahedra carry equal charge.  Masses do not follow the height, and the quark triples are not explained.")
 
 
+def velocity_plane():
+    section("AG. Fifty-fifth pass: the Merkaba speeds as points of the Lobachevsky plane of velocities")
+    print("Retrodictions, listed beforehand: docs/PREDICTIONS.md, section 39.")
+    phi = (1 + math.sqrt(5)) / 2
+    sp = (("1/3", 1 / 3), ("1/2", 0.5), ("2/3", 2 / 3), ("1/sqrt2 (Koide)", 1 / R2), ("9/10", 0.9))
+    print("L1. speed            rapidity   coth(rapidity/2)   angle of parallelism (cos = v)")
+    for nm, v in sp:
+        eta = math.atanh(v)
+        print(f"    {nm:16s} {eta:.6f}   {1 / math.tanh(eta / 2):.6f}          {math.degrees(math.acos(v)):.3f} deg")
+    print(f"    (1 + sqrt2)^2 = {(1 + R2) ** 2:.6f} (speed 1/3: the silver mean squared);  phi^2 = {phi * phi:.6f} (speed 2/3: the golden mean squared);")
+    print(f"    2 + sqrt3 = {2 + R3:.6f} (speed 1/2);  1 + sqrt2 + sqrt(2 + 2 sqrt2) = {1 + R2 + math.sqrt(2 + 2 * R2):.6f} (Koide speed)")
+    xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
+    d = math.acos((xs[2] / (sum(xs) / 3) - 1) / R2)
+    targets = (("delta", d), ("eps", math.pi / 12 - d), ("pi/12", math.pi / 12), ("pi/24", math.pi / 24), ("2/9", 2 / 9), ("2/3", 2 / 3))
+    best = []
+    n = 0
+    for i, (na, a) in enumerate(sp):
+        for nb, b in sp[i:]:
+            k = 1 / (math.tanh(math.atanh(a) / 2) * math.tanh(math.atanh(b) / 2))
+            for th in (90, 120, 60):
+                t = math.radians(th)
+                w = 2 * math.atan(math.sin(t) / (k + math.cos(t)))
+                n += 1
+                for tn, tv in targets:
+                    best.append((abs(w / tv - 1), f"{na} & {nb} at {th} deg", w, tn, tv))
+    best.sort()
+    print(f"L2. Wigner rotation (= area of the velocity triangle) for {n} pairs and angles; the five nearest to our numbers:")
+    for rel, nm, w, tn, tv in best[:5]:
+        print(f"    {nm:34s} omega = {w:.6f}   {tn} = {tv:.6f}   rel. diff {rel:.1e}  {'HIT' if rel < 1e-4 else ''}")
+    print(f"    exact form for 1/3 and 2/3 at a right angle: tan(omega/2) = (sqrt2 - 1)^2 / phi^2 = {(R2 - 1) ** 2 / phi ** 2:.6f}; tan(pi/48) = {math.tan(math.pi / 48):.6f}")
+    print(f"    chance of one such near miss among {n * len(targets)} comparisons at 1.3e-4: about {n * len(targets) * 2 * 1.3e-4 / 3:.2f}")
+    print("-> Lobachevsky's plane is the space of velocities; in it the speeds 1/3 and 2/3 carry the silver and the golden mean exactly.")
+    print("   The Wigner rotations of these speeds do not give the lepton angle.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -4914,4 +4949,5 @@ if __name__ == "__main__":
     horocyclic_coordinates()
     merkaba_edges()
     generation_cube()
+    velocity_plane()
     summary()
