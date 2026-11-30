@@ -3670,6 +3670,73 @@ def write_svg_merkaba(path):
         fh.write("\n".join(out))
 
 
+def merkaba_deeper():
+    section("RR. Forty-second pass: the Merkaba deeper - symmetry, the second tetrahedron, neutrinos")
+    print("List: docs/PREDICTIONS.md, section 25 (written before this was run; what was already visible is marked there).")
+    cs = math.log(1 + R2)
+    dl = D29
+    b = cmath.exp(1j * dl) / R2
+    S = [[0, 1, 0], [0, 0, 1], [1, 0, 0]]
+    T = lambda A: [[A[j][i] for j in range(3)] for i in range(3)]
+    mm = lambda A, B: [[sum(A[i][k] * B[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    one = [[1 if i == j else 0 for j in range(3)] for i in range(3)]
+    H = [[one[i][j] + b * S[i][j] + b.conjugate() * T(S)[i][j] for j in range(3)] for i in range(3)]
+    grp, front = [one], [one]
+    gens = [S, [[1, 0, 0], [0, -1, 0], [0, 0, -1]]]
+    while front:
+        new = []
+        for g in front:
+            for h in gens:
+                p = mm(g, h)
+                if p not in grp:
+                    grp.append(p)
+                    new.append(p)
+        front = new
+    avg = [[sum(mm(mm(g, H), T(g))[i][j] for g in grp) / len(grp) for j in range(3)] for i in range(3)]
+    off = max(abs(avg[i][j] - (1 if i == j else 0)) for i in range(3) for j in range(3))
+    print(f"D1. Symmetry: the rotation group of one tetrahedron has {len(grp)} elements; H averaged over it is the unit matrix (largest deviation {off:.0e}).")
+    print("    -> with the full symmetry of the star all three masses are EQUAL.  Any difference of masses needs a preferred axis;")
+    print("       the star at rest cannot tell the generations apart, a star spinning about one axis can.  (Schur's lemma.)")
+    xr = lambda d: sorted(1 + R2 * math.cos(d + 2 * PI * k / 3) for k in range(3))
+    x0, x15 = xr(0.0), xr(PI / 12)
+    print("D2. The second tetrahedron.  Seen along the axis its vertices lie halfway between those of the first.")
+    print(f"    line aimed exactly at a vertex of the second tetrahedron (delta = 0): levels {x0[0]:.4f}, {x0[1]:.4f}, {x0[2]:.4f} - muon and electron equal;")
+    print(f"    line reaching a vertex of the first (delta = pi/12):                  levels {x15[0]:.4f}, {x15[1]:.4f}, {x15[2]:.4f} - a massless electron;")
+    fr_ = dl / (PI / 12)
+    print(f"    measured: {fr_:.5f} of the way from 'aimed at the second' to 'reaching the first', i.e. 8/(3 pi) = {8 / (3 * PI):.5f} identically (2/9 divided by pi/12);")
+    print("    against " + ", ".join(f"{nm} = {v:.5f} ({fr_ / v - 1:+.2%})" for nm, v in (("5/6", 5 / 6), ("6/7", 6 / 7), ("sqrt3/2", R3 / 2), ("exp(-1/6)", math.exp(-1 / 6)))) + " -> no simple fraction.")
+    lam = (0.0, R2 - 1, R2 + 1)
+    c_ = (lam[0] + lam[1]) / 2
+    e_ = (lam[1] - lam[0]) / 2
+    d_ = lam[2] - c_
+    mean = sum(lam) / 3
+    al, be, ga = 1 - math.cos(dl) / R2, 3 * math.cos(dl) / R2, math.sqrt(1.5) * math.sin(dl)
+    print("D3. Neutrinos.  A real symmetric (Majorana) matrix has no imaginary antisymmetric part, hence NO rotation term gamma L.")
+    print("    What can split the doublet instead is a 'rhombic' term E (L_x^2 - L_y^2).  For the masses (0, sqrt2 - 1, sqrt2 + 1):")
+    print(f"       c + D (1 - L_z^2) + E (L_x^2 - L_y^2) with c = {c_:.5f}, D = {d_:.5f}, E = {e_:.5f};   E = c exactly: the lightest state is massless")
+    print(f"    in units of the mean: neutrinos c = {c_ / mean:.4f}, D = {d_ / mean:.4f}, E = {e_ / mean:.4f};   charged leptons alpha = {al:.4f}, beta = {be:.4f}, gamma = {ga:.4f}")
+    print(f"    splitting / centre of the doublet: neutrinos E/c = 1 (in step, massless);  charged leptons gamma/alpha = {ga / al:.4f}")
+    print("    -> one form for both sectors: singlet + doublet, the doublet split by rotation (charged, Dirac) or by a rhombic")
+    print("       distortion (neutral, Majorana).  The neutrino doublet is split 'in step', the charged one 13 % short of it.")
+    fr = {f"{a}/{c}": a / c for c in range(1, 13) for a in range(1, 40 * c) if math.gcd(a, c) == 1}
+    fr.update({"9 pi": 9 * PI, "10 C": 10 * cs, "e^2": math.e ** 2, "2 sqrt2 pi": 2 * R2 * PI, "pi^2": PI * PI, "4/3": 4 / 3})
+    print("D4, D5. Candidate relations between the strengths:")
+    for nm, v in (("beta/gamma^2", be / ga ** 2), ("alpha beta/gamma^2", al * be / ga ** 2), ("b = (1/4) ln(m_mu/m_e)", 0.25 * math.log(MMU / ME)),
+                  ("c = ln(tau level) - a", math.log(al + be) - 0.5 * (math.log(al + ga) + math.log(al - ga)))):
+        cn, cv = min(fr.items(), key=lambda q: abs(v - q[1]) / q[1])
+        print(f"      {nm} = {v:.5f};  nearest {cn} = {cv:.5f} ({v / cv - 1:+.3%})")
+    print("    -> with thousands of candidate numbers something is always near; none of these is within the errors (they are 1e-5 or better).")
+    print(f"D6. Thomas precession at the Koide rapidity: cosh C - 1 = {math.cosh(cs) - 1:.6f};  Doppler factor exp(-C) = {math.exp(-cs):.6f} = sqrt2 - 1;")
+    print("    the two are equal exactly when sinh C = 1 (cosh - 1 = cosh - sinh).  One more form of Koide's relation; sqrt2 - 1 is also")
+    print("    the neutrino ratio sqrt(m2/m3) of the silver texture.")
+    q4 = [math.sqrt(x) for x in xr(dl)]
+    print(f"D7. Fourth roots of the masses: Koide-type ratio {sum(x * x for x in q4) / sum(q4) ** 2:.5f} -> nothing.")
+    print("-> Structure, exact: (1) the symmetric star gives equal masses - generations differ only because an axis is singled out;")
+    print("   (2) aiming at the second tetrahedron = muon and electron equal, reaching the first = massless electron;")
+    print("   (3) charged leptons and neutrinos are 'singlet + split doublet', split by rotation and by distortion respectively.")
+    print("   No number here fixes the size of the rotation.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -4263,4 +4330,5 @@ if __name__ == "__main__":
     trendy_and_unused()
     merkaba_parts()
     merkaba_spin()
+    merkaba_deeper()
     summary()

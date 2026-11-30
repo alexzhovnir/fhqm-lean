@@ -58,4 +58,29 @@ theorem merkaba_ellipse (δ : ℝ) :
   linear_combination (Real.cos δ ^ 2 / 2 + Real.sin δ ^ 2 / 2) * h2 +
     (Real.sin δ ^ 2 * √2 ^ 2 / 6) * h3 + Real.cos_sq_add_sin_sq δ
 
+/-! ## Deeper: the second tetrahedron, neutrinos, Thomas precession (pass 42) -/
+
+/-- When the angle vanishes (the lepton line aimed at a vertex of the second tetrahedron) the two
+counter-rotating levels coincide: the muon and the electron would have equal masses. -/
+theorem merkaba_degenerate :
+    (1 - √2 / 2 * Real.cos 0) + √3 * √2 / 2 * Real.sin 0 =
+      (1 - √2 / 2 * Real.cos 0) - √3 * √2 / 2 * Real.sin 0 := by
+  simp
+
+/-- **Neutrinos in the same language.** A real symmetric (Majorana) matrix has no rotation term;
+the doublet is split by a rhombic term instead. For the silver texture `(0, √2 − 1, √2 + 1)` the
+centre `c` of the doublet and the rhombic strength `E` are both `(√2 − 1)/2` — the lightest state
+is massless because the splitting equals the centre — and `D = √2 + 1 − c`. -/
+theorem neutrino_spin_one :
+    (√2 - 1) / 2 - (√2 - 1) / 2 = (0 : ℝ) ∧ (√2 - 1) / 2 + (√2 - 1) / 2 = √2 - 1 ∧
+      (√2 - 1) / 2 + (√2 + 1 - (√2 - 1) / 2) = √2 + 1 := by
+  refine ⟨by ring, by ring, by ring⟩
+
+/-- **Thomas precession and Doppler factor.** `cosh x − 1` (Thomas precession per unit orbital
+angle at rapidity `x`) equals `e^{−x}` (the Doppler factor) exactly when `sinh x = 1` — the Koide
+rapidity. Both are then `√2 − 1`. -/
+theorem thomas_doppler_iff (x : ℝ) : Real.cosh x - 1 = Real.exp (-x) ↔ Real.sinh x = 1 := by
+  rw [Real.cosh_eq, Real.sinh_eq]
+  constructor <;> intro h <;> linarith
+
 end FHQM

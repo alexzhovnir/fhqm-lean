@@ -24,3 +24,12 @@ example (δ : ℝ) :
 
 /-- info: 'FHQM.merkaba_ellipse' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms merkaba_ellipse
+
+example (x : ℝ) : Real.cosh x - 1 = Real.exp (-x) ↔ Real.sinh x = 1 := thomas_doppler_iff x
+
+example :
+    (√2 - 1) / 2 - (√2 - 1) / 2 = (0 : ℝ) ∧ (√2 - 1) / 2 + (√2 - 1) / 2 = √2 - 1 ∧
+      (√2 - 1) / 2 + (√2 + 1 - (√2 - 1) / 2) = √2 + 1 := neutrino_spin_one
+
+/-- info: 'FHQM.thomas_doppler_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms thomas_doppler_iff
