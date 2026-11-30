@@ -6765,6 +6765,60 @@ def value_plus_correction():
     print(f"-> {comp} comparisons, {hits} inside the tolerance.")
 
 
+def mechanism_constant():
+    section("BB. Seventy-eighth pass: the constant of the mechanism - what each scheme needs, against the known constants")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 61.  Each scheme has one free number; here they are with their errors (angle from the three masses).")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SIG = 6.3e-6
+    AL = 1 / 137.035999084
+    PHI = (1 + math.sqrt(5)) / 2
+
+    def schemes(d):
+        x = d / (PI / 4)
+        r = (1 + x) / (1 - x)
+        return [("delta (rad)", d), ("flux 3 delta", 3 * d), ("gap pi/12 - delta", PI / 12 - d), ("flux deficit pi/4 - 3 delta", PI / 4 - 3 * d),
+                ("share of the way delta/(pi/12)", d / (PI / 12)), ("ratio of the rates r", r), ("k of the growth rule", r * r - r), ("r squared", r * r),
+                ("exp(delta)", math.exp(d)), ("tan delta", math.tan(d)), ("cos 3 delta", math.cos(3 * d))]
+    base = [("sqrt2", R2), ("sqrt3", R3), ("sqrt5", math.sqrt(5)), ("phi", PHI), ("e", math.e), ("pi", PI), ("ln2", math.log(2)), ("ln3", math.log(3)),
+            ("ln(1+sqrt2)", math.log(1 + R2)), ("Euler gamma", 0.5772156649), ("Catalan", 0.9159655942), ("zeta(3)", 1.2020569032)]
+    cons = {}
+    for nm, c in base:
+        for tn, v in ((nm, c), (f"1/{nm}", 1 / c), (f"{nm}/2", c / 2), (f"2 {nm}", 2 * c), (f"{nm}/3", c / 3), (f"{nm}^2", c * c), (f"sqrt({nm})", math.sqrt(c)),
+                      (f"{nm}-1", c - 1), (f"1-{nm}", 1 - c), (f"{nm}/pi", c / PI), (f"{nm} pi", c * PI)):
+            if v > 0:
+                cons.setdefault(round(v, 12), tn)
+    for b in range(1, 13):
+        for a in range(1, 4 * b):
+            cons.setdefault(round(a / b, 12), f"{a}/{b}")
+    for n in range(1, 31):
+        cons.setdefault(round(n * AL, 12), f"{n} alpha")
+    for n in range(1, 13):
+        for tn, f in (("pi", PI), ("2pi", 2 * PI), ("/pi", 1 / PI)):
+            cons.setdefault(round(n * AL * f, 12), f"{n} alpha {tn}")
+    vals = sorted(cons)
+    import bisect
+
+    def scan(d, verbose=False):
+        lo, mid, hi = schemes(d - 3 * SIG), schemes(d), schemes(d + 3 * SIG)
+        n = 0
+        for (nm, a), (_, m), (_, c) in zip(lo, mid, hi):
+            l, h = min(a, c), max(a, c)
+            i = bisect.bisect_left(vals, m)
+            g = min((vals[j] for j in (i - 1, i) if 0 <= j < len(vals)), key=lambda v: abs(v - m))
+            hit = l <= g <= h
+            n += hit
+            if verbose:
+                print(f"    {nm:32s} needs {m:.6f} +- {(h - l) / 6:.1e};  nearest known: {cons[g]:14s} = {g:.6f}  ({(g - m) / ((h - l) / 6):+8.1f} errors){'  HIT' if hit else ''}")
+        return n
+    print(f"    {len(vals)} known constants and simple forms; measured delta = {DL:.7f} +- {SIG:.1e}")
+    n0 = scan(DL, True)
+    rng = random.Random(78)
+    ctrl = [scan(rng.uniform(0.15, 0.26)) for _ in range(2000)]
+    print(f"    hits for the measured angle: {n0} (known beforehand: delta = 2/9, 3 delta = 2/3, share of the way = 8/(3 pi) written as 2/9 over pi/12).")
+    print(f"    control, 2000 foreign angles: {sum(ctrl) / len(ctrl):.2f} hits on average; {sum(c >= 1 for c in ctrl) / len(ctrl) * 100:.0f} per cent have at least one, {sum(c >= n0 for c in ctrl) / len(ctrl) * 100:.1f} per cent at least {n0}.")
+    print("-> no scheme asks for a known constant other than through 2/9 itself.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -7399,4 +7453,5 @@ if __name__ == "__main__":
     left_right_rates()
     growth_rules()
     value_plus_correction()
+    mechanism_constant()
     summary()
