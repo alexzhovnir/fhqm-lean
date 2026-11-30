@@ -3347,6 +3347,73 @@ def nonstandard_physics():
     print("   all occur at one place and the 'three' is selected dynamically; it is an analogy, with no known link to lepton masses.")
 
 
+def trendy_and_unused():
+    section("OO. Thirty-ninth pass: readings from current theory (entanglement, modular flavour, warped dimension) and unused Flower-of-Life items")
+    print("List: docs/PREDICTIONS.md, section 22 (written before this was run).")
+    cs = math.log(1 + R2)
+    eps = PI / 12 - D29
+    tg = (("2/9", D29), ("2/3", 2 / 3), ("1/2", 0.5), ("1/sqrt2", 1 / R2), ("C", cs), ("eps", eps), ("pi/12", PI / 12))
+
+    def near(v):
+        nm, t = min(tg, key=lambda q: abs(abs(v) - q[1]) / q[1])
+        d = abs(v) / t - 1
+        return f"{v:.5f} (= {nm})" if abs(d) < 1e-9 else f"{v:.5f} ({nm} {d:+.1%})"
+    print("A. Entanglement.  The modular Hamiltonian of an arc of half-width t0 on a circle (vacuum of a 2d CFT; Abt and Erdmenger,")
+    print("   arXiv:1809.03516, eq. (4.14)) has the local weight  beta(a)/2pi = (cos(a - phi) - cos t0)/sin t0  - the 'entanglement temperature'.")
+    t0 = 3 * PI / 4
+    err = max(abs((math.cos(a) - math.cos(t0)) / math.sin(t0) - (1 + R2 * math.cos(a))) for a in (0.1 * i for i in range(63)))
+    print(f"   for t0 = 3 pi/4 (an arc covering three quarters of the circle) it is exactly Brannen's 1 + sqrt2 cos(a - phi): largest difference {err:.0e}")
+    pts = sorted((1 + R2 * math.cos(D29 + 2 * PI * k / 3), math.degrees(((D29 + 2 * PI * k / 3 + PI) % (2 * PI)) - PI)) for k in range(3))
+    print("   the three leptons are three points 120 degrees apart inside that arc (edges at +-135 degrees from its middle):")
+    for (w, ang), nm in zip(pts, ("electron", "muon", "tau")):
+        print(f"      {nm:8s}: {ang:+8.3f} deg from the middle, {135 - abs(ang):7.3f} deg from the nearer edge, weight {w:.5f}")
+    print("   -> sqrt(m) is the inverse local temperature of the entangled arc: the tau sits near the middle (cold), the electron 2.27 degrees")
+    print("      from the edge (hot; exactly at the edge it would be massless).  Koide's relation = the arc is three quarters of the circle.")
+    print("   Renyi entropies of an arc: S_n = c (n+1)/(6n) ln(chord/cutoff); twist-field dimension c (n^2-1)/(12n).  For c = 1:")
+    print("      " + ";  ".join(f"n = {n}: {(n + 1) / (6 * n):.5f}, {(n * n - 1) / (12 * n):.5f} vs (N-1)/N^2 = {(n - 1) / n**2:.5f}" for n in (2, 3, 4, 5)))
+    print("   -> for three replicas both equal 2/9 (the Renyi coefficient also at n = 2, the twist dimension at n = 3 only: pass 20).")
+    print("      So 'three copies of an arc of a critical system' holds the mass profile and the number 2/9 together - but 2/9 multiplies a")
+    print("      logarithm; to read it as an angle the logarithm must be 1.  The same open unit, and nothing fixes where the three points sit.")
+    jt = 1728 / math.sin(2 / 3) ** 2
+
+    def jq(y):
+        q = math.exp(-2 * PI * y)
+        return 1 / q + 744 + 196884 * q + 21493760 * q * q + 864299970 * q ** 3 + 20245856256 * q ** 4
+    lo, hi = 1.0, 3.0
+    for _ in range(80):
+        mid = (lo + hi) / 2
+        if jq(mid) < jt:
+            lo = mid
+        else:
+            hi = mid
+    print(f"B. Modular parameter of the leptons: j = 1728/sin^2(2/3) = {jt:.2f} -> tau = {lo:.6f} i (on the imaginary axis);")
+    cands = (("1", 1.0), ("sqrt2", R2), ("sqrt3", R3), ("4/3", 4 / 3), ("3/2", 1.5), ("5/4", 1.25), ("1 + 1/pi", 1 + 1 / PI), ("C + 1/2", cs + 0.5), ("ln 4", math.log(4)))
+    cn, cv = min(cands, key=lambda q: abs(lo - q[1]))
+    print(f"   Im tau - 1 = {lo - 1:.6f} (distance from the symmetric point i);  nearest simple value {cn} = {cv:.6f} ({lo / cv - 1:+.2%})"
+          f"  -> not a special point (complex-multiplication points were excluded in pass 13).")
+    l1, l2 = 0.5 * math.log(MTAU / MMU), 0.5 * math.log(MMU / ME)
+    print(f"C. Masses as exponentials of distances (warped-dimension reading): ln sqrt(m_tau/m_mu) = {near(l1)},  ln sqrt(m_mu/m_e) = {l2:.5f} = {l2 / cs:.4f} C;")
+    print(f"   ratio of the two = {l2 / l1:.4f}  -> the distances between the three horocycles are not simple.")
+    print("D. Unused Flower-of-Life items:")
+    print("   Egyptian fractions: 2/9 = 1/6 + 1/18 (the 2/n table of the Rhind papyrus).  In pass 20 the twist energy is x(1-x) - 1/6, which is 1/18")
+    print("      at x = 1/3: the two Egyptian parts are the constant and the twist term.  A restatement, exact.")
+    print("   3-4-5 triangle: " + ", ".join(f"{nm} = {near(v)}" for nm, v in (("arctan(3/4)", math.atan(0.75)), ("arctan(4/3)", math.atan(4 / 3)), ("arctan(1/2)", math.atan(0.5)))))
+    print("   musical scale: " + ", ".join(f"{nm} = {near(v)}" for nm, v in (("semitone ln2/12", math.log(2) / 12), ("fifth ln(3/2)", math.log(1.5)),
+                                                                           ("syntonic comma", math.log(81 / 80)), ("Pythagorean comma", math.log(3 ** 12 / 2 ** 19)))))
+    sol = (("tetrahedron", 1 / 3, 1 / R3), ("cube", 1 / R3, math.sqrt(2 / 3)), ("octahedron", 1 / R3, 1 / R2),
+           ("dodecahedron", math.sqrt((5 + 2 * math.sqrt(5)) / 15), (1 + math.sqrt(5)) / (2 * R3)), ("icosahedron", math.sqrt((5 + 2 * math.sqrt(5)) / 15), math.sqrt((5 + math.sqrt(5)) / 10)))
+    print("   nested solids (inscribed/circumscribed, mid/circumscribed, inscribed/mid radius): "
+          + ";  ".join(f"{nm} {a:.4f}, {b:.4f}, {a / b:.4f}" for nm, a, b in sol))
+    print("      -> 1/sqrt2 occurs exactly (cube, octahedron: the diagonal of a square) and 1/3 (tetrahedron); 2/9 and 2/3 only as products of these.")
+    print("   spheres: two unit spheres through each other's centres share 5/16 = 0.3125 of a volume; twelve neighbours cover "
+          f"{12 * (1 - math.cos(PI / 6)) / 2:.4f} of the sky -> no.")
+    print("   the flower as a process, stepping one radius along the ARC: after six steps the circle is short by 2 pi - 6 = "
+          + near(2 * PI - 6) + f"; per step {near(PI / 3 - 1)} -> no.")
+    print("   precession numbers: 2160/25920 = 1/12, 72/360 = 1/5 -> no.")
+    print("-> One new exact reading: the mass formula is the entanglement temperature of an arc of three quarters of a circle, sampled at three")
+    print("   points; with three replicas the same setting carries 2/9.  It is a reformulation in the language of current theory, not a mechanism.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -3934,4 +4001,5 @@ if __name__ == "__main__":
     electroweak_numbers()
     more_triples()
     nonstandard_physics()
+    trendy_and_unused()
     summary()
