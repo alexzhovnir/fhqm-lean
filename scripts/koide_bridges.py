@@ -3517,6 +3517,159 @@ def merkaba_parts():
     print("   ratio gives 2/9 (nearest misses are per-cent level).")
 
 
+def merkaba_spin():
+    section("QQ. Forty-first pass: the Merkaba as a spinning object - spin 1 about its axis")
+    print("List: docs/PREDICTIONS.md, section 24.  The decomposition was found before the list was written and is marked so there.")
+    dl = D29
+    b = cmath.exp(1j * dl) / R2
+    S = [[0, 1, 0], [0, 0, 1], [1, 0, 0]]
+    Si = [[S[j][i] for j in range(3)] for i in range(3)]
+    mm = lambda A, B: [[sum(A[i][k] * B[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    one = [[1 if i == j else 0 for j in range(3)] for i in range(3)]
+    L = [[1j / R3 * (S[i][j] - Si[i][j]) for j in range(3)] for i in range(3)]
+    L2 = mm(L, L)
+    al, be, ga = 1 - math.cos(dl) / R2, 3 * math.cos(dl) / R2, math.sqrt(1.5) * math.sin(dl)
+    lhs = [[one[i][j] + b * S[i][j] + b.conjugate() * Si[i][j] for j in range(3)] for i in range(3)]
+    rhs = [[al * one[i][j] + be * (one[i][j] - L2[i][j]) + ga * L[i][j] for j in range(3)] for i in range(3)]
+    err = max(abs(lhs[i][j] - rhs[i][j]) for i in range(3) for j in range(3))
+    herm = max(abs(L[i][j] - L[j][i].conjugate()) for i in range(3) for j in range(3))
+    l3 = mm(L2, L)
+    cube = max(abs(l3[i][j] - L[i][j]) for i in range(3) for j in range(3))
+    print(f"R1. S = the turn by 120 degrees about the cube diagonal (the axis of the Merkaba);  L = (i/sqrt3)(S - S^-1) is Hermitian ({herm:.0e}) with L^3 = L ({cube:.0e}):")
+    print("    the angular momentum of a spin 1 along that axis, values 0, +1, -1.")
+    print(f"    1 + b S + b* S^-1 = alpha + beta (1 - L^2) + gamma L   exactly (largest difference {err:.0e}), with")
+    print(f"    alpha = 1 - cos(delta)/sqrt2 = {al:.6f},  beta = 3 cos(delta)/sqrt2 = {be:.6f},  gamma = sqrt(3/2) sin(delta) = {ga:.6f}")
+    xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
+    mean = sum(xs) / 3
+    print(f"    levels: m = 0 (along the axis, 'the fixed field'): alpha + beta = {al + be:.5f}  (tau: {xs[2] / mean:.5f})")
+    print(f"            m = +1 ('turning one way'):               alpha + gamma = {al + ga:.5f}  (muon: {xs[1] / mean:.5f})")
+    print(f"            m = -1 ('turning the other way'):         alpha - gamma = {al - ga:.5f}  (electron: {xs[0] / mean:.5f})")
+    nv = math.sqrt(sum(x * x for x in xs))
+    p0 = (sum(xs) / R3 / nv) ** 2
+    print(f"    the vector of root masses as a spin-1 state: m = 0 with probability {p0:.6f}, m = +-1 with {(1 - p0) / 2:.6f} each (Koide: 1/2, 1/4, 1/4).")
+    print("    -> tau is the non-rotating state, muon and electron the two counter-rotating ones; the electron is light because the rotation")
+    print("       term gamma almost cancels alpha.  A massless electron is gamma = alpha (delta = pi/12).")
+    fr = {f"{a}/{c}": a / c for c in range(1, 13) for a in range(1, 8 * c) if math.gcd(a, c) == 1}
+    fr.update({"sqrt3/2": R3 / 2, "1/sqrt3": 1 / R3, "1/sqrt2": 1 / R2, "sqrt2": R2, "sqrt3": R3})
+    d2 = dl + 6.3e-6
+    al2, be2, ga2 = 1 - math.cos(d2) / R2, 3 * math.cos(d2) / R2, math.sqrt(1.5) * math.sin(d2)
+    print("R2. Ratios of the strengths (nearest simple number; error from delta):")
+    for nm, v, v2 in (("gamma/alpha", ga / al, ga2 / al2), ("gamma/beta", ga / be, ga2 / be2), ("beta/alpha", be / al, be2 / al2)):
+        cn, cv = min(fr.items(), key=lambda q: abs(v - q[1]) / q[1])
+        print(f"      {nm} = {v:.6f} +- {abs(v2 - v):.1e};  nearest {cn} = {cv:.6f}  ({v / cv - 1:+.2%}, {(v - cv) / abs(v2 - v):+.0f} sigma)")
+    alpha_ = 1 / 137.035999084
+    mis = 1 - ga / al
+    print(f"R3. Rotating frame: a spin-1 object seen from a frame turning at the rate Omega gets the term Omega L, so gamma = Omega;")
+    print(f"    in step (Omega = alpha) the electron is massless.  Measured Omega/alpha = {ga / al:.5f}: out of step by {mis:.5f}")
+    print("    against " + ", ".join(f"{nm} = {v:.5f} ({mis / v - 1:+.1%})" for nm, v in (("1/8", 0.125), ("2/15", 2 / 15), ("eps", PI / 12 - dl), ("2/9", D29), ("18 alpha", 18 * alpha_), ("sqrt(alpha)·3/2", 1.5 * math.sqrt(alpha_)))))
+    print("    -> no simple value.  (At fixed Koide's relation alpha and beta also change with delta, so 'rotation added to a fixed object' is")
+    print("       only a picture: R6.)")
+    lev = ((al + ga) / (al - ga), be / ga, (be - ga) / (2 * ga))
+    print(f"R4. Drunvalo's rates 34/21 = {34 / 21:.4f}, 21/34 = {21 / 34:.4f}, 55/13 = {55 / 13:.4f} against (alpha+gamma)/(alpha-gamma) = {lev[0]:.4f},"
+          f" beta/gamma = {lev[1]:.4f}, (tau-mu)/(mu-e) = {lev[2]:.4f} (10/3 is the known 5-sigma miss) -> no.")
+    rad = (("through the points of the star", R3), ("touching the edges of the cube", R2), ("inside the cube", 1.0), ("inside the octahedron", 1 / R3))
+    hits = []
+    for i in range(4):
+        for j in range(i + 1, 4):
+            q = rad[j][1] / rad[i][1]
+            for pw, kind in ((1, "radii"), (2, "areas"), (3, "volumes")):
+                for tn, tv in (("2/9", D29), ("2/3", 2 / 3), ("1/2", 0.5), ("1/sqrt2", 1 / R2)):
+                    if abs(q ** pw - tv) < 1e-12:
+                        hits.append(f"{kind} '{rad[j][0]}' / '{rad[i][0]}' = {tn}")
+    print("R5. Four nested spheres of the star (radii sqrt3, sqrt2, 1, 1/sqrt3): exact matches: " + ";  ".join(hits))
+    print("    -> 2/3, 1/2 and 1/sqrt2 occur exactly; 2/9 does not occur as a single ratio (only as a product of two).")
+    ell = (be / (3 / R2)) ** 2 + (ga / math.sqrt(1.5)) ** 2
+    print(f"R6. Koide's relation in this language: (beta/(3/sqrt2))^2 + (gamma/sqrt(3/2))^2 = {ell:.12f} - the two strengths lie on an ellipse,")
+    print(f"    and delta is the angle on it: beta = (3/sqrt2) cos(delta), gamma = sqrt(3/2) sin(delta).  The angle 2/9 is again a free position.")
+    print("R7. Other numbers of generations: for N states the circulant has levels 1 + 2|b| cos(delta + 2 pi k/N): one fixed state and pairs of")
+    print("    counter-rotating ones for every N, but 'L and L^2' reproduce cos and sin of 2 pi k/N only when k takes the three values 0, +-1.")
+    print("    The spin-1 form is special to three generations.")
+    print("-> Exact and new within this project: the root-mass matrix is a spin-1 Hamiltonian about the axis of the star tetrahedron, with a")
+    print("   quadrupole term (beta) and a rotation term (gamma).  The size of the rotation term is not fixed by anything found here.")
+
+
+def write_svg_merkaba(path):
+    """The star tetrahedron with its axis and the three levels of the spin-1 form of the root-mass matrix."""
+    W_, H_ = 1500, 900
+    ink, grey, blue, red, green, gold, purple = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f", "#6b46c1"
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
+           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>',
+           '<defs><marker id="ar" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="11" refY="7" orient="auto"><path d="M0,1 L13,7 L0,13 z" fill="#4a5568"/></marker></defs>']
+    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
+    halo = lambda x, y, t, size, col, anchor="start", weight="bold": out.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}" '
+        f'paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">{t}</text>')
+    txt(60, 44, "Меркаба как вращающийся объект: три массы — три состояния вращения", 21, weight="bold")
+    txt(60, 72, "Звёздный тетраэдр в кубе; его ось — диагональ куба. Тау не вращается, мюон и электрон вращаются в противоположные стороны", 15, grey)
+    cx, cy, sc = 330.0, 500.0, 150.0
+    # orthonormal frame with the body diagonal pointing up
+    e3 = (1 / R3, 1 / R3, 1 / R3)
+    e1 = (1 / R2, -1 / R2, 0.0)
+    e2 = (1 / math.sqrt(6), 1 / math.sqrt(6), -2 / math.sqrt(6))
+    tilt = 0.32
+
+    def pr(p):
+        a = sum(p[i] * e1[i] for i in range(3))
+        b_ = sum(p[i] * e2[i] for i in range(3))
+        c = sum(p[i] * e3[i] for i in range(3))
+        a, b_ = a * math.cos(0.35) - b_ * math.sin(0.35), a * math.sin(0.35) + b_ * math.cos(0.35)
+        return cx + sc * a, cy - sc * (c * math.cos(tilt) + b_ * math.sin(tilt))
+    cube = [(x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
+    for p in cube:
+        for q in cube:
+            if p < q and sum(abs(p[i] - q[i]) for i in range(3)) == 2:
+                (x1, y1), (x2, y2) = pr(p), pr(q)
+                out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#cbd5e0" stroke-width="1.2" stroke-dasharray="5 4"/>')
+    ta = [p for p in cube if p[0] * p[1] * p[2] == 1]
+    tb = [p for p in cube if p[0] * p[1] * p[2] == -1]
+    for tet, col in ((tb, gold), (ta, blue)):
+        for i in range(4):
+            for j in range(i + 1, 4):
+                (x1, y1), (x2, y2) = pr(tet[i]), pr(tet[j])
+                out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col}" stroke-width="2.6"/>')
+        for p in tet:
+            x, y = pr(p)
+            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="{col}"/>')
+    (x1, y1), (x2, y2) = pr((-1.55, -1.55, -1.55)), pr((1.55, 1.55, 1.55))
+    out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{red}" stroke-width="3"/>')
+    halo(x2 + 12, y2 + 6, "ось", 16, red)
+    for dy, col, lab, sweep in ((-150, purple, "мюон: вращение в одну сторону", 1), (150, green, "электрон: в другую", 0)):
+        ey = cy + dy * 0.0 + (95 if dy > 0 else -95)
+        out.append(f'<path d="M {cx - 185:.1f} {ey:.1f} A 185 46 0 0 {sweep} {cx + 185:.1f} {ey:.1f}" fill="none" stroke="{col}" stroke-width="2.4" marker-end="url(#ar)"/>')
+        halo(cx + 196, ey + (26 if dy > 0 else -14), lab, 14, col, "start", "normal")
+    halo(cx - 20, 205, "тау: состояние вдоль оси, не вращается", 14, red, "middle", "normal")
+    # level diagram
+    x0, yb, hh = 800.0, 640.0, 185.0
+    al, be, ga = 1 - math.cos(D29) / R2, 3 * math.cos(D29) / R2, math.sqrt(1.5) * math.sin(D29)
+    yv = lambda v: yb - hh * v
+    out.append(f'<line x1="{x0}" y1="{yb}" x2="{x0}" y2="{yv(2.6):.1f}" stroke="{grey}" stroke-width="1.4"/>')
+    for v in (0, 1, 2):
+        out.append(f'<line x1="{x0 - 6}" y1="{yv(v):.1f}" x2="{x0}" y2="{yv(v):.1f}" stroke="{grey}" stroke-width="1.4"/>')
+        txt(x0 - 12, yv(v) + 5, str(v), 13, grey, "end")
+    txt(x0 - 44, yv(2.6) - 12, "корень из массы (в долях среднего)", 13, grey)
+    out.append(f'<line x1="{x0 + 30}" y1="{yv(al):.1f}" x2="{x0 + 600}" y2="{yv(al):.1f}" stroke="{grey}" stroke-width="1.2" stroke-dasharray="6 5"/>')
+    txt(x0 + 606, yv(al) + 5, "α = 0,310", 14, grey)
+    for v, col, lab, xa in ((al + be, red, "тау = α + β = 2,379", 60), (al + ga, purple, "мюон = α + γ = 0,580", 250), (al - ga, green, "электрон = α − γ = 0,040", 430)):
+        out.append(f'<line x1="{x0 + xa}" y1="{yv(v):.1f}" x2="{x0 + xa + 150}" y2="{yv(v):.1f}" stroke="{col}" stroke-width="5"/>')
+        halo(x0 + xa, yv(v) - 12, lab, 15, col)
+    out.append(f'<line x1="{x0 + 135}" y1="{yv(al):.1f}" x2="{x0 + 135}" y2="{yv(al + be) + 6:.1f}" stroke="{red}" stroke-width="1.6" marker-end="url(#ar)"/>')
+    txt(x0 + 144, yv(al + be / 2), "β = 2,069 — «вытянутость» вдоль оси", 14, red)
+    out.append(f'<line x1="{x0 + 325}" y1="{yv(al):.1f}" x2="{x0 + 325}" y2="{yv(al + ga) + 5:.1f}" stroke="{purple}" stroke-width="1.6"/>')
+    out.append(f'<line x1="{x0 + 515}" y1="{yv(al):.1f}" x2="{x0 + 515}" y2="{yv(al - ga) - 4:.1f}" stroke="{green}" stroke-width="1.6"/>')
+    txt(x0 + 60, yb + 40, "γ = 0,270 — вклад вращения: мюону прибавляет, у электрона отнимает", 14, ink)
+    rows = ("Корень из массы = α + β·(вдоль оси) ± γ·(вращение).",
+            "Электрон лёгкий, потому что вращение почти точно гасит α:",
+            "γ/α = 0,870. При γ = α масса была бы ноль.",
+            "Соотношение Коиде связывает β и γ (эллипс); угол 2/9 — положение на нём.",
+            "Что задаёт силу вращения γ, из Меркабы не следует.")
+    for i, t in enumerate(rows):
+        txt(800, yb + 82 + 27 * i, t, 15, ink)
+    out.append("</svg>")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(out))
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -4059,6 +4212,9 @@ if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "--svg-line":
         write_svg_line(sys.argv[2])
         sys.exit(0)
+    if len(sys.argv) > 2 and sys.argv[1] == "--svg-merkaba":
+        write_svg_merkaba(sys.argv[2])
+        sys.exit(0)
     three_phase()
     airy()
     exact_objects()
@@ -4106,4 +4262,5 @@ if __name__ == "__main__":
     nonstandard_physics()
     trendy_and_unused()
     merkaba_parts()
+    merkaba_spin()
     summary()

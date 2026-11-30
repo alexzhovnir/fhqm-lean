@@ -265,6 +265,7 @@ CI (GitHub Actions) выполняет то же самое на каждый pu
 | `FHQM/KoidePMNS.lean` | смешивание нейтрино из структуры масс: собственные векторы циклической матрицы не зависят от её коэффициентов (угол `2/9` в смешивание не входит); собственный вектор серебряной матрицы и угол `π/8`. Численная проверка 108 вариантов — отрицательная |
 | `FHQM/KoideStability.lean` | что защищает угол от квантовых поправок: общий множитель не меняет ни отношение Коиде, ни форму тройки; логарифмы электромагнитной поправки и поправки от симметрии поколений сокращаются при `α = α_F/4` — одним условием для обоих чисел |
 | `FHQM/KoideAstral.lean` | геометрия Лобачевского: идеальный треугольник, вписанный круг (`th r = 1/2`), дуги орициклов `2`, `2/3`, `2/9`; для другого числа вершин закон не выполняется; треугольник Швейкарта (дуга `1/√2`); закон качения: дуга гипоциклоиды `(N − 1)/N²`; три массы как одна прямая и три идеальные точки; прямоугольный шестиугольник |
+| `FHQM/KoideMerkaba.lean` | звёздный тетраэдр как вращающийся объект: матрица корней из масс как гамильтониан спина 1 вокруг его оси (уровни тау, мюона, электрона; эллипс для соотношения Коиде) |
 
 Разбор простым языком: `docs/KOIDE_TRIALITY.md` и `docs/KOIDE_HEXAGON.md` (с рисунком
 `docs/koide_hexagon.png`; числа — `scripts/koide_hexagon.py`); три оси куба для спина ½ и проверка
@@ -274,7 +275,7 @@ CI (GitHub Actions) выполняет то же самое на каждый pu
 `scripts/flower_e8.py`); второе число спектра (`2/9`): что говорят данные и чужие выводы —
 `docs/KOIDE_SECOND.md` (`scripts/koide_second.py`); поиск механизма: пять связок (кубика Эйри,
 эллиптическая кривая, модулярные формы тетраэдра, цепочка групп многогранников, Архимед) и четыре
-отвергнутые гипотезы — `docs/KOIDE_BRIDGES.md` (короткий итог — `docs/KOIDE_SUMMARY.md`; английская заметка для специалистов — `docs/NOTE_EN.md`, черновик письма — `docs/LETTER_EN.md`; оценка случайности — `scripts/koide_chance.py`) (рисунки `docs/koide_bridges.png`, `docs/koide_extremal.png`, `docs/koide_cell.png`, `docs/koide_square.png`, `docs/koide_conic.png`, `docs/koide_twist.png`, `docs/koide_viviani.png`, `docs/koide_astral.png`, `docs/koide_line.png`;
+отвергнутые гипотезы — `docs/KOIDE_BRIDGES.md` (короткий итог — `docs/KOIDE_SUMMARY.md`; английская заметка для специалистов — `docs/NOTE_EN.md`, черновик письма — `docs/LETTER_EN.md`; оценка случайности — `scripts/koide_chance.py`) (рисунки `docs/koide_bridges.png`, `docs/koide_extremal.png`, `docs/koide_cell.png`, `docs/koide_square.png`, `docs/koide_conic.png`, `docs/koide_twist.png`, `docs/koide_viviani.png`, `docs/koide_astral.png`, `docs/koide_line.png`, `docs/koide_merkaba.png`;
 `scripts/koide_bridges.py`); собранная из них модель и итог её независимой проверки (два
 параметра, положенных равными единице; перечень допущений; что точно и что нет) —
 `docs/KOIDE_MECHANISM.md`. Зарегистрированные предсказания и сравнение с

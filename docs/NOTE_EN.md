@@ -80,6 +80,14 @@ We did not find the hyperbolic-plane form, the reading of the phase as a directi
 form of the electron mass in the literature we searched (two targeted queries, not exhaustive;
 one returned paper, hep-ph/0702288, we have not read).
 
+An equivalent algebraic form: with `S` the `120°` turn about the cube diagonal and
+`L = (i/√3)(S − S⁻¹)` (a spin-1 angular momentum along that axis), the root-mass matrix is
+`1 + bS + b̄S⁻¹ = α + β(1 − L²) + γL`, `α = 1 − cos δ/√2`, `β = 3cos δ/√2`, `γ = √(3/2) sin δ`.
+The τ is the `m = 0` state, the muon and the electron are `m = ±1`, and the electron is light
+because `γ/α = 0.870` is close to `1` (Lean: `merkaba_level_axis`, `merkaba_level_plus`,
+`merkaba_level_minus`, `merkaba_ellipse` in `FHQM/KoideMerkaba.lean`). One search did not find
+this form; a special case at the massless point is in our own earlier notes.
+
 Lean (`FHQM/KoideAstral.lean`; elementary identities with `sinh p = 1`, `cosh p = √2` written in):
 `lepton_line`, `lepton_line_unit`, `ideal_point_null`, `lepton_line_massless`, `electron_gap`,
 `cube_parallelism` (the last one only states `(1/√(N−1))² = 1/(N−1)`).
@@ -275,7 +283,7 @@ python3 scripts/koide_chance.py      # section 5
 lake build && bash scripts/check_forbidden.sh
 ```
 
-Lean `v4.36.0` with Mathlib; thirty-one modules `FHQM/Koide*.lean`, each with a test file that restates
+Lean `v4.36.0` with Mathlib; thirty-two modules `FHQM/Koide*.lean`, each with a test file that restates
 theorems and checks that they depend only on `propext`, `Classical.choice`, `Quot.sound`. The
 sources contain no `sorry`, no added axioms and no `native_decide`.
 

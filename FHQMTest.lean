@@ -59,3 +59,4 @@ import FHQMTest.KoideRadian
 import FHQMTest.KoidePMNS
 import FHQMTest.KoideStability
 import FHQMTest.KoideAstral
+import FHQMTest.KoideMerkaba
