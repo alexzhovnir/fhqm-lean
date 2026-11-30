@@ -3075,6 +3075,108 @@ def flower_of_life():
     print("   the measured world is 2.27 degrees off that star, and that offset is the electron's mass.")
 
 
+def tilt_from_physics():
+    section("KK. Thirty-fifth pass: the tilt from physics - loop potential along the flat direction, a small rotation, mixing angles")
+    print("Formulas, scales and lists: docs/PREDICTIONS.md, section 18 (written before this was run).")
+    alpha = 1 / 137.035999084
+    xr = lambda d: [1 + R2 * math.cos(d + 2 * PI * k / 3) for k in range(3)]
+    xt, mt = max(xr(D29)), max(xr(D29)) ** 2
+
+    def v1(d, mu):
+        return -sum((x * x) ** 4 * (math.log((x * x) ** 2 / mu ** 2) - 1.5) for x in xr(d))
+
+    def v2(d, mu):
+        m = [x * x for x in xr(d)]
+        return 3 * sum((m[i] + m[j]) ** 2 * (math.log((m[i] + m[j]) / mu ** 2) - 5 / 6) for i in range(3) for j in range(3))
+
+    def v3(d, mu):
+        return sum(x ** 4 * (math.log(x * x / mu ** 2) - 1.5) for x in xr(d))
+    cases = [("A1 lepton loop", v1, (("1", 1.0), ("mean mass 2", 2.0), ("m_tau", mt))),
+             ("A2 family bosons", v2, (("1", 1.0), ("mean mass 2", 2.0), ("m_tau", mt))),
+             ("A3 scalars with masses x", v3, (("1", 1.0), ("sqrt2", R2), ("x_tau", xt))),
+             ("A4 = A1 + A2", lambda d, mu: v1(d, mu) + v2(d, mu), (("1", 1.0), ("mean mass 2", 2.0), ("m_tau", mt)))]
+    lo_, hi_ = 1e-4, PI / 12 - 1e-4
+    h = 1e-6
+    der = lambda f, d, mu: (f(d + h, mu) - f(d - h, mu)) / (2 * h)
+    sym = abs(v1(0.1, 1.3) - v1(-0.1, 1.3)) + abs(v2(0.1, 1.3) - v2(0.1 + 2 * PI / 3, 1.3))
+    print(f"control: the potentials are symmetric under delta -> -delta and delta -> delta + 2 pi/3 (residual {sym:.0e})")
+    print("A. Stationary points on 0 < delta < pi/12 (target 2/9 = 0.222222, tolerance 6.3e-6):")
+    for nm, f, mus in cases:
+        res = []
+        for mn, mu in mus:
+            grid = [lo_ + (hi_ - lo_) * i / 2000 for i in range(2001)]
+            dv = [der(f, d, mu) for d in grid]
+            st = []
+            for i in range(1, 2001):
+                if dv[i - 1] * dv[i] < 0:
+                    a_, b_ = grid[i - 1], grid[i]
+                    for _ in range(60):
+                        c_ = (a_ + b_) / 2
+                        if der(f, a_, mu) * der(f, c_, mu) <= 0:
+                            b_ = c_
+                        else:
+                            a_ = c_
+                    st.append((a_, "min" if dv[i - 1] < 0 else "max"))
+            res.append(f"mu = {mn}: " + (", ".join(f"{t} at {d:.5f}" for d, t in st) if st else ("falls" if dv[1000] < 0 else "rises") + " monotonically"))
+        print(f"   {nm:26s}: " + ";  ".join(res))
+    print("   the scale that would put a stationary point exactly at 2/9:")
+    for nm, f, mus in cases:
+        # V = V0 + c ln(mu^2) S(delta): dV/d delta is linear in ln mu^2
+        d0, d1 = der(f, D29, 1.0), der(f, D29, math.e)
+        if abs(d1 - d0) > 1e-12:
+            lnmu = -d0 / (d1 - d0)
+            mu_s = math.exp(lnmu)
+            nearest = min(mus, key=lambda q: abs(math.log(mu_s / q[1])))
+            kind = "min" if (der(f, D29 + 1e-3, mu_s) > 0) else "max"
+            print(f"      {nm:26s}: mu = {mu_s:.4f} ({kind}); nearest natural scale '{nearest[0]}' = {nearest[1]:.4f}, ratio {mu_s / nearest[1]:.4f}")
+    print("   -> with every natural scale the potential is monotonic: it drives the angle to an END of the interval - to two equal masses")
+    print("      (delta = 0, 'rises') or to the regular star with a massless electron (delta = pi/12, 'falls').  A stationary point can be")
+    print("      placed at 2/9 by tuning mu, but in all four cases it is a MAXIMUM: an unstable point, not a vacuum.")
+    print("      In this simple class of potentials 2/9 is not a possible answer at any scale.")
+    # B. a small rotation away from the regular star
+    eps0 = PI / 12 - 0.2222248
+    xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
+    s0 = 3 * xs[0] / sum(xs)
+    xs2 = [math.sqrt(v) for v in (ME, MMU, MTAU + DMTAU)]
+    ds0 = abs(3 * xs2[0] / sum(xs2) - s0)
+    tg = (("eps", eps0, 6.3e-6), ("sqrt(m_e)/mean", s0, ds0))
+    forms = []
+    for an, a in (("1", 1.0), ("2", 2.0), ("3", 3.0), ("1/2", 0.5), ("1/3", 1 / 3), ("2/3", 2 / 3), ("3/2", 1.5)):
+        for bn, b in (("", 1.0), ("pi", PI), ("/pi", 1 / PI), ("sqrt2", R2), ("sqrt3", R3)):
+            for pn, p in (("sqrt(alpha)", 0.5), ("alpha", 1.0)):
+                forms.append((f"{an} {bn} {pn}".replace("  ", " "), a * b * alpha ** p))
+    for kn, k in (("1", 1.0), ("3/2", 1.5), ("3/4", 0.75)):
+        forms.append((f"{kn} (alpha/pi) ln(m_tau/m_e)", k * alpha / PI * math.log(MTAU / ME)))
+        forms.append((f"{kn} (alpha/pi) ln(m_mu/m_e)", k * alpha / PI * math.log(MMU / ME)))
+    print(f"B. Small rotation: eps = pi/12 - delta = {eps0:.7f} +- 6.3e-06;  sqrt(m_e)/mean = {s0:.7f} +- {ds0:.1e};  {len(forms)} forms x 2 targets")
+    hits, ranked = 0, []
+    for tn, tv, ts in tg:
+        for fn_, fv in forms:
+            sg = (fv - tv) / ts
+            hits += abs(sg) < 3
+            ranked.append((abs(fv / tv - 1), tn, fn_, fv, sg))
+    ranked.sort()
+    for rel, tn, fn_, fv, sg in ranked[:5]:
+        print(f"      nearest: {fn_:28s} = {fv:.6f} vs {tn:15s} {fv / (dict((t[0], t[1]) for t in tg)[tn]) - 1:+.2%}   ({sg:+.0f} sigma)")
+    exp_ = sum(2 * 3 * ts / tv / math.log(10) / 4 for _, tv, ts in tg) * len(forms)
+    print(f"   within 3 sigma: {hits} of {2 * len(forms)}  (expected by chance, forms spread over about four decades: {exp_:.2f})")
+    r0 = (2 - R3) ** 2
+    print(f"   control: at delta = pi/12 the ratio m_mu/m_tau would be (2 - sqrt3)^2 = {r0:.5f}; measured {MMU / MTAU:.5f}: the 'small' rotation changes it by {MMU / MTAU / r0 - 1:+.0%}.")
+    print("   -> no simple function of alpha gives the rotation; and it is not small for the muon: 'regular star plus a correction' is not perturbative.")
+    # C. measured mixing angles
+    mix = (("quarks theta12", math.asin(0.22501), 0.00068 / math.sqrt(1 - 0.22501 ** 2)), ("quarks theta23", math.asin(0.04183), 0.00074),
+           ("quarks theta13", math.asin(0.003732), 0.000088), ("neutrinos theta12", math.asin(math.sqrt(0.3036)), 0.0064 / (2 * math.sqrt(0.3036 * 0.6964))),
+           ("neutrinos theta13", math.asin(math.sqrt(0.02209)), (math.asin(math.sqrt(0.02388)) - math.asin(math.sqrt(0.02030))) / 6),
+           ("neutrinos theta23", math.asin(math.sqrt(0.51)), (math.asin(math.sqrt(0.585)) - math.asin(math.sqrt(0.435))) / 6))
+    print("C. Measured mixing angles (PDG 2024 for quarks, NuFIT 6.0 and JUNO for neutrinos), in radians:")
+    for nm, v, s_ in mix:
+        best = min((("delta", D29), ("eps", eps0), ("3 delta", 2 / 3)), key=lambda q: abs(v - q[1]) / q[1])
+        print(f"      {nm:18s} = {v:.5f} +- {s_:.5f};  nearest: {best[0]} = {best[1]:.5f}  ({v / best[1] - 1:+.1%}, {(v - best[1]) / s_:+.1f} sigma)")
+    print("   -> delta is 2 % from the Cabibbo angle (7 sigma) and eps is 5 % from the quark theta23 (3 sigma): no match.")
+    print("-> The physics route gives a clear negative: simple loops push the angle to the regular star or to degeneracy, never to 2/9;")
+    print("   the rotation is not a simple function of alpha; it matches no measured mixing angle.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -3658,4 +3760,5 @@ if __name__ == "__main__":
     one_figure()
     line_tilt()
     flower_of_life()
+    tilt_from_physics()
     summary()
