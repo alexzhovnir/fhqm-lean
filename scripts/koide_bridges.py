@@ -3805,6 +3805,89 @@ def merkaba_four():
     print("   torus do not give the angle.")
 
 
+def tight_schemes():
+    section("TT. Forty-fourth pass: no rational Koide triples; one-parameter schemes built from two tetrahedra")
+    print("Claims and lists: docs/PREDICTIONS.md, section 27 (written before this was run).")
+    bound, sols = 60, 0
+    for x in range(-bound, bound + 1):
+        for y in range(x, bound + 1):
+            # z^2 - 4(x+y) z + (x^2 + y^2 - 4xy) = 0
+            disc = 12 * (x * x + 4 * x * y + y * y)
+            if disc < 0:
+                continue
+            r = math.isqrt(disc)
+            if r * r == disc and (4 * (x + y) + r) % 2 == 0 and (x, y) != (0, 0):
+                sols += 1
+    print(f"A. Koide's relation for the roots is x^2 + y^2 + z^2 = 4(xy + yz + zx).  Integer solutions with |x|, |y| <= {bound} (z unrestricted),")
+    print(f"   apart from (0,0,0): {sols}.  Proof (Lean, FHQM/KoideRational.lean): (z - 2(x+y))^2 = 3(x^2 + 4xy + y^2) and descent modulo 3.")
+    print("   -> the square roots of three masses obeying Koide's relation are never in rational ratios: no spectrum of integer")
+    print("      'quantum numbers' (n, n^2, n(n+1), ...) can satisfy it.")
+
+    def angle_q(v, signed=False):
+        v = sorted(v) if signed else sorted(abs(t) for t in v)
+        a = sum(v) / 3
+        if abs(a) < 1e-12:
+            return 0.0, 0.0
+        if a < 0:
+            v = sorted(-t for t in v)
+            a = -a
+        d = [t / a - 1 for t in v]
+        r = math.sqrt(2 / 3 * sum(t * t for t in d))
+        q = sum(t * t for t in v) / sum(v) ** 2
+        return q, (math.acos(max(-1.0, min(1.0, max(d) / r))) if r > 0 else 0.0)
+
+    def scan(name, f, lo, hi, n=40000):
+        found = []
+        for sg in (False, True):
+            prev = None
+            for i in range(n + 1):
+                p = lo + (hi - lo) * i / n
+                q = angle_q(f(p), sg)[0] - 2 / 3
+                if prev is not None and prev[1] * q < 0 and abs(prev[1] - q) < 0.2:
+                    a_, b_ = prev[0], p
+                    for _ in range(60):
+                        c_ = (a_ + b_) / 2
+                        if (angle_q(f(a_), sg)[0] - 2 / 3) * (angle_q(f(c_), sg)[0] - 2 / 3) <= 0:
+                            b_ = c_
+                        else:
+                            a_ = c_
+                    found.append((a_, angle_q(f(a_), sg)[1]))
+                prev = (p, q)
+        uniq = []
+        for p, d in found:
+            if all(abs(d - u[1]) > 1e-7 for u in uniq):
+                uniq.append((p, d))
+        if not uniq:
+            print(f"   {name:58s}: Koide's relation is never reached")
+        else:
+            best = min(uniq, key=lambda t: abs(t[1] - D29))
+            print(f"   {name:58s}: reached at {len(found)} parameter values, {len(uniq)} distinct angles: "
+                  + ", ".join(f"{d:.5f}" for _, d in sorted(uniq, key=lambda t: t[1])[:6]) + f";  nearest to 2/9: {best[1]:.6f} ({best[1] / D29 - 1:+.2%})")
+        return uniq
+    print("B. One-parameter schemes (levels taken as sqrt(m), both with moduli and with signs kept; the angle is Brannen's; target 0.222222):")
+    b1 = lambda t: [x * math.cos(t) + x * x * math.sin(t) for x in (1, -1, -2)]
+    b2 = lambda k: [0.75, -0.75 + R3 / 4 * k, -0.75 - R3 / 4 * k]
+    b3 = lambda g: [2 / 3, -1 / 3 + g, -1 / 3 - g]
+    b5 = lambda p: [p, 1 - p, 1 + p]
+    sq = lambda f: (lambda p: [math.sqrt(abs(t)) for t in f(p)])
+    allr = []
+    allr += scan("B1 two coupled spins 1 (levels by total spin 2, 1, 0)", b1, -PI, PI)
+    allr += scan("B2 three spins 1/2 on a triangle (exchange + chirality)", b2, -30, 30)
+    allr += scan("B3 spin 1, traceless (quadrupole + rotation)", b3, 0, 30)
+    for z in (0.5, -0.5, 1.0):
+        allr += scan(f"B4 symmetric top, J = 1, zeta = {z:+.1f}", lambda c, z=z: [2.0, 1 + c - 2 * c * z, 1 + c + 2 * c * z], -30, 30)
+    allr += scan("B5 ring with a flux (levels n - phi, n = 0, +-1)", b5, 0.0, 3.0)
+    allr += scan("B6 as B1, levels taken as masses", sq(b1), -PI, PI)
+    allr += scan("B6 as B2, levels taken as masses", sq(b2), -30, 30)
+    allr += scan("B6 as B5, levels taken as masses (n - phi)^2 ... sqrt", sq(b5), 0.0, 3.0)
+    print("   special points of B1 (angle of the triple; Koide ratio): "
+          + ";  ".join(f"theta = {nm}: {angle_q(b1(t))[1]:.4f}, {angle_q(b1(t))[0]:.4f}" for nm, t in (("arctan(1/3)", math.atan(1 / 3)), ("pi/4", PI / 4), ("-pi/4", -PI / 4), ("pi/2", PI / 2))))
+    if allr:
+        bst = min(allr, key=lambda t: abs(t[1] - D29))
+        print(f"   over all schemes: {len(allr)} points on the Koide surface; nearest angle {bst[1]:.6f} ({bst[1] / D29 - 1:+.2%}; tolerance 0.003 %)")
+    print("-> each scheme that reaches Koide's relation then PREDICTS the angle - and none predicts 2/9.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -4400,4 +4483,5 @@ if __name__ == "__main__":
     merkaba_spin()
     merkaba_deeper()
     merkaba_four()
+    tight_schemes()
     summary()

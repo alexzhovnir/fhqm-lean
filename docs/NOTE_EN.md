@@ -115,6 +115,13 @@ with such couplings, a finite flavour group with all couplings algebraic — can
 `r` gives the same conclusion.) Likewise `e^{2i/9}` is not a root of unity, so the
 phase is not a character of a finite group.
 
+A second, unconditional restriction concerns Koide's relation alone. For the roots it reads
+`x² + y² + z² = 4(xy + yz + zx)`, and this form has no integer solution except zero (from it,
+`(z − 2(x + y))² = 3(x² + 4xy + y²)`, then descent modulo 3). Hence the three `√m_k` are never in
+rational ratios, and no spectrum given by integer quantum numbers satisfies Koide's relation
+(Lean: `koide_no_integer_solution` in `FHQM/KoideRational.lean`). The statement is elementary; one
+search did not find it in the literature.
+
 Lean: `lepton_cubic`, `lepton_product_transcendental`, `lepton_root_transcendental`
 (`FHQM/KoideAlgebraic.lean`), `rational_radian_infinite_order` (`FHQM/KoideExtremal.lean`).
 Mathlib does not contain Lindemann–Weierstrass, so the transcendence of `cos(2/3)` enters as an
@@ -283,7 +290,7 @@ python3 scripts/koide_chance.py      # section 5
 lake build && bash scripts/check_forbidden.sh
 ```
 
-Lean `v4.36.0` with Mathlib; thirty-two modules `FHQM/Koide*.lean`, each with a test file that restates
+Lean `v4.36.0` with Mathlib; thirty-three modules `FHQM/Koide*.lean`, each with a test file that restates
 theorems and checks that they depend only on `propext`, `Classical.choice`, `Quot.sound`. The
 sources contain no `sorry`, no added axioms and no `native_decide`.
 
