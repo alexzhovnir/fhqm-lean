@@ -6421,6 +6421,70 @@ def average_act():
     print(f"-> {comp} comparisons, {hits} single hits, {both} hits of modulus and phase together.")
 
 
+def three_viewpoints():
+    section("AV. Seventy-first pass: three points of view - the electron, the photon, the muon")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 54.  The same lepton line seen from the electron's three states (points of contact),")
+    print("from the three rays of light (vertices) and from the centre.  Centre frame: electron's star at 0 deg, muon's at 120, tau's at 240.")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    TOLA, DEG = 3 * 6.3e-6, 180 / PI
+    EPS = PI / 12 - DL
+    e1, e2 = EPS, EPS + PI / 2
+    foot = EPS + PI / 4
+    stars = {"electron": 0.0, "muon": 2 * PI / 3, "tau": 4 * PI / 3}
+    states = {"before the act (opposite the electron's star)": PI, "after, opposite the muon's star": 5 * PI / 3, "after, opposite the tau's star": PI / 3}
+
+    def wrap(x):
+        return (x + PI) % (2 * PI) - PI
+    n = (1.0, R2 * math.cos(foot), R2 * math.sin(foot))
+    xs = sorted(abs(1 - R2 * math.cos(foot - a)) for a in stars.values())
+    print(f"    check: roots from this line {xs[0]:.6f}, {xs[1]:.6f}, {xs[2]:.6f}")
+    print(f"T1. from the electron's side: the foot of the line is {abs(wrap(foot - PI / 3)) * DEG:.4f} deg = {abs(wrap(foot - PI / 3)):.6f} rad from the state opposite the tau's star (2/9 = {2 / 9:.6f});")
+    print(f"T2. from the photon's side: the end of the line is {e1 * DEG:.4f} deg = {e1:.6f} rad from the incoming light (the electron's star);")
+    print(f"T3. from the muon's side: the other end is {abs(wrap(e2 - 2 * PI / 3)) * DEG:.4f} deg = {abs(wrap(e2 - 2 * PI / 3)):.6f} rad from the muon's star; pi/12 + delta = {PI / 12 + DL:.6f} (the angle of Brannen's neutrino formula).")
+    print(f"    T1 + T2 = {(DL + EPS) * DEG:.4f} deg, T2 + T3 = {(EPS + PI / 6 - EPS) * DEG:.4f} deg.")
+    rho = math.log(3) / 2
+    v = math.tanh(rho)
+    nums_ang, nums_q = [], []
+    print("    how the line looks in the own frame of each state of the electron (angles from the state's own star):")
+    for nm, d in states.items():
+        u = (math.cosh(rho), math.sinh(rho) * math.cos(d), math.sinh(rho) * math.sin(d))
+        dist = math.asinh(abs(u[0] * n[0] - u[1] * n[1] - u[2] * n[2]))
+        seen = []
+        for a in (e1, e2):
+            th = wrap(a - d)
+            thp = math.atan2(math.sin(th) * math.sqrt(1 - v * v), math.cos(th) - v)
+            seen.append(wrap(PI - thp) if thp > 0 else wrap(-PI - thp))
+        between = abs(wrap(seen[0] - seen[1]))
+        qs = [1 / math.tan(s / 2) for s in seen]
+        nums_ang += [abs(seen[0]), abs(seen[1]), between, dist]
+        nums_q += qs + [(q + 1) / 2 for q in qs]
+        print(f"      {nm:46s} ends at {seen[0] * DEG:+9.4f} and {seen[1] * DEG:+9.4f} deg, {between * DEG:8.4f} deg apart; distance to the line {dist:.6f};"
+              f" along the horocycle {qs[0]:+.5f}, {qs[1]:+.5f}")
+    atargs = [("delta", DL), ("gap", EPS), ("pi/12", PI / 12), ("60 deg", PI / 3), ("90 deg", PI / 2), ("2/9", 2 / 9), ("2/3", 2 / 3), ("120 deg", 2 * PI / 3)]
+    comp = hits = 0
+    best = (9e9, 0, "")
+    for x in nums_ang:
+        for tn, t in atargs:
+            d = abs(x - t) / TOLA
+            comp += 1
+            hits += d < 1
+            if d < best[0]:
+                best = (d, x, tn)
+    fr = sorted(set(a / b for a in range(-8, 9) for b in range(1, 7)))
+    bq = (9e9, 0, 0)
+    for x in nums_q:
+        for f in fr:
+            if f != 0:
+                d = abs(x / f - 1)
+                comp += 1
+                hits += d < 1e-4
+                if d < bq[0]:
+                    bq = (d, x, f)
+    print(f"    {comp} comparisons, {hits} inside a tolerance.  Nearest angle: {best[1] * DEG:.4f} deg to {best[2]} ({best[0]:.0f} tolerances); nearest fraction: {bq[1]:.5f} to {bq[2]:.5f} (rel. diff {bq[0]:.1e}).")
+    print("-> one line, three readings: 2/9 of a radian from the electron's own state, 2.27 deg from the incoming light, pi/12 + 2/9 from the muon's light.")
+    print("   Only the first is a plain number; the other two are it plus or minus a twelfth or a sixth of pi.  No own frame makes the line special.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -7049,4 +7113,5 @@ if __name__ == "__main__":
     control_angles()
     golden_rival()
     average_act()
+    three_viewpoints()
     summary()
