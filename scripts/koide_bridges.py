@@ -3414,6 +3414,109 @@ def trendy_and_unused():
     print("   points; with three replicas the same setting carries 2/9.  It is a reformulation in the language of current theory, not a mechanism.")
 
 
+def merkaba_parts():
+    section("PP. Fortieth pass: the Merkaba (star tetrahedron, three fields) taken apart")
+    print("List: docs/PREDICTIONS.md, section 23 (written before this was run).")
+    cs = math.log(1 + R2)
+    eps = PI / 12 - D29
+    tg = (("2/9", D29), ("2/3", 2 / 3), ("1/2", 0.5), ("1/sqrt2", 1 / R2), ("3/4", 0.75), ("C", cs), ("eps", eps), ("pi/12", PI / 12))
+
+    def near(v):
+        nm, t = min(tg, key=lambda q: abs(abs(v) - q[1]) / q[1])
+        d = abs(v) / t - 1
+        return f"{v:.5f} (= {nm})" if abs(d) < 1e-9 else f"{v:.5f} ({nm} {d:+.1%})"
+    print("M1. Volumes in units of the cube: tetrahedron 1/3, the two together (star) 1/2, their common part (octahedron) 1/6, complement of a tetrahedron 2/3.")
+    print("    2/9 = (1/3)(2/3) = tetrahedron x its complement;  1/18 = (1/3)(1/6) = tetrahedron x octahedron;  Egyptian 2/9 = 1/6 + 1/18 = octahedron + that product.")
+    print("    -> x(1 - x) at x = 1/3 once more, with 1/3 now the share of the cube taken by one tetrahedron.  Exact, not new.")
+    print("M2. Three fields.  The root-mass matrix 1 + b S + b* S^-1 is literally 'a fixed part plus two parts turned opposite ways'.")
+    b0 = 1 / R2
+    worst = 0.0
+    for p1, p2 in ((0.3, -0.5), (1.1, 0.4), (D29, -D29)):
+        for k in range(3):
+            w = cmath.exp(2j * PI * k / 3)
+            lam = 1 + b0 * cmath.exp(1j * p1) * w + b0 * cmath.exp(1j * p2) / w
+            frm = 1 + 2 * b0 * cmath.exp(1j * (p1 + p2) / 2) * math.cos((p1 - p2) / 2 + 2 * PI * k / 3)
+            worst = max(worst, abs(lam - frm))
+    print(f"    eigenvalues = 1 + sqrt2 exp(i(phi1+phi2)/2) cos((phi1-phi2)/2 + 2 pi k/3): checked, largest error {worst:.0e}.")
+    print("    So Brannen's angle is HALF the relative turn of the two moving fields: 2/9 each way, 4/9 rad = 25.46 degrees between them;")
+    print("    a common turn of both gives a complex phase, i.e. a non-Hermitian matrix.")
+    fold = lambda x: abs(x % (2 * PI / 3) - PI / 3)
+    vals = sorted({round(min(fold(55 * PI * k / 13), PI / 3 - fold(55 * PI * k / 13)), 9) for k in range(26)})
+    bst = min(vals, key=lambda v: abs(v - D29))
+    print(f"    speeds 34 : 21 - the spectrum is real only when 13 t/2 is a multiple of pi; the Brannen angle 55 t/2 then takes the values")
+    print("    " + ", ".join(f"{v:.4f}" for v in vals) + f";  nearest to 2/9: {bst:.5f} ({bst / D29 - 1:+.1%}) -> no.")
+
+    def clip(poly, a, b):
+        out = []
+        for i in range(len(poly)):
+            p, q = poly[i], poly[(i + 1) % len(poly)]
+            sp = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+            sq = (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0])
+            if sp >= 0:
+                out.append(p)
+            if sp * sq < 0:
+                t = sp / (sp - sq)
+                out.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
+        return out
+
+    def area(poly):
+        return abs(sum(poly[i][0] * poly[(i + 1) % len(poly)][1] - poly[(i + 1) % len(poly)][0] * poly[i][1] for i in range(len(poly)))) / 2 if len(poly) > 2 else 0.0
+    tri = lambda th: [(math.cos(th + PI / 2 + 2 * PI * k / 3), math.sin(th + PI / 2 + 2 * PI * k / 3)) for k in range(3)]
+
+    def common(*ths):
+        poly = tri(ths[0])
+        for th in ths[1:]:
+            t2 = tri(th)
+            for i in range(3):
+                poly = clip(poly, t2[i], t2[(i + 1) % 3])
+        return area(poly) / area(tri(0.0))
+    print("M3. Overlap of triangles (the view along the axis), as a share of one triangle:")
+    print(f"    turned by 60 degrees (the six-pointed star): {common(0.0, PI / 3):.6f} = 2/3 - the hexagon inside the star")
+    for nm, d in (("2/9", D29), ("pi/12", PI / 12)):
+        print(f"    delta = {nm}: fixed and one moving {near(common(0.0, d))};  the two moving {near(common(d, -d))};  all three {near(common(0.0, d, -d))}")
+    lo, hi = 0.0, PI / 3
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if common(0.0, mid) > 0.75:
+            lo = mid
+        else:
+            hi = mid
+    print(f"    the overlap of two triangles is 3/4 at the turn {lo:.5f} rad = {math.degrees(lo):.3f} deg;  closed form 1 - (1/sqrt3) tan(theta/2) ... -> no target at 2/9.")
+    rng = random.Random(11)
+    vt = [(1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1)]
+    ax = (1 / R3, 1 / R3, 1 / R3)
+
+    def rot(p, th):
+        c, s_ = math.cos(th), math.sin(th)
+        dt = sum(ax[i] * p[i] for i in range(3))
+        cr = (ax[1] * p[2] - ax[2] * p[1], ax[2] * p[0] - ax[0] * p[2], ax[0] * p[1] - ax[1] * p[0])
+        return tuple(p[i] * c + cr[i] * s_ + ax[i] * dt * (1 - c) for i in range(3))
+    pts = []
+    for _ in range(120000):
+        e = sorted(rng.random() for _ in range(3))
+        w = (e[0], e[1] - e[0], e[2] - e[1], 1 - e[2])
+        pts.append(tuple(sum(w[j] * vt[j][i] for j in range(4)) for i in range(3)))
+
+    def vol(th, dual):
+        sg = -1 if dual else 1
+        n = 0
+        for p in pts:
+            q = rot(p, -th)
+            n += all(sg * sum(v[i] * q[i] for i in range(3)) >= -1 for v in vt)
+        return n / len(pts)
+    print("M4. Overlap of tetrahedra, turned about the three-fold axis (random points, accuracy about 0.002), as a share of one tetrahedron:")
+    print("    same kind:   " + ";  ".join(f"turn {nm}: {near(vol(th, False))}" for nm, th in (("2/9", D29), ("4/9", 2 * D29), ("pi/12", PI / 12), ("pi/3", PI / 3))))
+    print("    with its dual: " + ";  ".join(f"turn {nm}: {near(vol(th, True))}" for nm, th in (("0 (the star)", 0.0), ("2/9", D29), ("4/9", 2 * D29), ("pi/3", PI / 3))))
+    print("    (the star: the common octahedron is exactly 1/2 of a tetrahedron) -> nothing at the lepton angles.")
+    ang = (("arcsin(1/3), the 19.47-degree 'tetrahedral latitude'", math.asin(1 / 3)), ("arccos(1/3)", math.acos(1 / 3)), ("arctan(sqrt2)", math.atan(R2)), ("arctan(1/sqrt2)", math.atan(1 / R2)))
+    print("M5. Angles of the tetrahedron (value, half, double): " + ";  ".join(f"{nm}: {near(v)}, {near(v / 2)}, {near(2 * v)}" for nm, v in ang))
+    print("M6. Speeds: 21/34 = " + near(21 / 34) + ";  (34-21)/(34+21) = " + near(13 / 55) + ";  9/10 of light: rapidity " + near(math.atanh(0.9))
+          + f", Lorentz factor {1 / math.sqrt(1 - 0.81):.4f};  the lepton line corresponds to 1/sqrt2 = 0.7071 of light, not 9/10.")
+    print("-> Exact: the three-field structure IS the form of the mass matrix (fixed + two counter-turned parts), and the angle 2/9 is the turn of")
+    print("   each moving field.  The star tetrahedron holds 1/3, 1/2, 2/3, 1/6 as volumes.  Nothing in it fixes the turn: no overlap, angle or speed")
+    print("   ratio gives 2/9 (nearest misses are per-cent level).")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -4002,4 +4105,5 @@ if __name__ == "__main__":
     more_triples()
     nonstandard_physics()
     trendy_and_unused()
+    merkaba_parts()
     summary()

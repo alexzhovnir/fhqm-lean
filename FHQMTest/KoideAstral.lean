@@ -69,3 +69,16 @@ example : -1 + √2 * Real.cos (Real.pi / 4) = 0 := lepton_line_massless
 example :
     -1 + √2 * Real.cos 0 = √2 - 1 ∧ -1 + √2 * Real.cos (Real.pi / 4) = 0 ∧
       -1 + √2 * Real.cos Real.pi = -(√2 + 1) := neutrino_square_side
+
+example (x : ℝ) :
+    (Real.cos x - Real.cos (Real.pi - Real.pi / 4)) / Real.sin (Real.pi - Real.pi / 4) =
+      1 + √2 * Real.cos x := entanglement_temperature x
+
+example : ((3 : ℝ) + 1) / (6 * 3) = 2 / 9 ∧ ((3 : ℝ) ^ 2 - 1) / (12 * 3) = 2 / 9 := renyi_three
+
+example :
+    (1 / 3 + 1 / 3 - 1 / 6 : ℝ) = 1 / 2 ∧ (1 / 3 : ℝ) * (1 - 1 / 3) = 2 / 9 ∧
+      (1 / 6 : ℝ) + 1 / 3 * (1 / 6) = 2 / 9 := star_tetrahedron_volumes
+
+/-- info: 'FHQM.entanglement_temperature' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms entanglement_temperature

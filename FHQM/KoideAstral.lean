@@ -37,6 +37,10 @@ arc of `y = h` between the two sides has hyperbolic length `∫ dx / h = 2/h`.
   as inradius and Koide's modulus in its half side;
 * `cube_parallelism`: the law in the number of generations for the distance of the line.
 
+* `entanglement_temperature`, `renyi_three`: Brannen's expression is the modular-Hamiltonian
+  weight of an arc of three quarters of a circle; three replicas give `2/9`;
+* `star_tetrahedron_volumes`: the volumes of the star tetrahedron in the cube.
+
 Nothing here derives the angle: the coincidence holds for three generations only, and the Koide
 distance `ln(1 + √2)` does not occur in this figure (`scripts/koide_bridges.py`, section FF).
 -/
@@ -217,5 +221,32 @@ theorem electron_gap (ε : ℝ) : -1 + √2 * Real.cos (π / 4 + ε) = Real.cos 
   have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
   rw [Real.cos_add, Real.cos_pi_div_four, Real.sin_pi_div_four]
   linear_combination ((Real.cos ε - Real.sin ε) / 2) * h2
+
+/-! ## Entanglement temperature; the star tetrahedron (passes 39, 40) -/
+
+/-- **The mass formula as an entanglement temperature.** For an arc of half-width `θ₀` of a circle
+the modular Hamiltonian of a 2d CFT vacuum has the local weight `(cos x − cos θ₀)/sin θ₀`
+(Abt and Erdmenger, arXiv:1809.03516, eq. (4.14)). For `θ₀ = 3π/4` — an arc of three quarters of
+the circle — it is Brannen's `1 + √2 cos x`. -/
+theorem entanglement_temperature (x : ℝ) :
+    (Real.cos x - Real.cos (π - π / 4)) / Real.sin (π - π / 4) = 1 + √2 * Real.cos x := by
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hne : (√2 / 2 : ℝ) ≠ 0 := by positivity
+  rw [Real.cos_pi_sub, Real.sin_pi_sub, Real.cos_pi_div_four, Real.sin_pi_div_four, div_eq_iff hne]
+  linear_combination (-(Real.cos x) / 2) * h2
+
+/-- The coefficient of the logarithm in the third Rényi entropy of an arc, `c(n + 1)/(6n)` at
+`n = 3`, `c = 1`, and the dimension of the three-replica twist field, `c(n² − 1)/(12n)`: both `2/9`. -/
+theorem renyi_three : ((3 : ℝ) + 1) / (6 * 3) = 2 / 9 ∧ ((3 : ℝ) ^ 2 - 1) / (12 * 3) = 2 / 9 := by
+  constructor <;> norm_num
+
+/-- **The star tetrahedron in the cube.** With the volumes `1/3` (one tetrahedron), `1/6` (the
+common octahedron) and `2/3` (the complement of a tetrahedron): inclusion–exclusion gives the star
+`1/2`; `2/9` is a tetrahedron times its complement; and the Egyptian decomposition
+`2/9 = 1/6 + 1/18` is the octahedron plus tetrahedron times octahedron. -/
+theorem star_tetrahedron_volumes :
+    (1 / 3 + 1 / 3 - 1 / 6 : ℝ) = 1 / 2 ∧ (1 / 3 : ℝ) * (1 - 1 / 3) = 2 / 9 ∧
+      (1 / 6 : ℝ) + 1 / 3 * (1 / 6) = 2 / 9 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num
 
 end FHQM
