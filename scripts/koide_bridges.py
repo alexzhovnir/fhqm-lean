@@ -6683,6 +6683,88 @@ def growth_rules():
     print(f"-> {comp} comparisons, {hits} inside the tolerance.  Doubling gives the ideal, Fibonacci 10.62 deg; the leptons need k = 1.412, close to sqrt2 but 28 errors away.")
 
 
+def value_plus_correction():
+    section("BA. Seventy-seventh pass: a pure value plus a small correction; a table of tau masses for the experiment")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 60.  The two fractions cannot both be exact, so the object is a pair: a pure value P and")
+    print("a correction of a kind known in physics, delta = P (1 +- x).")
+    _, RL, DT = brannen((ME, MMU, MTAU))
+    ST = 6.3e-6
+    AL = 1 / 137.035999084
+    PHI = (1 + math.sqrt(5)) / 2
+    xe, xm = math.sqrt(ME), math.sqrt(MMU)
+
+    def roots(d, mod):
+        return sorted(1 + mod * math.cos(d + 2 * PI * j / 3) for j in range(3))
+
+    def ratio(d, mod=R2):
+        x = roots(d, mod)
+        return x[1] / x[0]
+    lo, hi = 0.2, 0.25
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if ratio(mid) > xm / xe:
+            hi = mid
+        else:
+            lo = mid
+    DK = (lo + hi) / 2
+    SK = abs((xm / xe) * 0.5 * 2.2e-8 / ((ratio(DK + 1e-7) - ratio(DK - 1e-7)) / 2e-7))
+    print(f"    angle from the three masses: {DT:.7f} +- {ST:.1e};  from e and mu with Koide's relation exact: {DK:.9f} +- {SK:.1e}")
+    r2 = (1 + math.sqrt(1 + 4 * R2)) / 2
+    pure = [("2/9", 2 / 9), ("growth rule, k = sqrt2", PI / 4 * (r2 - 1) / (r2 + 1)), ("clock lag (pass 67)", (PI / 4 - 1 + math.log(1 + R2)) / 3),
+            ("volume = phi^-3", math.acos(R2 * (0.5 + PHI ** -6)) / 3), ("arccos(11/14)/3", math.acos(11 / 14) / 3),
+            ("det = 1/18", math.acos(R2 * (0.5 + 1 / 18)) / 3), ("2 arctan(1/9)", 2 * math.atan(1 / 9))]
+    corr = [("alpha", AL), ("alpha/2", AL / 2), ("alpha/pi", AL / PI), ("alpha/2pi", AL / (2 * PI)), ("alpha/3pi", AL / (3 * PI)), ("alpha/4pi", AL / (4 * PI)),
+            ("2alpha/3pi", 2 * AL / (3 * PI)), ("alpha^2", AL ** 2), ("alpha^2/2", AL ** 2 / 2), ("(alpha/pi)^2", (AL / PI) ** 2),
+            ("(alpha/2pi)^2", (AL / (2 * PI)) ** 2), ("alpha^3", AL ** 3)]
+    comp = hits = 0
+    print("    pure value                 P           needed correction (three masses)    nearest in the list             needed (Koide exact)   nearest")
+    for nm, P in pure:
+        out = []
+        for d, s in ((DT, ST), (DK, SK)):
+            need = d / P - 1
+            cn, cx = min(corr, key=lambda c: abs(abs(need) - c[1]))
+            pred = P * (1 + math.copysign(cx, need))
+            dev = (pred - d) / s
+            comp += 2 * len(corr)
+            h = abs(dev) < 3
+            hits += h
+            out.append((need, cn, dev, h))
+        (n1, c1, d1, h1), (n2, c2, d2, h2) = out
+        print(f"    {nm:24s} {P:.7f}   {n1:+.3e} +- {ST / P:.1e}   {c1:13s} ({d1:+8.1f} err){' HIT' if h1 else '    '}   {n2:+.4e}   {c2:13s} ({d2:+.1e} err){' HIT' if h2 else ''}")
+    zero_ok = [nm for nm, P in pure if abs(P - DT) < 3 * ST]
+    print(f"    without any correction, within three errors of the three-mass angle: {', '.join(zero_ok) or 'none'}.")
+    rng = random.Random(77)
+    N, c_h = 5000, 0
+    for _ in range(N):
+        P = DT * (1 + rng.uniform(-2e-3, 2e-3))
+        need = DT / P - 1
+        c_h += any(abs(P * (1 + math.copysign(cx, need)) - DT) < 3 * ST for _, cx in corr)
+    print(f"    control: of {N} random 'pure values' within 0.2 per cent of the angle, {c_h / N * 100:.0f} per cent get a hit with this list of corrections (three-mass angle).")
+
+    def tau_from(d, mod=None):
+        if mod is None:
+            lo, hi = 1.0, 1 / abs(math.cos(d + 2 * PI / 3)) - 1e-9
+            for _ in range(200):
+                mid = (lo + hi) / 2
+                if ratio(d, mid) < xm / xe:
+                    lo = mid
+                else:
+                    hi = mid
+            mod = (lo + hi) / 2
+        x = roots(d, mod)
+        a = xe / x[0]
+        mt = (a * x[2]) ** 2
+        return mt, (ME + MMU + mt) / (xe + xm + math.sqrt(mt)) ** 2
+    print("    table for the experiment (electron and muon masses fixed; measured m_tau = 1776.93 +- 0.09 MeV):")
+    rows = [("Koide's relation exact", tau_from(DK, R2))]
+    for nm, d in (("delta = 2/9 exact", 2 / 9), ("growth rule k = sqrt2 with -alpha/3pi", pure[1][1] * (1 - AL / (3 * PI))), ("growth rule k = sqrt2, no correction", pure[1][1]),
+                  ("volume = phi^-3", pure[3][1]), ("clock lag", pure[2][1])):
+        rows.append((nm, tau_from(d)))
+    for nm, (mt, q) in rows:
+        print(f"      {nm:40s} m_tau = {mt:10.4f} MeV ({(mt - MTAU) / DMTAU:+7.2f} sigma), Koide number {q:.7f}")
+    print(f"-> {comp} comparisons, {hits} inside the tolerance.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -7316,4 +7398,5 @@ if __name__ == "__main__":
     merkaba_shares()
     left_right_rates()
     growth_rules()
+    value_plus_correction()
     summary()
