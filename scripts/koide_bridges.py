@@ -3917,6 +3917,45 @@ def merkaba_speeds():
     print("   have to be checked against the book.")
 
 
+def musical_fractions():
+    section("VV. Forty-sixth pass: the musical fractions of volume 1 (2^n/(2^n+1) and the second set) against the lepton numbers")
+    from fractions import Fraction as F
+    print("Source: volume 1, read in full; list fixed beforehand in docs/PREDICTIONS.md, section 29.")
+    first = [F(2 ** n, 2 ** n + 1) for n in range(5)]
+    comp = [1 - f for f in first[1:]]
+    second = [F(1, 7), F(1, 4), F(2, 5), F(4, 7), F(8, 11), F(6, 19)]
+    base = first + comp
+    forms = {}
+    for f in base + second:
+        forms.setdefault(f, str(f))
+    for i, a in enumerate(base):
+        for b in base[i:]:
+            for nm, v in ((f"{a}*{b}", a * b), (f"{a}+{b}", a + b), (f"|{a}-{b}|", abs(a - b)), (f"{a}/{b}", a / b), (f"{b}/{a}", b / a)):
+                if v > 0:
+                    forms.setdefault(v, nm)
+    xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
+    mean = sum(xs) / 3
+    r = [x / mean for x in xs]
+    d = math.acos((r[2] - 1) / R2)
+    al, be, ga = 1 - math.cos(d) / R2, 3 * math.cos(d) / R2, math.sqrt(1.5) * math.sin(d)
+    targets = [("delta", d), ("eps = pi/12 - delta", math.pi / 12 - d), ("root e", r[0]), ("root mu", r[1]), ("root tau", r[2]),
+               ("alpha", al), ("beta", be), ("gamma", ga), ("gamma/alpha", ga / al), ("m_mu/m_e", MMU / ME), ("m_tau/m_mu", MTAU / MMU),
+               ("ln(m_mu/m_e)", math.log(MMU / ME)), ("ln(m_tau/m_mu)", math.log(MTAU / MMU))]
+    print(f"M1. {len(forms)} distinct numbers, {len(targets)} lepton quantities, tolerance 1e-4 relative.")
+    hits = 0
+    for nm, t in targets:
+        best = min(forms, key=lambda f: abs(float(f) / t - 1))
+        rel = float(best) / t - 1
+        flag = "HIT" if abs(rel) < 1e-4 else ""
+        hits += bool(flag)
+        print(f"    {nm:22s} {t:.6f}   nearest {forms[best]:12s} = {float(best):.6f}   rel. diff {rel:+.2e}  {flag}")
+    print(f"    hits: {hits}; expected by chance about {len(forms) * len(targets) * 2e-4 / 3:.2f} (numbers spread over about e^3 in scale)")
+    print("M2. Trivial, known beforehand: 2/3 is Koide's ratio itself; 2/9 = 2/3 * 1/3 = 2 * (1 - 8/9) hits delta as a number.")
+    print("    Law in N: the series is 2^n/(2^n+1), ours is (N-1)/N^2 and (N+1)/(2N); they share only the member 2/3 (n = 1, N = 3).")
+    print("M3. 'Two shifts of 45 degrees': already present as the angle of parallelism 45 degrees (pass 32); nothing new.")
+    print("-> The musical fractions of volume 1 contain 2/3 and produce 2/9 only as a product of simple thirds; no other lepton number is hit.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -4514,4 +4553,5 @@ if __name__ == "__main__":
     merkaba_four()
     tight_schemes()
     merkaba_speeds()
+    musical_fractions()
     summary()
