@@ -3228,6 +3228,65 @@ def electroweak_numbers():
     print("   The weak mixing angle is not 2/9 (4 to 12 sigma).  m_t/v and m_H/v are the known rough coincidences, 5 and 19 sigma off.")
 
 
+def more_triples():
+    section("MM. Thirty-seventh pass: quark triples as lines, the couplings, the overall scale, the boson triple")
+    print("List and data: docs/PREDICTIONS.md, section 20 (PDG 2024; quark masses are quoted at different scales - a known caveat).")
+    cs = math.log(1 + R2)
+    eps = PI / 12 - D29
+
+    def line(roots):
+        a = sum(roots) / 3
+        d = [x / a - 1 for x in roots]
+        r = math.sqrt(2 / 3 * sum(t * t for t in d))
+        q = sum(x * x for x in roots) / sum(roots) ** 2
+        dl = math.acos(max(-1.0, min(1.0, max(d) / r)))
+        return q, r, (math.atanh(1 / r) if r > 1 else float("nan")), dl, a * a
+
+    def spread(build, vals, errs):
+        base = line(build(vals))
+        var = [0.0] * 5
+        for i in range(len(vals)):
+            v2 = list(vals)
+            v2[i] += errs[i]
+            alt = line(build(v2))
+            for j in range(5):
+                var[j] += (alt[j] - base[j]) ** 2
+        return base, [math.sqrt(v) for v in var]
+    lep = line([math.sqrt(v) for v in (ME, MMU, MTAU)])
+    sets = (("(c, b, t), top from direct measurements", lambda v: [math.sqrt(t) for t in v], (1.2730, 4.183, 172.57), (0.0046, 0.007, 0.29)),
+            ("(c, b, t), top in the MS-bar scheme", lambda v: [math.sqrt(t) for t in v], (1.2730, 4.183, 162.5), (0.0046, 0.007, 1.8)),
+            ("(-sqrt s, sqrt c, sqrt b)", lambda v: [-math.sqrt(v[0]), math.sqrt(v[1]), math.sqrt(v[2])], (0.0935, 1.2730, 4.183), (0.0008, 0.0046, 0.007)))
+    print(f"1. Quark triples (leptons for comparison: Koide ratio {lep[0]:.6f}, tilt {lep[3]:.6f}, scale a^2 = {lep[4]:.3f} MeV):")
+    for nm, bld, vals, errs in sets:
+        b, e = spread(bld, vals, errs)
+        tl = min((("2/9", D29), ("2/3", 2 / 3), ("pi/12", PI / 12)), key=lambda q: abs(b[3] - q[1]))
+        print(f"   {nm}: Koide ratio {b[0]:.5f} +- {e[0]:.5f} ({(b[0] - 2 / 3) / e[0]:+.1f} sigma from 2/3);  distance of the line {b[2]:.4f} +- {e[2]:.4f} (C = {cs:.4f});")
+        print(f"      tilt {b[3]:.4f} +- {e[3]:.4f} (nearest {tl[0]} = {tl[1]:.4f}: {(b[3] - tl[1]) / e[3]:+.1f} sigma);  scale a^2 = {b[4] * 1000:.1f} +- {e[4] * 1000:.1f} MeV = {b[4] * 1000 / lep[4]:.3f} x leptons")
+    print("   -> with the masses as tabulated, (c, b, t) is 3 to 10 sigma from Koide's relation depending on the top mass used; (s, c, b) is")
+    print("      ten sigma away.  Their tilts are not 2/9; the (s, c, b) tilt is near 2/3 = 3 x 2/9 but 15 sigma off.")
+    v = (R2 * 1.1663788e-5) ** -0.5
+    alpha = 1 / 137.035999084
+    mw, mz, mh, mtq = 80.3692, 91.1880, 125.20, 172.57
+    g, gz = 2 * mw / v, 2 * mz / v
+    cpl = (("g", g, 2 * 0.0133 / v), ("g_Z", gz, 2 * 0.0020 / v), ("g'", math.sqrt(gz * gz - g * g), g / math.sqrt(gz * gz - g * g) * 2 * 0.0133 / v), ("e", math.sqrt(4 * PI * alpha), 1e-9),
+           ("y_t", R2 * mtq / v, R2 * 0.29 / v), ("y_tau", R2 * MTAU / 1000 / v, R2 * DMTAU / 1000 / v), ("lambda", mh * mh / (2 * v * v), mh * 0.11 / (v * v)),
+           ("alpha_s(M_Z)", 0.1180, 0.0009), ("alpha_2", g * g / (4 * PI), g * 2 * 0.0133 / v / (2 * PI)))
+    tg = (("2/9", D29), ("2/3", 2 / 3), ("1/2", 0.5), ("1/sqrt2", 1 / R2), ("C", cs), ("eps", eps))
+    print("2. Couplings: " + ";  ".join(f"{nm} = {x:.5f} ({min(tg, key=lambda q: abs(x - q[1]) / q[1])[0]} {x / min(tg, key=lambda q: abs(x - q[1]) / q[1])[1] - 1:+.1%})" for nm, x, _ in cpl))
+    close = [(nm, x, dx) for nm, x, dx in cpl if min(abs(x - t) / t for _, t in tg) < 0.03]
+    for nm, x, dx in close:
+        tn, tv = min(tg, key=lambda q: abs(x - q[1]) / q[1])
+        print(f"      {nm} = {x:.5f} +- {dx:.5f} vs {tn} = {tv:.5f}: {(x - tv) / dx:+.0f} sigma")
+    print("   -> nothing within the errors.")
+    mp = 938.27208816
+    print(f"3. Overall scale: a^2 = {lep[4]:.4f} MeV;  proton mass / 3 = {mp / 3:.4f} MeV ({lep[4] / (mp / 3) - 1:+.2%}; the proton mass is known to 3e-10, so this is thousands of sigma);")
+    print(f"   m_tau/v = {MTAU / 1000 / v:.6f} vs alpha = {alpha:.6f} ({MTAU / 1000 / v / alpha - 1:+.2%});  sum of the masses / v = {(ME + MMU + MTAU) / 1000 / v:.6f} ({(ME + MMU + MTAU) / 1000 / v / alpha - 1:+.2%})")
+    print("   -> rough coincidences at the per cent level, none exact.")
+    bq = line([math.sqrt(t) for t in (mw, mz, mh)])
+    print(f"4. Boson triple (W, Z, H): Koide ratio {bq[0]:.5f} (1/3 would be three equal masses), r = {bq[1]:.4f} < 1: not a line at all (no real distance).")
+    print("-> No new exact relation.  The W/Z observation of pass 36 is already in the literature as a numerical coincidence (Rivero, hep-ph/0606171).")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -3813,4 +3872,5 @@ if __name__ == "__main__":
     flower_of_life()
     tilt_from_physics()
     electroweak_numbers()
+    more_triples()
     summary()
