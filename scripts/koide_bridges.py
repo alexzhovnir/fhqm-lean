@@ -5911,6 +5911,54 @@ def two_rounds():
     print("-> the process gives the triangle, the square, 'three' and the share 2/3 of the light, and again a massless electron; the turn 2/9 is not in it.")
 
 
+def own_clock():
+    section("AO. Sixty-fourth pass: going round the recoil circle by the electron's own clock")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 47.  Assumption: the electron goes round the recoil circle uniformly, with the")
+    print("frequency equal to the photon's energy in the centre-of-mass frame (as a charge in a circularly polarised wave).  Units hbar = m = c = 1.")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    TOLA, DEG = 3 * 6.3e-6, 180 / PI
+    EPS = PI / 12 - DL
+    rho = math.log(3) / 2
+    sh, ch = math.sinh(rho), math.cosh(rho)
+    om = sh                                     # photon energy in the c.m. frame = the electron's momentum there
+    n, T = 200000, 2 * PI / om
+    tau = 0.0
+    for i in range(n):
+        tau += (T / n) / ch
+    print(f"O1. one round: c.m. time {T:.6f}, the electron's own time {tau:.6f} = 3 pi = {3 * PI:.6f} (one and a half turns of its clock; half a turn per act of three).")
+    print(f"    angle of the round per radian of the electron's own clock: sh(rho) ch(rho) = {sh * ch:.6f} (2/3).")
+    row = []
+    for e in (0.5, 1.0, 2.0, 1 + R2):
+        row.append(f"eps={e:.4f}: rate {e * (1 + e) / (1 + 2 * e):.4f}, light's mean share {(1 + e) / (1 + 2 * e):.4f}")
+    print("    other photon energies: " + "; ".join(row) + "  -> equal only at eps = 1.")
+    stars = [(1.0, math.cos(a), math.sin(a)) for a in (0.0, 2 * PI / 3, 4 * PI / 3)]
+
+    def delta_at(phi):
+        nn = (1.0, R2 * math.cos(PI - phi), R2 * math.sin(PI - phi))
+        t_ = [v[0] * nn[0] - v[1] * nn[1] - v[2] * nn[2] for v in stars]
+        a = sum(t_) / 3
+        d = [x / a - 1 for x in t_]
+        return math.acos(max(d) / math.sqrt(2 / 3 * sum(x * x for x in d)))
+    print(f"O2. the lepton line tied to the electron's place on the circle: at the rest point delta = {delta_at(0.0):.6f}; after the angle 0.1, 0.2222 from the centre: {delta_at(0.1):.6f}, {delta_at(2 / 9):.6f}  (delta = the angle gone round).")
+    clocks = [("the electron's own clock", sh * ch), ("time of the centre-of-mass frame", sh), ("clock of the whole system, mass sqrt3", sh / R3),
+              ("mean laboratory time", sh / ch), ("period of the back-scattered photon (1/3)", 3 * sh / ch)]
+    targs = [("delta", DL), ("3 delta", 3 * DL), ("gap", EPS)]
+    comp = hits = 0
+    print("O3. angle gone round per radian of each natural clock, and the lag of the gyroscope (factor ch(rho) - 1) in the same time:")
+    for nm, v in clocks:
+        for lab_, w in ((nm, v), ("   gyroscope lag", v * (ch - 1))):
+            d, tn = min((abs(w - t), tn) for tn, t in targs)
+            comp += len(targs)
+            hit = d < TOLA
+            hits += hit
+            print(f"    {lab_:44s} {w:.6f} rad; nearest {tn:8s} off by {d / TOLA:8.1f} tolerances{'  HIT (3 delta = 2/3, known: the flux equals Q)' if hit else ''}")
+    print(f"    measured 3 delta = {3 * DL:.6f} +- {3 * 6.3e-6:.6f}; 2/3 = {2 / 3:.6f}.")
+    print("O4. rule in N: (1/2) sh(ln N) = (N^2-1)/(4N) against (N-1)/N: " + ", ".join(f"N={N}: {(N * N - 1) / (4 * N):.4f}/{(N - 1) / N:.4f}" for N in range(2, 7)) + "  (equal only at N = 3).")
+    print(f"-> {comp} comparisons, {hits} inside the tolerance (the known 3 delta = 2/3).  Exact: by its own clock the electron goes round the recoil circle")
+    print("   2/3 of a radian per radian, and one round takes one and a half turns of the clock.  The tripled angle is then 'the way gone in one")
+    print("   radian of own time'; why the angle itself is a third of that is not derived, and the gap pi/12 - delta is matched by nothing.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -6532,4 +6580,5 @@ if __name__ == "__main__":
     compton_event()
     creation_process()
     two_rounds()
+    own_clock()
     summary()
