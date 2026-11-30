@@ -6551,6 +6551,61 @@ def electron_side():
     print("   but none of the shares of pass 65 and not Koide's number; 2/9 appears again only as 2/3 divided by three.")
 
 
+def merkaba_shares():
+    section("AX. Seventy-third pass: the three Merkaba speeds (1/3, 2/3, 9/10) as shares of the electron")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 56.  The book (volume 2, breaths 15-17) ties 9/10 to the electron;")
+    print("as physics that statement is wrong (the speed in hydrogen is about c/137) - only the link of the number to the electron is used.")
+    from fractions import Fraction as F
+    PHI = (1 + math.sqrt(5)) / 2
+    print("M1/M2. chiral shares (1 - v)/2 and (1 + v)/2:")
+    for v in (F(1, 3), F(4, 5), F(1, 2), F(2, 3), F(9, 10)):
+        u2 = (1 + v) / (1 - v)
+        print(f"    v = {str(v):5s}: shares {(1 - v) / 2} and {(1 + v) / 2};  u^2 = {u2}")
+    print("    -> 1/3 and 2/3 are the two shares at v = 1/3 (u^2 = 2, Doppler factor sqrt2); 9/10 is the larger share at v = 4/5 (u = 3).")
+    e1 = F(1, 2)
+    print(f"M3. second act: photon energy after a right-angle scattering {e1}; speed of the centre of mass with the next electron at rest {e1 / (1 + e1)};")
+    print(f"    back-scattering of a photon of unit energy: e^eta = {1 + 2 * F(1)} , speed {F(4, 5)}.")
+    xs = [s / (1 - s) for s in (F(1, 3), F(2, 3), F(9, 10))]
+    print(f"M4. written as x/(1+x): x = {xs[0]}, {xs[1]}, {xs[2]}; second over third = {xs[1] / xs[2]}; first times second = {F(1, 3) * F(2, 3)}.")
+    v = F(34 - 21, 55)
+    print(f"M5. 34 : 21 as a pair of shares gives v = {v} = {float(v):.6f}; phi^-3 = {PHI ** -3:.6f} (rel. diff {float(v) / PHI ** -3 - 1:+.1e}); the volume of pass 69 is 0.236015 (rel. diff {float(v) / 0.236015 - 1:+.1e}).")
+
+    def closure(tri):
+        vals = set(tri)
+        for _ in range(2):
+            new = set()
+            L = list(vals)
+            for a in L:
+                if a != 1:
+                    new.add(1 - a)
+                    if 0 < a < 1:
+                        new.add(a / (1 - a))
+                for b in L:
+                    new.add(a * b)
+                    new.add(a + b)
+                    new.add(abs(a - b))
+                    if b != 0:
+                        new.add(a / b)
+            vals |= {x for x in new if x > 0 and x.denominator <= 12 and x.numerator <= 24}
+        return vals
+    book = closure([F(1, 3), F(2, 3), F(9, 10)])
+    simple = sorted(x for x in book if x < 1)
+    print(f"control: from 1/3, 2/3, 9/10 by up to two simple operations one gets {len(book)} fractions with denominator up to 12;")
+    print(f"    below one: {len(simple)} of them; 2/9 is among them: {F(2, 9) in book}; 2/3: {F(2, 3) in book}.")
+    rng = random.Random(73)
+    n29 = nboth = 0
+    N = 2000
+    pool = [F(a, b) for b in range(2, 11) for a in range(1, b) if math.gcd(a, b) == 1]
+    for _ in range(N):
+        tri = rng.sample(pool, 3)
+        c = closure(tri)
+        n29 += F(2, 9) in c
+        nboth += (F(2, 9) in c) and (F(2, 3) in c)
+    print(f"    {N} random triples of simple fractions: 2/9 is reachable for {n29 / N * 100:.0f} per cent, 2/3 and 2/9 together for {nboth / N * 100:.0f} per cent.")
+    print("-> exact: the book's three numbers are the electron's shares at the two main numbers of our figure, sqrt2 and 3, and both states occur")
+    print("   in the process.  As evidence it is weak: 2/9 can be made from most triples of simple fractions.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -7181,4 +7236,5 @@ if __name__ == "__main__":
     average_act()
     three_viewpoints()
     electron_side()
+    merkaba_shares()
     summary()
