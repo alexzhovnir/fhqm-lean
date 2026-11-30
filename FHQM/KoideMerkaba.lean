@@ -83,4 +83,23 @@ theorem thomas_doppler_iff (x : ℝ) : Real.cosh x - 1 = Real.exp (-x) ↔ Real.
   rw [Real.cosh_eq, Real.sinh_eq]
   constructor <;> intro h <;> linarith
 
+/-! ## Self-duality (pass 43) -/
+
+/-- **The two tetrahedra are the two senses of rotation.** Swapping the two tetrahedra of the star
+(a half-turn about an axis across its axis) sends `S` to `S⁻¹`, i.e. `δ` to `−δ`; the level of the
+state turning one way at `−δ` is the level of the state turning the other way at `δ`. So the swap
+exchanges the roles of the muon and the electron, and a matrix invariant under it (`δ = 0`) has
+them equal (`merkaba_degenerate`). -/
+theorem merkaba_duality (δ : ℝ) :
+    1 + √2 * Real.cos (-δ - (π - π / 3)) = 1 + √2 * Real.cos (δ + (π - π / 3)) := by
+  rw [show -δ - (π - π / 3) = -(δ + (π - π / 3)) by ring, Real.cos_neg]
+
+/-- **Koide's relation as a balance.** For a unit vector at `45°` to the axis the weight of the
+part along the axis is `cos²(π/4) = 1/2`, equal to the weight `sin²(π/4) = 1/2` of the two
+rotating parts together. -/
+theorem merkaba_balance : Real.cos (π / 4) ^ 2 = 1 / 2 ∧ Real.sin (π / 4) ^ 2 = 1 / 2 := by
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  rw [Real.cos_pi_div_four, Real.sin_pi_div_four]
+  constructor <;> linear_combination (1 / 4 : ℝ) * h2
+
 end FHQM

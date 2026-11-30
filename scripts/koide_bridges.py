@@ -3737,6 +3737,74 @@ def merkaba_deeper():
     print("   No number here fixes the size of the rotation.")
 
 
+def merkaba_four():
+    section("SS. Forty-third pass: four properties of the Merkaba - self-duality, 34:21, all in one, tube and torus")
+    print("List: docs/PREDICTIONS.md, section 26 (written before this was run).")
+    dl = D29
+    S = [[0, 1, 0], [0, 0, 1], [1, 0, 0]]
+    T = lambda A: [[A[j][i] for j in range(3)] for i in range(3)]
+    mm = lambda A, B: [[sum(A[i][k] * B[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    one = [[1 if i == j else 0 for j in range(3)] for i in range(3)]
+    Hm = lambda d: [[one[i][j] + cmath.exp(1j * d) / R2 * S[i][j] + cmath.exp(-1j * d) / R2 * T(S)[i][j] for j in range(3)] for i in range(3)]
+    dist = lambda A, B: max(abs(A[i][j] - B[i][j]) for i in range(3) for j in range(3))
+    U = [[0, -1, 0], [-1, 0, 0], [0, 0, -1]]             # the half-turn about (1,-1,0): it swaps the two tetrahedra and reverses the axis
+    det = (U[0][0] * (U[1][1] * U[2][2] - U[1][2] * U[2][1]) - U[0][1] * (U[1][0] * U[2][2] - U[1][2] * U[2][0]) + U[0][2] * (U[1][0] * U[2][1] - U[1][1] * U[2][0]))
+    par = lambda v: v[0] * v[1] * v[2]
+    v1 = (1, 1, 1)
+    uv = tuple(sum(U[i][j] * v1[j] for j in range(3)) for i in range(3))
+    H = Hm(dl)
+    conj = [[H[i][j].conjugate() for j in range(3)] for i in range(3)]
+    UH = mm(mm(U, H), T(U))
+    print(f"U1. Self-duality.  The half-turn about an axis across the Merkaba's axis is a rotation (det = {det}); it sends the vertex (1,1,1)")
+    print(f"    to {uv}, of the other tetrahedron (x y z = {par(uv)}): it swaps the two tetrahedra.  On the mass matrix:")
+    print(f"      swap of the tetrahedra:        H(delta) -> H(-delta)   (difference {dist(UH, Hm(-dl)):.0e})")
+    print(f"      reversal of time (conjugation): H(delta) -> H(-delta)   (difference {dist(conj, Hm(-dl)):.0e})")
+    print(f"      both together:                  H(delta) -> H(delta)    (difference {dist([[UH[i][j].conjugate() for j in range(3)] for i in range(3)], H):.0e})")
+    print("    -> the two tetrahedra carry the two senses of rotation; swapping them exchanges the roles of the muon and the electron.")
+    print("       A matrix unchanged by the swap alone has delta = 0: muon and electron equal.  Majorana neutrinos (real symmetric")
+    print("       matrix) are exactly this self-dual case; charged leptons are self-dual only together with time reversal.")
+    al, be, ga = 1 - math.cos(dl) / R2, 3 * math.cos(dl) / R2, math.sqrt(1.5) * math.sin(dl)
+    phi_ = (1 + math.sqrt(5)) / 2
+    print("U2. Counter-rotation 34 : 21.")
+    for nm, rt in (("34/21", 34 / 21), ("phi", phi_)):
+        q = (rt - 1) / (rt + 1)                          # gamma/alpha
+        lo, hi = 0.0, PI / 12
+        f = lambda d: math.sqrt(1.5) * math.sin(d) / (1 - math.cos(d) / R2) - q
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            if f(lo) * f(mid) <= 0:
+                hi = mid
+            else:
+                lo = mid
+        print(f"    if the two rotating levels were in the ratio {nm}: gamma/alpha = {q:.4f}, delta = {lo:.5f}, m_mu/m_e = {rt * rt:.3f}, m_tau/m_mu = "
+              f"{((1 + R2 * math.cos(lo)) / (1 - math.cos(lo) / R2 + math.sqrt(1.5) * math.sin(lo))) ** 2:.2f}   (measured 206.77 and 16.82)")
+    print(f"    measured ratio of the two rotating levels: {(al + ga) / (al - ga):.3f} (= sqrt(m_mu/m_e)), not 1.62.")
+    print("    Fibonacci ratios against 2/9 = 0.2222: " + ", ".join(f"{nm} = {v:.4f} ({v / D29 - 1:+.1%})" for nm, v in (("13/55", 13 / 55), ("21/55", 21 / 55), ("13/34", 13 / 34), ("8/34", 8 / 34), ("1/phi^3", phi_ ** -3))))
+    g9 = 1 / math.sqrt(1 - 0.81)
+    print(f"    disc at 9/10 of light: Lorentz factor {g9:.4f}; rim/diameter = pi x that = {PI * g9:.4f} -> nothing of ours.  No.")
+    print("U3. All in one.  Mean value of the root-mass matrix in the states along the special directions of the star:")
+    ev = lambda v: sum(v[i] * (H[i][j] * v[j]) for i in range(3) for j in range(3)).real / sum(t * t for t in v)
+    print(f"    the four vertices of one tetrahedron: axis {ev((1, 1, 1)):.5f} (the tau level), the other three {ev((1, -1, -1)):.5f} each = alpha + beta/9 = {al + be / 9:.5f};  sum {ev((1, 1, 1)) + 3 * ev((1, -1, -1)):.5f}")
+    print(f"    the six vertices of the inner octahedron (cube axes): {ev((1, 0, 0)):.5f} each (the mean);  face diagonals: {ev((1, 1, 0)):.5f}, {ev((1, -1, 0)):.5f}")
+    print("    -> sums are fixed by the trace (4 and 3); the single values 0.5402, 1.6897, 0.3103 are not simple.  No.")
+    xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
+    nv = math.sqrt(sum(x * x for x in xs))
+    amp = [sum(xs[j] * cmath.exp(-2j * PI * k * j / 3) for j in range(3)) / (R3 * nv) for k in range(3)]
+    print("U4. Tube and torus.  The vector of root masses, split into the part along the tube (not rotating) and the two rotating parts:")
+    print(f"    weights {abs(amp[0]) ** 2:.6f} (still), {abs(amp[1]) ** 2:.6f} and {abs(amp[2]) ** 2:.6f} (rotating); Koide's relation is exactly 1/2 = 1/4 + 1/4:")
+    print("    the still part and the moving part carry equal weight.  (Foot's 45 degrees, in these words.)")
+    ph = [cmath.phase(amp[k]) for k in (1, 2)]
+    fold = lambda x: min((abs(x) - dl) % (2 * PI / 3), 2 * PI / 3 - (abs(x) - dl) % (2 * PI / 3))
+    print(f"    phases of the two rotating parts: {ph[0]:+.6f} and {ph[1]:+.6f}: opposite, and equal to +-2/9 up to the labelling of the three axes"
+          f" (residue {max(fold(ph[0]), fold(ph[1])):.1e}).")
+    print("    states with that equal weight form a torus (two free phases); the leptons are the point of it with the phases +-2/9.")
+    print(f"    horn torus against its sphere: area ratio pi/4 = {PI / 4:.6f}, volume ratio 3 pi/16 = {3 * PI / 16:.6f};  cos(2/3) = {math.cos(2 / 3):.6f}")
+    print("    -> the area ratio is the known near miss (3 delta = arccos(pi/4) is 42 sigma off); the volume ratio is nothing.")
+    print("-> Exact: (1) the two tetrahedra are the two senses of rotation - swapping them reverses the angle; self-dual means no rotation, and")
+    print("   that is the Majorana (neutrino) case; (2) Koide's relation is the balance 'still part = moving part'.  The rates 34:21 and the")
+    print("   torus do not give the angle.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -4331,4 +4399,5 @@ if __name__ == "__main__":
     merkaba_parts()
     merkaba_spin()
     merkaba_deeper()
+    merkaba_four()
     summary()

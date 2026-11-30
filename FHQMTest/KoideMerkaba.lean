@@ -33,3 +33,12 @@ example :
 
 /-- info: 'FHQM.thomas_doppler_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms thomas_doppler_iff
+
+example (δ : ℝ) :
+    1 + √2 * Real.cos (-δ - (Real.pi - Real.pi / 3)) =
+      1 + √2 * Real.cos (δ + (Real.pi - Real.pi / 3)) := merkaba_duality δ
+
+example : Real.cos (Real.pi / 4) ^ 2 = 1 / 2 ∧ Real.sin (Real.pi / 4) ^ 2 = 1 / 2 := merkaba_balance
+
+/-- info: 'FHQM.merkaba_duality' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms merkaba_duality
