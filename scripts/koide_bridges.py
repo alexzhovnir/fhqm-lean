@@ -6255,6 +6255,81 @@ def control_angles():
     print("    The ideal contradicts itself - the act needs an electron at rest, and a massless electron cannot rest - so some breaking is forced, its size is not.)")
 
 
+def golden_rival():
+    section("AT. Sixty-ninth pass: through Drunvalo's lens - the golden ratio as a rival for the angle 2/9")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 52.  Quantities of the lepton point that depend on the angle, against powers of phi")
+    print("and ratios of Fibonacci numbers; a hit = the golden number lies within three errors of the angle.")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    S3 = 3 * 6.3e-6
+    PHI = (1 + math.sqrt(5)) / 2
+    fib = [1, 2, 3, 5, 8, 13, 21, 34, 55]
+    gold = {f"phi^-{n}": PHI ** -n for n in range(1, 9)}
+    for a in fib:
+        for b in fib:
+            if a != b:
+                gold.setdefault(f"{a}/{b}", a / b)
+    gv = sorted((v, k) for k, v in gold.items())
+    import bisect
+    gs = [v for v, _ in gv]
+
+    def quantities(d):
+        det = math.cos(3 * d) / R2 - 0.5
+        x = sorted(1 + R2 * math.cos(d + 2 * PI * k / 3) for k in range(3))
+        return [("delta", d), ("gap pi/12 - delta", PI / 12 - d), ("3 delta", 3 * d), ("flux deficit", PI / 4 - 3 * d),
+                ("volume sqrt(det)", math.sqrt(max(det, 0.0))), ("det", det), ("root e", x[0]), ("root mu", x[1]), ("root tau", x[2]),
+                ("left share of the electron", (1 - math.cos(PI / 12 - d)) / 3), ("cos 3 delta", math.cos(3 * d)), ("tan delta", math.tan(d))]
+
+    def scan(d, verbose=False):
+        lo, mid, hi = quantities(d - S3), quantities(d), quantities(d + S3)
+        hits = []
+        for (nm, a), (_, m), (_, c) in zip(lo, mid, hi):
+            l, h = min(a, c), max(a, c)
+            i = bisect.bisect_left(gs, m)
+            best = min((abs(gs[j] - m), j) for j in (i - 1, i) if 0 <= j < len(gs))
+            g, gn = gv[best[1]]
+            sig = (g - m) / ((h - l) / 6) if h > l else float('inf')
+            hit = l <= g <= h
+            if hit:
+                hits.append((nm, gn))
+            if verbose:
+                print(f"    {nm:28s} {m:.6f}   nearest {gn:8s} = {g:.6f}   {sig:+9.1f} errors of the angle{'   HIT' if hit else ''}")
+        return hits
+    print(f"    {len(gs)} golden numbers, 12 quantities; measured delta = {DL:.7f} +- 0.0000063")
+    h0 = scan(DL, True)
+    rng = random.Random(69)
+    cnt, tot = 0, 5000
+    per = 0
+    for _ in range(tot):
+        h = scan(rng.uniform(0.15, 0.26))
+        cnt += bool(h)
+        per += len(h)
+    known = [h for h in h0 if h == ("3 delta", "2/3")]
+    print(f"    hits for the measured angle: {len(h0)} ({', '.join(a + ' = ' + b for a, b in h0) or 'none'}); of them known beforehand: {len(known)}.")
+    print(f"    control, 5000 foreign angles: {cnt / tot * 100:.1f} per cent have at least one hit; {per / tot:.3f} hits per angle on average.")
+    det_phi = PHI ** -6
+    d_phi = math.acos(R2 * (0.5 + det_phi)) / 3
+    print(f"    the golden rival 'volume = phi^-3': angle {d_phi:.7f}, {(d_phi - DL) / 6.3e-6:+.1f} errors from the measured one; 2/9 = {2 / 9:.7f}, {(2 / 9 - DL) / 6.3e-6:+.1f} errors.")
+    r = math.sqrt(MMU / ME)
+
+    def ratio(d):
+        x = sorted(1 + R2 * math.cos(d + 2 * PI * k / 3) for k in range(3))
+        return x[1] / x[0]
+    lo, hi = 0.2, 0.25
+    for _ in range(100):
+        mid = (lo + hi) / 2
+        if ratio(mid) > r:
+            hi = mid
+        else:
+            lo = mid
+    dk = (lo + hi) / 2
+    dr = 0.5 * 2.2e-8                               # relative error of sqrt(m_mu/m_e)
+    slope = (ratio(dk + 1e-7) - ratio(dk - 1e-7)) / 2e-7
+    sig_k = abs(r * dr / slope)
+    print(f"    if Koide's relation is exact, the angle follows from m_mu/m_e alone: {dk:.9f} +- {sig_k:.1e} (2/9 - angle = {2 / 9 - dk:.2e});")
+    print(f"    then the golden rival is {abs(d_phi - dk) / sig_k:.0f} errors away and 2/9 itself {abs(2 / 9 - dk) / sig_k:.0f} errors away (the known discrepancy of pass 24).")
+    print("-> the golden ratio gives no better account of the angle than chance; 2/9 stays the simplest number that fits.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -6881,4 +6956,5 @@ if __name__ == "__main__":
     breaking_the_ideal()
     constant_force_door()
     control_angles()
+    golden_rival()
     summary()
