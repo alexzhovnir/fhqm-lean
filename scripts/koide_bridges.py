@@ -6644,6 +6644,45 @@ def left_right_rates():
     print("   the leptons lie between the golden ratio and the octave, at no simple ratio.")
 
 
+def growth_rules():
+    section("AZ. Seventy-sixth pass: rules instead of numbers - the book's two rules of growth (doubling and Fibonacci) as one family")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 59.  Rule: the new step is the last one plus k of the one before, a(n+1) = a(n) + k a(n-1);")
+    print("the ratio of neighbouring steps tends to r = (1 + sqrt(1 + 4k))/2; applied to the rates of left and right: delta = 45 deg (r - 1)/(r + 1).")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SIG, DEG = 6.3e-6, 180 / PI
+    PHI = (1 + math.sqrt(5)) / 2
+
+    def d_of(k):
+        r = (1 + math.sqrt(1 + 4 * k)) / 2
+        return PI / 4 * (r - 1) / (r + 1), r
+    a, b, seq = 1.0, 1.0, []
+    for _ in range(40):
+        a, b = a + R2 * b, a
+    print(f"    check of the limit by iterating the rule with k = sqrt2: ratio {a / b:.9f}, formula {d_of(R2)[1]:.9f}")
+    ks = [("1 (Fibonacci)", 1.0), ("2 (doubling)", 2.0), ("sqrt2", R2), ("3/2", 1.5), ("4/3", 4 / 3), ("5/4", 1.25), ("5/3", 5 / 3), ("7/5", 1.4),
+          ("phi", PHI), ("sqrt3", R3), ("pi/2", PI / 2), ("e/2", math.e / 2)]
+    comp = hits = 0
+    for nm, k in ks:
+        d, r = d_of(k)
+        comp += 1
+        hit = abs(d - DL) < 3 * SIG
+        hits += hit
+        print(f"    k = {nm:14s} r = {r:.6f}: delta = {d * DEG:8.4f} deg = {d:.6f} rad ({(d - DL) / SIG:+9.1f} errors){'  HIT' if hit else ''}")
+    x = DL / (PI / 4)
+    r0 = (1 + x) / (1 - x)
+    print(f"    the measured angle needs r = {r0:.6f}, k = r^2 - r = {r0 * r0 - r0:.6f} (sqrt2 = {R2:.6f}, rel. diff {(r0 * r0 - r0) / R2 - 1:+.1e}).")
+    best = (9e9, "")
+    for qn, q in (("1/2", 0.5), ("1/3", 1 / 3), ("2/3", 2 / 3), ("1/phi", 1 / PHI)):
+        for n in range(1, 7):
+            d = PI / 12 * (1 - (1 - q) ** n)
+            comp += 1
+            hits += abs(d - DL) < 3 * SIG
+            if abs(d - DL) < best[0]:
+                best = (abs(d - DL), f"q = {qn}, {n} steps: {d * DEG:.4f} deg")
+    print(f"    'each step covers the share q of what is left to the ideal': nearest {best[1]} ({best[0] / SIG:.0f} errors).")
+    print(f"-> {comp} comparisons, {hits} inside the tolerance.  Doubling gives the ideal, Fibonacci 10.62 deg; the leptons need k = 1.412, close to sqrt2 but 28 errors away.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -7276,4 +7315,5 @@ if __name__ == "__main__":
     electron_side()
     merkaba_shares()
     left_right_rates()
+    growth_rules()
     summary()
