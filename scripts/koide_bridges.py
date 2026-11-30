@@ -6153,6 +6153,54 @@ def breaking_the_ideal():
     print("-> the breaking has to be a pure turn (a change of the flux through the ring of three, pi/4 -> 2/3) and nothing else; what makes it is not found.")
 
 
+def constant_force_door():
+    section("AR. Sixty-seventh pass: the door of the constant force - the parabola, the horocycle and the electron's own clock")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 50.  Units hbar = m = c = 1.")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    EPS = PI / 12 - DL
+    PHI = (1 + math.sqrt(5)) / 2
+    C = math.log(1 + R2)
+    dv = 0.0
+    for D in (1.0, 0.5, 1 / 3, 2.0):
+        for i in range(-20, 21):
+            p = i / 7
+            s = (1 + p * p) / D
+            g, px = (s + D) / 2, (s - D) / 2
+            dv = max(dv, abs(g * g - px * px - p * p - 1), abs(g - (D / 2 + 1 / (2 * D) + p * p / (2 * D))))
+    print(f"D1. on a horocycle (Doppler factor D) the energy is gamma = D/2 + 1/(2D) + p_perp^2/(2D): an exact parabola (checked to {dv:.1e}); through the rest point T = p_perp^2/2.")
+    n = 200000
+    seg = sum((0.5 - ((-1 + 2 * (i + 0.5) / n) ** 2) / 2) * (2 / n) for i in range(n))
+    quarter = sum(math.sqrt(1 - ((i + 0.5) / n) ** 2) / n for i in range(n))
+    print(f"D2. segment cut off by the arc between the sides (p_perp from -1 to 1, sagitta 1/2): area {seg:.6f} (2/3, Archimedes);")
+    print(f"    a quarter of the disc p <= mc (Koide's circle in the momentum plane): {quarter:.6f} (pi/4 = {PI / 4:.6f}); ratio {seg / quarter:.6f}, 8/(3 pi) = {8 / (3 * PI):.6f}; measured 3 delta/(pi/4) = {3 * DL / (PI / 4):.6f}.")
+    print("D3. the force m^2 c^3/hbar (built from the particle's own constants): rapidity = own time, horizon at one Compton length.")
+
+    def loop(eta, n=20000):
+        p0, E = math.sinh(eta), math.cosh(eta)
+        return sum((E - math.sqrt(1 + (-p0 + 2 * p0 * (i + 0.5) / n) ** 2)) * (2 * p0 / n) for i in range(n))
+    print(f"    throw with momentum mc: non-relativistic loop area (4/3)(p0)(p0^2/2) = {4 / 3 * 0.5:.6f}; exact {loop(C):.6f} = sqrt2 - ln(1+sqrt2) = {R2 - C:.6f}.")
+    targs = [("2/3", 2 / 3), ("3 delta", 3 * DL), ("2/9", 2 / 9), ("delta", DL), ("gap", EPS), ("flux deficit", PI / 4 - 3 * DL)]
+    comp = hits = 0
+    print("    exact loop area sh*ch - eta and the lag of the clock sh - eta at the canonical rapidities:")
+    for nm, eta in (("(ln 3)/2", math.log(3) / 2), ("ln phi", math.log(PHI)), ("2 ln phi", 2 * math.log(PHI)), ("ln(1+sqrt2)", C), ("ln 3", math.log(3))):
+        for lab, v in (("area", math.sinh(eta) * math.cosh(eta) - eta), ("lag ", math.sinh(eta) - eta)):
+            d, tn, t = min((abs(v / t - 1), tn, t) for tn, t in targs)
+            comp += len(targs)
+            hits += d < 1e-4
+            print(f"      eta = {nm:12s} {lab} {v:.6f}; nearest {tn:12s} {t:.6f}, rel. diff {d:.1e}{'  HIT' if d < 1e-4 else ''}")
+    lo, hi = 0.5, 1.5
+    for _ in range(100):
+        mid = (lo + hi) / 2
+        if math.sinh(mid) * math.cosh(mid) - mid < 2 / 3:
+            lo = mid
+        else:
+            hi = mid
+    print(f"    the rapidity at which the exact area is 2/3: {lo:.6f} (momentum {math.sinh(lo):.6f}) - none of the canonical ones (0.5493, 0.4812, 0.9624, 0.8814, 1.0986).")
+    print(f"-> {comp} comparisons, {hits} inside the tolerance.  Exact and new as a link: the horocycle is the parabola, so 'circle against parabola' of the first passes")
+    print("   and 'circle against horocycle' of the process are one distinction.  As a true action under the particle's own force the area is 0.5328, not 2/3:")
+    print("   the door opens onto the same figure, not onto a derivation.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -6777,4 +6825,5 @@ if __name__ == "__main__":
     own_clock()
     left_and_right()
     breaking_the_ideal()
+    constant_force_door()
     summary()
