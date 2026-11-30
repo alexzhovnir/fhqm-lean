@@ -6201,6 +6201,60 @@ def constant_force_door():
     print("   the door opens onto the same figure, not onto a derivation.")
 
 
+def control_angles():
+    section("AS. Sixty-eighth pass: a look at ourselves - the numbers of the process against foreign angles")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 51.  The closed pool of numbers of sections AM-AR is compared with targets built from an angle;")
+    print("first the measured angle, then 5000 foreign angles drawn evenly between 0.15 and 0.26.")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    TOL = 3 * 6.3e-6
+    PHI = (1 + math.sqrt(5)) / 2
+    rho = math.log(3) / 2
+    chr_ = math.cosh(rho)
+    disc = 2 * PI * (chr_ - 1)
+
+    def Wn(n):
+        return n * (PI - 2 * PI / n - 2 * math.atan(1 / (chr_ * math.tan(PI / n))))
+    w90 = PI / 3 - 2 * math.atan(0.5)
+    w60 = PI / 2 - 2 * math.atan(1 / chr_)
+    pool = [w90, 2 * math.atan(0.5), math.atan(0.5), 0.055920]
+    pool += [k * Wn(3) for k in range(1, 7)]
+    W = [Wn(n) for n in range(3, 13)]
+    pool += W
+    for i in range(len(W)):
+        for j in range(i + 1, len(W)):
+            pool += [W[j] - W[i], W[j] + W[i]]
+    for v in (w90, w60, disc, disc / 3, disc / 4, disc / 3 - w90, disc / 4 - w60, Wn(3), Wn(4), Wn(5), Wn(6), PI - 3):
+        pool += [v, v / 3, v / 9]
+    for eta in (rho, math.log(PHI), 2 * math.log(PHI), math.log(1 + R2), math.log(3)):
+        pool += [math.sinh(eta) * math.cosh(eta) - eta, math.sinh(eta) - eta]
+    pool = sorted(set(round(v, 12) for v in pool))
+    import bisect
+
+    def near(t):
+        i = bisect.bisect_left(pool, t)
+        return min(abs(pool[j] - t) for j in (i - 1, i) if 0 <= j < len(pool))
+    folded = sorted(set(round(min(v % (PI / 6), PI / 6 - v % (PI / 6)), 12) for v in pool))
+
+    def nearf(t):
+        i = bisect.bisect_left(folded, t)
+        return min(abs(folded[j] - t) for j in (i - 1, i) if 0 <= j < len(folded))
+
+    def score(d):
+        g = PI / 12 - d
+        return min(near(d) / TOL, near(g) / TOL, near(3 * d) / (3 * TOL), near(3 * g) / (3 * TOL), nearf(d) / TOL, nearf(g) / TOL)
+    s0 = score(DL)
+    rng = random.Random(68)
+    sc = sorted(score(rng.uniform(0.15, 0.26)) for _ in range(5000))
+    below = bisect.bisect_left(sc, s0) / len(sc)
+    hits = bisect.bisect_right(sc, 1.0) / len(sc)
+    print(f"    pool: {len(pool)} numbers.  Measured angle {DL:.6f}: the nearest number is {s0:.1f} tolerances away.")
+    print(f"    foreign angles: median {sc[len(sc) // 2]:.1f} tolerances; one tenth are nearer than {sc[len(sc) // 10]:.1f}, one tenth farther than {sc[9 * len(sc) // 10]:.1f};")
+    print(f"    {below * 100:.0f} per cent of the foreign angles come closer to the pool than the measured one; {hits * 100:.1f} per cent get a 'hit' inside the tolerance.")
+    print("-> the near misses of the last passes are what any angle would give: the process does not single out the measured angle.")
+    print("   (Logical notes fixed beforehand: every exact decoding of passes 61-67 holds for any angle; only 3 delta = Q depends on 2/9.")
+    print("    The ideal contradicts itself - the act needs an electron at rest, and a massless electron cannot rest - so some breaking is forced, its size is not.)")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -6826,4 +6880,5 @@ if __name__ == "__main__":
     left_and_right()
     breaking_the_ideal()
     constant_force_door()
+    control_angles()
     summary()
