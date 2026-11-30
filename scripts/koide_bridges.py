@@ -6819,6 +6819,68 @@ def mechanism_constant():
     print("-> no scheme asks for a known constant other than through 2/9 itself.")
 
 
+def angle_as_constant():
+    section("BC. Seventy-ninth pass: the angle 2/9 taken as a given constant")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 63.  These are consequences of the assumption, not tests of it.")
+    AL = 1 / 137.035999084
+    D = 2 / 9
+    DME, DMMU = 1.5e-10, 2.3e-6
+
+    def roots(d, mod=R2):
+        return sorted(1 + mod * math.cos(d + 2 * PI * j / 3) for j in range(3))
+    x = roots(D)
+    pr = {"m_mu/m_e": (x[1] / x[0]) ** 2, "m_tau/m_e": (x[2] / x[0]) ** 2, "m_tau/m_mu": (x[2] / x[1]) ** 2}
+    ms = {"m_mu/m_e": (MMU / ME, MMU / ME * math.hypot(DME / ME, DMMU / MMU)), "m_tau/m_e": (MTAU / ME, DMTAU / ME), "m_tau/m_mu": (MTAU / MMU, DMTAU / MMU)}
+    print("  P1. One constant and Koide's relation exact: the mass ratios are pure numbers.")
+    for k in pr:
+        m, s = ms[k]
+        print(f"      {k:11s} predicted {pr[k]:.7f}   measured {m:.7f} +- {s:.1e}   relative difference {pr[k] / m - 1:+.3e}  ({(pr[k] - m) / s:+.1f} errors)")
+    rel = pr["m_mu/m_e"] / ms["m_mu/m_e"][0] - 1
+    print("  P2. To make both fractions exact, one mass would have to move:")
+    print(f"      the electron mass by {-rel:+.3e} relative ({-rel * ME * 1e6:+.3f} eV; its error is {DME * 1e6:.5f} eV), or the muon mass by {rel:+.3e} ({rel * MMU * 1e3:+.4f} keV; its error is {DMMU * 1e3:.4f} keV).")
+    print(f"      the same shift in known units: {abs(rel) / (AL / PI):.4f} alpha/pi,  {abs(rel) / AL ** 2:.4f} alpha^2,  {abs(rel) / (AL / PI) ** 2:.3f} (alpha/pi)^2,  {abs(rel) / AL ** 3:.2f} alpha^3.")
+    xe, xm = math.sqrt(ME), math.sqrt(MMU)
+
+    def tau_free(d):
+        lo, hi = 1.0, 1 / abs(math.cos(d + 2 * PI / 3)) - 1e-9
+        for _ in range(200):
+            mid = (lo + hi) / 2
+            r = roots(d, mid)
+            if r[1] / r[0] < xm / xe:
+                lo = mid
+            else:
+                hi = mid
+        r = roots(d, (lo + hi) / 2)
+        mt = (xe / r[0] * r[2]) ** 2
+        return mt, (ME + MMU + mt) / (xe + xm + math.sqrt(mt)) ** 2, (lo + hi) / 2
+    mt9, q9, b9 = tau_free(D)
+    print(f"  P3. The constant with Koide's number left free: Q - 2/3 = {q9 - 2 / 3:+.3e}, modulus/sqrt2 - 1 = {b9 / R2 - 1:+.3e}, m_tau = {mt9:.4f} MeV.")
+    lo, hi = 0.2, 0.25
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        r = roots(mid)
+        if r[1] / r[0] > xm / xe:
+            hi = mid
+        else:
+            lo = mid
+    r = roots((lo + hi) / 2)
+    mtk = (xe / r[0] * r[2]) ** 2
+    lo, hi = 0.2222, 0.22223
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if 3 * mid - tau_free(mid)[1] > 0:
+            hi = mid
+        else:
+            lo = mid
+    mts = tau_free((lo + hi) / 2)[0]
+    print("  P4. What the tau mass must reach to tell the variants apart (electron and muon masses fixed):")
+    for nm, v in (("Koide's relation exact", mtk), ("3 delta = Q", mts), ("delta = 2/9 exact", mt9)):
+        print(f"      {nm:24s} m_tau = {v:.4f} MeV")
+    gap = min(abs(mtk - mts), abs(mts - mt9))
+    print(f"      smallest gap {gap * 1e3:.2f} keV, largest {abs(mtk - mt9) * 1e3:.2f} keV; today's error {DMTAU * 1e3:.0f} keV, so the error must fall about {DMTAU / (abs(mtk - mt9) / 3):.0f} times to separate the outer two at three errors.")
+    print("-> consequences only; nothing here counts as a find.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -7454,4 +7516,5 @@ if __name__ == "__main__":
     growth_rules()
     value_plus_correction()
     mechanism_constant()
+    angle_as_constant()
     summary()
