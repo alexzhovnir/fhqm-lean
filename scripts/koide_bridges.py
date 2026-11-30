@@ -6334,7 +6334,8 @@ def average_act():
     section("AU. Seventieth pass: the average act - modulus and phase from the Klein-Nishina law")
     print("Fixed beforehand: docs/PREDICTIONS.md, section 53 (nothing was computed in the head).  The act of sections AL-AN with a random scattering angle;")
     print("attention 'to the created light', always the same side: the angle on the recoil circle grows by theta* per act.  Mean <exp(i theta*)> = R exp(i Phi);")
-    print("the leptons have b = exp(i delta)/sqrt2.  C3 (circular polarisation) is left out: the formula quoted from memory was not confirmed by the search.")
+    print("the leptons have b = exp(i delta)/sqrt2.  C3 (circular polarisation): the formula from memory was not found by the search, so it was")
+    print("checked from first principles with Dirac matrices (scripts/compton_polarized_check.py) and then used.")
     _, RL, DL = brannen((ME, MMU, MTAU))
     TOLA, DEG = 3 * 6.3e-6, 180 / PI
     EPS = PI / 12 - DL
@@ -6344,14 +6345,16 @@ def average_act():
         r = 1 / (1 + e * (1 - c))
         return 0.5 * r * r * (r + 1 / r - (1 - c * c))
 
-    def mean(e, frame, dim, n=4000):
+    def mean(e, frame, dim, n=4000, pol=0):
         b = e / (1 + e)
         sr = si = sw = 0.0
         h = PI / n
         for i in range(n + 1):
             th = i * h
             wq = (1 if i in (0, n) else (4 if i % 2 else 2)) * h / 3
-            w = kn(e, math.cos(th)) * (math.sin(th) if dim == 3 else 1.0) * wq
+            cth = math.cos(th)
+            rr_ = 1 / (1 + e * (1 - cth))
+            w = (kn(e, cth) - pol * 0.5 * rr_ * rr_ * (1 - cth) * (e + e * rr_) * cth) * (math.sin(th) if dim == 3 else 1.0) * wq
             a = math.atan2(math.sin(th) * math.sqrt(1 - b * b), math.cos(th) - b) if frame == "cm" else th
             sr += w * math.cos(a)
             si += w * math.sin(a)
@@ -6375,6 +6378,11 @@ def average_act():
     for nm, fr, dm in kinds:
         R, P = mean(1.0, fr, dm)
         print(f"    {nm:46s} {judge(R, P)}")
+    print("C3. circularly polarised light on an electron with its spin along the beam (parallel / antiparallel), photon energy mc^2:")
+    for pol, pn in ((1, "parallel"), (-1, "antiparallel")):
+        for nm, fr, dm in kinds:
+            R, P = mean(1.0, fr, dm, 4000, pol)
+            print(f"    {pn:12s} {nm:46s} {judge(R, P)}")
     print("C2. the photon energy as the one parameter: where is R = 1/sqrt2, and what is the phase there?")
     nat = [("1", 1.0), ("1+sqrt2", 1 + R2), ("1/2", 0.5), ("2", 2.0), ("sqrt2", R2), ("sqrt3", R3), ("phi", PHI)]
     for nm, fr, dm in kinds:
