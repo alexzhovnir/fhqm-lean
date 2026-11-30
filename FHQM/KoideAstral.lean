@@ -25,6 +25,11 @@ arc of `y = h` between the two sides has hyperbolic length `∫ dx / h = 2/h`.
 * `wigner_triangle_angle`: the triangle with vertices at the Koide distance (`sinh C = 1`,
   `cosh C = √2`) from the centre has `cosh(side) = 5/2` and `cos(angle) = 5/7`.
 
+* `schweikart_incircle`, `schweikart_arc`: in Schweikart's triangle (altitude `ln(1 + √2)`, the
+  Koide distance) the horocycle through the foot of the altitude cuts an arc `1/√2`;
+* `half_sine_arch`, `hypocycloid_arc`, `hypocycloid_generations`: one arc of the `N`-cusped
+  hypocycloid is `(N − 1)/N²` of the cycloid arch, for every `N`.
+
 Nothing here derives the angle: the coincidence holds for three generations only, and the Koide
 distance `ln(1 + √2)` does not occur in this figure (`scripts/koide_bridges.py`, section FF).
 -/
@@ -89,5 +94,53 @@ theorem wigner_triangle_angle :
   refine ⟨?_, by norm_num⟩
   rw [show 2 * π / 3 = π - π / 3 by ring, Real.cos_pi_sub, Real.cos_pi_div_three]
   norm_num
+
+/-! ## Schweikart's triangle and the rolling law (pass 31) -/
+
+/-- Schweikart's triangle in the half-plane: sides `x = 0`, `x = 1` and the unit semicircle about
+`(1, 0)`. The circle with centre `(1/2, √2)` and radius `1/2` touches the two lines and that
+semicircle (distance of centres `3/2 = 1 + 1/2`). -/
+theorem schweikart_incircle : √((1 / 2 - 1 : ℝ) ^ 2 + √2 ^ 2) = 1 + 1 / 2 := by
+  have h2 : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  rw [h2, show ((1 / 2 - 1 : ℝ) ^ 2 + 2) = (3 / 2) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  norm_num
+
+/-- The horocycle through the foot of the altitude (height `√2`) cuts between the sides `x = 0`
+and `x = 1` an arc of length `1/√2` — Koide's modulus `|b|/a`. -/
+theorem schweikart_arc : ∫ _ in (0 : ℝ)..1, (1 / √2) = 1 / √2 := by
+  rw [intervalIntegral.integral_const, smul_eq_mul]
+  ring
+
+/-- One arch of `sin(t/2)`: the speed of a point of a rolling circle, integrated over one turn. -/
+theorem half_sine_arch : ∫ t in (0 : ℝ)..(2 * π), Real.sin (t / 2) = 4 := by
+  have h : ∀ t ∈ Set.uIcc (0 : ℝ) (2 * π),
+      HasDerivAt (fun t => -2 * Real.cos (t / 2)) (Real.sin (t / 2)) t := by
+    intro t _
+    have h1 : HasDerivAt (fun t : ℝ => t / 2) (1 / 2) t := (hasDerivAt_id t).div_const 2
+    have h2 : HasDerivAt (fun t => -2 * Real.cos (t / 2)) (-2 * (-Real.sin (t / 2) * (1 / 2))) t :=
+      ((Real.hasDerivAt_cos (t / 2)).comp t h1).const_mul (-2)
+    have e : -2 * (-Real.sin (t / 2) * (1 / 2)) = Real.sin (t / 2) := by ring
+    rw [e] at h2
+    exact h2
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt h
+    ((Real.continuous_sin.comp (continuous_id.div_const 2)).intervalIntegrable _ _)]
+  rw [show 2 * π / 2 = π by ring, Real.cos_pi, zero_div, Real.cos_zero]
+  norm_num
+
+/-- **The rolling law.** A circle of radius `x` rolls inside the unit circle; a point of it moves
+with speed `2x(1 − x)|sin(t/2)|`, so one arc of the hypocycloid has length `8x(1 − x)`. For
+`x = 1/N` this is `8(N − 1)/N²`: in units of the cycloid arch `8` it is the one-step angle of
+`green_link_generations` for every `N`, and `2/9` for the deltoid. -/
+theorem hypocycloid_arc (x : ℝ) :
+    ∫ t in (0 : ℝ)..(2 * π), 2 * x * (1 - x) * Real.sin (t / 2) = 8 * (x * (1 - x)) := by
+  rw [intervalIntegral.integral_const_mul, half_sine_arch]
+  ring
+
+/-- For `N` cusps (`x = 1/N`) the arc, in units of the cycloid arch, is `(N − 1)/N²`. -/
+theorem hypocycloid_generations (N : ℝ) (hN : N ≠ 0) :
+    8 * (1 / N * (1 - 1 / N)) / 8 = (N - 1) / N ^ 2 := by
+  have h8 : 8 * (1 / N * (1 - 1 / N)) / 8 = 1 / N * (1 - 1 / N) := by ring
+  rw [h8, eq_div_iff (pow_ne_zero 2 hN)]
+  field_simp
 
 end FHQM

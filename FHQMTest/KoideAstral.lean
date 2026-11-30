@@ -27,3 +27,15 @@ example :
 
 /-- info: 'FHQM.incircle_tangent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms incircle_tangent
+
+example : ∫ _ in (0 : ℝ)..1, (1 / √2) = 1 / √2 := schweikart_arc
+
+example (x : ℝ) :
+    ∫ t in (0 : ℝ)..(2 * Real.pi), 2 * x * (1 - x) * Real.sin (t / 2) = 8 * (x * (1 - x)) :=
+  hypocycloid_arc x
+
+example (N : ℝ) (hN : N ≠ 0) : 8 * (1 / N * (1 - 1 / N)) / 8 = (N - 1) / N ^ 2 :=
+  hypocycloid_generations N hN
+
+/-- info: 'FHQM.hypocycloid_arc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms hypocycloid_arc

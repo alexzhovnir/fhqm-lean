@@ -2480,6 +2480,160 @@ def write_svg_astral(path):
         fh.write("\n".join(out))
 
 
+def ten_ideas():
+    section("GG. Thirty-first pass: ten ideas from astral geometry and the flower, against rules fixed in advance")
+    print("Rules (docs/PREDICTIONS.md, section 14): a match must (a) hold as a law in the number of generations N and")
+    print("(b) give the Koide distance C = ln(1 + sqrt2) and the number 2/9 from ONE figure.")
+    cs = math.log(1 + R2)
+    tg = (("2/9", D29), ("2/3", 2 / 3), ("1/2", 0.5), ("1/sqrt2", 1 / R2), ("C", cs), ("1", 1.0))
+
+    def near(v):
+        nm, t = min(tg, key=lambda q: abs(v - q[1]) / q[1])
+        d = v / t - 1
+        return f"{v:.6f} ({nm} {d:+.1%})" if abs(d) > 1e-9 else f"{v:.6f} (= {nm})"
+
+    rows = []
+    # 1. Schweikart's triangle in the half-plane: sides x = 0, x = 1 and the unit semicircle about (1, 0)
+    y0 = R2                                      # inscribed circle: Euclidean centre (1/2, sqrt2), radius 1/2
+    alt = math.log(math.tan(PI / 4) / math.tan(PI / 8))
+    rin = 0.5 * math.log((y0 + 0.5) / (y0 - 0.5))
+    print(f"1. Schweikart's triangle: altitude = {alt:.6f} (C = {cs:.6f});  inscribed circle: tanh r = {math.tanh(rin):.6f} = 1/(2 sqrt2)")
+    print("   horocycle arcs: through the right-angle vertex " + near(1.0) + "; through the foot of the altitude " + near(1 / y0)
+          + "; near point " + near(1 / (y0 + 0.5)) + "; far point " + near(1 / (y0 - 0.5)))
+    print("   -> C and 1/sqrt2 are in the figure (the arc through the foot of the altitude is the hop modulus), but 2/9 is not.")
+    rows.append(("1 Schweikart's triangle", "1/sqrt2 and C, exact", "no 2/9", "half"))
+    # 2. the flower in the hyperbolic plane
+    out = []
+    for n in range(7, 13):
+        r1 = math.acosh(1 / (2 * math.sin(PI / n)))
+        r2 = 2 * r1
+        out.append(f"n = {n}: {r1:.4f} / {r2:.4f}")
+    print("2. Hyperbolic flower, radius of a petal (touching / through each other's centres): " + ";  ".join(out))
+    print(f"   targets C/2 = {cs / 2:.4f}, C = {cs:.4f}, 2C = {2 * cs:.4f}: C would need n = {PI / math.asin(1 / (2 * R2)):.2f} petals, not an integer -> no.")
+    rows.append(("2 hyperbolic flower", "none", "-", "no"))
+    # 3. a shift along a horocycle (unipotent T) instead of the rotation by a third of a turn
+
+    def sing(t, phi):
+        b = cmath.exp(1j * phi) / R2
+        tp = [[1, t, t * t / 2], [0, 1, t], [0, 0, 1]]
+        tm = [[1, -t, t * t / 2], [0, 1, -t], [0, 0, 1]]
+        m = [[(1 if i == j else 0) + b * tp[i][j] + b.conjugate() * tm[i][j] for j in range(3)] for i in range(3)]
+        h = [[sum(m[k][i].conjugate() * m[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+        a = sum(h[i][i] for i in range(3)).real
+        h2 = sum((h[i][j] * h[j][i]).real for i in range(3) for j in range(3))
+        det = (h[0][0] * (h[1][1] * h[2][2] - h[1][2] * h[2][1]) - h[0][1] * (h[1][0] * h[2][2] - h[1][2] * h[2][0])
+               + h[0][2] * (h[1][0] * h[2][1] - h[1][1] * h[2][0])).real
+        bb = (a * a - h2) / 2
+        p, q = bb - a * a / 3, -2 * a ** 3 / 27 + a * bb / 3 - det
+        rr = 2 * math.sqrt(max(-p / 3, 0.0))
+        ang = math.acos(max(-1.0, min(1.0, 3 * q / (p * rr)))) if rr > 0 else 0.0
+        lam = [rr * math.cos((ang - 2 * PI * k) / 3) + a / 3 for k in range(3)]
+        s = [math.sqrt(max(x, 0.0)) for x in lam]
+        return sum(x * x for x in s) / sum(s) ** 2
+    print("3. Shift along a horocycle: M = 1 + b T + b* T^-1 with unipotent T has three EQUAL eigenvalues (no spectrum at all);")
+    print("   taking its singular values as sqrt(m): Koide ratio at t = 2/9, 2/3, 1: "
+          + ";  ".join(f"phi = {nm}: " + ", ".join(f"{sing(t, ph):.4f}" for t in (D29, 2 / 3, 1.0)) for nm, ph in (("0", 0.0), ("2/9", D29))))
+    ts = []
+    for ph in (0.0, D29):
+        lo, hi = 1.0, 8.0
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            if sing(mid, ph) < 2 / 3:
+                lo = mid
+            else:
+                hi = mid
+        ts.append(lo)
+    print(f"   the value 2/3 is reached only at t = {ts[0]:.4f} (phi = 0) and t = {ts[1]:.4f} (phi = 2/9): not 2/9, 2/3 or 1 -> no.")
+    rows.append(("3 shift along a horocycle", "none", "-", "no"))
+    # 4. volumes of hyperbolic space
+    lob = lambda th: 0.5 * sum(math.sin(2 * n * th) / n ** 2 for n in range(1, 200001))
+    v = [("L(pi/3)", lob(PI / 3)), ("L(pi/4)", lob(PI / 4)), ("L(pi/6)", lob(PI / 6)), ("ideal tetrahedron", 3 * lob(PI / 3)), ("ideal octahedron", 8 * lob(PI / 4))]
+    print("4. Lobachevsky volumes: " + ";  ".join(f"{nm} = {near(x)}" for nm, x in v))
+    print("   the 'unit' of the data is 1.000012 +- 0.000028; the tetrahedron 1.014942 is 530 sigma away -> no.")
+    rows.append(("4 hyperbolic volumes", "none", "-", "no"))
+    # 5. the deltoid with cusps at the vertices of the triangle of shares (circumradius 2/3)
+    a_ = (2 / 3) / 3
+    zf = lambda t: complex(a_ * (2 * math.cos(t) + math.cos(2 * t)), a_ * (2 * math.sin(t) - math.sin(2 * t)))
+
+    def solve(f, lo, hi):
+        for _ in range(80):
+            mid = (lo + hi) / 2
+            if f(lo) * f(mid) <= 0:
+                hi = mid
+            else:
+                lo = mid
+        return lo
+    t1 = solve(lambda t: cmath.phase(zf(t)) - D29, 1e-6, 2 * PI / 3 - 1e-6)
+    t2 = solve(lambda t: abs(zf(t)) - R2 / 3, 1e-6, PI / 3)
+    print(f"5. Deltoid: inscribed circle {near(a_)};  radius in the direction of the angle 2/9: {abs(zf(t1)):.5f} (Koide circle sqrt2/3 = {R2 / 3:.5f});")
+    print(f"   it crosses the Koide circle at the angle {cmath.phase(zf(t2)):.5f} (2/9 = 0.22222: {cmath.phase(zf(t2)) / D29 - 1:+.0%})")
+    print("   law in N (inscribed circle of the N-cusped curve, circumradius (N-1)/N): "
+          + ", ".join(f"N = {n}: {(n - 1) * (n - 2) / n**2:.4f} vs {(n - 1) / n**2:.4f}" for n in (2, 3, 4, 5)) + " -> N = 3 only; no.")
+    rows.append(("5 deltoid", "2/9, exact", "N = 3 only", "no"))
+    # 6. rolling: one arc of the N-cusped hypocycloid in units of the cycloid arch 8R of the same circle
+
+    def hyp(n):
+        r, m, tot = 1.0 / n, 40000, 0.0
+        px, py = 1.0, 0.0
+        for i in range(1, m + 1):
+            t = 2 * PI * i / m                   # one arc: the rolling circle turns once
+            x = (1 - r) * math.cos(r * t) + r * math.cos((1 - r) * t)
+            y = (1 - r) * math.sin(r * t) - r * math.sin((1 - r) * t)
+            tot += math.hypot(x - px, y - py)
+            px, py = x, y
+        return tot / 8
+    print("6. Rolling: one arc of the N-cusped hypocycloid / the arch of the cycloid of the same circle (8R):")
+    print("   " + ";  ".join(f"N = {n}: {hyp(n):.6f} vs (N-1)/N^2 = {(n - 1) / n**2:.6f}" for n in (2, 3, 4, 5, 6)))
+    print("   -> the law (N-1)/N^2 holds exactly for every N: 2/9 is one arc of the deltoid, 2/3 its whole length.")
+    print("      Epicycloids for comparison: cardioid 2, nephroid 3/2 (8R(N+1)/N in all).  The arc is 8R x(1 - x) with x = 1/N: the same")
+    print("      x(1 - x) as the twist energy of pass 20.  The unit 8R is not singled out by anything, and the figure contains neither")
+    print("      the modulus sqrt(N-1) nor C.  A law for the number, not for the radian.")
+    rows.append(("6 rolling (hypocycloid)", "2/9 and 2/3, exact", "every N", "no"))
+    # 7. vesica piscis in the hyperbolic plane
+    ves = []
+    for nm, rho in (("C/2", cs / 2), ("C", cs), ("2C", 2 * cs)):
+        al = math.acos(math.cosh(rho) / (1 + math.cosh(rho)))
+        ves.append(f"rho = {nm}: angle {al:.5f}, area {PI - 3 * al:.5f}")
+    ch = math.cos(2 / 3) / (1 - math.cos(2 / 3))
+    print("7. Hyperbolic vesica piscis: " + ";  ".join(ves))
+    print(f"   the angle is 2/3 at rho = {math.acosh(ch):.5f} (C = {cs:.5f}, 2C = {2 * cs:.5f}); at rho = 2C it is arccos(3/4) -> no.")
+    rows.append(("7 hyperbolic vesica", "none", "-", "no"))
+    # 8. Archimedes
+    print("8. Archimedes: cone / cylinder = 1/N in N dimensions, the rest (N-1)/N, the product (N-1)/N^2 - the law holds, but it is")
+    print("   x(1 - x) at x = 1/N, the form already found in pass 20; sphere / cylinder = 2/3 is special to three dimensions.")
+    rows.append(("8 Archimedes", "2/9 as x(1-x)", "every N (known form)", "no"))
+    # 9. Descartes-Kocik circles with the unit circle as the absolute
+    kr = 6 + 3 * math.sqrt(5)
+    kd = math.sqrt(1 + kr * kr + 4 * kr / 3)
+    chk = (2 * kr * kr - 3 * kd * kd) / (2 * kr * kr)
+    beta = math.acos((1 + kd * kd - kr * kr) / (2 * kd))
+    dd = math.atanh(2 / 3)
+    pg = 2 * math.atanh((1 - math.sin(beta)) / math.cos(beta))
+    crit = math.cosh(pg) * math.sin(PI / 3)
+    print(f"9. Kocik's circles, the unit circle as the edge of the plane (control: mutual product {chk:+.5f} = -2/3):")
+    print(f"   each of the three is an equidistant line with tanh d = 2/3, d = {dd:.5f} = (1/2) ln 5 (C = {cs:.5f}: {dd / cs - 1:+.0%});")
+    if crit < 1:
+        al = 2 * math.acos(crit)
+        print(f"   their axes form a triangle: inradius {near(pg)}, angle {al:.5f}, area {near(PI - 3 * al)}")
+    else:
+        print(f"   their axes do not meet; distance of each from the centre {near(pg)}, mutual distance {near(2 * math.acosh(crit))}")
+    print("   -> the Koide distance C comes out (to all printed digits) as the distance of the three axes from the centre: one more")
+    print("      form of 'Koide = 45 degrees' (pass 11).  The 2/3 here is Koide's ratio, put in as the product -2/3; no 2/9.")
+    rows.append(("9 Kocik's circles as hyperbolic", "C (numerically)", "-", "half"))
+    # 10. the phase as an area: Bargmann invariant of the three row states
+    b = cmath.exp(1j * D29) / R2
+    ov = (2 * b.conjugate() + b * b) / 2
+    print(f"10. Bargmann invariant of the three rows (1, b, b*): overlap modulus {abs(ov):.5f}, phase of the triple product {cmath.phase(ov ** 3):+.5f}")
+    print("   targets +-0.2222, +-0.6667 -> no.  (For the hop amplitudes themselves the invariant is b^3, phase 3 delta: a definition.)")
+    rows.append(("10 phase as an area", "none", "-", "no"))
+    print("Summary (idea | exact numbers found | law in N | Koide distance and 2/9 in one figure):")
+    for r in rows:
+        print(f"   {r[0]:32s} | {r[1]:22s} | {r[2]:22s} | {r[3]}")
+    print("-> Nothing passes both rules.  Two results are worth keeping: Schweikart's triangle holds the hop modulus 1/sqrt2 as a horocycle arc")
+    print("   (the 'half' of the leptons, by construction), and rolling gives the angle's number (N-1)/N^2 as a law for every N.")
+    print("   They live in different figures, and neither says why the number is read in radians.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -3056,4 +3210,5 @@ if __name__ == "__main__":
     radiative_stability()
     point_source()
     astral_geometry()
+    ten_ideas()
     summary()
