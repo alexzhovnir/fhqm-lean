@@ -34,3 +34,7 @@ example : (1 + √2) / (1 + (1 + √2)) = √2 / 2 := silver_recoil
 
 /-- info: 'FHQM.silver_recoil' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms silver_recoil
+
+example : √5 / 2 * (√5)⁻¹ = 1 / 2 := creation_closes
+
+example : √5 / 2 * (2 * (√5)⁻¹) = 1 := creation_horocycle

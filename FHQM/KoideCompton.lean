@@ -105,4 +105,17 @@ theorem silver_recoil : (1 + √2) / (1 + (1 + √2)) = √2 / 2 := by
   rw [div_eq_iff hpos.ne']
   linear_combination (-1 / 2 : ℝ) * h2
 
+/-- The act repeated on the created light closes after three steps: a path with steps `d = 2 ln φ`
+(`cosh (d/2) = √5/2`) and turns `τ` with `cos (τ/2) = 1/√5` has `cosh (d/2) · cos (τ/2) = 1/2 =
+cos (π/3)`, the condition for a regular triangle (section AM). -/
+theorem creation_closes : √5 / 2 * (√5)⁻¹ = 1 / 2 := by
+  have h : (√5 : ℝ) * (√5)⁻¹ = 1 := mul_inv_cancel₀ (Real.sqrt_ne_zero'.mpr (by norm_num))
+  linear_combination (1 / 2 : ℝ) * h
+
+/-- The act repeated against the created light runs along a horocycle: with `cos (τ/2) = 2/√5`
+the same product equals `1`. -/
+theorem creation_horocycle : √5 / 2 * (2 * (√5)⁻¹) = 1 := by
+  have h : (√5 : ℝ) * (√5)⁻¹ = 1 := mul_inv_cancel₀ (Real.sqrt_ne_zero'.mpr (by norm_num))
+  linear_combination h
+
 end FHQM

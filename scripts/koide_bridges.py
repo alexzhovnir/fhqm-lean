@@ -5741,6 +5741,100 @@ def compton_event():
     print("   by 60 deg and straight back.  By itself the event gives a massless electron (pi/12); nothing in it turns the square by 2.27 deg.")
 
 
+def creation_process():
+    section("AM. Sixty-second pass: a process instead of a figure - one act, a rule for attention, repetition")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 45.  Act = a photon with energy mc^2 (in the electron's rest frame of the moment)")
+    print("scattered through a right angle to the left; attention = the rule for where the next photon comes from; the electron's axes are a gyroscope.")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    TOLA, DEG = 3 * 6.3e-6, 180 / PI
+    EPS = PI / 12 - DL
+    PHI = (1 + math.sqrt(5)) / 2
+    tally = [0, 0]
+
+    def dot(x, y):
+        return x[0] * y[0] - x[1] * y[1] - x[2] * y[2]
+
+    def comb(*terms):
+        return tuple(sum(c * v[i] for c, v in terms) for i in range(3))
+
+    def act(fr, a, e):
+        u, e1, e2 = fr
+        e_out = e / (1 + e)
+        kout = comb((e_out, u), (-e_out * math.sin(a), e1), (e_out * math.cos(a), e2))
+        g = 1 + e - e_out
+        p1, p2 = e * math.cos(a) + e_out * math.sin(a), e * math.sin(a) - e_out * math.cos(a)
+        un = comb((g, u), (p1, e1), (p2, e2))
+        f1 = comb((1, e1), (p1 / (g + 1), u), (p1 / (g + 1), un))
+        f2 = comb((1, e2), (p2 / (g + 1), u), (p2 / (g + 1), un))
+        return (un, f1, f2), kout, math.atan2(p2, p1)
+
+    def ang(n, fr):
+        return math.atan2(-dot(n, fr[2]), -dot(n, fr[1]))
+
+    def fold30(x):
+        x = abs(x) % (PI / 6)
+        return PI / 6 - x if x > PI / 12 else x
+    targs = [("delta", DL), ("gap", EPS), ("3 delta", 3 * DL), ("2/3", 2 / 3), ("2/9", 2 / 9)]
+
+    def judge(nm, v):
+        opts = [(abs(abs(v) - t), tn) for tn, t in targs] + [(abs(fold30(v) - DL), "delta (mod 30 deg)"), (abs(fold30(v) - EPS), "gap (mod 30 deg)")]
+        tally[0] += len(opts)
+        d, tn = min(opts)
+        tally[1] += d < TOLA
+        print(f"    {nm:44s} {v * DEG:10.4f} deg = {v:9.6f} rad; nearest {tn:20s} off by {d / TOLA:8.1f} tolerances{'  HIT' if d < TOLA else ''}")
+    F0 = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
+    fr, kout, _ = act(F0, 0.0, 1.0)
+    d = math.acosh(dot(F0[0], fr[0]))
+    print(f"C0. one act: step in velocity space {d:.6f} = 2 ln(phi) = {2 * math.log(PHI):.6f}; the created (scattered) photon has energy {dot(kout, fr[0]):.6f} mc^2 in the frame of the recoiled electron.")
+    rules = (("P1 'to the created light'", lambda fr, k, pa: ang(k, fr)), ("P2 'against the created light'", lambda fr, k, pa: ang(k, fr) + PI),
+             ("P3 'along one's own motion'", lambda fr, k, pa: pa), ("P3' 'against one's own motion'", lambda fr, k, pa: pa + PI))
+    for nm, rule in rules:
+        fr, a, pts = F0, 0.0, [F0[0]]
+        taus = []
+        for _ in range(18):
+            fr, kout, pa = act(fr, a, 1.0)
+            an = rule(fr, kout, pa)
+            taus.append((an - a + PI) % (2 * PI) - PI)
+            a = an
+            pts.append(fr[0])
+        tau = taus[0]
+        c = math.cosh(d / 2) * math.cos(tau / 2)
+        if abs(c - 1) < 1e-12:
+            kind, per = "a horocycle exactly", abs(tau)
+        elif c < 1:
+            th = 2 * math.acos(c)
+            kind, per = f"a circle, {th * DEG:.4f} deg per step seen from its centre ({2 * PI / th:.4f} steps per turn)", abs(tau) - th
+        else:
+            kind, per = "an equidistant line (never closes)", abs(tau)
+        back = min(math.acosh(max(1.0, dot(F0[0], p))) for p in pts[1:])
+        print(f"{nm}: turn of the direction per act {tau * DEG:.4f} deg (constant to {max(abs(t - tau) for t in taus):.1e}); ch(d/2) cos(tau/2) = {c:.6f}: {kind};")
+        print(f"    closest return to the start in 18 acts: {back:.2e}")
+        judge("turn of the gyroscope per act (area swept)", per)
+        if nm.startswith("P1"):
+            fr, a = F0, 0.0
+            for k in range(1, 7):
+                for _ in range(3):
+                    fr, kout, pa = act(fr, a, 1.0)
+                    a = ang(kout, fr)
+                rot = math.atan2(-dot(fr[1], F0[2]), -dot(fr[1], F0[1]))
+                tot = k * 3 * per
+                judge(f"gyroscope after {k} round(s) of three acts", tot)
+                if k == 1:
+                    print(f"       (measured on the frame itself: {abs(rot):.6f} rad; 3 arctan(3/4) - pi/2 = {3 * math.atan(0.75) - PI / 2:.6f}; back at rest to {math.acosh(max(1.0, dot(fr[0], F0[0]))):.1e})")
+    fr, a, e = F0, 0.0, 1.0
+    N0 = (1.0, 1.0, 0.0)
+    es = []
+    for _ in range(6):
+        fr, kout, pa = act(fr, a, e)
+        a, e = ang(N0, fr), dot(N0, fr[0])
+        es.append(e)
+    print("P4 'one star': photon energy in the electron's frame after each act: " + ", ".join(f"{x:.6f}" for x in es) + "  (1/2, 1/3, 1/4, ...: the act is not repeated, the light fades)")
+    print("P5 'straight back' (section AL, A11): Doppler factors 1, 3, 5, 7, ...; bands 2/3, 2/15, 2/35, ...")
+    print(f"-> {tally[0]} comparisons, {tally[1]} inside the tolerance.  Exact: the created photon again has the energy mc^2 for the recoiled electron;")
+    print("   attention moved to the created light closes the path after exactly three acts (the triangle of the points of contact);")
+    print("   attention turned against it gives a horocycle with unit arcs.  Neither fixes the angle 2/9.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -6360,4 +6454,5 @@ if __name__ == "__main__":
     rule_steps()
     rule_physics()
     compton_event()
+    creation_process()
     summary()
