@@ -118,4 +118,12 @@ theorem creation_horocycle : √5 / 2 * (2 * (√5)⁻¹) = 1 := by
   have h : (√5 : ℝ) * (√5)⁻¹ = 1 := mul_inv_cancel₀ (Real.sqrt_ne_zero'.mpr (by norm_num))
   linear_combination h
 
+/-- Mass as a product of a "left" and a "right" share: for a point `(c, s)` of the unit circle
+`2(1 − c)(1 − s) = (1 − c − s)²`. With `c = cos A`, `s = sin A` the right-hand side is the square of
+the root `1 − √2 cos(A − π/4)`, and the two factors on the left are the products of the vertex ray
+with the two rays of the lepton line, which stand at a right angle (section AP). -/
+theorem left_right_product (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) :
+    2 * (1 - c) * (1 - s) = (1 - c - s) ^ 2 := by
+  linear_combination (-1 : ℝ) * h
+
 end FHQM

@@ -5959,6 +5959,86 @@ def own_clock():
     print("   radian of own time'; why the angle itself is a third of that is not derived, and the gap pi/12 - delta is matched by nothing.")
 
 
+def left_and_right():
+    section("AP. Sixty-fifth pass: mass as a product of left and right - the two rays of the lepton line as the two halves of the particle")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 48.  Vertices a_k = 0, 120, 240 deg; ray n+ at psi, ray n- at psi + chi; leptons: chi = 90 deg.")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    EPS = PI / 12 - DL
+    xs = [math.sqrt(v) for v in (ME, MMU, MTAU)]
+    mean = sum(xs) / 3
+    msq = [(x / mean) ** 2 for x in xs]
+    A3 = (0.0, 2 * PI / 3, 4 * PI / 3)
+
+    def dist(psi, chi, N=3):
+        an = [2 * PI * k / N for k in range(N)]
+        return [(1 - math.cos(a - psi)) / N for a in an], [(1 - math.cos(a - psi - chi)) / N for a in an]
+    pL, pR = dist(EPS, PI / 2)
+    m = sorted(18 * a * b for a, b in zip(pL, pR))
+    print(f"L1. leptons (psi = {EPS * 180 / PI:.4f} deg): 18 pL pR = {m[0]:.6f}, {m[1]:.6f}, {m[2]:.6f}; measured squared roots {msq[0]:.6f}, {msq[1]:.6f}, {msq[2]:.6f}")
+    import random
+    rng = random.Random(65)
+    dv = 0.0
+    for _ in range(1000):
+        t = rng.uniform(0, 2 * PI)
+        c, s = math.cos(t), math.sin(t)
+        dv = max(dv, abs(2 * (1 - c) * (1 - s) - (1 - c - s) ** 2))
+    print(f"    identity 2(1-c)(1-s) = (1-c-s)^2 on the circle: {dv:.1e}")
+    print("L2. probability that left and right fall on the same generation, and Koide's number, against the angle chi between the rays:")
+    for chi in (60, 75, 90, 105, 120):
+        ch = math.radians(chi)
+        co, kq = [], []
+        for psi in (0.03, 0.2, 0.7):
+            a, b = dist(psi, ch)
+            co.append(sum(x * y for x, y in zip(a, b)))
+            r = [math.sqrt(x * y) for x, y in zip(a, b)]
+            kq.append(sum(x * x for x in r) / sum(r) ** 2)
+        print(f"    chi = {chi:3d} deg: same generation {co[0]:.6f} (formula {(1 + math.cos(ch) / 2) / 3:.6f}, spread over psi {max(co) - min(co):.1e});"
+              f" Koide number {kq[0]:.6f} (formula {(1 + 1 / (1 + math.cos(ch))) / 3:.6f})")
+    row = []
+    for N in range(3, 8):
+        a, b = dist(0.2, PI / 2, N)
+        r = [math.sqrt(x * y) for x, y in zip(a, b)]
+        sg = [1 / R2 - math.cos(2 * PI * k / N - 0.2 - PI / 4) for k in range(N)]
+        row.append(f"N={N}: same {sum(x * y for x, y in zip(a, b)):.4f} (1/N = {1 / N:.4f}), Q = {sum(x * x for x in r) / sum(r) ** 2:.4f}, with signed roots {sum(x * x for x in sg) / sum(sg) ** 2:.4f} (2/N = {2 / N:.4f})")
+    print("    rule in N at chi = 90 deg: " + "; ".join(row[:3]))
+    print("                               " + "; ".join(row[3:]))
+    print("    (for N >= 4 some roots are negative; Q = 2/N holds for the signed roots only.  The formula for Koide's number at chi = 120 deg fails for the same reason.)")
+    bc = [sum(math.sqrt(x * y) for x, y in zip(*dist(p, PI / 2))) for p in (0.0, 0.03, 0.1, 0.2, 0.26)]
+    p2 = [sum(x * x for x in dist(p, PI / 2)[0]) for p in (0.0, 0.1, 0.26)]
+    print(f"L3. chi = 90 deg: likeness sum sqrt(pL pR) = {bc[0]:.6f} .. {bc[-1]:.6f} for psi from 0 to pi/12 (1/sqrt2 = {1 / R2:.6f}); sum p^2 = {p2[0]:.6f}, {p2[1]:.6f}, {p2[2]:.6f} (1/2).")
+    print("L4. leptons, (electron, muon, tau):  pL = " + ", ".join(f"{x:.5f}" for x in pL) + ";  pR = " + ", ".join(f"{x:.5f}" for x in pR))
+
+    def H(p):
+        return -sum(x * math.log(x) for x in p if x > 0)
+
+    def KL(p, q):
+        return sum(x * math.log(x / y) for x, y in zip(p, q) if x > 0)
+    funcs = {"entropy of pL": lambda a, b: H(a), "entropy of pR": lambda a, b: H(b),
+             "entropy of the mass shares": lambda a, b: H([3 * x * y for x, y in zip(a, b)]),
+             "divergence L from R": lambda a, b: KL(a, b), "divergence R from L": lambda a, b: KL(b, a),
+             "total distance (1/2) sum |pL - pR|": lambda a, b: 0.5 * sum(abs(x - y) for x, y in zip(a, b)),
+             "cross entropy L|R": lambda a, b: -sum(x * math.log(y) for x, y in zip(a, b)),
+             "cross entropy R|L": lambda a, b: -sum(y * math.log(x) for x, y in zip(a, b) if x > 0)}
+    targs = [("delta", DL), ("3 delta", 3 * DL), ("gap", EPS), ("2/9", 2 / 9), ("2/3", 2 / 3)]
+    comp = hits = 0
+    print("B.  measures of the difference between left and right along 0 < psi < pi/12 (chi = 90 deg): inner extremum, and the value at the lepton point:")
+    n = 4000
+    for nm, f in funcs.items():
+        vals = [f(*dist(PI / 12 * (i + 0.5) / n, PI / 2)) for i in range(n)]
+        ext = [i for i in range(1, n - 1) if (vals[i] - vals[i - 1]) * (vals[i + 1] - vals[i]) < 0]
+        where = "none (monotonic)" if not ext else ", ".join(f"psi = {PI / 12 * (i + 0.5) / n * 180 / PI:.4f} deg" for i in ext)
+        v = f(pL, pR)
+        d, tn = min((abs(v / t - 1), tn) for tn, t in targs)
+        comp += len(targs) + 1
+        hit = d < 1e-4
+        ehit = any(abs(PI / 12 * (i + 0.5) / n - EPS) < 3 * 6.3e-6 for i in ext)
+        hits += hit + ehit
+        print(f"    {nm:36s} extremum: {where:28s} value at the leptons {v:.6f}; nearest {tn:8s} rel. diff {d:.1e}{'  HIT' if hit or ehit else ''}")
+    print(f"-> {comp} comparisons, {hits} inside a tolerance.  Exact: mass = (left share) x (right share); Koide's relation = left and right are")
+    print("   independent (they meet in one generation with probability 1/3, the chance level), and this holds as Q = 2/N for any N.")
+    print("   The electron is light because it is almost absent from one half.  Nothing here fixes psi: the measures have no inner special point at the leptons.")
+
+
 def write_svg_conic(path):
     """A Kepler orbit deflected by 90 degrees (rectangular hyperbola), its focus and three rays 120 degrees apart."""
     W_, H_ = 1500, 860
@@ -6581,4 +6661,5 @@ if __name__ == "__main__":
     creation_process()
     two_rounds()
     own_clock()
+    left_and_right()
     summary()
