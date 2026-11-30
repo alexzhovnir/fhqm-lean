@@ -6542,13 +6542,13 @@ def summary():
 
 # ---------------------------------------------------------------------------------------------
 if __name__ == "__main__":
-    if len(sys.argv) > 2 and sys.argv[1] == "--svg-line":
+    if len(sys.argv) > 2 and sys.argv[1] in ("--svg-line", "--svg-line-en"):
         write_svg_line(sys.argv[2])
         sys.exit(0)
-    if len(sys.argv) > 2 and sys.argv[1] == "--svg-rule":
+    if len(sys.argv) > 2 and sys.argv[1] in ("--svg-rule", "--svg-rule-en"):
         write_svg_rule(sys.argv[2])
         sys.exit(0)
-    if len(sys.argv) > 2 and sys.argv[1] == "--svg-compton":
+    if len(sys.argv) > 2 and sys.argv[1] in ("--svg-compton", "--svg-compton-en"):
         write_svg_compton(sys.argv[2])
         sys.exit(0)
     three_phase()

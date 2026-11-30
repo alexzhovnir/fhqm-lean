@@ -83,8 +83,9 @@ theorems and prints the axioms they depend on.
 
 ## How the search was run
 
-* A hypothesis, its tolerance and the expected outcome were written to a dated pre-registration
-  log and committed **before** the computation.
+* A hypothesis, its tolerance and the expected outcome were written to
+  [`docs/PREDICTIONS.md`](docs/PREDICTIONS.md) (in Russian) and committed **before** the
+  computation; the commit history shows the order.
 * Failed checks are kept. "Not found" means not found in a limited search; it is never a claim of
   novelty.
 * A numerical agreement is not called a result unless it survives a control: the same procedure
@@ -98,10 +99,11 @@ theorems and prints the axioms they depend on.
 | `scripts/` | numerical checks; `koide_bridges.py` is the main one |
 | `docs/paper/` | the paper: PDF, LaTeX source, figures |
 | `docs/PAPER_EN.md`, `docs/NOTE_EN.md` | paper source and the longer technical note |
+| `docs/PREDICTIONS.md` | the pre-registration log (in Russian) |
 | `tools/` | a small formula checker |
 
-The day-by-day working log of the search, including the pre-registration log, is in Russian and
-lives in the branch `working-notes`; the paper does not depend on it.
+The day-by-day working log of the search is in Russian and lives in the branch `working-notes`;
+the paper does not depend on it.
 
 ## Citing
 
