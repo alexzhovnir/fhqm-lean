@@ -2,6 +2,7 @@
 Copyright (c) 2026 Oleksandr Zhovnirovych. All rights reserved.
 -/
 import FHQM.KoideRational
+import FHQM.KoideExtremal
 
 /-!
 # Three rotating edges of a tetrahedron: Koide's number on average
@@ -16,6 +17,10 @@ eigenvalues of the `3 × 3` matrix of scalar products have mean `1`, and their K
 * `cone_average_iff`: this mean is `1/2` exactly for `c = 0` (vectors in a plane) and `c = 2/3`
   (the angle between the axis of a regular tetrahedron and its edge);
 * `cone_koide_average_iff`: hence the averaged Koide number is `2/3` exactly in these two cases.
+
+* `koide_circle_unit`, `koide_circle_arc`: the circle at the Koide distance `ln(1 + √2)` has
+  `sinh = 1`, so an arc of it has the same length (in the unit of the Lobachevsky plane) as its
+  angle in radians: the Brannen angle is a length.
 
 This is a statement about an average over the rotation, valid for three dimensions only; it does
 not fix the Brannen angle (`scripts/koide_bridges.py`, section AE).
@@ -84,5 +89,13 @@ theorem cone_koide_average_iff (c : ℝ) :
     (1 + 2 * (c ^ 2 + (1 - c) ^ 2 / 2)) / 3 = 2 / 3 ↔ c = 0 ∨ c = 2 / 3 := by
   rw [← cone_average_iff]
   constructor <;> intro h <;> linarith
+
+/-- The circle at the Koide distance has `sinh = 1`: its circumference is `2π`. -/
+theorem koide_circle_unit : Real.sinh (Real.log (1 + √2)) = 1 := by
+  rw [← koide_distance, Real.sinh_arsinh]
+
+/-- On that circle the length of an arc, `sinh(radius) · angle`, equals the angle. -/
+theorem koide_circle_arc (θ : ℝ) : Real.sinh (Real.log (1 + √2)) * θ = θ := by
+  rw [koide_circle_unit, one_mul]
 
 end FHQM

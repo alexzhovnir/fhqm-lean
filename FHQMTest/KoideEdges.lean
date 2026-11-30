@@ -20,3 +20,10 @@ example (c : ℝ) : (1 + 2 * (c ^ 2 + (1 - c) ^ 2 / 2)) / 3 = 2 / 3 ↔ c = 0 �
 
 /-- info: 'FHQM.cone_koide_average_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms cone_koide_average_iff
+
+example : Real.sinh (Real.log (1 + √2)) = 1 := koide_circle_unit
+
+example (θ : ℝ) : Real.sinh (Real.log (1 + √2)) * θ = θ := koide_circle_arc θ
+
+/-- info: 'FHQM.koide_circle_arc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms koide_circle_arc

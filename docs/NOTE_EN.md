@@ -88,6 +88,28 @@ because `γ/α = 0.870` is close to `1` (Lean: `merkaba_level_axis`, `merkaba_le
 `merkaba_level_minus`, `merkaba_ellipse` in `FHQM/KoideMerkaba.lean`). One search did not find
 this form; a special case at the massless point is in our own earlier notes.
 
+**The angle is a length.** The line is tangent to the circle of radius `C = ln(1 + √2)` about the
+centre. A circle of radius `p` in the hyperbolic plane has circumference `2π sinh p`, and Koide's
+relation is `sinh C = 1`: on this circle an arc has the same length, in the natural unit of the
+plane, as its angle in radians. Brannen's phase is therefore the length `2/9` travelled by the
+point of contact (Lean: `koide_circle_unit`, `koide_circle_arc` in `FHQM/KoideEdges.lean`). This
+holds for three generations only (`sinh p = 1/√(N − 2)` in general). It does not explain the value,
+but it removes the oddity of a rational number of radians: lengths and areas in this unit carry no
+`π`. In the same ideal triangle with its inscribed circle the horocycle arcs between two sides are
+`2, 1, 2/3, 2/9`; each equals the area of the cusp beyond it and hence, by Gauss–Bonnet, the
+rotation of a vector carried around that cusp. We do not know why the third of them should be
+selected (`scripts/koide_bridges.py`, sections AH, AI).
+
+**Koide's number as a rotational average.** Take three unit vectors on a cone about an axis — one
+vector turned by three angles — and the eigenvalues of their Gram matrix (their mean is `1`). The
+Koide number of these eigenvalues, averaged over independent rotations, is
+`(1 + 2c² + (1 − c)²)/3` with `c` the squared cosine of the cone angle; it equals `2/3` exactly for
+`c = 0` (coplanar vectors, one zero eigenvalue) and `c = 2/3`, the angle between a three-fold axis
+of a regular tetrahedron and an edge at that vertex (Lean: `cone_square_integral`,
+`cone_average_iff`, `cone_koide_average_iff`). This is an average, not the relation itself, it is
+special to three dimensions, and the identification of the eigenvalues with `√m` is an assumption;
+the phase is not fixed by it (section AE).
+
 Lean (`FHQM/KoideAstral.lean`; elementary identities with `sinh p = 1`, `cosh p = √2` written in):
 `lepton_line`, `lepton_line_unit`, `ideal_point_null`, `lepton_line_massless`, `electron_gap`,
 `cube_parallelism` (the last one only states `(1/√(N−1))² = 1/(N−1)`).
@@ -290,7 +312,7 @@ python3 scripts/koide_chance.py      # section 5
 lake build && bash scripts/check_forbidden.sh
 ```
 
-Lean `v4.36.0` with Mathlib; thirty-three modules `FHQM/Koide*.lean`, each with a test file that restates
+Lean `v4.36.0` with Mathlib; thirty-four modules `FHQM/Koide*.lean`, each with a test file that restates
 theorems and checks that they depend only on `propext`, `Classical.choice`, `Quot.sound`. The
 sources contain no `sorry`, no added axioms and no `native_decide`.
 
