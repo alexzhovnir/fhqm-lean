@@ -12,7 +12,9 @@ together with the numerical scripts and a pre-registered record of every hypothe
 
 Nothing in this repository derives a particle mass from first principles, and nothing claims to.
 Everything called a theorem is proved in full: no `sorry`, no added axioms, no `native_decide`.
-Physical assumptions appear as explicit hypotheses in the signatures of the theorems.
+Physical assumptions appear as explicit hypotheses in the signatures of the theorems; the one
+exception is the later part of `FHQM/KoideCompton.lean`, whose statements are arithmetic and
+algebra on closed forms obtained by computer algebra or numerically, as its docstrings say.
 
 ## The paper
 
@@ -50,8 +52,9 @@ An addendum written after the paper was circulated, and revised after an indepen
 [`docs/AMPLITUDE_RING_EN.md`](docs/AMPLITUDE_RING_EN.md), looks at the tree-level Compton
 amplitude at the same kinematic point. Restricted to three photon directions, with the forward
 amplitude as the on-site term and the means over symmetry types read as `√m`, it gives the ideal
-configuration (`0`, `3 − √3`, `3 + √3`: `Q = 2/3`, phase `π/12`); the simplest reason is that
-these are the levels of the electron-pole diagram, whose Koide number is `(1 + m²/s)/2`. This is
+configuration (`0`, `3 − √3`, `3 + √3`: `Q = 2/3`, phase `π/12`): at any energy the two non-zero
+centres are in the ratio `(√s + m)/(√s − m)`, with Koide's number `(1 + m²/s)/2`, and the third
+is proportional to `s − 3m²`. This is
 one real condition met at an energy fixed beforehand, plus discrete choices — not a derivation,
 and the vanishing number is a mean of two levels, not a massless state. Several natural
 deformations (an anomalous magnetic moment, a second-order "echo") move the result along the

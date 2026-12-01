@@ -273,3 +273,19 @@ example (s : ℝ) (hs : s + 3 ≠ 0) :
 
 /-- info: 'FHQM.link_discriminant_energy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms link_discriminant_energy
+
+example (s r : ℝ) (hs : s + 3 ≠ 0) (hr : r ≠ 0) :
+    2 + (5 * s - 3) / (2 * (s + 3)) + 9 * (s + 1) / (2 * r * (s + 3))
+        = 9 * (s + 1) / (2 * (s + 3)) * (1 + 1 / r) ∧
+      2 - 2 * ((5 * s - 3) / (2 * (s + 3))) = -3 * (s - 3) / (s + 3) :=
+  ring_centres_any_energy s r hs hr
+
+example (s h : ℝ) :
+    (-(s - 1) * h ^ 2) * (5 - s) - ((s - 1) * h) * ((s - 1) * h) = -4 * (s - 1) * h ^ 2 :=
+  pauli_block_any_energy s h
+
+/-- info: 'FHQM.ring_centres_any_energy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms ring_centres_any_energy
+
+/-- info: 'FHQM.pauli_block_any_energy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms pauli_block_any_energy

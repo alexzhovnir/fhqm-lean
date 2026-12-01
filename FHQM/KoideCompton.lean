@@ -43,7 +43,8 @@ The later statements of this file (`act_*`, `half_wave_*`, `closed_ring_*`, `sym
 `odd_ring_*`, `hexagon_*`, `link_*`, `simplex_*`, `tetra_*`, `pauli_*`, `tangency_*`,
 `tangent_line_koide`, `spin_rotation_koide`, `electric_magnetic_split`, `ring_levels_sums`,
 `koide_balance`, `ideal_centres_koide`, `schannel_*`, `helicity_half_wave`, `one_channel_*`,
-`bloch_koide_curve`, `osculating_axis_defect`, `exceptional_point_char`, `pauli_exceptional_element`)
+`bloch_koide_curve`, `osculating_axis_defect`, `exceptional_point_char`, `pauli_exceptional_element`,
+`ring_centres_any_energy`)
 concern the tree-level Compton amplitude restricted to a few photon directions. **They are
 arithmetic or algebra on closed forms that were obtained numerically (several of them fitted;
 those of the planar ring were later checked exactly by computer algebra,
@@ -556,6 +557,30 @@ theorem link_discriminant_energy (s : ℝ) (hs : s + 3 ≠ 0) :
     (3 * (s - 1) / (s + 3)) ^ 2 - 12 * s / (s + 3) ^ 2
       = 3 * (3 * s - 1) * (s - 3) / (s + 3) ^ 2 := by
   field_simp
+  ring
+
+
+/-- The centres of the full ring of three at any energy (section BR; `r = √s`): with
+`Re t = (5s - 3)/(2(s + 3))` and `√3 Im t = 9(s + 1)/(2r(s + 3))` the outer centre
+`2 + Re t + √3 Im t` is `[9(s + 1)/(2(s + 3))](1 + 1/r)` and the middle one, `2 - 2 Re t`, is
+`-3(s - 3)/(s + 3)`.  The two non-zero centres are in the ratio `(r + 1)/(r - 1)` at every
+energy; this form does not depend on the gauge, unlike the split into two diagrams. -/
+theorem ring_centres_any_energy (s r : ℝ) (hs : s + 3 ≠ 0) (hr : r ≠ 0) :
+    2 + (5 * s - 3) / (2 * (s + 3)) + 9 * (s + 1) / (2 * r * (s + 3))
+        = 9 * (s + 1) / (2 * (s + 3)) * (1 + 1 / r) ∧
+      2 - 2 * ((5 * s - 3) / (2 * (s + 3))) = -3 * (s - 3) / (s + 3) := by
+  constructor
+  · field_simp
+    ring
+  · field_simp
+    ring
+
+/-- The block of the symmetry type `3/2` of the ring of three at any energy and any anomalous
+moment is `(3/(s + 3)) [[-(s - 1) h², i (s - 1) h], [-i (s - 1) h, 5 - s]]` with `h = g/2`
+(section BR).  The determinant of the bracket is `-4 (s - 1) h²`: a level of this doublet vanishes
+only at `g = 0`, and then at every energy. -/
+theorem pauli_block_any_energy (s h : ℝ) :
+    (-(s - 1) * h ^ 2) * (5 - s) - ((s - 1) * h) * ((s - 1) * h) = -4 * (s - 1) * h ^ 2 := by
   ring
 
 end FHQM

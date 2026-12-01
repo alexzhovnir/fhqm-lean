@@ -15,9 +15,11 @@ How much is this? **One real condition, met at an energy fixed beforehand, plus 
 choices.** The energy `s = 3m²` is fixed by the kinematics of the paper (three directions, each
 act a right angle in the electron's rest frame). At a right angle the relevant quantity has the
 phase `45°` at any energy (section 2, item 3), so the vanishing of one mean and Koide's `2/3`
-are the *same* condition, `|t(120°)| = t(0)/√2`, and it holds there. The simplest way to see why
-is item 1 of section 2: the triple is the spectrum of the direct (electron-pole) diagram, and
-Koide's number for it is `(1 + m²/s)/2`.
+are the *same* condition, `|t(120°)| = t(0)/√2`, and it holds there. In closed form (item 6 of
+section 2) the three centres at any energy are `[9(s + m²)/(2(s + 3m²))](1 ± m/√s)` and
+`−3(s − 3m²)/(s + 3m²)`: the single coincidence is that the third vanishes at the energy at which
+Koide's number of the other two, `(1 + m²/s)/2`, is `2/3`. In one gauge this reads as "the triple
+is the spectrum of the electron-pole diagram" (item 1 of section 2).
 
 The reading assumptions, each of which loses the conjunction "one vanishing centre and `2/3`" if
 made differently (computed): three coplanar directions; the mean over a symmetry type rather than
@@ -106,10 +108,14 @@ E_{π/3} = 2 + Re t + √3 Im t,      E_π = 2 − 2 Re t,      E_{5π/3} = 2 + 
    gives half of the forward amplitude.
 
    For three directions the centres of the full matrix are `3 + √3, 0, 3 − √3` at `s = 3`, twice
-   the centres of the direct diagram: **the one non-trivial fact is that at `s = 3m²` the crossed
-   diagram contributes the same sector traces as the direct one** (`2.366, 0, 0.634` each;
-   at `s = 2` they are `2.561, 0, 0.439` and `2.049, 0.600, 0.351`). At the special point
-   `t_s = t_u = (1 + i)/2`.
+   the centres of the direct diagram: in this gauge, at `s = 3m²` the crossed diagram contributes
+   the same sector traces as the direct one (`2.366, 0, 0.634` each; at `s = 2` they are
+   `2.561, 0, 0.439` and `2.049, 0.600, 0.351`), and `t_s = t_u = (1 + i)/2`. **This reading is
+   gauge dependent**: after a shift of the in-plane polarisation vectors by `0.3·k/|k|` the sum
+   is unchanged, but the direct diagram alone has the non-zero levels `2.546` and `5.074`
+   (Koide's number `0.555`). What survives in every gauge tried is that the direct diagram has
+   rank four and never reaches the type `3/2`; the gauge-invariant statement about the centres
+   is item 6.
 2. **Closed form of the symbol** **[derived]**.
 
    ```
@@ -167,7 +173,16 @@ E_{π/3} = 2 + Re t + √3 Im t,      E_π = 2 − 2 Re t,      E_{5π/3} = 2 + 
    `0, 3 − √3/2, 3 + √3/2`: a zero, but Koide's number `13/24`.
 6. **Only at `s = 3` on the closed ring of three, for `s > 1`** **[derived]**. For `u = 120°`,
    `Re t = (5s − 3)/(2(s + 3))`, `Im t = 3√3 (s + 1)/(2√s (s + 3))`; the vanishing centre needs
-   `Re t = 1`, Koide's relation needs `|t|² = 2`, i.e. `(s − 3)(17s² − 9) = 0`. Away from `s = 3`
+   `Re t = 1`, Koide's relation needs `|t|² = 2`, i.e. `(s − 3)(17s² − 9) = 0`. Hence at any
+   energy the centres are
+
+   ```
+   E± = [9(s + 1)/(2(s + 3))]·(1 ± 1/√s),        E₀ = −3(s − 3)/(s + 3) :
+   ```
+
+   the two non-zero centres are always in the ratio `(√s + m)/(√s − m)`, and they are the two
+   branches `±√s` of one function (the matrix at `−√s` is the matrix at `√s` conjugated by
+   `Σ_a σ·n_a`, which exchanges the two types). Away from `s = 3`
    the angle `2/9` is reached (numerically) at `s = 1.2501` and `s = 2.7758`, with Koide's
    numbers `0.610` and `0.654`.
 7. **Koide's relation as a balance** **[by hand]**. For any ring of three with on-site term `t₀`
@@ -199,9 +214,12 @@ E_{π/3} = 2 + Re t + √3 Im t,      E_π = 2 − 2 Re t,      E_{5π/3} = 2 + 
    the sum of the other `N − 1`. Then `s = N/(N − 2)`, the centre-of-mass angle has
    `cos = −1/(N − 1)`, and the angle in the rest frame is a right angle for every `N`, with
    `ε = 1/(N − 2)`. Three space dimensions allow the triangle (`s = 3`, `ε = 1`) and the
-   tetrahedron (`s = 2`, Mandelstam `t = −1/3`, `u = +1/3`, `ε = 1/2`); the inscribed spheres of
+   tetrahedron (`s = 2`, Mandelstam invariants `t_M = −1/3`, `u_M = +1/3`; `ε = 1/2`); the inscribed spheres of
    the ideal simplices in velocity space have the radii `½ ln 3` and `½ ln 2`.
-2. **The levels of the tetrahedron** **[fitted]**. The sixteen states decompose under the double
+2. **The levels of the tetrahedron** **[fitted here; derived exactly by two independent
+   computer-algebra runs of the audit — a characteristic polynomial with symbolic energy and a
+   reduction by the symmetry group — whose scripts are not yet in this repository]**. The
+   sixteen states decompose under the double
    group of the tetrahedron as `Γ₆ + Γ₇ + 3Γ₈` (characters `−1` on the threefold turns, `0` on the
    other classes): two two-fold and three four-fold levels,
 
@@ -211,8 +229,13 @@ E_{π/3} = 2 + Re t + √3 Im t,      E_π = 2 − 2 Re t,      E_{5π/3} = 2 + 
 
    verified at forty energies to `2·10⁻¹⁴` (by reviewers at 300 energies). At `s = 2`: `−1, 0, 5`
    and `4 ∓ √2`. **Here the zero is a true four-fold level, at every energy**; it comes from the
-   crossed diagram alone (the direct diagram vanishes on the four-fold levels). Its origin is not
-   understood: the zero modes are not the kernel of the map "state → (`ε`, `k̂ × ε`) ⊗ spin".
+   crossed diagram alone (the direct diagram vanishes on the four-fold levels). In the exact
+   derivations the four-fold sector is a `3 × 3` block that is a difference of two rank-one
+   terms, so one of its three levels must vanish; why the block has this form was not derived
+   from the Feynman rules or from a symmetry. The zero modes are not the kernel of the map
+   "state → (`ε`, `k̂ × ε`) ⊗ spin" (their weight in it is `(√s − 1)²/(2(s + 3))`), and their
+   share of total helicity `±3/2` is `(s + 2)/(s + 3)`. The lower two-fold level transforms like
+   the electron spinor itself, the upper one like a spinor times a pseudoscalar.
 3. **Two different read-outs.** With the read-out that gives the triangle its zero (means over
    symmetry types) the tetrahedron has `4 − √2`, `4 + √2`, `4/3` at `s = 2`: no zero, Koide's
    number `0.434`. With the read-out that gives the tetrahedron its zero (true levels) the
@@ -266,11 +289,18 @@ along the circle `|t|² = 2`. Two measures were fixed before computing: (M1) *ta
    at `g = ±2`, and a true zero level appears at `g = 0`, not at `g = 2`. (In the full matrix at
    `s = 3` the zero levels are at `g = 0`, `g = −1.2014` and `g = 8.32`; near `g = 2` the smallest
    level in modulus has a local minimum `0.018` at `κ = −0.2007`, and it is `0.146` at `κ = 0`
-   **[numerical]**.) At another energy the
+   **[numerical]**.) At any energy and any `κ` the block of this type is
+   `(3/(s + 3))·[[−(s − 1)G, i(s − 1)g/2], [−i(s − 1)g/2, 5 − s]]`, `G = (g/2)²`, with the
+   determinant `−36(s − 1)G/(s + 3)²`: a level of this doublet vanishes if and only if `g = 0`,
+   and then at every energy. So at `g = 2` the tetrahedron has a true zero level at every energy
+   and the triangle only at `s = 4.5386`; at `g = 0` the triangle has one at every energy and the
+   tetrahedron has none at the energies tried. At another energy the
    centre is `3[(3 − s) + e(s − 1)]/(s + 3)`; it vanishes where `(g/2)²(s − 1) = 5 − s`, so even
    for the centre "`g = 2`" is tied to `s = 3`. On the tetrahedron the
    true zero level does leave zero at first order in `κ`, with the slope
-   `−4(s − 1)(s + 7)/((s + 2)(s + 3))` **[fitted]**.
+   `−4(s − 1)(s + 7)/((s + 2)(s + 3))` **[fitted here; derived in the audit, as above]**. The
+   decomposition "electric part + `(g/2)²` × magnetic part" of item 1 does not extend to the
+   tetrahedron: its levels are not functions of `(g/2)²` alone.
 3. **Signs.** For `g > 2` the centre that vanishes at `g = 2` is negative. With the sign kept
    (a negative `√m`) Koide's number is unchanged at first order on both sides; read through the
    masses it changes at first order for `g > 2` (one-sided derivative `−4/9`). The statement "the
@@ -363,8 +393,10 @@ along the circle `|t|² = 2`. Two measures were fixed before computing: (M1) *ta
   correction of the size `α/π` would move it by about three hundred standard errors.
   `T(0) = 2·𝟙` is a tree-level statement.
 * **Derivations.** The planar closed forms are exact identities checked by computer algebra, not
-  derived by hand; those for the tetrahedron (levels, slope) are fitted and verified numerically
-  only, and the origin of its zero level is unknown.
+  derived by hand. Those for the tetrahedron (levels, slope) are, in this repository, fitted and
+  verified numerically; exact derivations exist (section 3) but their scripts have not been
+  added yet. The origin of the tetrahedron's zero level is reduced to an algebraic fact, not
+  explained.
 * **Novelty.** See section 6: the ideal circulant, the angle of the turn and the incompatibility
   of the two exact fractions are in the literature.
 
@@ -485,4 +517,5 @@ or algebra on the closed forms above; none contains a Dirac matrix or an amplitu
 | `link_hermitian_part`, `helicity_half_wave` | half-trace `s − 3` and determinant `−4(s − 1)` of `K(s)`; the two brackets of the helicity-`1/2` amplitude coincide iff `s = 2` |
 | `pauli_tangent_slope`, `one_channel_circular_koide` | `(s − 1)(s − 3)/(2(s + 3)²) = 0` iff `s = 3` (for `s > 1`); Koide's number of `0, 3 ∓ √3/2` is `13/24` |
 | `bloch_koide_curve`, `osculating_axis_defect` | `(1 + n_z/2)² + (n_y/2)² = 1` iff `n_z = −(n_y² + n_z²)/4`; the defect of the fitted axis is `−(4/25)(1 − cos ω)²` |
+| `ring_centres_any_energy`, `pauli_block_any_energy` | the closed form of the three centres at any energy; the determinant `−4(s − 1)(g/2)²` of the bracket of the type-`3/2` block |
 | `exceptional_point_char`, `pauli_exceptional_element`, `link_discriminant_energy` | the characteristic polynomial of a perturbed Jordan block; `m/λ₀ = −κ − κ²/2 − iκ²/4`; `(w − 1)² − sin²θ = 3(3s − 1)(s − 3)/(s + 3)²` at `120°` |

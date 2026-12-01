@@ -6135,7 +6135,7 @@ def tetra_ring():
         w_, V_ = np.linalg.eigh(restricted(s, tet))
         V0 = V_[:, [i for i in range(16) if abs(w_[i]) < 1e-9]]
         wts.append(f"{np.trace(V0.conj().T @ B32 @ B32.conj().T @ V0).real / V0.shape[1]:.6f} at s = {s:.0f} ({V0.shape[1]} states)")
-    print("         the zero-level states are a mixture: the share of total helicity +-3/2 in them is " + ", ".join(wts) + " (4/5, 5/6) - no simple helicity rule.")
+    print("         the zero-level states are a mixture: the share of total helicity +-3/2 in them is " + ", ".join(wts) + " (4/5, 5/6): exactly (s + 2)/(s + 3), by an independent exact derivation.")
     e32 = np.linalg.eigvalsh(B32.conj().T @ restricted(2.0, tet) @ B32)
     print(f"      d) a curiosity at s = 2: kept to the states with total helicity +-3/2 alone, the matrix has the levels {e32[0]:+.9f} and {e32[-1]:+.9f}, four times each:")
     print(f"         2 -+ sqrt5 = {2 - math.sqrt(5):+.9f}, {2 + math.sqrt(5):+.9f}, the cube of the golden ratio and minus its inverse.  It does not bear on the leptons.")
@@ -7013,9 +7013,92 @@ def sceptic_checks():
     print("      to |t| = const if and only if the angle in the rest frame is a right angle.  On the closed ring of three dQ/dkappa at kappa = 0 is (s - 1)(s - 3)/(2 (s + 3)^2):")
     print("      " + ";  ".join(row) + ".")
     print("      -> tangency and the phase of 45 degrees have one cause (the term with cos(theta) drops out); neither is a further coincidence of s = 3.")
+    # R6: the split into two diagrams is gauge dependent, even under shifts that keep the turn by 120 degrees a symmetry
+    _, g0_, ID_, slash_, mink_, _sp = _dirac_tools()
+
+    def shifted(s, dirs, c, parts):
+        """As restricted(), with the in-plane polarisation vector of every site shifted by c k/|k| (a gauge transformation)."""
+        st = [site(s, n) for n in dirs]
+        N = len(dirs)
+        pols = []
+        for k, p, pol, sp in st:
+            kk = math.sqrt(k[1] ** 2 + k[2] ** 2 + k[3] ** 2)
+            pols.append((tuple(a + c * b / kk for a, b in zip(pol[0], k)), pol[1]))
+        H = np.zeros((4 * N, 4 * N), dtype=complex)
+        for b in range(N):
+            k2, p2, _, sp2 = st[b]
+            ub = [x.conj() @ g0_ for x in sp2]
+            for a in range(N):
+                k1, p1, _, sp1 = st[a]
+                P = tuple(x + y for x, y in zip(p1, k1))
+                q = tuple(x - y for x, y in zip(p1, k2))
+                for ji in range(2):
+                    e1m = slash_(pols[a][ji])
+                    for jf in range(2):
+                        e2m = slash_(pols[b][jf])
+                        G = parts[0] * (e2m @ (slash_(P) + ID_) @ e1m) / (mink_(P, P) - 1) + parts[1] * (e1m @ (slash_(q) + ID_) @ e2m) / (mink_(q, q) - 1)
+                        for sf in range(2):
+                            for si in range(2):
+                                H[4 * b + 2 * sf + jf, 4 * a + 2 * si + ji] = ub[sf] @ G @ sp1[si]
+        return H
+    c_ = 0.3
+    d_sum = abs(shifted(3.0, tri_dirs, c_, (1.0, 1.0)) - H3).max()
+    cl = [(v, m) for v, m in clusters(np.linalg.eigvalsh((lambda X: (X + X.conj().T) / 2)(shifted(3.0, tri_dirs, c_, (1.0, 0.0))))) if abs(v) > 1e-9]
+    herm = abs((lambda X: X - X.conj().T)(shifted(3.0, tri_dirs, c_, (1.0, 0.0)))).max()
+    nz = [v for v, m in cl]
+    print(f"  R6. the split into the two diagrams is not gauge invariant.  Shift of the in-plane polarisation vectors by {c_} k/|k| (the turn by 120 degrees stays a symmetry):")
+    print(f"      the sum changes by {d_sum:.0e}; the direct diagram alone (Hermitian to {herm:.0e}) now has the non-zero levels " + ", ".join(f"{v:.4f} x{m}" for v, m in cl)
+          + f" instead of 3 -+ sqrt3 (Koide number {sum(v * v for v in nz) / sum(nz) ** 2 if len(nz) == 2 else float('nan'):.4f} instead of 2/3).")
+    print("      -> 'the ideal triple is the spectrum of the electron-pole diagram' is a statement about one gauge (transverse polarisations in the centre-of-mass frame).")
+    d7 = 0.0
+    for _ in range(12):
+        s = rng.uniform(1.1, 10.0)
+        m_ = sorted(type_means(restricted(s, tri_dirs)), reverse=True)
+        want = sorted([9 * (s + 1) / (2 * (s + 3)) * (1 + 1 / math.sqrt(s)), 9 * (s + 1) / (2 * (s + 3)) * (1 - 1 / math.sqrt(s)), -3 * (s - 3) / (s + 3)], reverse=True)
+        d7 = max(d7, max(abs(a - b) for a, b in zip(m_, want)))
+    print(f"  R7. gauge-invariant form of the same fact: the centres of the full ring of three at ANY energy are E+- = [9(s + 1)/(2(s + 3))](1 +- 1/sqrt s), E0 = -3(s - 3)/(s + 3)")
+    print(f"      ({d7:.0e} at twelve random energies).  The two non-zero centres are always in the ratio (sqrt s + m)/(sqrt s - m); when E0 = 0 their Koide number is (1 + m^2/s)/2.")
+    print("      The single coincidence: E0 vanishes at the same s = 3 m^2 at which (1 + m^2/s)/2 = 2/3.")
+
+    # R8: the block of the symmetry type 3/2 at any energy and any kappa
+    P32 = PJ[1]
+    w32, V32 = np.linalg.eigh((P32 + P32.conj().T) / 2)
+    B32 = V32[:, [i for i in range(12) if w32[i] > 0.5]]
+    d8t, d8d = 0.0, 0.0
+    for _ in range(12):
+        s, kap = rng.uniform(1.1, 10.0), rng.uniform(-3.0, 2.0)
+        Gk = (1 + kap) ** 2
+        blk = B32.conj().T @ restricted(s, tri_dirs, kappa=kap) @ B32
+        d8t = max(d8t, abs(np.trace(blk).real / 2 - 3 * ((5 - s) - (s - 1) * Gk) / (2 * (s + 3))))
+        d8d = max(d8d, abs(np.linalg.det(blk).real - (-36 * (s - 1) * Gk / (s + 3) ** 2)))
+    z0 = [float(min(abs(np.linalg.eigvalsh(restricted(s, tri_dirs, kappa=-1.0))))) for s in (1.5, 2.0, 3.0, 5.0, 9.0)]
+    print(f"  R8. the 2 x 2 block of the symmetry type 3/2 at any energy and any kappa is (3/(s + 3)) [[-(s - 1) G, i (s - 1) g/2], [-i (s - 1) g/2, 5 - s]], G = (g/2)^2:")
+    print(f"      half-trace 3[(5 - s) - (s - 1) G]/(2 (s + 3)) ({d8t:.0e}), determinant -36 (s - 1) G/(s + 3)^2 ({d8d:.0e}) at twelve random (s, kappa).")
+    print("      A level of this doublet vanishes if and only if g = 0, and then at EVERY energy: smallest |level| of the full matrix at kappa = -1 for s = 1.5, 2, 3, 5, 9: "
+          + ", ".join(f"{v:.0e}" for v in z0) + ".")
+    print("      So at g = 2 the tetrahedron has a true zero level at every energy and the triangle only at s = 4.5386; at g = 0 the triangle has one at every energy")
+    print("      and the tetrahedron has none at the energies tried (R9).")
+    tz = [float(min(abs(np.linalg.eigvalsh(restricted(s, tet, kappa=-1.0))))) for s in (2.0, 3.0)]
+
+    def tsmall(kap, s=2.0):
+        return float(min(abs(np.linalg.eigvalsh(restricted(s, tet, kappa=kap)))))
+
+    def targmin(lo, hi):
+        gr = (math.sqrt(5) - 1) / 2
+        for _ in range(70):
+            c, d = hi - gr * (hi - lo), lo + gr * (hi - lo)
+            if tsmall(c) < tsmall(d):
+                hi = d
+            else:
+                lo = c
+        return (lo + hi) / 2
+    tk = [targmin(*iv) for iv in ((-1.65, -1.55), (2.6, 2.72), (5.35, 5.48))]
+    print(f"  R9. the tetrahedron at g = 0: smallest |level| {tz[0]:.4f} (s = 2), {tz[1]:.4f} (s = 3) - no zero level.  Its zero level of g = 2 comes back at isolated values of kappa that")
+    print("      move with the energy; at s = 2: " + ", ".join(f"{k:+.6f} ({tsmall(k):.0e})" for k in tk) + ".")
     print("-> no reported number changes.  What changes is the reading: the centres need no choice of a block; 'the real part is a single harmonic' is one linear condition on the")
     print("   polarisation state and picks every energy for some state (s = 3 for the unpolarised trace, s = 2 for total helicity 1/2); the ideal triple also appears as the true levels")
-    print("   of a ring with one entangled spin-polarisation state per direction; no level of the full matrix of the triangle vanishes at g = 2, s = 3.")
+    print("   of a ring with one entangled spin-polarisation state per direction; no level of the full matrix of the triangle vanishes at g = 2, s = 3; 'the spectrum of the")
+    print("   electron-pole diagram' holds in one gauge, the gauge-invariant statement being the closed form of the three centres at any energy (R7).")
 
 
 def eigen_channel():
