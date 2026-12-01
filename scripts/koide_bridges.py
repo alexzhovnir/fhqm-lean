@@ -7760,6 +7760,70 @@ def around_the_point():
     print("-> inside the real plane the two states only touch; they exchange only when the parameter leaves the real axis.")
 
 
+def face_of_tetrahedron():
+    section("BY. Ninety-eighth pass: the lower rung inside the higher - three of the four directions of the tetrahedron (a face)")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 84.  No free parameter.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    QL = (ME + MMU + MTAU) / (math.sqrt(ME) + math.sqrt(MMU) + math.sqrt(MTAU)) ** 2
+    TH = 2 * PI / 3
+    face = [unit(v) for v in ((1, 1, 1), (1, -1, -1), (-1, 1, -1))]
+    ax = unit((1, 1, -1))
+    ca, sa = math.cos(TH), math.sin(TH)
+    K = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]])
+    Rm = np.eye(3) + sa * K + (1 - ca) * (K @ K)
+    sig = np.array([[ax[2], ax[0] - 1j * ax[1]], [ax[0] + 1j * ax[1], -ax[2]]])
+    U = math.cos(TH / 2) * np.eye(2) - 1j * math.sin(TH / 2) * sig
+    img = []
+    for n in face:
+        rn = Rm @ np.array(n)
+        img.append([j for j, m in enumerate(face) if abs(np.array(m) - rn).max() < 1e-9][0])
+    D = np.zeros((12, 12), dtype=complex)
+    for a, n in enumerate(face):
+        b = img[a]
+        pa, pb = site(2.0, n)[2], site(2.0, face[b])[2]
+        for l in range(2):
+            re = Rm @ np.array(pa[l][1:])
+            for lf in range(2):
+                c = float(np.dot(np.array(pb[lf][1:]), re))
+                for sp in range(2):
+                    for sf in range(2):
+                        D[4 * b + 2 * sf + lf, 4 * a + 2 * sp + l] = U[sf, sp] * c
+    best = (9.0, None)
+    for s in (2.0, 3.0):
+        H = restricted(s, face)
+        cm = abs(D @ H - H @ D).max()
+        cl = clusters(np.linalg.eigvalsh(H))
+        print(f"  G1. s = {s}: the turn by a third about the axis of the face commutes with the matrix ({cm:.0e}); D^3 = -1 to {abs(np.linalg.matrix_power(D, 3) + np.eye(12)).max():.0e}; levels: " + ", ".join(f"{v:+.6f} x{m}" for v, m in cl))
+        mns = []
+        for J in (0.5, 1.5, -0.5):
+            lam = cmath.exp(-1j * J * TH)
+            P = sum(lam ** (-k) * np.linalg.matrix_power(D, k) for k in range(3)) / 3
+            mns.append((np.trace(P @ H) / np.trace(P)).real)
+        q_, d_ = qd(sorted(mns, reverse=True))
+        print(f"  G2. means over the three types of the turn: " + ", ".join(f"{x:+.6f}" for x in mns) + f"; Koide number {q_:.6f}, angle {d_:.6f}")
+        a_, b_ = 0, img[0]
+        A = D[4 * b_:4 * b_ + 4, 4 * a_:4 * a_ + 4].conj().T @ H[4 * b_:4 * b_ + 4, 4 * a_:4 * a_ + 4]
+        lam, vec = np.linalg.eig(A)
+        on = H[0:4, 0:4]
+        rows = []
+        for k in range(4):
+            v = vec[:, k] / np.linalg.norm(vec[:, k])
+            t = v.conj() @ A @ v
+            a0 = (v.conj() @ on @ v).real
+            lev = [a0 + 2 * (t * cmath.exp(-1j * (2 * kk + 1) * PI / 3)).real for kk in range(3)]
+            q2, d2 = qd(sorted(lev, reverse=True))
+            rows.append((lam[k], q2, d2, sorted(lev)))
+            dist = abs(q2 - QL) + abs(d2 - DL)
+            if dist < best[0]:
+                best = (dist, (s, q2, d2))
+        print("  G3. eigenvalues of the 4 x 4 link operator of the face and the rings built on its eigenvectors:")
+        for lm, q2, d2, lev in rows:
+            print(f"        lambda = {lm.real:+.6f}{lm.imag:+.6f}i: levels " + ", ".join(f"{x:+.5f}" for x in lev) + f"; Koide number {q2:.6f}, angle {d2:.6f}")
+    print(f"-> measured: Koide number {QL:.6f}, angle {DL:.6f}; nearest ring of G3: s = {best[1][0]}, {best[1][1]:.6f}, {best[1][2]:.6f}.")
+
+
 def write_svg_echo(path):
     """Passes 83-85: the echo levels in the cusp of the triangle and the arc on Koide's circle (English labels)."""
     W_, H_ = 1500, 900
@@ -9659,4 +9723,5 @@ if __name__ == "__main__":
     three_hints_2()
     frames_view()
     around_the_point()
+    face_of_tetrahedron()
     summary()
