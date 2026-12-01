@@ -45,3 +45,10 @@ example (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) : 2 * (1 - c) * (1 - s) = (1 - c - s
 example : (3 : ℝ) ^ 2 / (1 + 3 ^ 2) = 9 / 10 := chirality_shares.2.2.2
 
 example : 1 / Real.cos (Real.pi / 3) = 2 ∧ 1 / Real.cos (Real.pi / 4) = √2 := ring_threshold
+
+example : ∑' n : ℕ, (2 / 3 : ℝ) * (1 / 3) ^ n = 1 := echo_strips
+
+example : (1 + Real.cos (Real.pi / 3)) / (1 - Real.cos (Real.pi / 3)) = 3 := echo_factor_three
+
+/-- info: 'FHQM.echo_strips' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms echo_strips

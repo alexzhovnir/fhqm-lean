@@ -5314,6 +5314,247 @@ def echo_resonance():
     print("   it is 2/9 rad, and the electron's root is the detuning of this phase from the resonance value pi/12.  The choices are natural, not derived.")
 
 
+def echo_resonance_developed():
+    section("BI. Eighty-fifth pass: echo and resonance developed - the arc on Koide's circle, a fourth variant, the electron in a wave")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 70.  Units m = c = 1.")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SIG = 6.3e-6
+    A3 = (0.0, 2 * PI / 3, 4 * PI / 3)
+    C = math.log(1 + R2)
+    xe, xm = math.sqrt(ME), math.sqrt(MMU)
+
+    def roots(d, mod=R2):
+        return sorted(1 + mod * math.cos(d + a) for a in A3)
+
+    def mdot(x, y):
+        return x[0] * y[0] - x[1] * y[1] - x[2] * y[2]
+    print("  C1. the length of an arc of a circle of radius p that subtends the angle theta = 2/9 at the centre (summed over 20000 chords):")
+    th = 2 / 9
+    for nm, p in (("Koide's circle, p = ln(1 + sqrt2)", C), ("the incircle, p = (ln 3)/2", math.log(3) / 2), ("p = 1", 1.0)):
+        n, L = 20000, 0.0
+        prev = (math.cosh(p), math.sinh(p), 0.0)
+        for i in range(1, n + 1):
+            f = th * i / n
+            cur = (math.cosh(p), math.sinh(p) * math.cos(f), math.sinh(p) * math.sin(f))
+            dv = tuple(c_ - q_ for c_, q_ in zip(cur, prev))
+            L += math.sqrt(-mdot(dv, dv))
+            prev = cur
+        print(f"      {nm:34s} arc {L:.7f} = sh p x theta = {math.sinh(p) * th:.7f}; arc/theta = {L / th:.6f}")
+    print("      -> an arc equals its angle on Koide's circle only (sh p = 1, momentum mc); the arc is a change of momentum in units of mc.")
+    print("  C2. four ways of making the numbers exact (electron and muon masses fixed):")
+
+    def ratio(d, mod):
+        x = roots(d, mod)
+        return x[1] / x[0]
+
+    def tau(d, mod):
+        x = roots(d, mod)
+        mt = (xe / x[0] * x[2]) ** 2
+        return mt, (ME + MMU + mt) / (xe + xm + math.sqrt(mt)) ** 2
+
+    def bis(f, lo, hi):
+        flo = f(lo)
+        for _ in range(200):
+            mid = (lo + hi) / 2
+            fm = f(mid)
+            if flo * fm <= 0:
+                hi = mid
+            else:
+                lo, flo = mid, fm
+        return (lo + hi) / 2
+    tgt = xm / xe
+    dK = bis(lambda d: ratio(d, R2) - tgt, 0.2, 0.25)
+    m9 = bis(lambda m: ratio(2 / 9, m) - tgt, 1.40, 1.43)
+
+    def q_of(mod):
+        return (1 + mod * mod / 2) / 3
+    dS = bis(lambda d: 3 * d - q_of(bis(lambda m: ratio(d, m) - tgt, 1.40, 1.43)), 0.2222, 0.22223)
+    mS = bis(lambda m: ratio(dS, m) - tgt, 1.40, 1.43)
+    pA = bis(lambda p: ratio((2 / 9) / math.sinh(p), 1 / math.tanh(p)) - tgt, C - 1e-3, C + 1e-3)
+    dA, mA = (2 / 9) / math.sinh(pA), 1 / math.tanh(pA)
+    rows = [("Koide's relation exact", dK, R2), ("3 delta = Q", dS, mS), ("the arc 2/9 mc exact, the distance free", dA, mA), ("the angle 2/9 exact", 2 / 9, m9)]
+    for nm, d, m in rows:
+        mt, q = tau(d, m)
+        print(f"      {nm:40s} delta - 2/9 = {d - 2 / 9:+.3e}; modulus/sqrt2 - 1 = {m / R2 - 1:+.3e}; Q - 2/3 = {q - 2 / 3:+.3e}; m_tau = {mt:.4f} MeV ({(mt - MTAU) / DMTAU:+.2f} sigma)")
+    print(f"      the new variant: distance p - ln(1 + sqrt2) = {pA - C:+.3e}; measured m_tau = {MTAU} +- {DMTAU}: the four are {1e3 * (tau(dK, R2)[0] - tau(2 / 9, m9)[0]):.1f} keV apart at most.")
+    print("  C3. the cusp above the horocycle of the points of contact (area 1) cut by the echo levels:")
+    areas = [2 * (1 / (2 * 3 ** n) - 1 / (2 * 3 ** (n + 1))) for n in range(40)]
+    print(f"      strips {areas[0]:.6f}, {areas[1]:.6f}, {areas[2]:.6f}, ...; sum of forty {sum(areas):.12f}")
+    row = []
+    for n in range(2, 9):
+        c = math.cos(PI / n)
+        row.append(f"n={n}: {(1 + c) / (1 - c):.4f}")
+    print("      echo factor (1 + c)/(1 - c), c = cos(pi/n): " + ";  ".join(row) + "  -> it equals n at n = 3 only.")
+    print("  C4. a charge in a circularly polarised plane wave of unit strength (a0 = 1), started in the frame where it is at rest on average:")
+    for w in (1.0, 2.7):
+        a0 = 1.0
+
+        def force(t, st):
+            x, y, z, px, py, pz = st
+            g = math.sqrt(1 + px * px + py * py + pz * pz)
+            vx, vy, vz = px / g, py / g, pz / g
+            ph = w * (t - z)
+            Ex, Ey = a0 * w * math.sin(ph), -a0 * w * math.cos(ph)
+            Bx, By = a0 * w * math.cos(ph), a0 * w * math.sin(ph)
+            return (vx, vy, vz, Ex + (vy * 0.0 - vz * By), Ey + (vz * Bx - vx * 0.0), vx * By - vy * Bx)
+        st, t, dt = (0.0, 0.0, 0.0, -a0, 0.0, 0.0), 0.0, 2e-3
+        dev = [0.0, 0.0, 0.0, 0.0]
+        steps = int(3 * 2 * PI / w / dt)
+        for _ in range(steps):
+            k1 = force(t, st)
+            k2 = force(t + dt / 2, tuple(s + dt / 2 * k for s, k in zip(st, k1)))
+            k3 = force(t + dt / 2, tuple(s + dt / 2 * k for s, k in zip(st, k2)))
+            k4 = force(t + dt, tuple(s + dt * k for s, k in zip(st, k3)))
+            st = tuple(s + dt / 6 * (a + 2 * b + 2 * c_ + d) for s, a, b, c_, d in zip(st, k1, k2, k3, k4))
+            t += dt
+            px, py, pz = st[3], st[4], st[5]
+            g = math.sqrt(1 + px * px + py * py + pz * pz)
+            ph = w * (t - st[2])
+            lag = (math.atan2(py, px) - ph - PI + PI) % (2 * PI) - PI
+            dev = [max(dev[0], abs(g - R2)), max(dev[1], abs(math.hypot(px, py) - 1)), max(dev[2], abs(pz)), max(dev[3], abs(lag))]
+        print(f"      frequency {w}: over three periods gamma = sqrt2 to {dev[0]:.0e}, |p| = 1 to {dev[1]:.0e}, p along the wave = 0 to {dev[2]:.0e}, direction of p = phase of the wave + pi to {dev[3]:.0e};")
+    print(f"      distance of the velocity from the mean frame = arch(sqrt2) = {math.acosh(R2):.6f} = ln(1 + sqrt2) = {C:.6f}: the velocity runs round Koide's circle in step with the wave,")
+    print("      whatever the frequency.  The angle on the circle is the phase of the light.")
+    print("  C5. the roots as Doppler factors: the electron at the angle pi - delta on that circle sees the three beams with D_k = sqrt2 - cos(a_k - (pi - delta)):")
+    D = [R2 - math.cos(a - (PI - DL)) for a in A3]
+    x = [1 + R2 * math.cos(DL + a) for a in A3]
+    print(f"      D = {', '.join(f'{v:.6f}' for v in sorted(D))};  sqrt2 D - 1 = {', '.join(f'{v:.6f}' for v in sorted(R2 * v - 1 for v in D))};  roots {', '.join(f'{v:.6f}' for v in sorted(x))}"
+          f" (largest difference {max(abs(R2 * d - 1 - r) for d, r in zip(D, x)):.0e}).")
+    print("-> exact: no Planck constant is needed - on Koide's circle (momentum mc, the resonance) an arc is an angle, and the echo's width is the arc 2/9 mc;")
+    print("   a wave of unit strength makes the electron run round this circle, so the angle is a phase of light.  What stops it at 2/9 is not derived.")
+
+
+def write_svg_echo(path):
+    """Passes 83-85: the echo levels in the cusp of the triangle and the arc on Koide's circle (English labels)."""
+    W_, H_ = 1500, 900
+    ink, grey, blue, red, green, gold = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f"
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
+           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
+    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
+    halo = lambda x, y, t, size, col, anchor="start", weight="bold": out.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}" '
+        f'paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">{t}</text>')
+
+    def arrow(x1, y1, x2, y2, col, w=2.2, dash=""):
+        d = math.hypot(x2 - x1, y2 - y1)
+        ux, uy = (x2 - x1) / d, (y2 - y1) / d
+        h = 10.0
+        da = f' stroke-dasharray="{dash}"' if dash else ""
+        out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2 - ux * h:.1f}" y2="{y2 - uy * h:.1f}" stroke="{col}" stroke-width="{w}"{da}/>')
+        out.append(f'<polygon points="{x2:.1f},{y2:.1f} {x2 - ux * h - uy * h * 0.45:.1f},{y2 - uy * h + ux * h * 0.45:.1f} '
+                   f'{x2 - ux * h + uy * h * 0.45:.1f},{y2 - uy * h - ux * h * 0.45:.1f}" fill="{col}"/>')
+    txt(50, 44, "Echo and resonance: where the two numbers sit in the figure", 21, weight="bold")
+    txt(50, 72, "Exact geometry of velocity space. The link between the two halves (dashed arrow) is an assumption, not a derivation.", 15, grey)
+    # ---- left: the cusp at the incoming light, unrolled (logarithmic height)
+    txt(50, 118, "Echo: the cusp at the incoming light, unrolled", 16, weight="bold")
+    txt(50, 140, "height: how many times the source light is reddened; width: transverse momentum", 13.5, grey)
+    cx, half, base, sc, top = 340, 150, 820, 180, 192
+    X = lambda x: cx + half * x
+    Y = lambda y: base - sc * math.log(y)
+    out.append(f'<rect x="{X(-1):.1f}" y="{top}" width="{2 * half}" height="{Y(9) - top:.1f}" fill="{gold}" fill-opacity="0.22"/>')
+    for sx in (-1, 1):
+        arrow(X(sx), Y(1), X(sx), top - 4, ink, 2.4)
+    txt(cx, top - 16, "to the incoming light (the vertex at infinity)", 13.5, grey, "middle")
+    for lvl, left, right in ((1, "rest: level 1", "arc 2"), (3, "1st echo: light ÷ 3", "arc 2/3"), (9, "2nd echo: light ÷ 9", "arc 2/9"), (27, "3rd echo: light ÷ 27", "arc 2/27")):
+        col, w = (gold, 4.5) if lvl == 9 else (blue, 2.0)
+        out.append(f'<line x1="{X(-1):.1f}" y1="{Y(lvl):.1f}" x2="{X(1):.1f}" y2="{Y(lvl):.1f}" stroke="{col}" stroke-width="{w}"/>')
+        halo(X(1) + 14, Y(lvl) + 5, right, 15 if lvl == 9 else 14, gold if lvl == 9 else ink, "start", "bold" if lvl == 9 else "normal")
+        halo(X(-1) - 14, Y(lvl) + 5, left, 13.5, ink, "end", "normal")
+    for a, b in ((1, 3), (3, 9), (9, 27)):
+        arrow(cx, Y(a) - 8, cx, Y(b) + 9, red, 2.4)
+    for lvl in (1, 3, 9, 27):
+        out.append(f'<circle cx="{cx}" cy="{Y(lvl):.1f}" r="5.5" fill="{blue}"/>')
+    halo(cx + 14, (Y(1) + Y(3)) / 2 - 2, "back-scattering", 13.5, red, "start", "normal")
+    halo(cx + 14, (Y(1) + Y(3)) / 2 + 16, "(rapidity ln 3)", 13.5, red, "start", "normal")
+    halo(cx - 76, (Y(27) + Y(9)) / 2 - 4, "area = arc", 14.5, gold, "middle")
+    halo(cx - 76, (Y(27) + Y(9)) / 2 + 16, "= 2/9", 14.5, gold, "middle")
+    txt(50, 858, "left and right sides: the frames in which scattering through a right angle", 13, grey)
+    txt(50, 876, "to the left (to the right) looks like an exact reflection", 13, grey)
+    # ---- right: Koide's circle in the disc
+    txt(690, 118, "Resonance: Koide's circle, momentum mc", 16, weight="bold")
+    txt(690, 140, "on this circle an arc equals its angle; a wave of unit strength drives the electron round it", 13.5, grey)
+    c2x, c2y, Rb = 930, 430, 245
+    P = lambda r, a: (c2x + Rb * r * math.cos(a), c2y - Rb * r * math.sin(a))
+    out.append(f'<circle cx="{c2x}" cy="{c2y}" r="{Rb}" fill="#f5f8fb" stroke="{ink}" stroke-width="2"/>')
+
+    def geod(a1, a2, col, w, dash=""):
+        bis, half_ = (a1 + a2) / 2, abs(a2 - a1) / 2
+        d, rho = 1 / math.cos(half_), math.tan(half_)
+        ccx, ccy = d * math.cos(bis), d * math.sin(bis)
+        t1 = math.atan2(math.sin(a1) - ccy, math.cos(a1) - ccx)
+        t2 = math.atan2(math.sin(a2) - ccy, math.cos(a2) - ccx)
+        dt = (t2 - t1 + PI) % (2 * PI) - PI
+        pts = []
+        for i in range(61):
+            t = t1 + dt * i / 60
+            x, y = ccx + rho * math.cos(t), ccy + rho * math.sin(t)
+            pts.append(f"{c2x + Rb * x:.1f},{c2y - Rb * y:.1f}")
+        da = f' stroke-dasharray="{dash}"' if dash else ""
+        out.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{col}" stroke-width="{w}"{da}/>')
+    DEG = PI / 180
+    va = (0.0, 120 * DEG, 240 * DEG)
+    for i in range(3):
+        geod(va[i], va[(i + 1) % 3] if i < 2 else 2 * PI, ink, 1.6)
+    rk = R2 - 1
+    out.append(f'<circle cx="{c2x}" cy="{c2y}" r="{Rb * rk:.1f}" fill="none" stroke="{blue}" stroke-width="2"/>')
+    out.append(f'<circle cx="{c2x}" cy="{c2y}" r="3.5" fill="{ink}"/>')
+    dl = 2 / 9
+    geod(PI - PI / 4, PI + PI / 4, grey, 1.8, "7 5")
+    geod(PI - dl - PI / 4, PI - dl + PI / 4, red, 3.2)
+    arc = " ".join("{:.1f},{:.1f}".format(*P(rk, PI - dl * i / 20)) for i in range(21))
+    out.append(f'<polyline points="{arc}" fill="none" stroke="{gold}" stroke-width="6"/>')
+    for a, col in ((PI, grey), (PI - dl, red)):
+        x, y = P(rk, a)
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="{col}"/>')
+    for a, nm in zip(va, ("tau", "electron", "muon")):
+        x, y = P(1, a)
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="{ink}"/>')
+        lx, ly = P(1.09, a)
+        halo(lx, ly + 5, nm, 14, ink, "start" if math.cos(a) > 0.5 else "end", "normal")
+    mx, my = P(rk, PI - dl / 2)
+    out.append(f'<line x1="{mx + 4:.1f}" y1="{my:.1f}" x2="{c2x - 44:.1f}" y2="{c2y - 30:.1f}" stroke="{gold}" stroke-width="1.4"/>')
+    halo(c2x + 8, c2y - 38, "arc = angle", 14, gold, "middle")
+    halo(c2x + 8, c2y - 20, "= 2/9 rad", 14, gold, "middle")
+    halo(c2x, c2y + Rb * rk + 22, "Koide's circle, |p| = mc", 13, blue, "middle", "normal")
+    x, y = P(0.80, 128 * DEG)
+    halo(x + 30, y + 30, "lepton line", 14, red, "start")
+    x, y = P(1.0, 225 * DEG)
+    halo(x - 10, y + 24, "symmetric line", 13, grey, "end", "normal")
+    arrow(X(1) + 86, Y(9), mx - 10, my + 1, gold, 1.8, "7 5")
+    halo((X(1) + 86 + mx) / 2 - 18, (Y(9) + my) / 2 - 10, "assumed: the same 2/9 mc", 13, gold, "middle", "normal")
+    # ---- ruler
+    rx, ry, s_ = 720, 770, 26.0
+    out.append(f'<line x1="{rx}" y1="{ry}" x2="{rx + 15 * s_:.1f}" y2="{ry}" stroke="{ink}" stroke-width="2"/>')
+    e = dl / DEG
+    out.append(f'<line x1="{rx}" y1="{ry}" x2="{rx + e * s_:.1f}" y2="{ry}" stroke="{gold}" stroke-width="6"/>')
+    out.append(f'<line x1="{rx + e * s_:.1f}" y1="{ry}" x2="{rx + 15 * s_:.1f}" y2="{ry}" stroke="{red}" stroke-width="6"/>')
+    for d in (0.0, e, 15.0):
+        out.append(f'<line x1="{rx + d * s_:.1f}" y1="{ry - 10}" x2="{rx + d * s_:.1f}" y2="{ry + 10}" stroke="{ink}" stroke-width="2"/>')
+    txt(rx, ry - 18, "0°: symmetric line", 13.5, grey)
+    txt(rx + e * s_, ry - 18, f"echo: 2/9 rad = {e:.2f}°", 13.5, gold, "end", "bold")
+    txt(rx + 15 * s_ + 8, ry - 18, "resonance: 15°", 13.5, ink, "start", "bold")
+    txt(rx + (e + 15) / 2 * s_, ry + 30, f"detuning {15 - e:.2f}°: the electron's mass", 13.5, red, "middle", "bold")
+    txt(rx, ry + 30, "turn of the line", 13, grey)
+    # ---- text column
+    x0, y0 = 1242, 190
+    txt(x0, y0, "Reading", 17, weight="bold")
+    rows = (("Resonance fixes the circle:", blue, "bold"), ("momentum mc, modulus √2,", ink, "normal"), ("a ring of three at its", ink, "normal"), ("threshold.", ink, "normal"),
+            ("", ink, "normal"),
+            ("Echo fixes the arc:", gold, "bold"), ("two back-scatterings redden", ink, "normal"), ("the light 9 times; the width", ink, "normal"), ("there is 2/9 mc.", ink, "normal"),
+            ("", ink, "normal"),
+            ("On this circle only, an arc", ink, "normal"), ("is an angle: 2/9 rad.", ink, "normal"),
+            ("", ink, "normal"),
+            ("Exact numbers, assumed link:", red, "bold"), ("why the line turns by the", red, "normal"), ("echo's width is not derived.", red, "normal"))
+    for i, (t, col, wt) in enumerate(rows):
+        if t:
+            txt(x0, y0 + 32 + 24 * i, t, 14, col, weight=wt)
+    out.append("</svg>")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(out))
+    print("figure:", path)
+
+
 def write_svg_compton(path):
     """Pass 61: the triangle and the square of the lepton figure as one Compton event (photon energy = electron rest energy)."""
     W_, H_ = 1500, 900
@@ -6970,6 +7211,9 @@ if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] in ("--svg-rule", "--svg-rule-en"):
         write_svg_rule(sys.argv[2])
         sys.exit(0)
+    if len(sys.argv) > 2 and sys.argv[1] == "--svg-echo":
+        write_svg_echo(sys.argv[2])
+        sys.exit(0)
     if len(sys.argv) > 2 and sys.argv[1] in ("--svg-compton", "--svg-compton-en"):
         write_svg_compton(sys.argv[2])
         sys.exit(0)
@@ -7063,4 +7307,5 @@ if __name__ == "__main__":
     genetic_code_counts()
     echo_and_fourth()
     echo_resonance()
+    echo_resonance_developed()
     summary()

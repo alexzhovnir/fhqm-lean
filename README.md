@@ -100,6 +100,7 @@ theorems and prints the axioms they depend on.
 | `docs/paper/` | the paper: PDF, LaTeX source, figures |
 | `docs/PAPER_EN.md`, `docs/NOTE_EN.md` | paper source and the longer technical note |
 | `docs/PREDICTIONS.md` | the pre-registration log (in Russian) |
+| `docs/figures/` | figures for later sections of the main script; not part of the paper |
 | `tools/` | a small formula checker |
 
 The day-by-day working log of the search is in Russian and lives in the branch `working-notes`;

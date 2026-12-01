@@ -143,4 +143,16 @@ theorem ring_threshold :
   · rw [Real.cos_pi_div_four, one_div, inv_div, div_eq_iff (by positivity)]
     exact (Real.mul_self_sqrt (by norm_num)).symm
 
+/-- The cusp of unit area above the horocycle through the points of contact is cut by the echo
+levels (each back-scattering reddens the light threefold) into strips `2/3, 2/9, 2/27, …`; they
+add up to one radian (section BI). -/
+theorem echo_strips : ∑' n : ℕ, (2 / 3 : ℝ) * (1 / 3) ^ n = 1 := by
+  rw [tsum_mul_left, tsum_geometric_of_lt_one (by norm_num) (by norm_num)]
+  norm_num
+
+/-- The echo factor `(1 + c)/(1 - c)`, `c = cos (pi/n)`, is `3` for three vertices (section BI). -/
+theorem echo_factor_three :
+    (1 + Real.cos (Real.pi / 3)) / (1 - Real.cos (Real.pi / 3)) = 3 := by
+  rw [Real.cos_pi_div_three]; norm_num
+
 end FHQM
