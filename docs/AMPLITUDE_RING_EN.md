@@ -33,9 +33,12 @@ into `3, 0, 3` (Koide's number `1/2`).
 
 Status labels used below:
 
-* **[derived]** — an exact identity checked by computer algebra
-  (`scripts/compton_ring_symbolic.py`, 85 checks with negative controls; a second derivation in a
-  different representation, Weyl matrices and helicity states, agreed). Not a derivation by hand;
+* **[derived]** — an exact identity checked by computer algebra: `scripts/compton_ring_symbolic.py`
+  (sympy, 85 checks with negative controls) for the planar ring, and
+  `scripts/compton_groups_exact.py` (its own exact arithmetic and its own implementation of the
+  matrix, 117 checks) for the symmetry types, the triangle and the tetrahedron. Two further
+  independent derivations made in the audit agreed and are not in the repository. Not a
+  derivation by hand;
 * **[numerical]** — verified in double precision at the stated points (and, by independent
   reviewers, at thousands of random points and with 50-digit arithmetic);
 * **[fitted]** — a closed form guessed from numbers and then verified numerically; not derived;
@@ -64,12 +67,13 @@ contains two levels of `H`; the quantity used throughout is the **mean of `H` ov
 type** (a sector trace), called a *centre*. That masses are to be read from the centres, and as
 `√m`, is **[assumed]**.
 
-The same three centres are obtained without choosing a mirror block **[numerical]**: the full
+The same three centres are obtained without choosing a mirror block **[derived]**: the full
 symmetry group of the three directions (the third-turn about the normal, the reflection in the
 plane, the half-turns about in-plane axes) has 24 elements on these states, all commuting with
-`H`; the twelve states split into three irreducible types of dimension two, each occurring twice,
-and the means of `H` over the three types are the centres. A half-turn maps the type `J` of one
-block to the type `−J` of the other.
+`H` (the double group of `D₃h`); the twelve states split into three irreducible types of
+dimension two, each occurring twice, and the means of `H` over the three types are the centres.
+A half-turn maps the type `J` of one block to the type `−J` of the other. The means do not depend
+on the choice of polarisation frames or of the spin axis.
 
 Equivalently, let `u` be the scattering angle in the centre-of-mass frame, `θ` the angle in the
 rest frame of the initial electron, `tan(θ/2) = tan(u/2)/√s`, `ε = (s − 1)/2` the photon energy
@@ -216,10 +220,10 @@ E_{π/3} = 2 + Re t + √3 Im t,      E_π = 2 − 2 Re t,      E_{5π/3} = 2 + 
    `ε = 1/(N − 2)`. Three space dimensions allow the triangle (`s = 3`, `ε = 1`) and the
    tetrahedron (`s = 2`, Mandelstam invariants `t_M = −1/3`, `u_M = +1/3`; `ε = 1/2`); the inscribed spheres of
    the ideal simplices in velocity space have the radii `½ ln 3` and `½ ln 2`.
-2. **The levels of the tetrahedron** **[fitted here; derived exactly by two independent
-   computer-algebra runs of the audit — a characteristic polynomial with symbolic energy and a
-   reduction by the symmetry group — whose scripts are not yet in this repository]**. The
-   sixteen states decompose under the double
+2. **The levels of the tetrahedron** **[derived]** (first fitted from numbers; then derived
+   exactly by a reduction with the symmetry group, `scripts/compton_groups_exact.py`, and
+   independently by a characteristic polynomial with symbolic energy). The sixteen states
+   decompose under the double
    group of the tetrahedron as `Γ₆ + Γ₇ + 3Γ₈` (characters `−1` on the threefold turns, `0` on the
    other classes): two two-fold and three four-fold levels,
 
@@ -229,15 +233,16 @@ E_{π/3} = 2 + Re t + √3 Im t,      E_π = 2 − 2 Re t,      E_{5π/3} = 2 + 
 
    verified at forty energies to `2·10⁻¹⁴` (by reviewers at 300 energies). At `s = 2`: `−1, 0, 5`
    and `4 ∓ √2`. **Here the zero is a true four-fold level, at every energy**; it comes from the
-   crossed diagram alone (the direct diagram vanishes on the four-fold levels). In the exact
-   derivations the four-fold sector is a `3 × 3` block which, in a natural non-orthogonal basis,
-   equals `(4/(s + 2))·(|w⟩⟨w| − (s − 1)Σ)` with `Σ` an involution and `⟨w|Σ|w⟩ = s − 1`, so
-   that `Σw` is annihilated. This is an algebraic identity found by computation, not an
-   explanation: why the block has this form was not derived from the Feynman rules or from a
-   symmetry. The zero modes are not the kernel of the map
+   crossed diagram alone (the direct diagram vanishes on the four-fold levels). The four-fold
+   sector is a `3 × 3` block known exactly; with `r = √s`, in the basis (kernel of the map
+   "state → (`ε`, `k̂ × ε`) ⊗ spin", the `k̂ × ε` copy, the `ε` copy) its zero mode is
+   `(√2(r − 1), r + 3, r − 1)/(2√(s + 3))`, purely the `k̂ × ε` copy at threshold. This is an
+   algebraic fact found by computation, not an explanation: why the block is singular was not
+   derived from the Feynman rules or from a symmetry. The zero modes are not the kernel of the map
    "state → (`ε`, `k̂ × ε`) ⊗ spin" (their weight in it is `(√s − 1)²/(2(s + 3))`), and their
    share of total helicity `±3/2` is `(s + 2)/(s + 3)`. The lower two-fold level transforms like
-   the electron spinor itself, the upper one like a spinor times a pseudoscalar.
+   the electron spinor itself (`Γ₆` with the usual parity conventions), the upper one like a
+   spinor times a pseudoscalar (`Γ₇`); the two are the branches `∓√s` of one function.
 3. **Two different read-outs.** With the read-out that gives the triangle its zero (means over
    symmetry types) the tetrahedron has `4 − √2`, `4 + √2`, `4/3` at `s = 2`: no zero, Koide's
    number `0.434`. With the read-out that gives the tetrahedron its zero (true levels) the
@@ -300,7 +305,7 @@ along the circle `|t|² = 2`. Two measures were fixed before computing: (M1) *ta
    centre is `3[(3 − s) + e(s − 1)]/(s + 3)`; it vanishes where `(g/2)²(s − 1) = 5 − s`, so even
    for the centre "`g = 2`" is tied to `s = 3`. On the tetrahedron the
    true zero level does leave zero at first order in `κ`, with the slope
-   `−4(s − 1)(s + 7)/((s + 2)(s + 3))` **[fitted here; derived in the audit, as above]**. The
+   `−4(s − 1)(s + 7)/((s + 2)(s + 3))` **[derived]**. The
    decomposition "electric part + `(g/2)²` × magnetic part" of item 1 does not extend to the
    tetrahedron: its levels are not functions of `(g/2)²` alone.
 3. **Signs.** For `g > 2` the centre that vanishes at `g = 2` is negative. With the sign kept
@@ -394,11 +399,9 @@ along the circle `|t|² = 2`. Two measures were fixed before computing: (M1) *ta
   `δ` of the forward amplitude against the links moves Koide's number by `−(2/3)δ`, so a
   correction of the size `α/π` would move it by about three hundred standard errors.
   `T(0) = 2·𝟙` is a tree-level statement.
-* **Derivations.** The planar closed forms are exact identities checked by computer algebra, not
-  derived by hand. Those for the tetrahedron (levels, slope) are, in this repository, fitted and
-  verified numerically; exact derivations exist (section 3) but their scripts have not been
-  added yet. The origin of the tetrahedron's zero level is not explained: the exact form of its
-  block (section 3) restates the fact, it does not derive it.
+* **Derivations.** The closed forms are exact identities checked by computer algebra, not
+  derived by hand. The origin of the tetrahedron's zero level is not explained: the exact form
+  of its block (section 3) restates the fact, it does not derive it.
 * **Novelty.** See section 6: the ideal circulant, the angle of the turn and the incompatibility
   of the two exact fractions are in the literature.
 
@@ -487,6 +490,7 @@ opened; they are known here through secondary sources only.
 ```
 python3 scripts/koide_bridges.py            # sections BJ – BQ (double precision)
 python3 scripts/compton_ring_symbolic.py    # the planar closed forms as exact identities (about a minute)
+python3 -B scripts/compton_groups_exact.py  # symmetry types, triangle and tetrahedron, exactly (half a minute)
 lake build && bash scripts/check_forbidden.sh
 ```
 

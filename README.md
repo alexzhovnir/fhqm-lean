@@ -121,7 +121,7 @@ theorems and prints the axioms they depend on.
 | path | content |
 |---|---|
 | `FHQM/`, `FHQMTest/` | Lean sources and tests |
-| `scripts/` | numerical checks; `koide_bridges.py` is the main one; `compton_ring_symbolic.py` checks the closed forms of the addendum exactly |
+| `scripts/` | numerical checks; `koide_bridges.py` is the main one; `compton_ring_symbolic.py` and `compton_groups_exact.py` check the closed forms of the addendum exactly |
 | `docs/paper/` | the paper: PDF, LaTeX source, figures |
 | `docs/PAPER_EN.md`, `docs/NOTE_EN.md` | paper source and the longer technical note |
 | `docs/AMPLITUDE_RING_EN.md` | addendum: the ideal ring from the tree-level Compton amplitude |
