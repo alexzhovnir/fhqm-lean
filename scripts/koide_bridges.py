@@ -7824,6 +7824,45 @@ def face_of_tetrahedron():
     print(f"-> measured: Koide number {QL:.6f}, angle {DL:.6f}; nearest ring of G3: s = {best[1][0]}, {best[1][1]:.6f}, {best[1][2]:.6f}.")
 
 
+def quark_ladder():
+    section("BZ. Ninety-ninth pass: a ladder of phases? The quark triples at one energy scale, with uncertainties")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 85.  Running masses: Xing, Zhang, Zhou, arXiv:1112.3112, Table I (read through the HTML version; the digits")
+    print("agree with the values remembered, but were not checked against the printed page).  tan(delta) = sqrt3 (sqrt m2 - sqrt m1)/(2 sqrt m3 - sqrt m2 - sqrt m1).")
+    rng = random.Random(99)
+    tab = {  # MeV: (central, +, -)
+        "2 GeV": {"u": (2.4, 0.7, 0.7), "d": (4.9, 0.8, 0.8), "s": (100, 30, 20), "c": (1110, 70, 140), "b": (5060, 290, 110), "t": (322200, 5000, 4900)},
+        "M_Z": {"u": (1.38, 0.42, 0.41), "d": (2.82, 0.48, 0.48), "s": (57, 18, 12), "c": (638, 43, 84), "b": (2860, 160, 60), "t": (172100, 1200, 1200)},
+        "1 TeV": {"u": (1.17, 0.35, 0.35), "d": (2.40, 0.42, 0.41), "s": (49, 15, 10), "c": (543, 37, 72), "b": (2410, 140, 50), "t": (148100, 1300, 1300)},
+    }
+
+    def draw(c, p, m):
+        while True:
+            z = rng.gauss(0, 1)
+            v = c + (p if z > 0 else m) * z
+            if v > 0:
+                return v
+
+    def dq(m1, m2, m3):
+        a, b, c = math.sqrt(m1), math.sqrt(m2), math.sqrt(m3)
+        return math.atan2(math.sqrt(3) * (b - a), 2 * c - b - a), (m1 + m2 + m3) / (a + b + c) ** 2
+    for scale, t in tab.items():
+        for nm, tr, step in (("up (u, c, t)", "uct", 2 / 27), ("down (d, s, b)", "dsb", 4 / 27)):
+            d0, q0 = dq(*(t[x][0] for x in tr))
+            ds, qs = [], []
+            for _ in range(20000):
+                d_, q_ = dq(*(draw(*t[x]) for x in tr))
+                ds.append(d_)
+                qs.append(q_)
+            ds.sort()
+            qs.sort()
+            lo, hi = ds[int(0.1587 * len(ds))], ds[int(0.8413 * len(ds))]
+            sig = (hi - d0) if step > d0 else (d0 - lo)
+            print(f"  {scale:6s} {nm:15s}: delta = {d0:.4f} (+{hi - d0:.4f} / -{d0 - lo:.4f}); step {step:.4f}: {(step - d0) / sig:+.1f} sigma;  Koide number {q0:.4f} ({qs[int(0.1587 * len(qs))]:.4f} .. {qs[int(0.8413 * len(qs))]:.4f})")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    print(f"  leptons (e, mu, tau): delta = {DL:.7f}; 6/27 = {6 / 27:.7f}.")
+    print("-> see the summary in docs/PREDICTIONS.md, section 85.")
+
+
 def write_svg_echo(path):
     """Passes 83-85: the echo levels in the cusp of the triangle and the arc on Koide's circle (English labels)."""
     W_, H_ = 1500, 900
@@ -9724,4 +9763,5 @@ if __name__ == "__main__":
     frames_view()
     around_the_point()
     face_of_tetrahedron()
+    quark_ladder()
     summary()
