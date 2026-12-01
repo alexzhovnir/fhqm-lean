@@ -230,9 +230,11 @@ E_{π/3} = 2 + Re t + √3 Im t,      E_π = 2 − 2 Re t,      E_{5π/3} = 2 + 
    verified at forty energies to `2·10⁻¹⁴` (by reviewers at 300 energies). At `s = 2`: `−1, 0, 5`
    and `4 ∓ √2`. **Here the zero is a true four-fold level, at every energy**; it comes from the
    crossed diagram alone (the direct diagram vanishes on the four-fold levels). In the exact
-   derivations the four-fold sector is a `3 × 3` block that is a difference of two rank-one
-   terms, so one of its three levels must vanish; why the block has this form was not derived
-   from the Feynman rules or from a symmetry. The zero modes are not the kernel of the map
+   derivations the four-fold sector is a `3 × 3` block which, in a natural non-orthogonal basis,
+   equals `(4/(s + 2))·(|w⟩⟨w| − (s − 1)Σ)` with `Σ` an involution and `⟨w|Σ|w⟩ = s − 1`, so
+   that `Σw` is annihilated. This is an algebraic identity found by computation, not an
+   explanation: why the block has this form was not derived from the Feynman rules or from a
+   symmetry. The zero modes are not the kernel of the map
    "state → (`ε`, `k̂ × ε`) ⊗ spin" (their weight in it is `(√s − 1)²/(2(s + 3))`), and their
    share of total helicity `±3/2` is `(s + 2)/(s + 3)`. The lower two-fold level transforms like
    the electron spinor itself, the upper one like a spinor times a pseudoscalar.
@@ -395,8 +397,8 @@ along the circle `|t|² = 2`. Two measures were fixed before computing: (M1) *ta
 * **Derivations.** The planar closed forms are exact identities checked by computer algebra, not
   derived by hand. Those for the tetrahedron (levels, slope) are, in this repository, fitted and
   verified numerically; exact derivations exist (section 3) but their scripts have not been
-  added yet. The origin of the tetrahedron's zero level is reduced to an algebraic fact, not
-  explained.
+  added yet. The origin of the tetrahedron's zero level is not explained: the exact form of its
+  block (section 3) restates the fact, it does not derive it.
 * **Novelty.** See section 6: the ideal circulant, the angle of the turn and the incompatibility
   of the two exact fractions are in the literature.
 
