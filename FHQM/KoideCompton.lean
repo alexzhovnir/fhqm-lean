@@ -344,4 +344,47 @@ theorem pauli_tangent (e : ℝ) : (1 - e / 2) ^ 2 + (1 + e / 2) ^ 2 = 2 + e ^ 2 
 first order (section BN). -/
 theorem pauli_koide_shift (e : ℝ) : (1 + (2 + e ^ 2 / 2) / 2) / 3 = 2 / 3 + e ^ 2 / 12 := by ring
 
+/-- Tangency of a deformation of the ideal means `E = 3 + √3, 0, 3 - √3`: the Koide number is
+unchanged at first order iff `Σ (E_k - 4) δE_k = 0`.  The shift produced by the Pauli term,
+`δE = (e (√3 - 1)/2, e, -e (√3 + 1)/2)`, satisfies it (section BO). -/
+theorem tangency_pauli (e : ℝ) :
+    ((3 + √3) - 4) * (e * (√3 - 1) / 2) + (0 - 4) * e
+      + ((3 - √3) - 4) * (-(e * (√3 + 1) / 2)) = 0 := by
+  have h : (√3 : ℝ) * √3 = 3 := Real.mul_self_sqrt (by norm_num)
+  linear_combination e * h
+
+/-- So does the echo `H + ε H²`, whose shift of the means is `E² + 2` (the `2` is the square of
+the half-splitting `√2`) (section BO). -/
+theorem tangency_echo :
+    ((3 + √3) - 4) * ((3 + √3) ^ 2 + 2) + (0 - 4) * ((0 : ℝ) ^ 2 + 2)
+      + ((3 - √3) - 4) * ((3 - √3) ^ 2 + 2) = 0 := by
+  have h : (√3 : ℝ) * √3 = 3 := Real.mul_self_sqrt (by norm_num)
+  linear_combination 10 * h
+
+/-- The cube `H + ε H³` (shift `E³ + 6E`) does not: the functional equals `72` (section BO). -/
+theorem tangency_cube_fails :
+    ((3 + √3) - 4) * ((3 + √3) ^ 3 + 6 * (3 + √3)) + (0 - 4) * ((0 : ℝ) ^ 3 + 6 * 0)
+      + ((3 - √3) - 4) * ((3 - √3) ^ 3 + 6 * (3 - √3)) = 72 := by
+  have h : (√3 : ℝ) * √3 = 3 := Real.mul_self_sqrt (by norm_num)
+  linear_combination (2 * √3 ^ 2 + 54) * h
+
+/-- Any motion along the tangent, `t = (1 + i)(1 + i τ)`, has `|t|² = 2 + 2τ²`, hence the Koide
+number `2/3 + τ²/3`: second order, the same for every tangent deformation (section BO). -/
+theorem tangent_line_koide (τ : ℝ) :
+    (1 + ((1 - τ) ^ 2 + (1 + τ) ^ 2) / 2) / 3 = 2 / 3 + τ ^ 2 / 3 := by ring
+
+/-- A spin rotation by `2χ` on each link gives `t = (1 + i)(cos χ + (i/2) sin χ)`, hence the Koide
+number `2/3 - sin² χ/4` (section BO). -/
+theorem spin_rotation_koide (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) :
+    (1 + 2 * (c ^ 2 + s ^ 2 / 4) / 2) / 3 = 2 / 3 - s ^ 2 / 4 := by
+  linear_combination (1 / 3 : ℝ) * h
+
+/-- The symbol at the special point splits into an electric part `(3 + 5i)/4` and `(g/2)²` times a
+magnetic part `(1 - i)/4`; with `μ = g/2` this is `(1 + i)(1 + i e/2)`, `e = (1 - μ²)/2`
+(real and imaginary parts) (section BO). -/
+theorem electric_magnetic_split (μ : ℝ) :
+    3 / 4 + μ ^ 2 / 4 = 1 - ((1 - μ ^ 2) / 2) / 2 ∧
+      5 / 4 - μ ^ 2 / 4 = 1 + ((1 - μ ^ 2) / 2) / 2 := by
+  constructor <;> ring
+
 end FHQM

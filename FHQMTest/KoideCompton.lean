@@ -145,3 +145,33 @@ example (e : ℝ) : (1 + (2 + e ^ 2 / 2) / 2) / 3 = 2 / 3 + e ^ 2 / 12 := pauli_
 
 /-- info: 'FHQM.pauli_zero_level' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms pauli_zero_level
+
+example (e : ℝ) :
+    ((3 + √3) - 4) * (e * (√3 - 1) / 2) + (0 - 4) * e
+      + ((3 - √3) - 4) * (-(e * (√3 + 1) / 2)) = 0 :=
+  tangency_pauli e
+
+example :
+    ((3 + √3) - 4) * ((3 + √3) ^ 2 + 2) + (0 - 4) * ((0 : ℝ) ^ 2 + 2)
+      + ((3 - √3) - 4) * ((3 - √3) ^ 2 + 2) = 0 :=
+  tangency_echo
+
+example :
+    ((3 + √3) - 4) * ((3 + √3) ^ 3 + 6 * (3 + √3)) + (0 - 4) * ((0 : ℝ) ^ 3 + 6 * 0)
+      + ((3 - √3) - 4) * ((3 - √3) ^ 3 + 6 * (3 - √3)) = 72 :=
+  tangency_cube_fails
+
+example (τ : ℝ) : (1 + ((1 - τ) ^ 2 + (1 + τ) ^ 2) / 2) / 3 = 2 / 3 + τ ^ 2 / 3 :=
+  tangent_line_koide τ
+
+example (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) :
+    (1 + 2 * (c ^ 2 + s ^ 2 / 4) / 2) / 3 = 2 / 3 - s ^ 2 / 4 :=
+  spin_rotation_koide c s h
+
+example (μ : ℝ) :
+    3 / 4 + μ ^ 2 / 4 = 1 - ((1 - μ ^ 2) / 2) / 2 ∧
+      5 / 4 - μ ^ 2 / 4 = 1 + ((1 - μ ^ 2) / 2) / 2 :=
+  electric_magnetic_split μ
+
+/-- info: 'FHQM.tangency_echo' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms tangency_echo
