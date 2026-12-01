@@ -257,6 +257,17 @@ E_{π/3} = 2 + Re t + √3 Im t,      E_π = 2 − 2 Re t,      E_{5π/3} = 2 + 
    not the tetrahedral point (there the number is `13/18`). Taking the modulus of the negative
    level is **[assumed]**.
 
+5. **Other dimensions** **[numerical; the formula below is fitted]**. The same construction in
+   `d` space dimensions (Dirac algebra of the appropriate size, `d − 1` photon polarisations),
+   `scripts/koide_bridges.py`, sections CB and CC. On the regular simplex of `N = d + 1`
+   directions the most degenerate level is `−2N(s − 1)/((N − 2)s + N)` and its companion is
+   `(N − 4)·2N(s − 1)/((N − 2)s + N)` (checked for `N = 4 … 7` at three energies each): **the
+   zero level exists only for `N = 4`, i.e. in three space dimensions**, through the factor
+   `N − 4`, whose origin is not derived. The planar triangle at `s = 3` keeps the phase `π/12`
+   in every dimension (it is set by the right angle), but Koide's number of its centres is
+   `5/12` for `d = 2`, `2/3` for `d = 3`, and `25/48` or `5/3` (two kinds of sectors) for
+   `d = 4`: the value `2/3` and the vanishing centre occur only for `d = 3`.
+
 ## 4. Deformations: a tangent line, not the circle
 
 The lepton point needs `t(120°) = (1 + i)·e^{iψ}` with `ψ = 0.039575` rad (`2.27°`): a motion
@@ -539,4 +550,5 @@ or algebra on the closed forms above; none contains a Dirac matrix or an amplitu
 | `pauli_tangent_slope`, `one_channel_circular_koide` | `(s − 1)(s − 3)/(2(s + 3)²) = 0` iff `s = 3` (for `s > 1`); Koide's number of `0, 3 ∓ √3/2` is `13/24` |
 | `bloch_koide_curve`, `osculating_axis_defect` | `(1 + n_z/2)² + (n_y/2)² = 1` iff `n_z = −(n_y² + n_z²)/4`; the defect of the fitted axis is `−(4/25)(1 − cos ω)²` |
 | `ring_centres_any_energy`, `pauli_block_any_energy` | the closed form of the three centres at any energy; the determinant `−4(s − 1)(g/2)²` of the bracket of the type-`3/2` block |
+| `simplex_zero_level` | `(N − 4)·2N(s − 1)/((N − 2)s + N) = 0` iff `N = 4` (for `N > 2`, `s > 1`) |
 | `exceptional_point_char`, `pauli_exceptional_element`, `link_discriminant_energy` | the characteristic polynomial of a perturbed Jordan block; `m/λ₀ = −κ − κ²/2 − iκ²/4`; `(w − 1)² − sin²θ = 3(3s − 1)(s − 3)/(s + 3)²` at `120°` |

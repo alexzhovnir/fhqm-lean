@@ -8021,6 +8021,180 @@ def ladder_of_worlds():
     print(f"-> {ntr} triples examined; measured Q = {QL:.6f}, angle {DL:.6f}.")
 
 
+def _dim_tools():
+    """Tree-level Compton matrix restricted to photon directions in d space dimensions (m = 1), and rotation operators on its states."""
+    import numpy as np
+    sx = np.array([[0, 1], [1, 0]], dtype=complex)
+    sy = np.array([[0, -1j], [1j, 0]], dtype=complex)
+    sz = np.array([[1, 0], [0, -1]], dtype=complex)
+
+    def gammas(d):
+        k = max(1, (d + 1) // 2)
+        mats = []
+        for j in range(k):
+            for m in (sx, sy):
+                fac = [sz] * j + [m] + [np.eye(2)] * (k - j - 1)
+                M = fac[0]
+                for f in fac[1:]:
+                    M = np.kron(M, f)
+                mats.append(M)
+        chi = sz
+        for _ in range(k - 1):
+            chi = np.kron(chi, sz)
+        mats.append(chi)
+        mats = mats[:d + 1]
+        return mats[0], [1j * m for m in mats[1:]]
+
+    def build(dirs, s, parts=(1.0, 1.0)):
+        d = len(dirs[0])
+        N = len(dirs)
+        g0, gi = gammas(d)
+        Dm = g0.shape[0]
+        ID = np.eye(Dm, dtype=complex)
+        slash = lambda v: v[0] * g0 - sum(v[1 + i] * gi[i] for i in range(d))
+        mink = lambda a, b: a[0] * b[0] - float(np.dot(a[1:], b[1:]))
+        K, E = (s - 1) / (2 * math.sqrt(s)), (s + 1) / (2 * math.sqrt(s))
+        w0, V0 = np.linalg.eigh(g0)
+        rest = [V0[:, i] for i in range(Dm) if w0[i] > 0]
+        st = []
+        for n in dirs:
+            n = np.array(n, dtype=float)
+            p = np.concatenate([[E], -K * n])
+            sp = [(slash(p) + ID) @ w / math.sqrt(E + 1) for w in rest]
+            u, sg, vt = np.linalg.svd(n.reshape(1, d))
+            pol = [np.concatenate([[0.0], vt[1 + i]]) for i in range(d - 1)]
+            st.append((np.concatenate([[K], K * n]), p, pol, sp))
+        ns, npol = len(rest), d - 1
+        blk = ns * npol
+        H = np.zeros((N * blk, N * blk), dtype=complex)
+        for b in range(N):
+            k2, p2, pol2, sp2 = st[b]
+            ub = [x.conj() @ g0 for x in sp2]
+            for a in range(N):
+                k1, p1, pol1, sp1 = st[a]
+                P, q = p1 + k1, p1 - k2
+                Sp, Sq = (slash(P) + ID) / (mink(P, P) - 1), (slash(q) + ID) / (mink(q, q) - 1)
+                for ji in range(npol):
+                    e1 = slash(pol1[ji])
+                    for jf in range(npol):
+                        e2 = slash(pol2[jf])
+                        G = parts[0] * (e2 @ Sp @ e1) + parts[1] * (e1 @ Sq @ e2)
+                        for sf in range(ns):
+                            for si in range(ns):
+                                H[b * blk + sf * npol + jf, a * blk + si * npol + ji] = ub[sf] @ G @ sp1[si]
+
+        def rotation(i, j, th, sign=1):
+            """The operator of the rotation by th in the plane (i, j) on the restricted states (it must map the set of directions to itself)."""
+            R = np.eye(d)
+            R[i, i], R[j, j], R[i, j], R[j, i] = math.cos(th), math.cos(th), -math.sin(th), math.sin(th)
+            S = math.cos(th / 2) * ID + sign * math.sin(th / 2) * (gi[i] @ gi[j])
+            Dop = np.zeros_like(H)
+            for a, n in enumerate(dirs):
+                rn = R @ np.array(n, dtype=float)
+                b = [k for k, m in enumerate(dirs) if abs(np.array(m, dtype=float) - rn).max() < 1e-9][0]
+                for sp in range(ns):
+                    for sf in range(ns):
+                        c = rest[sf].conj() @ S @ rest[sp]
+                        for l in range(npol):
+                            re = R @ st[a][2][l][1:]
+                            for lf in range(npol):
+                                Dop[b * blk + sf * npol + lf, a * blk + sp * npol + l] = c * float(np.dot(st[b][2][lf][1:], re))
+            return Dop
+        return H, rotation, blk
+
+    def simplex(N):
+        v = np.eye(N) - 1.0 / N
+        u, sg, vt = np.linalg.svd(v)
+        pts = v @ vt[:N - 1].T
+        return [p / np.linalg.norm(p) for p in pts]
+
+    def clus(vals, tol=1e-7):
+        out = []
+        for v in sorted(vals):
+            if out and abs(v - out[-1][0]) < tol:
+                out[-1][1] += 1
+            else:
+                out.append([v, 1])
+        return out
+    return np, build, simplex, clus
+
+
+def worlds_steps():
+    section("CC. Hundred-and-second pass: the triangle embedded in higher dimensions; where the zero of three dimensions comes from")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 88 (steps 1 and 2).")
+    np, build, simplex, clus = _dim_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    TH = 2 * PI / 3
+    print("  Step 1. the planar triangle (s = 3, 120 degrees) inside a space of d dimensions; sectors labelled by the turn in its plane (J) and, for d >= 4, by a turn in a perpendicular plane (m):")
+    for d in (2, 3, 4, 5):
+        dirs = [tuple([math.cos(TH * k), math.sin(TH * k)] + [0.0] * (d - 2)) for k in range(3)]
+        H, rotation, blk = build(dirs, 3.0)
+        cl = clus(np.linalg.eigvalsh(H))
+        D = None
+        for sign in (1, -1):
+            Dc = rotation(0, 1, TH, sign)
+            if abs(Dc @ H - H @ Dc).max() < 1e-9:
+                D = Dc
+                break
+        line = f"    d = {d}: {H.shape[0]} states; levels " + ", ".join(f"{v:+.5f} x{m}" for v, m in cl)
+        print(line)
+        if D is None:
+            print("      (no commuting turn operator found)")
+            continue
+        U = D
+        phi = 0.7
+        if d >= 4:
+            W = None
+            for sign in (1, -1):
+                Wc = rotation(2, 3, phi, sign)
+                if abs(Wc @ H - H @ Wc).max() < 1e-9 and abs(Wc @ D - D @ Wc).max() < 1e-9:
+                    W = Wc
+                    break
+            if W is not None:
+                U = D @ W
+        ev, vec = np.linalg.eig(U)
+        order = np.argsort(np.angle(ev))
+        groups = []
+        for i in order:
+            if groups and abs(ev[i] - ev[groups[-1][0]]) < 1e-6:
+                groups[-1].append(i)
+            else:
+                groups.append([i])
+        if len(groups) > 1 and abs(ev[groups[0][0]] - ev[groups[-1][0]]) < 1e-6:
+            groups[0] = groups[-1] + groups[0]
+            groups.pop()
+        sect = {}
+        for gix in groups:
+            Q, _ = np.linalg.qr(vec[:, gix])
+            mean = float(np.trace(Q.conj().T @ H @ Q).real / len(gix))
+            jph = cmath.phase(np.trace(Q.conj().T @ D @ Q) / len(gix))
+            J = round((-jph / TH) * 2) / 2
+            mm = 0.0
+            if d >= 4 and U is not D:
+                mm = round((-cmath.phase(np.trace(Q.conj().T @ W @ Q) / len(gix)) / phi) * 2) / 2
+            sect[(mm, J)] = (mean, len(gix))
+        for mm in sorted({k[0] for k in sect}):
+            tr = [(J, sect[(mm, J)]) for J in (0.5, 1.5, -0.5) if (mm, J) in sect]
+            if len(tr) == 3:
+                vals = [x[1][0] for x in tr]
+                q_, d_ = qd(sorted(vals, reverse=True))
+                print(f"      m = {mm:+.1f}: means for J = 1/2, 3/2, -1/2: " + ", ".join(f"{v:+.6f}" for v in vals) + f" (sector dimensions {[x[1][1] for x in tr]}); Koide number {q_:.6f}, angle {d_:.6f}")
+            else:
+                print(f"      m = {mm:+.1f}: " + ", ".join(f"J = {J:+.1f}: {v[0]:+.6f} (dim {v[1]})" for J, v in tr))
+    print(f"    for comparison: pi/12 = {PI / 12:.6f}, measured angle {DL:.6f}.")
+    print("  Step 2. the regular simplex of N directions: the levels at its own energy s = N/(N - 2) and at other energies:")
+    for N in (4, 5, 6, 7):
+        row = []
+        for s in (N / (N - 2), 2.0, 3.0):
+            H, _, _ = build(simplex(N), s)
+            cl = clus(np.linalg.eigvalsh(H))
+            row.append(f"s = {s:.4f}: " + ", ".join(f"{v:+.5f} x{m}" for v, m in cl))
+        print(f"    N = {N}: " + "\\n           ".join(row))
+        if N == 7:
+            print(f"           guessed beforehand for N = 7 at its own energy: {(N - 4) * 2 / (N - 2):+.4f} and {-2 / (N - 2):+.4f}")
+
+
 def write_svg_echo(path):
     """Passes 83-85: the echo levels in the cusp of the triangle and the arc on Koide's circle (English labels)."""
     W_, H_ = 1500, 900
@@ -9924,4 +10098,5 @@ if __name__ == "__main__":
     quark_ladder()
     neutrino_ladder()
     ladder_of_worlds()
+    worlds_steps()
     summary()

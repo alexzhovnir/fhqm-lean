@@ -289,3 +289,10 @@ example (s h : ℝ) :
 
 /-- info: 'FHQM.pauli_block_any_energy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms pauli_block_any_energy
+
+example (N s : ℝ) (hN : 2 < N) (hs : 1 < s) :
+    (N - 4) * (2 * N * (s - 1)) / ((N - 2) * s + N) = 0 ↔ N = 4 :=
+  simplex_zero_level N s hN hs
+
+/-- info: 'FHQM.simplex_zero_level' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms simplex_zero_level

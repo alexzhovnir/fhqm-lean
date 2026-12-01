@@ -583,4 +583,26 @@ theorem pauli_block_any_energy (s h : ℝ) :
     (-(s - 1) * h ^ 2) * (5 - s) - ((s - 1) * h) * ((s - 1) * h) = -4 * (s - 1) * h ^ 2 := by
   ring
 
+/-- On the regular simplex of `N` light directions (space dimension `N - 1`) one level of the
+restricted matrix is `(N - 4) · 2N (s - 1)/((N - 2) s + N)` (fitted to the numbers of section CC
+for `N = 4 … 7`).  Above the threshold it vanishes exactly when `N = 4`: the zero level of the
+tetrahedron is the factor `N - 4 = d - 3`. -/
+theorem simplex_zero_level (N s : ℝ) (hN : 2 < N) (hs : 1 < s) :
+    (N - 4) * (2 * N * (s - 1)) / ((N - 2) * s + N) = 0 ↔ N = 4 := by
+  have hd : (N - 2) * s + N ≠ 0 := by nlinarith
+  have hn : 2 * N * (s - 1) ≠ 0 := by
+    have h1 : 0 < N := by linarith
+    have h2 : 0 < s - 1 := by linarith
+    positivity
+  rw [div_eq_zero_iff]
+  constructor
+  · rintro (h | h)
+    · rcases mul_eq_zero.mp h with h1 | h1
+      · linarith
+      · exact absurd h1 hn
+    · exact absurd h hd
+  · rintro rfl
+    left
+    norm_num
+
 end FHQM
