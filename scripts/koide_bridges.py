@@ -8195,6 +8195,56 @@ def worlds_steps():
             print(f"           guessed beforehand for N = 7 at its own energy: {(N - 4) * 2 / (N - 2):+.4f} and {-2 / (N - 2):+.4f}")
 
 
+def pair_in_dimensions():
+    section("CD. Hundred-and-third pass: equal numbers of spin and polarisation states - the self-reproducing pair in d dimensions")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 89.  Triangle at s = 3, 120 degrees; link operator in the turning basis L = D10^+ H10.")
+    np, build, simplex, clus = _dim_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    TH = 2 * PI / 3
+    for d in (3, 4, 5, 6, 7):
+        dirs = [tuple([math.cos(TH * k), math.sin(TH * k)] + [0.0] * (d - 2)) for k in range(3)]
+        H, rotation, blk = build(dirs, 3.0)
+        D = None
+        for sign in (1, -1):
+            Dc = rotation(0, 1, TH, sign)
+            if abs(Dc @ H - H @ Dc).max() < 1e-9:
+                D = Dc
+                break
+        if D is None:
+            print(f"  d = {d}: no commuting turn found")
+            continue
+        ns = blk // (d - 1)
+        L = D[blk:2 * blk, 0:blk].conj().T @ H[blk:2 * blk, 0:blk]
+        F = H[0:blk, 0:blk]
+        ev = np.linalg.eigvals(L)
+        groups = []
+        for z in sorted(ev, key=lambda z: (round(z.real, 5), round(z.imag, 5))):
+            for gr in groups:
+                if abs(gr[0] - z) < 1e-5:
+                    gr[1] += 1
+                    break
+            else:
+                groups.append([z, 1])
+        desc = []
+        rings = set()
+        for z, mlt in groups:
+            geo = blk - np.linalg.matrix_rank(L - z * np.eye(blk), tol=1e-6)
+            desc.append(f"{z.real:+.5f}{z.imag:+.5f}i (x{mlt}, {geo} vector{'s' if geo != 1 else ''}; |z| = {abs(z):.5f}, phase {math.degrees(cmath.phase(z)):+.2f} deg)")
+            u, sv, vh = np.linalg.svd(L - z * np.eye(blk))
+            for k in range(geo):
+                v = vh[-1 - k].conj()
+                v = v / np.linalg.norm(v)
+                t = v.conj() @ L @ v
+                a0 = (v.conj() @ F @ v).real
+                lev = sorted(a0 + 2 * (t * cmath.exp(-1j * (2 * j + 1) * PI / 3)).real for j in range(3))
+                q_, dl = qd(sorted(lev, reverse=True))
+                rings.add((round(lev[0], 5), round(lev[1], 5), round(lev[2], 5), round(q_, 6), round(dl, 6)))
+        print(f"  d = {d}: {ns} spin states, {d - 1} polarisations; link operator {blk} x {blk}; eigenvalues: " + "; ".join(desc))
+        for r in sorted(rings):
+            print(f"      ring on an eigenvector: levels {r[0]:+.5f}, {r[1]:+.5f}, {r[2]:+.5f}; Koide number {r[3]:.6f}, angle {r[4]:.6f}")
+    print(f"  the ideal: 0, 3 - sqrt3 = {3 - math.sqrt(3):.5f}, 3 + sqrt3 = {3 + math.sqrt(3):.5f}; Koide 2/3, angle pi/12 = {PI / 12:.6f}.")
+
+
 def write_svg_echo(path):
     """Passes 83-85: the echo levels in the cusp of the triangle and the arc on Koide's circle (English labels)."""
     W_, H_ = 1500, 900
@@ -10099,4 +10149,5 @@ if __name__ == "__main__":
     neutrino_ladder()
     ladder_of_worlds()
     worlds_steps()
+    pair_in_dimensions()
     summary()
