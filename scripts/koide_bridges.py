@@ -6549,6 +6549,119 @@ def ring_deformations():
     print("   5e-4 away in the Koide number, and only a common phase on the links follows the circle.  That phase is the missing piece.")
 
 
+def _twisted_triangle(np, H0, chi, phase):
+    """The 12 x 12 matrix of the triangle with each link a -> a+1 multiplied by diag(e^{i chi}, e^{-i chi}) on the spin index and by e^{i phase}; reverse links by the conjugate."""
+    S = np.kron(np.diag([cmath.exp(1j * chi), cmath.exp(-1j * chi)]), np.eye(2)) * cmath.exp(1j * phase)
+    H = H0.copy()
+    for a in range(3):
+        b = (a + 1) % 3
+        H[4 * b:4 * b + 4, 4 * a:4 * a + 4] = S @ H0[4 * b:4 * b + 4, 4 * a:4 * a + 4]
+        H[4 * a:4 * a + 4, 4 * b:4 * b + 4] = H0[4 * a:4 * a + 4, 4 * b:4 * b + 4] @ S.conj().T
+    return H
+
+
+def line_and_circle():
+    section("BP. Ninety-second pass: the straight line and the circle - two mirror rings, the electric and the magnetic part, Koide's relation as a balance")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 78.  Three pairs in the ring: the tangent line and the Koide circle; the two mirror blocks of states")
+    print("(phases +pi/12 and -pi/12); the 'electric' and the 'magnetic' part of the symbol, t = t_E + (g/2)^2 t_M.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SQ = 5.1e-6
+    R3 = math.sqrt(3.0)
+    TH = 2 * PI / 3
+    psi = PI / 12 - DL
+    H0 = restricted(3.0, tri_dirs)
+    I12 = np.eye(12)
+    # the second (mirror) block
+    Pb2 = np.diag([1.0 if (i % 4) in (0, 3) else 0.0 for i in range(12)])
+    PJ2 = []
+    for J in (0.5, 1.5, -0.5):
+        lam = cmath.exp(-1j * J * TH)
+        PJ2.append(sum(lam ** (-k) * np.linalg.matrix_power(g, k) for k in range(3)) / 3 @ Pb2)
+    m1 = type_means(H0)
+    m2 = [(np.trace(P @ H0) / np.trace(P)).real for P in PJ2]
+    print(f"  P1. the two mirror blocks: means {m1[0]:.6f}, {m1[1]:+.6f}, {m1[2]:.6f} and {m2[0]:.6f}, {m2[1]:+.6f}, {m2[2]:.6f}.  Mixtures with weights (1 + eta)/2 and (1 - eta)/2:")
+    for eta in (1.0, 0.8, 0.5, 0.0):
+        mix = [(1 + eta) / 2 * a + (1 - eta) / 2 * b for a, b in zip(m1, m2)]
+        q_, d_ = qd(mix)
+        print(f"      eta = {eta}: means {mix[0]:.6f}, {mix[1]:+.6f}, {mix[2]:.6f}; Koide number {q_:.6f} ((3 + eta^2)/6 = {(3 + eta * eta) / 6:.6f}), angle {d_:.6f}")
+    print("      -> a vertical straight line, symbol 1 + i eta: the zero mean stays, Koide's relation holds only for a pure block.  No lepton point on it.")
+
+    def symbol(kap):
+        H = restricted(3.0, tri_dirs, kappa=kap)
+        m_ = type_means(H)
+        return (2 - m_[1]) / 2 + 1j * (m_[0] - m_[2]) / (2 * R3), sum(m_) / 3
+    tm1, t0, tp1 = symbol(-1.0)[0], symbol(0.0)[0], symbol(1.0)[0]
+    tM = (tp1 + tm1) / 2 - t0
+    tE = t0 - tM
+    tL = (1 + 1j) * cmath.exp(1j * psi)
+    det = tE.real * tM.imag - tE.imag * tM.real
+    a_ = (tL.real * tM.imag - tL.imag * tM.real) / det
+    b_ = (tE.real * tL.imag - tE.imag * tL.real) / det
+    print(f"  P2. t_E = {tE.real:+.6f}{tE.imag:+.6f}i, t_M = {tM.real:+.6f}{tM.imag:+.6f}i (the on-site mean stays 2: {symbol(0.7)[1]:.6f} at kappa = 0.7).")
+    print(f"      weights giving the lepton point (1 + i) e^(i psi): a = {a_:.6f} (cos psi = {math.cos(psi):.6f}), b = {b_:.6f} (cos psi - 4 sin psi = {math.cos(psi) - 4 * math.sin(psi):.6f});")
+    print(f"      the Pauli term alone has a = 1, b = (g/2)^2: the exact point is the same straight line shrunk by cos psi.  Two numbers for two numbers.")
+    rng = random.Random(92)
+    wb = 0.0
+    for _ in range(12):
+        a0 = rng.uniform(0.5, 3.0)
+        t = complex(rng.uniform(-2, 2), rng.uniform(-2, 2))
+        lev = [a0 + 2 * (t * cmath.exp(-1j * (PI / 3 + 2 * PI * k / 3))).real for k in range(3)]
+        wb = max(wb, abs(sum(x * x for x in lev) / sum(lev) ** 2 - (1 + 2 * abs(t) ** 2 / a0 ** 2) / 3))
+
+    def need_c(eps):
+        f = lambda c: qd(type_means(H0 + eps * (H0 @ H0) + c * I12))[0] - 2 / 3
+        lo, hi = -0.5, 0.5
+        for _ in range(100):
+            mid = (lo + hi) / 2
+            if f(lo) * f(mid) <= 0:
+                hi = mid
+            else:
+                lo = mid
+        return (lo + hi) / 2
+    wc = max(abs(need_c(e) - 2 * (math.sqrt((1 + 5 * e) ** 2 + e * e) - (1 + 5 * e))) for e in (0.01, 0.05, 0.1, 0.2))
+    print(f"  P3. Koide's relation as a balance: for any ring with on-site term t0 and link symbol t the Koide number is (1 + 2|t|^2/t0^2)/3 (twelve random rings: {wb:.0e}),")
+    print(f"      so it equals 2/3 exactly when t0^2 = 2 |t|^2: 'to stay' and 'to go to the neighbours' weigh the same.  Keeping this balance turns a tangent step into an arc:")
+    print(f"      for the echo H + eps H^2 the on-site term must grow by c(eps) = 2 [sqrt((1 + 5 eps)^2 + eps^2) - (1 + 5 eps)] (four values of eps: {wc:.0e}).")
+
+    def solve(fam, lo, hi):
+        f = lambda p: qd(fam(p))[1] - DL
+        if f(lo) * f(hi) > 0:
+            return None
+        for _ in range(100):
+            mid = (lo + hi) / 2
+            if f(lo) * f(mid) <= 0:
+                hi = mid
+            else:
+                lo = mid
+        return (lo + hi) / 2
+    fam4 = lambda p: type_means(H0 + p * (H0 @ H0) + p * p * I12)
+    p4 = solve(fam4, 0.0, 0.3)
+    q4 = qd(fam4(p4))[0]
+    print(f"  P4. the simplest completion H + eps H^2 + eps^2 at the measured angle: eps = {p4:.6f}; Koide number - 2/3 = {q4 - 2 / 3:+.3e} ({(q4 - 2 / 3) / SQ:+.0f} errors);")
+    print(f"      the plain echo gave +5.226e-04: the completion is exact through second order and fails at third (-(5/3) eps^3 = {-5 / 3 * p4 ** 3:+.3e}).")
+    print("  P5. is the echo tangent at other points of the circle?  The ring with a common link phase psi' (angle delta = pi/12 - psi'):")
+    row, wf = [], 0.0
+    for pp in (0.0, 0.02, psi, 0.1, 0.2):
+        Hp = _twisted_triangle(np, H0, 0.0, pp)
+        m_ = type_means(Hp)
+        d_ = qd(m_)[1]
+        if d_ > PI / 12 + 1e-12:
+            Hp = _twisted_triangle(np, H0, 0.0, -pp)
+            m_ = type_means(Hp)
+            d_ = qd(m_)[1]
+        dm = type_means(Hp @ Hp)
+        f_ = sum((x - 4) * y for x, y in zip(m_, dm))
+        wf = max(wf, abs(f_ - 12 * (R2 * math.cos(3 * d_) - 1)))
+        row.append(f"delta = {d_:.6f}: F = {f_:+.6f}")
+    print("      " + ";  ".join(row))
+    print(f"      against 12 (sqrt2 cos(3 delta) - 1): largest deviation {wf:.0e}.  The echo is tangent to the circle at the ideal point only (3 delta = pi/4);")
+    print("      repeated from the new position it leaves the circle.")
+    print("-> the three pairs are real structures of the ring, but none of the simple ways of turning the straight step into an arc selects the lepton angle:")
+    print("   keeping the balance t0^2 = 2 |t|^2 is Koide's relation itself, and the angle stays free.")
+
+
 def write_svg_echo(path):
     """Passes 83-85: the echo levels in the cusp of the triangle and the arc on Koide's circle (English labels)."""
     W_, H_ = 1500, 900
@@ -8439,4 +8552,5 @@ if __name__ == "__main__":
     tetra_ring()
     pauli_ring()
     ring_deformations()
+    line_and_circle()
     summary()
