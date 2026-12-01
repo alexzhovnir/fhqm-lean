@@ -7904,6 +7904,123 @@ def neutrino_ladder():
     print("-> one free quantity (the lightest mass) for one number: a table of predictions, not a test.")
 
 
+def ladder_of_worlds():
+    section("CB. Hundred-and-first pass: the ladder of worlds - regular simplices of N light directions in N - 1 space dimensions")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 87.  Tree amplitude in d + 1 space-time dimensions (m = 1), s = N/(N - 2), N = d + 1.")
+    import itertools
+    import numpy as np
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    QL = (ME + MMU + MTAU) / (math.sqrt(ME) + math.sqrt(MMU) + math.sqrt(MTAU)) ** 2
+    sx = np.array([[0, 1], [1, 0]], dtype=complex)
+    sy = np.array([[0, -1j], [1j, 0]], dtype=complex)
+    sz = np.array([[1, 0], [0, -1]], dtype=complex)
+
+    def gammas(d):
+        """gamma^0 (Hermitian, square +1) and d anti-Hermitian gamma^i (square -1), mutually anticommuting."""
+        k = max(1, (d + 1) // 2)
+        mats = []
+        for j in range(k):                       # 2k anticommuting Hermitian matrices, plus their product
+            for m in (sx, sy):
+                fac = [sz] * j + [m] + [np.eye(2)] * (k - j - 1)
+                M = fac[0]
+                for f in fac[1:]:
+                    M = np.kron(M, f)
+                mats.append(M)
+        chi = sz
+        for _ in range(k - 1):
+            chi = np.kron(chi, sz)
+        mats.append(chi)
+        mats = mats[:d + 1]
+        return mats[0], [1j * m for m in mats[1:]]
+
+    def simplex(N):
+        d = N - 1
+        e = np.eye(N)
+        v = e - e.mean(axis=0)
+        q, _ = np.linalg.qr(np.vstack([v.T, np.ones((1, N))])[:N, :].T) if False else (None, None)
+        # coordinates of the vertices in the hyperplane sum = 0: orthonormal basis by SVD
+        u, sgl, vt = np.linalg.svd(v)
+        pts = v @ vt[:d].T
+        return [p / np.linalg.norm(p) for p in pts]
+
+    def matrix(N, s, parts=(1.0, 1.0)):
+        d = N - 1
+        g0, gi = gammas(d)
+        D = g0.shape[0]
+        ID = np.eye(D, dtype=complex)
+
+        def slash(v):
+            return v[0] * g0 - sum(v[1 + i] * gi[i] for i in range(d))
+
+        def mink(a, b):
+            return a[0] * b[0] - float(np.dot(a[1:], b[1:]))
+        K, E = (s - 1) / (2 * math.sqrt(s)), (s + 1) / (2 * math.sqrt(s))
+        w0, V0 = np.linalg.eigh(g0)
+        rest = [V0[:, i] for i in range(D) if w0[i] > 0]
+        dirs = simplex(N)
+        st = []
+        for n in dirs:
+            k = np.concatenate([[K], K * n])
+            p = np.concatenate([[E], -K * n])
+            sp = [(slash(p) + ID) @ w / math.sqrt(E + 1) for w in rest]
+            # d - 1 polarisation vectors orthogonal to n
+            u, sgl, vt = np.linalg.svd(n.reshape(1, d))
+            pol = [np.concatenate([[0.0], vt[1 + i]]) for i in range(d - 1)]
+            st.append((k, p, pol, sp))
+        ns, npol = len(rest), d - 1
+        blk = ns * npol
+        H = np.zeros((N * blk, N * blk), dtype=complex)
+        for b in range(N):
+            k2, p2, pol2, sp2 = st[b]
+            ub = [x.conj() @ g0 for x in sp2]
+            for a in range(N):
+                k1, p1, pol1, sp1 = st[a]
+                P, q = p1 + k1, p1 - k2
+                Sp, Sq = (slash(P) + ID) / (mink(P, P) - 1), (slash(q) + ID) / (mink(q, q) - 1)
+                for ji in range(npol):
+                    e1 = slash(pol1[ji])
+                    for jf in range(npol):
+                        e2 = slash(pol2[jf])
+                        G = parts[0] * (e2 @ Sp @ e1) + parts[1] * (e1 @ Sq @ e2)
+                        for sf in range(ns):
+                            for si in range(ns):
+                                H[b * blk + sf * npol + jf, a * blk + si * npol + ji] = ub[sf] @ G @ sp1[si]
+        return H
+
+    def clus(vals, tol=1e-7):
+        out = []
+        for v in sorted(vals):
+            if out and abs(v - out[-1][0]) < tol:
+                out[-1][1] += 1
+            else:
+                out.append([v, 1])
+        return out
+    ntr = 0
+    for N in (3, 4, 5, 6):
+        s = N / (N - 2)
+        H = matrix(N, s)
+        herm = abs(H - H.conj().T).max()
+        cl = clus(np.linalg.eigvalsh(H))
+        cd = clus(np.linalg.eigvalsh(matrix(N, s, parts=(1.0, 0.0))))
+        fw = abs(H[:H.shape[0] // N, :H.shape[0] // N] - 2 * np.eye(H.shape[0] // N)).max()
+        print(f"  N = {N} (space dimension {N - 1}, s = {s:.4f}), {H.shape[0]} states; Hermitian to {herm:.0e}; forward block = 2 x identity to {fw:.0e}")
+        print("      levels: " + ", ".join(f"{v:+.6f} x{m}" for v, m in cl))
+        print("      direct diagram alone: " + ", ".join(f"{v:+.6f} x{m}" for v, m in cd) + f"   [expected 0 and {N * (1 - 1 / math.sqrt(s)):.6f}, {N * (1 + 1 / math.sqrt(s)):.6f}; Koide number (N-1)/N = {(N - 1) / N:.4f}]")
+        vals = sorted({round(abs(v), 9) for v, m in cl})
+        rows = []
+        for tr in itertools.combinations(vals, 3):
+            a, b, c = sorted(tr)
+            if c <= 0:
+                continue
+            q_ = (a * a + b * b + c * c) / (a + b + c) ** 2
+            d_ = math.atan2(math.sqrt(3) * (b - a), 2 * c - b - a)
+            ntr += 1
+            rows.append((abs(q_ - QL) + abs(d_ - DL), q_, d_, (a, b, c)))
+        rows.sort()
+        print("      triples of distinct |levels| nearest to the leptons: " + ";  ".join(f"({', '.join(f'{x:.4f}' for x in t)}): Q = {q_:.4f}, angle {d_:.4f}" for _, q_, d_, t in rows[:2]))
+    print(f"-> {ntr} triples examined; measured Q = {QL:.6f}, angle {DL:.6f}.")
+
+
 def write_svg_echo(path):
     """Passes 83-85: the echo levels in the cusp of the triangle and the arc on Koide's circle (English labels)."""
     W_, H_ = 1500, 900
@@ -9806,4 +9923,5 @@ if __name__ == "__main__":
     face_of_tetrahedron()
     quark_ladder()
     neutrino_ladder()
+    ladder_of_worlds()
     summary()
