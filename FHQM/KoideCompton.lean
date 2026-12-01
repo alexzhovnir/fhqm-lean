@@ -178,4 +178,21 @@ theorem act_spin_phase : Real.tan (Real.pi / 3) / √3 = Real.tan (Real.pi / 4) 
   rw [Real.tan_pi_div_four, Real.tan_eq_sin_div_cos, Real.sin_pi_div_three, Real.cos_pi_div_three]
   field_simp
 
+/-- The ring of three built from the amplitudes alone: on-site term `2` (the forward amplitude),
+trace of the link operator `2 (1 + i)`; at the Bloch phase `π` the centre of the doublet is
+`2 + 2 √2 cos (π - π/4) = 0`: an exact zero level (section BK). -/
+theorem act_zero_level : 2 + 2 * √2 * Real.cos (Real.pi - Real.pi / 4) = 0 := by
+  have h : (√2 : ℝ) * √2 = 2 := Real.mul_self_sqrt (by norm_num)
+  rw [Real.cos_pi_sub, Real.cos_pi_div_four]
+  linear_combination (-1 : ℝ) * h
+
+/-- On the family where the recoil circle is inscribed in the ideal polygon the link operator has
+the single eigenvalue `(1 + c) + i (1 - c)`, `c` the cosine of the angle in the rest frame; its
+squared modulus is `2 (1 + c²)` (section BK). -/
+theorem link_modulus (c : ℝ) : (1 + c) ^ 2 + (1 - c) ^ 2 = 2 * (1 + c ^ 2) := by ring
+
+/-- For a right angle (`c = 0`) the squared modulus is `2` and the Koide number of the three
+centres, `(1 + r²/2)/3`, is `2/3` (section BK). -/
+theorem koide_from_right_angle : (1 + 2 * (1 + (0 : ℝ) ^ 2) / 2) / 3 = 2 / 3 := by norm_num
+
 end FHQM

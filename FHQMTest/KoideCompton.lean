@@ -64,3 +64,12 @@ example : Real.tan (Real.pi / 3) / √3 = Real.tan (Real.pi / 4) := act_spin_pha
 
 /-- info: 'FHQM.act_spin_phase' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms act_spin_phase
+
+example : 2 + 2 * √2 * Real.cos (Real.pi - Real.pi / 4) = 0 := act_zero_level
+
+example (c : ℝ) : (1 + c) ^ 2 + (1 - c) ^ 2 = 2 * (1 + c ^ 2) := link_modulus c
+
+example : (1 + 2 * (1 + (0 : ℝ) ^ 2) / 2) / 3 = 2 / 3 := koide_from_right_angle
+
+/-- info: 'FHQM.act_zero_level' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms act_zero_level

@@ -5424,12 +5424,9 @@ def echo_resonance_developed():
     print("   a wave of unit strength makes the electron run round this circle, so the angle is a phase of light.  What stops it at 2/9 is not derived.")
 
 
-def qed_ring():
-    section("BJ. Eighty-sixth pass: the missing link - the phase of the quantum amplitude of the act (tree-level Compton scattering with spin)")
-    print("Fixed beforehand: docs/PREDICTIONS.md, section 71.  Units m = 1; the amplitude is M = -e^2 T; the effective hopping is H = -M = e^2 T.")
+def _compton_tools():
+    """Tree-level Compton scattering with Dirac matrices: electron spin along the normal to the plane, linear photon polarisations."""
     import numpy as np
-    _, RL, DL = brannen((ME, MMU, MTAU))
-    SIG = 6.3e-6
     I2 = np.eye(2, dtype=complex)
     sx = np.array([[0, 1], [1, 0]], dtype=complex)
     sy = np.array([[0, -1j], [1j, 0]], dtype=complex)
@@ -5476,6 +5473,15 @@ def qed_ring():
                 G = e2 @ (slash(P) + ID) @ e1 / den_s + e1 @ (slash(q) + ID) @ e2 / den_u
                 T[f, i] = ub @ G @ spinor(p1, upi)
         return T, (mink(P, P), mink(tuple(x - y for x, y in zip(k1, k2)), tuple(x - y for x, y in zip(k1, k2))), mink(q, q)), (k1, p1, k2, p2, q)
+    return np, tmat, states, BASIS, NAMES, mink
+
+
+def qed_ring():
+    section("BJ. Eighty-sixth pass: the missing link - the phase of the quantum amplitude of the act (tree-level Compton scattering with spin)")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 71.  Units m = 1; the amplitude is M = -e^2 T; the effective hopping is H = -M = e^2 T.")
+    np, tmat, states, BASIS, NAMES, mink = _compton_tools()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SIG = 6.3e-6
     TH = 2 * PI / 3
     T, (s_, t_, u_), (k1, p1, k2, p2, q) = tmat(3.0, 0.0, TH)
     print(f"  Y1. the special point: s = {s_:.6f}, t = {t_:.6f}, u = {u_:.6f} (in units of m^2).  With three null vectors n_j of energy 1/sqrt3 at 120 degrees:")
@@ -5554,6 +5560,140 @@ def qed_ring():
         print(f"      {nm:14s} = {v:.7f}: {(v - DL) / SIG:+8.0f} errors")
     print("-> exact: the tree amplitude of the act for an electron with spin 1/2 has the phase of the ideal, pi/12 (45 degrees per stage in the turning basis);")
     print("   a ring with this link and a zero level has the modulus sqrt2, Koide's relation.  The turn of 2.27 degrees away from the ideal is not produced.")
+
+
+def qed_ring_levels():
+    section("BK. Eighty-seventh pass: the whole ring from the amplitudes - the forward amplitude as the on-site term")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 72.  Units m = 1, amplitudes in units of e^2 (M = -e^2 T, H = e^2 T).")
+    np, tmat, states, BASIS, NAMES, mink = _compton_tools()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SIG = 6.3e-6
+    TH = 2 * PI / 3
+    BLOCKS = ((0, 1), (2, 3))
+
+    def link_blocks(s, th):
+        T = tmat(s, 0.0, th)[0]
+        out = []
+        for idx in BLOCKS:
+            sg = [1 if BASIS[i][0] else -1 for i in idx]
+            out.append(np.diag([cmath.exp(1j * q * th / 2) for q in sg]) @ T[np.ix_(idx, idx)])
+        return out
+    dev = max(abs(tmat(s, 0.0, 0.0)[0] - 2 * np.eye(4)).max() for s in (3.0, 1.5, 2.2, 5.0))
+    print(f"  S1. the forward amplitude at s = 3, 1.5, 2.2, 5: T(0) = 2 x identity to {dev:.0e} (Thomson's value, for every spin and polarisation).")
+    print("  S2. ring of three at the special point: levels of 2 + A e^{-i phi} + A^+ e^{i phi}, phi = 60, 180, 300 degrees:")
+    centres = []
+    for nm, A in zip(("block 'spin up, normal' + 'spin down, in-plane'", "block 'spin up, in-plane' + 'spin down, normal'"), link_blocks(3.0, TH)):
+        lev = [sorted(np.linalg.eigvalsh(2 * np.eye(2) + A * cmath.exp(-1j * ph) + A.conj().T * cmath.exp(1j * ph))) for ph in (PI / 3, PI, 5 * PI / 3)]
+        cen = [(a + b) / 2 for a, b in lev]
+        centres.append(cen)
+        print(f"      {nm}:")
+        print("        branches " + ";  ".join(f"{a:+.6f}, {b:+.6f}" for a, b in lev) + "   centres " + ", ".join(f"{c:+.6f}" for c in cen) + f"   half-splitting {', '.join(f'{(b - a) / 2:.6f}' for a, b in lev)}")
+    cen = sorted(centres[0])
+    ideal = sorted(2 * (1 + R2 * math.cos(PI / 12 + a)) for a in (0.0, TH, 2 * TH))
+    q = sum(c * c for c in cen) / sum(cen) ** 2
+    w3 = cmath.exp(2j * PI / 3)
+    c1 = sum(v * w3 ** (-k) for k, v in enumerate(centres[0]))
+    dlt = abs(((cmath.phase(c1) + TH / 2) % TH) - TH / 2)
+    print(f"  S3. the centres {', '.join(f'{c:.9f}' for c in cen)} against twice the ideal triple {', '.join(f'{c:.9f}' for c in ideal)}: largest difference {max(abs(a - b) for a, b in zip(cen, ideal)):.0e};")
+    print(f"      Koide number of the centres {q:.12f} (2/3), angle {dlt:.12f} (pi/12 = {PI / 12:.12f}), modulus {2 * abs(c1) / 3 / (sum(centres[0]) / 3):.12f} (sqrt2 = {R2:.12f}).")
+    print("      -> the centre of gravity of each doublet follows the ideal ring exactly, with an exact zero level; the doublet is split by +-sqrt2.")
+    rng = random.Random(87)
+    w_ = [0.0, 0.0, 0.0]
+    for _ in range(6):
+        s = rng.uniform(1.2, 6.0)
+        th = rng.uniform(0.3, 2.8)
+        A = link_blocks(s, th)[0]
+        lab = 2 * math.atan(math.tan(th / 2) / math.sqrt(s))
+        ww = 1 + (s - 1) / 2 * (1 - math.cos(lab))
+        w_[0] = max(w_[0], abs(abs(A[0, 0]) - (math.sqrt(ww) + 1 / math.sqrt(ww))))
+        w_[1] = max(w_[1], abs(abs(A[1, 1]) - math.sqrt((math.sqrt(ww) - 1 / math.sqrt(ww)) ** 2 + 4 * math.cos(lab) ** 2)))
+        w_[2] = max(w_[2], abs(cmath.phase(A[0, 0]) - lab / 2))
+    print(f"  S4. six random points: |A(up, normal)| = sqrt(w) + 1/sqrt(w) to {w_[0]:.0e}; |A(down, in-plane)| = sqrt((sqrt(w) - 1/sqrt(w))^2 + 4 cos^2) to {w_[1]:.0e}"
+          f" (w = omega/omega', cos of the angle in the rest frame); phase of the first = half that angle to {w_[2]:.0e}.")
+    print("      at a right angle the two moduli add up to 2 sqrt(w) = 2 sqrt(1 + eps): Koide's sqrt2 is the square root of the photon's energy loss, a factor of two.")
+    print("  S5. regular n-gons: the smallest |centre level| of the ring (zero means a massless state), for two ways of fixing the energy:")
+    rows = []
+    for n in range(3, 9):
+        th = 2 * PI / n
+        c = math.cos(PI / n)
+        s_in = (1 + c) / (1 - c)
+        lo, hi = 1.0 + 1e-9, 60.0
+        f = lambda s: 2 * ((s - 1) / (2 * math.sqrt(s))) * ((s + 1) / (2 * math.sqrt(s)) + (s - 1) / (2 * math.sqrt(s)) * math.cos(th)) - 1
+        for _ in range(200):
+            mid = (lo + hi) / 2
+            if f(lo) * f(mid) <= 0:
+                hi = mid
+            else:
+                lo = mid
+        s_u0 = (lo + hi) / 2
+        res = []
+        for s in (s_in, s_u0):
+            tr = np.trace(link_blocks(s, th)[0])
+            res.append(min(abs(2 + (tr * cmath.exp(-1j * (PI / n + 2 * PI * k / n))).real) for k in range(n)))
+        rows.append(f"n={n}: incircle s={s_in:.4f} -> {res[0]:.4f};  u=0 s={s_u0:.4f} -> {res[1]:.4f}")
+    print("      " + "\n      ".join(rows))
+    print("      -> an exact zero at n = 3 (both conditions, s = 3) and, on the incircle family, at n = 4 as well; none for n = 5..8.")
+    print("  Noticed while checking S5 (not in the list fixed beforehand):")
+    dd = [0.0, 0.0, 0.0]
+    for n in range(3, 9):
+        th = 2 * PI / n
+        c = math.cos(PI / n)
+        s = (1 + c) / (1 - c)
+        A = link_blocks(s, th)[0]
+        tr = np.trace(A)
+        lab = 2 * math.atan(math.tan(th / 2) / math.sqrt(s))
+        mu = (1 + math.cos(lab)) + 1j * (1 - math.cos(lab))
+        cen_n = [2 + (tr * cmath.exp(-1j * (PI / n + 2 * PI * k / n))).real for k in range(n)]
+        qn = sum(v * v for v in cen_n) / sum(cen_n) ** 2
+        dd = [max(dd[0], abs(tr * tr - 4 * np.linalg.det(A))), max(dd[1], abs(tr / 2 - mu)), max(dd[2], abs(qn - (2 + math.cos(lab) ** 2) / n))]
+    print(f"      a) on the incircle family (n = 3..8) the link operator has one double eigenvalue: discriminant at most {dd[0]:.0e}; the eigenvalue is")
+    print(f"         (1 + cos) + i (1 - cos) of the angle in the rest frame (to {dd[1]:.0e}); the Koide number of the n centres is (2 + cos^2)/n (to {dd[2]:.0e}): 2/3 for three.")
+    worst_on, least_off = 0.0, 1e9
+    for _ in range(8):
+        th = rng.uniform(0.4, 2.7)
+        kap = 1 / math.tan(th / 2)
+        s = (kap + math.sqrt(1 + kap * kap)) ** 2
+        A = link_blocks(s, th)[0]
+        worst_on = max(worst_on, abs(np.trace(A) ** 2 - 4 * np.linalg.det(A)))
+        s2 = rng.uniform(1.2, 6.0)
+        A2 = link_blocks(s2, th)[0]
+        least_off = min(least_off, abs(np.trace(A2) ** 2 - 4 * np.linalg.det(A2)))
+    print(f"      b) the same on the whole curve (momentum in the centre of mass) x tan(theta_cm/2) = m, at eight random angles: discriminant at most {worst_on:.0e};")
+    print(f"         off the curve (eight random points) it is at least {least_off:.2f}.  The recoil circle inscribed in the ideal polygon = an exceptional point of the link operator.")
+    print("  S6. the ring of three at other energies: the centres as 2 (1 + r cos(delta + 2 pi k/3)):")
+
+    def r_delta(s):
+        tr = np.trace(link_blocks(s, TH)[0])
+        vals = [2 + (tr * cmath.exp(-1j * (PI / 3 + 2 * PI * k / 3))).real for k in range(3)]
+        cc = sum(v * w3 ** (-k) for k, v in enumerate(vals))
+        return 2 * abs(cc) / 3 / 2, abs(((cmath.phase(cc) + TH / 2) % TH) - TH / 2)
+    print("      " + ";  ".join(f"s={s}: r={r_delta(s)[0]:.4f}, delta={r_delta(s)[1]:.4f}" for s in (1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 6.0)))
+    lo, hi = 2.0, 3.0
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if (r_delta(lo)[1] - 2 / 9) * (r_delta(mid)[1] - 2 / 9) <= 0:
+            hi = mid
+        else:
+            lo = mid
+    sl = (lo + hi) / 2
+    rl = r_delta(sl)[0]
+    print(f"      the angle equals 2/9 at s = {sl:.6f} (photon energy {(sl - 1) / 2:.6f}); there r = {rl:.6f}, not sqrt2 = {R2:.6f}; Koide number {(1 + rl * rl / 2) / 3:.6f} against 2/3.")
+    print("      -> changing the energy leaves Koide's relation; the family does not pass through the lepton point.")
+    print("  S7. a particle without spin (scalar electrodynamics) at the same point:")
+
+    def scal(s, a1, a2):
+        k1, p1, pol1 = states(s, a1)
+        k2, p2, pol2 = states(s, a2)
+        q = tuple(x - y for x, y in zip(p1, k2))
+        den_u = mink(q, q) - 1
+        return [[-2 * mink(pol1[j], pol2[i]) + 4 * mink(p1, pol2[i]) * mink(p2, pol1[j]) / den_u for j in range(2)] for i in range(2)]
+    f0, l0 = scal(3.0, 0.0, 0.0), scal(3.0, 0.0, TH)
+    for j, nm in enumerate(("polarisation along the normal", "polarisation in the plane")):
+        lev = [f0[j][j] + 2 * l0[j][j] * math.cos(2 * PI * k / 3) for k in range(3)]
+        print(f"      {nm}: forward {f0[j][j]:+.6f}, link {l0[j][j]:+.6f} (real), cross terms {abs(l0[0][1]) + abs(l0[1][0]):.0e}; levels {', '.join(f'{v:+.6f}' for v in lev)}")
+    print("      -> without spin the link is real: the angle is 0 (two equal levels).  The angle pi/12 is the mark of spin 1/2.")
+    print("-> exact: at the special point the tree amplitudes alone give the whole ideal ring - on-site 2 (forward), link trace 2 (1 + i) - with the levels")
+    print("   2 (1 + sqrt2 cos(pi/12 + 2 pi k/3)) = 0, 3 - sqrt3, 3 + sqrt3 for the centre of each doublet.  The lepton point (the turn by 2.27 degrees) is not reached.")
 
 
 def write_svg_echo(path):
@@ -7441,4 +7581,5 @@ if __name__ == "__main__":
     echo_resonance()
     echo_resonance_developed()
     qed_ring()
+    qed_ring_levels()
     summary()
