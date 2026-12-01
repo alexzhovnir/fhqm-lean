@@ -8313,6 +8313,36 @@ def geometric_flux():
     print("-> no path of the list gives the needed flux; the phases of G0 and G3 lie on either side of it.")
 
 
+def zero_origin():
+    section("CF. Hundred-and-fifth pass: where the factor N - 4 comes from - the same figure in spaces of more dimensions")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 91.  A level is called a zero level if |level| < 1e-9 at all four energies s = 1.5, 2, 3, 5.")
+    np, build, simplex, clus = _dim_tools()
+    TH = 2 * PI / 3
+    cases = [(3, d) for d in (2, 3, 4, 5, 6, 7)] + [(4, d) for d in (3, 4, 5, 6, 7)] + [(5, 4), (5, 5), (6, 5), (6, 6), (8, 7)]
+    res = {}
+    for N, d in cases:
+        base = [(math.cos(TH * k), math.sin(TH * k)) for k in range(3)] if N == 3 else [tuple(v) for v in simplex(N)]
+        dirs = [tuple(list(v) + [0.0] * (d - len(v))) for v in base]
+        mins, nzero, deg = [], [], []
+        for s in (1.5, 2.0, 3.0, 5.0):
+            H, _, _ = build(dirs, s)
+            ev = np.linalg.eigvalsh(H)
+            mins.append(float(min(abs(ev))))
+            nzero.append(int(sum(abs(ev) < 1e-9)))
+            if s == 2.0:
+                deg = clus(ev)
+        zero = all(m < 1e-9 for m in mins)
+        res[(N, d)] = zero
+        top = sorted(deg, key=lambda x: -x[1])[:3]
+        print(f"  N = {N}, d = {d} ({H.shape[0]} states): zero level at all energies: {'YES' if zero else 'no '}; zero levels per energy {nzero}; smallest |level| " + ", ".join(f"{m:.1e}" for m in mins)
+              + "; most degenerate at s = 2: " + ", ".join(f"{v:+.5f} x{m}" for v, m in top))
+    A = all(res[k] == (k[0] == 4) for k in res)
+    B = all(res[k] == (k[1] == 3) for k in res)
+    C = all(res[k] == (k[1] in (3, 7)) for k in res)
+    print(f"-> hypothesis (A) zero iff N = 4: {'consistent' if A else 'refuted'};  (B) iff d = 3: {'consistent' if B else 'refuted'};  (C) iff d = 3 or 7: {'consistent' if C else 'refuted'}.")
+    print("   cases with a zero level: " + ", ".join(f"(N = {k[0]}, d = {k[1]})" for k in res if res[k]))
+
+
 def write_svg_echo(path):
     """Passes 83-85: the echo levels in the cusp of the triangle and the arc on Koide's circle (English labels)."""
     W_, H_ = 1500, 900
@@ -10219,4 +10249,5 @@ if __name__ == "__main__":
     worlds_steps()
     pair_in_dimensions()
     geometric_flux()
+    zero_origin()
     summary()
