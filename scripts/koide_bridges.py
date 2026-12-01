@@ -7863,6 +7863,37 @@ def quark_ladder():
     print("-> see the summary in docs/PREDICTIONS.md, section 85.")
 
 
+def neutrino_ladder():
+    section("CA. Hundredth pass: the doubling ladder of phases and the neutrinos")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 86.  Dm21^2 = 7.42e-5 eV^2, |Dm31^2| = 2.51e-3 eV^2 (from memory); steps (2/9) 2^n, n = -3 .. 1.")
+    d21, d31 = 7.42e-5, 2.51e-3
+
+    def delta(m, order, sgn):
+        ms = [m, math.sqrt(m * m + d21), math.sqrt(m * m + d31)] if order == "normal" else [m, math.sqrt(m * m + d31 - d21), math.sqrt(m * m + d31)]
+        a, b, c = sgn * math.sqrt(ms[0]), math.sqrt(ms[1]), math.sqrt(ms[2])
+        return math.atan2(math.sqrt(3) * (b - a), 2 * c - b - a), sum(ms), sum(ms) / (a + b + c) ** 2
+    for order in ("normal", "inverted"):
+        for sgn in (1, -1):
+            print(f"  {order} ordering, sign of the lightest root {sgn:+d}: phase from {delta(1e-9, order, sgn)[0]:.4f} (lightest mass 0) to {delta(1.0, order, sgn)[0]:.4f} (1 eV)")
+            for n in range(-3, 2):
+                step = 2 / 9 * 2 ** n
+                f = lambda m: delta(m, order, sgn)[0] - step
+                grid = [10 ** (-6 + 0.01 * j) for j in range(601)]
+                sols = []
+                for x, y in zip(grid, grid[1:]):
+                    if f(x) * f(y) < 0:
+                        lo, hi = x, y
+                        for _ in range(60):
+                            mid = (lo + hi) / 2
+                            if f(lo) * f(mid) <= 0:
+                                hi = mid
+                            else:
+                                lo = mid
+                        sols.append((lo + hi) / 2)
+                print(f"      step {step:.4f}: " + ("; ".join(f"lightest mass {m:.5f} eV, sum {delta(m, order, sgn)[1]:.4f} eV, Koide number {delta(m, order, sgn)[2]:.4f}" for m in sols) or "no solution"))
+    print("-> one free quantity (the lightest mass) for one number: a table of predictions, not a test.")
+
+
 def write_svg_echo(path):
     """Passes 83-85: the echo levels in the cusp of the triangle and the arc on Koide's circle (English labels)."""
     W_, H_ = 1500, 900
@@ -9764,4 +9795,5 @@ if __name__ == "__main__":
     around_the_point()
     face_of_tetrahedron()
     quark_ladder()
+    neutrino_ladder()
     summary()
