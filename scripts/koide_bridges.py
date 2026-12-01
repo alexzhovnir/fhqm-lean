@@ -7622,6 +7622,79 @@ def three_hints_2():
     print(f"-> measured Q = {QL:.6f}, angle {DL:.6f}.  No ring of this section reproduces them.")
 
 
+def frames_view():
+    section("BW. Ninety-sixth pass: the same link seen from other reference frames (the spin turns by the Wigner rotation)")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 82.  s = 3, 120 degrees; the amplitude is invariant, the spin states 'up/down along the normal in the rest frame,")
+    print("reached by a pure boost from the frame of the observer' are not.  No free parameter.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    _, g0, ID, slash, mink, spinor = _dirac_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    QL = (ME + MMU + MTAU) / (math.sqrt(ME) + math.sqrt(MMU) + math.sqrt(MTAU)) ** 2
+    TH = 2 * PI / 3
+    s = 3.0
+
+    def boost(v, beta):
+        """Lorentz boost of the four-vector v to the frame moving with the velocity beta (a 3-vector)."""
+        b2 = sum(x * x for x in beta)
+        if b2 < 1e-30:
+            return tuple(v)
+        gam = 1 / math.sqrt(1 - b2)
+        bv = sum(x * y for x, y in zip(beta, v[1:]))
+        t = gam * (v[0] - bv)
+        sp = tuple(v[1 + i] + ((gam - 1) * bv / b2 - gam * v[0]) * beta[i] for i in range(3))
+        return (t,) + sp
+
+    def block(beta):
+        n_in, n_out = (1.0, 0.0, 0.0), (math.cos(TH), math.sin(TH), 0.0)
+        k1, p1, _, _ = site(s, n_in)
+        k2, p2, _, _ = site(s, n_out)
+        k1, p1, k2, p2 = (boost(v, beta) for v in (k1, p1, k2, p2))
+
+        def pols(k):
+            kn = math.sqrt(k[1] ** 2 + k[2] ** 2)
+            return ((0.0, -k[2] / kn, k[1] / kn, 0.0), (0.0, 0.0, 0.0, 1.0))       # e1 = z x k/|k| (in-plane), e2 = z (normal)
+        P = tuple(x + y for x, y in zip(p1, k1))
+        q = tuple(x - y for x, y in zip(p1, k2))
+        Sp, Sq = (slash(P) + ID) / (mink(P, P) - 1), (slash(q) + ID) / (mink(q, q) - 1)
+        sp1, sp2 = (spinor(p1, True), spinor(p1, False)), (spinor(p2, True), spinor(p2, False))
+        ub = [x.conj() @ g0 for x in sp2]
+        e_in, e_out = pols(k1), pols(k2)
+        T = np.zeros((4, 4), dtype=complex)
+        for ji in range(2):
+            for jf in range(2):
+                G = slash(e_out[jf]) @ Sp @ slash(e_in[ji]) + slash(e_in[ji]) @ Sq @ slash(e_out[jf])
+                for sf in range(2):
+                    for si in range(2):
+                        T[2 * sf + jf, 2 * si + ji] = ub[sf] @ G @ sp1[si]
+        return T
+    k1, p1, _, _ = site(s, (1.0, 0.0, 0.0))
+    k2, p2, _, _ = site(s, (math.cos(TH), math.sin(TH), 0.0))
+    vel = lambda p: tuple(x / p[0] for x in p[1:])
+    pm = tuple(x + y for x, y in zip(p1, p2))
+    frames = (("centre of mass (as before)", (0.0, 0.0, 0.0)), ("rest frame of the electron before the act", vel(p1)),
+              ("rest frame of the electron after the act", vel(p2)), ("Breit frame (electron momenta opposite)", vel(pm)))
+    T0 = block((0.0, 0.0, 0.0))
+    chk = abs(T0 - restricted(s, [(1.0, 0.0, 0.0), (math.cos(TH), math.sin(TH), 0.0)])[4:8, 0:4]).max()
+    print(f"  F0. the block built here in the centre-of-mass frame equals the project's ({chk:.0e}).")
+    Dp = np.diag([cmath.exp(1j * TH / 2), cmath.exp(-1j * TH / 2)])
+    A0 = Dp @ T0[np.ix_([1, 2], [1, 2])]
+    for nm, beta in frames:
+        T = block(beta)
+        A = Dp @ T[np.ix_([1, 2], [1, 2])]
+        t = np.trace(A) / 2
+        # the Wigner angle read from the phase of the element 'up, normal' relative to the centre-of-mass frame
+        a = cmath.phase(A[0, 0] / A0[0, 0])
+        lev = sorted(2 + 2 * (t * cmath.exp(-1j * (2 * k + 1) * PI / 3)).real for k in range(3))
+        q_, d_ = qd(sorted(lev, reverse=True))
+        mod = abs(abs(A) - abs(A0)).max()
+        print(f"  {nm}: phase of the spin-up element relative to the centre of mass {a:+.6f} rad ({math.degrees(a):+.3f} deg); moduli of the elements unchanged to {mod:.0e};")
+        print(f"      symbol t = {t.real:+.6f}{t.imag:+.6f}i; levels " + ", ".join(f"{x:+.6f}" for x in lev) + f"; Koide number {q_:.6f}, angle {d_:.6f}")
+    a = PI / 12
+    print(f"  expected in the head for the rest frame of the initial electron: relative phase pi/12 = {a:.6f}, Koide number {(1 + math.cos(a) ** 2 + math.sin(a) ** 2 / 4) / 3:.6f}, angle {PI / 12 - math.atan(math.tan(a) / 2):.6f} or {PI / 12 + math.atan(math.tan(a) / 2):.6f}.")
+    print(f"-> measured: Koide number {QL:.6f}, angle {DL:.6f}.")
+
+
 def write_svg_echo(path):
     """Passes 83-85: the echo levels in the cusp of the triangle and the arc on Koide's circle (English labels)."""
     W_, H_ = 1500, 900
@@ -9519,4 +9592,5 @@ if __name__ == "__main__":
     unitarity_echo()
     three_hints()
     three_hints_2()
+    frames_view()
     summary()
