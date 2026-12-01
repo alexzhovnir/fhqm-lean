@@ -7503,6 +7503,125 @@ def three_hints():
     print(f"-> {ntr} triples examined; measured Q = 0.666665, angle {DL:.6f}; nearest overall: {best[1]}.  No hit expected by chance at this count (about {ntr}e-8).")
 
 
+def three_hints_2():
+    section("BV. Ninety-fifth pass, continued: three perpendicular spin axes, the octahedron scanned in energy, the channel with the positron")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 81 with its supplement.")
+    import itertools
+    np, restricted, clusters, unit, site = _ring_tools()
+    _, g0, ID, slash, mink, spinor = _dirac_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    QL = (ME + MMU + MTAU) / (math.sqrt(ME) + math.sqrt(MMU) + math.sqrt(MTAU)) ** 2
+    TH = 2 * PI / 3
+
+    def qdel(tri):
+        return qd(sorted(tri, reverse=True))
+    # O': spin along three perpendicular axes on the three directions
+    H3 = restricted(3.0, tri_dirs)
+    spin = {}
+    for ax, vec in (("x", (1, 0, 0)), ("y", (0, 1, 0)), ("z", (0, 0, 1))):
+        sig = np.array([[vec[2], vec[0] - 1j * vec[1]], [vec[0] + 1j * vec[1], -vec[2]]])
+        w, v = np.linalg.eigh(sig)
+        spin[ax, +1], spin[ax, -1] = v[:, 1], v[:, 0]
+    pols = {"normal": np.array([0, 1]), "in-plane": np.array([1, 0]), "circular +": np.array([1, 1j]) / math.sqrt(2), "circular -": np.array([1, -1j]) / math.sqrt(2)}
+    rows = []
+    for perm in itertools.permutations("xyz"):
+        for sg in itertools.product((1, -1), repeat=3):
+            for pn, pv in pols.items():
+                V = np.zeros((12, 3), dtype=complex)
+                for j in range(3):
+                    V[4 * j:4 * j + 4, j] = np.kron(spin[perm[j], sg[j]], pv)
+                ev = np.linalg.eigvalsh(V.conj().T @ H3 @ V)
+                q_, d_ = qdel(list(ev))
+                rows.append((abs(q_ - QL) + abs(d_ - DL), q_, d_, perm, sg, pn, ev))
+    rows.sort(key=lambda r: r[0])
+    nzero = sum(1 for r in rows if min(abs(r[6])) < 1e-9)
+    nid = sum(1 for r in rows if abs(r[1] - 2 / 3) < 1e-9 and abs(r[2] - PI / 12) < 1e-9)
+    dist = sorted({(round(r[1], 6), round(r[2], 6)) for r in rows})
+    print(f"  O'. spin along three perpendicular axes on the three directions (s = 3): {len(rows)} rings, {len(dist)} different (Q, angle) pairs; rings with a zero level: {nzero}; rings equal to the ideal: {nid}.")
+    print("      Koide numbers from %.4f to %.4f.  Nearest to the leptons:" % (min(r[1] for r in rows), max(r[1] for r in rows)))
+    for r in rows[:3]:
+        print(f"        axes {''.join(r[3])}, signs {r[4]}, polarisation {r[5]}: levels " + ", ".join(f"{x:+.5f}" for x in r[6]) + f"; Q = {r[1]:.6f}, angle {r[2]:.6f}")
+    # O3: the octahedron scanned in energy
+    octa = [(1.0, 0.0, 0.0), (-1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, -1.0, 0.0), (0.0, 0.0, 1.0), (0.0, 0.0, -1.0)]
+
+    def branches(s):
+        return [v for v, m in clusters(np.linalg.eigvalsh(restricted(s, octa)), tol=1e-6)]
+    grid = [1.1 + 0.05 * j for j in range(179)]
+    br = [branches(s) for s in grid]
+    hits = []
+    if all(len(b) == 8 for b in br):
+        for tr in itertools.combinations(range(8), 3):
+            f = [qdel([b[i] for i in tr])[0] - 2 / 3 for b in br]
+            for k in range(len(grid) - 1):
+                if f[k] * f[k + 1] < 0 and abs(f[k]) < 0.05:
+                    lo, hi, flo = grid[k], grid[k + 1], f[k]
+                    for _ in range(40):
+                        mid = (lo + hi) / 2
+                        fm = qdel([branches(mid)[i] for i in tr])[0] - 2 / 3
+                        if flo * fm <= 0:
+                            hi = mid
+                        else:
+                            lo, flo = mid, fm
+                    sm = (lo + hi) / 2
+                    hits.append((abs(qdel([branches(sm)[i] for i in tr])[1] - DL), sm, tr, qdel([branches(sm)[i] for i in tr])[1]))
+        hits.sort()
+        print(f"  O3. the octahedron, 1.1 <= s <= 10: eight level branches, 56 triples; Q = 2/3 is crossed {len(hits)} times; the angles there: "
+              + ", ".join(f"{h[3]:.4f} (s = {h[1]:.3f})" for h in hits[:8]) + (" ..." if len(hits) > 8 else "") + f"; measured {DL:.4f}.")
+    else:
+        print("  O3. the number of level branches of the octahedron changes on the grid (crossings): " + str(sorted({len(b) for b in br})) + "; scan not made.")
+    # A: annihilation e- e+ -> gamma gamma on three directions
+    def vspinor(p, up):
+        E = math.sqrt(1 + p[1] ** 2 + p[2] ** 2 + p[3] ** 2)
+        n = math.sqrt(E + 1)
+        chi = np.array([1, 0], dtype=complex) if up else np.array([0, 1], dtype=complex)
+        sp = np.array([[p[3], p[1] - 1j * p[2]], [p[1] + 1j * p[2], -p[3]]])
+        return np.concatenate([sp @ chi / n, n * chi])
+
+    def ann(s, dirs):
+        """M[photon state, pair state]: pair e-(p n_a) e+(-p n_a) -> photons along +n_b and -n_b, linear polarisations (shared frame of n_b)."""
+        E = math.sqrt(s) / 2
+        pm = math.sqrt(E * E - 1)
+        N = len(dirs)
+        M = np.zeros((4 * N, 4 * N), dtype=complex)
+        for a, na in enumerate(dirs):
+            pe = (E,) + tuple(pm * x for x in na)
+            pp = (E,) + tuple(-pm * x for x in na)
+            us = [spinor(pe, True), spinor(pe, False)]
+            vs = [vspinor(pp, True).conj() @ g0, vspinor(pp, False).conj() @ g0]
+            for b, nb in enumerate(dirs):
+                k1, _, pol, _ = site(s, nb)
+                k1 = (E,) + tuple(E * x for x in nb)
+                k2 = (E,) + tuple(-E * x for x in nb)
+                q1 = tuple(x - y for x, y in zip(pe, k1))
+                q2 = tuple(x - y for x, y in zip(pe, k2))
+                S1, S2 = (slash(q1) + ID) / (mink(q1, q1) - 1), (slash(q2) + ID) / (mink(q2, q2) - 1)
+                for j1 in range(2):
+                    for j2 in range(2):
+                        G = slash(pol[j2]) @ S1 @ slash(pol[j1]) + slash(pol[j1]) @ S2 @ slash(pol[j2])
+                        for si in range(2):
+                            for sj in range(2):
+                                M[4 * b + 2 * j1 + j2, 4 * a + 2 * si + sj] = vs[sj] @ G @ us[si]
+        return M
+    print("  A. the channel with the positron: pair e- e+ along one of three directions at 120 degrees -> two photons along one of the three axes; singular values x multiplicity:")
+    ntr, bestA = 0, (9.0, None)
+    for s in (5.0, 6.0, 8.0):
+        sv = np.linalg.svd(ann(s, tri_dirs), compute_uv=False)
+        cl = clusters(sv, tol=1e-7)
+        vals = [v for v, m in cl if v > 1e-9]
+        print(f"      s = {s}: " + ", ".join(f"{v:.6f} x{m}" for v, m in cl))
+        for tr in itertools.combinations(vals, 3):
+            q_, d_ = qdel(list(tr))
+            ntr += 1
+            dd = abs(q_ - QL) + abs(d_ - DL)
+            if dd < bestA[0]:
+                bestA = (dd, (s, tr, q_, d_))
+    if bestA[1]:
+        s_, tr, q_, d_ = bestA[1]
+        print(f"      {ntr} triples of distinct non-zero singular values; nearest to the leptons: s = {s_}, ({', '.join(f'{x:.4f}' for x in tr)}): Q = {q_:.5f}, angle {d_:.5f}.")
+    print(f"-> measured Q = {QL:.6f}, angle {DL:.6f}.  No ring of this section reproduces them.")
+
+
 def write_svg_echo(path):
     """Passes 83-85: the echo levels in the cusp of the triangle and the arc on Koide's circle (English labels)."""
     W_, H_ = 1500, 900
@@ -9399,4 +9518,5 @@ if __name__ == "__main__":
     eigen_channel()
     unitarity_echo()
     three_hints()
+    three_hints_2()
     summary()
