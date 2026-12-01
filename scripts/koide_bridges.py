@@ -5027,6 +5027,130 @@ def feedback_loop():
     print(f"-> {comp} comparisons, {hits} inside the tolerance.")
 
 
+def ring_threshold():
+    section("BE. Eighty-first pass: a ring with a threshold of self-excitation; visibility and distinguishability")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 66.  A ring of n identical lagging stages, each with the response g e^{i theta}/(1 + s):")
+    print("its modes are s_k = -1 + g e^{i(theta + 2 pi k/n)}; the ring sustains itself when the largest real part reaches zero.")
+    import cmath
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    PSI, SIG = PI / 12 - DL, 6.3e-6
+    A3 = (0.0, 2 * PI / 3, 4 * PI / 3)
+
+    def roots(psi):
+        return sorted(1 + R2 * math.cos(PI / 12 - psi + a) for a in A3)
+    print("  R2. threshold gain of an inverting ring (theta = pi): g = 1/cos(pi/n), lag per stage pi/n:")
+    row = []
+    for n in range(3, 9):
+        modes = [-1 + (1 / math.cos(PI / n)) * cmath.exp(1j * (PI + 2 * PI * k) / n) for k in range(n)]
+        top = max(m.real for m in modes)
+        row.append(f"n={n}: g={1 / math.cos(PI / n):.6f} (largest real part {top:+.0e})")
+    print("      " + ";  ".join(row))
+    print(f"      g = 2 only for n = 3;  g = sqrt2 = {R2:.6f} only for n = 4.")
+    print("  R1. the three square roots as the decay rates of a ring of three:")
+    for nm, d in (("ideal (delta = pi/12)", PI / 12), ("leptons", DL)):
+        modes = [-1 + R2 * cmath.exp(1j * (PI + d + a)) for a in A3]
+        rates = sorted(-m.real for m in modes)
+        z = (R2 ** 3) * cmath.exp(1j * 3 * (PI + d))
+        chk = max(abs((1 + m) ** 3 - z) for m in modes)
+        print(f"      {nm:22s} stage gain sqrt2, stage phase pi + {d:.6f}: decay rates {rates[0]:.6f}, {rates[1]:.6f}, {rates[2]:.6f}; roots {', '.join(f'{v:.6f}' for v in roots(PI / 12 - d))}; (1+s)^3 = loop gain to {chk:.0e}")
+    print(f"      loop gain: modulus 2 sqrt2 = {R2 ** 3:.6f}, phase 3 pi + 3 delta; 3 delta = {3 * DL:.6f} (leptons), pi/4 = {PI / 4:.6f} (ideal).")
+    print("  R3. the ideal is the ring exactly at its threshold: with an extra phase t per stage the threshold gain of three is 1/cos(pi/3 - t);")
+    print(f"      t = pi/12 gives 1/cos(pi/4) = {1 / math.cos(PI / 3 - PI / 12):.6f} = sqrt2: a ring of three whose stages lag by 45 degrees, the lag of a ring of four.")
+    print(f"      for the leptons the stage lag is 45 deg + psi, so psi = {PSI:.6f} rad = {PSI * 180 / PI:.4f} deg is the phase margin of the ring per stage.")
+    xe = roots(PSI)[0]
+
+    def quantities(psi):
+        x = 1 - R2 * math.cos(PI / 4 + psi)
+        w = R2 * math.sin(PI / 4 + psi)
+        return [("decay rate of the slowest mode", x), ("its frequency", w), ("frequency shift from the threshold", w - 1), ("quality factor w/(2x)", w / (2 * x)),
+                ("gain margin 1/(1 - x)", 1 / (1 - x)), ("gain margin in dB", 20 * math.log10(1 / (1 - x))), ("phase margin per stage", psi), ("phase margin of the loop", 3 * psi),
+                ("periods per decay time w/(2 pi x)", w / (2 * PI * x))]
+    simple = [("1/2", 0.5), ("1/3", 1 / 3), ("2/3", 2 / 3), ("1/pi", 1 / PI), ("1/2pi", 1 / (2 * PI))] + [(str(k), float(k)) for k in range(1, 31)]
+
+    def hits_at(psi, show=False):
+        h = 0
+        q0, q1 = quantities(psi), quantities(psi + SIG)
+        for (nm, v), (_, v1) in zip(q0, q1):
+            s = abs(v1 - v)
+            cn, cv = min(simple, key=lambda c: abs(c[1] - v))
+            ok = abs(cv - v) < 3 * s
+            h += ok
+            if show:
+                print(f"      {nm:36s} {v:11.6f} +- {s:.1e}; nearest simple value {cn:5s} ({(cv - v) / s:+10.1f} errors){'  HIT' if ok else ''}")
+        return h
+    print("  R4. the ring just below its threshold, at the measured turn:")
+    hits = hits_at(PSI, True)
+    comp = len(quantities(PSI)) * len(simple)
+    print("  R5. complementarity: V_k = |cos(a_k - psi)|, D_k = |sin(a_k - psi)| for the three generations:")
+
+    def sums(psi):
+        V = [abs(math.cos(a - psi)) for a in A3]
+        D = [abs(math.sin(a - psi)) for a in A3]
+        return [("sum V^2", sum(v * v for v in V)), ("sum D^2", sum(d * d for d in D)), ("sum V D", sum(v * d for v, d in zip(V, D))), ("sum V", sum(V)), ("sum D", sum(D)),
+                ("product V", V[0] * V[1] * V[2]), ("product D", D[0] * D[1] * D[2])]
+    grid = [PI / 12 * i / 2000 for i in range(1, 2000)]
+    for j, (nm, v) in enumerate(sums(PSI)):
+        vals = [sums(p)[j][1] for p in grid]
+        const = max(vals) - min(vals) < 1e-12
+        ext = [grid[i] for i in range(1, len(vals) - 1) if (vals[i] - vals[i - 1]) * (vals[i + 1] - vals[i]) < 0]
+        print(f"      {nm:10s} at the leptons {v:.6f}: " + ("does not depend on psi" if const else ("monotonic on (0, pi/12)" if not ext else "extremum at " + ", ".join(f"{e:.4f}" for e in ext))))
+    print("  R6. partial measurement: the electron's distinguishability D_e = sin(psi) against simple values:")
+    De = math.sin(PSI)
+    targ = [("1/sqrt2", 1 / R2), ("1/2", 0.5), ("sqrt3/2", R3 / 2), ("1/3", 1 / 3)]
+    cn, cv = min(targ, key=lambda c: abs(c[1] - De))
+    comp += len(targ)
+    print(f"      D_e = {De:.6f}; nearest {cn} = {cv:.6f} - not close; the electron's visibility V_e = {math.cos(PSI):.6f}.")
+    rng = random.Random(81)
+    N, ch = 2000, 0
+    for _ in range(N):
+        p = rng.uniform(0.02, 0.06)
+        ch += hits_at(p) > 0 or any(abs(c - math.sin(p)) < 3 * SIG for _, c in targ)
+    print(f"  R7. control: of {N} foreign turns between 0.02 and 0.06, {ch / N * 100:.1f} per cent get a hit from the same lists.")
+    print(f"-> {comp} comparisons, {hits} inside the tolerance.  Exact: the ideal is a ring of three at its threshold with the stage lag of a ring of four;")
+    print("   the turn is the phase margin.  The threshold reading restates the structure; it does not fix the margin.")
+
+
+def genetic_code_counts():
+    section("BF. Eighty-second pass: the genetic code table - how much each of the three positions of a codon matters")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 67.  Standard code; a substitution of one letter is 'silent' if the amino acid (or stop) is unchanged.")
+    B = "UCAG"
+    AA = "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG"
+    code = {a + b + c: AA[16 * i + 4 * j + k] for i, a in enumerate(B) for j, b in enumerate(B) for k, c in enumerate(B)}
+    print(f"    {len(code)} codons, {len(set(AA)) - 1} amino acids and stop ({AA.count('*')} stop codons); 9 one-letter substitutions per codon (3 positions x 3 letters).")
+    for label, keep in (("all codons, stop counted as a class", lambda c, d: True), ("sense codons only, changes to stop excluded", lambda c, d: code[c] != "*" and code[d] != "*")):
+        tot, sil = [0, 0, 0], [0, 0, 0]
+        for c in code:
+            for pos in range(3):
+                for b in B:
+                    if b == c[pos]:
+                        continue
+                    d = c[:pos] + b + c[pos + 1:]
+                    if not keep(c, d):
+                        continue
+                    tot[pos] += 1
+                    sil[pos] += code[c] == code[d]
+        print(f"    {label}: silent share by position {sil[0]}/{tot[0]} = {sil[0] / tot[0]:.4f}, {sil[1]}/{tot[1]} = {sil[1] / tot[1]:.4f}, {sil[2]}/{tot[2]} = {sil[2] / tot[2]:.4f};"
+              f" overall {sum(sil)}/{sum(tot)} = {sum(sil) / sum(tot):.4f}  (2/9 = {2 / 9:.4f}, 1/4 = 0.2500)")
+    full = sum(1 for a in B for b in B if len({code[a + b + c] for c in B}) == 1)
+    per_box = {}
+    for a_ in B:
+        for b_ in B:
+            n = sum(code[a_ + b_ + c] == code[a_ + b_ + d] for c in B for d in B if c != d)
+            per_box[n] = per_box.get(n, 0) + 1
+    print("    third position, silent substitutions per box (of 12): " + ", ".join(f"{k} in {v} box(es)" for k, v in sorted(per_box.items(), reverse=True))
+          + f"; total {sum(k * v for k, v in per_box.items())} of 192.")
+    print("    a code with 8 full boxes and 8 boxes split two and two gives 8 x 12 + 8 x 4 = 128 of 192 = 2/3 = the mean of 1 and 1/3;")
+    print("    the standard code reaches the same 128 because the box Ile/Ile/Ile/Met (6) and the box Cys/Cys/stop/Trp (2) compensate each other.")
+    mito = dict(code)
+    mito.update({"AUA": "M", "UGA": "W", "AGA": "*", "AGG": "*"})
+    sm = sum(mito[c] == mito[c[:2] + b] for c in mito for b in B if b != c[2])
+    print(f"    vertebrate mitochondrial code (every box full or split two and two): {sm} of 192 = {sm / 192:.4f}.")
+    print(f"    hence the third-position silent substitutions are 128 of all 576 = {128 / 576:.6f} = 2/9 exactly, in this convention; counted over sense codons only it is 126/526 = {126 / 526:.4f}.")
+    print(f"    boxes (first two letters fixed) in which the third letter does not matter: {full} of 16.")
+    print("-> the third position is the free one, as in Crick's wobble.  The shares 2/3 and 2/9 are exact counts with a plain cause (half the boxes full,")
+    print("   half split in two), they change with the convention, and nothing connects them to the lepton numbers beyond the same small arithmetic.")
+
+
 def write_svg_compton(path):
     """Pass 61: the triangle and the square of the lepton figure as one Compton event (photon energy = electron rest energy)."""
     W_, H_ = 1500, 900
@@ -6772,4 +6896,6 @@ if __name__ == "__main__":
     mechanism_constant()
     angle_as_constant()
     feedback_loop()
+    ring_threshold()
+    genetic_code_counts()
     summary()

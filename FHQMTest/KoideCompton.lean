@@ -43,3 +43,5 @@ example (c s : ℝ) (h : c ^ 2 + s ^ 2 = 1) : 2 * (1 - c) * (1 - s) = (1 - c - s
   left_right_product c s h
 
 example : (3 : ℝ) ^ 2 / (1 + 3 ^ 2) = 9 / 10 := chirality_shares.2.2.2
+
+example : 1 / Real.cos (Real.pi / 3) = 2 ∧ 1 / Real.cos (Real.pi / 4) = √2 := ring_threshold

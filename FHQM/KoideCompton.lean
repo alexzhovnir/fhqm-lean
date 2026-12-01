@@ -134,4 +134,13 @@ theorem chirality_shares :
       ∧ (1 : ℝ) / (1 + 3 ^ 2) = 1 / 10 ∧ (3 : ℝ) ^ 2 / (1 + 3 ^ 2) = 9 / 10 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num
 
+/-- Threshold gain `1 / cos (pi/n)` of a ring of `n` identical lagging stages: it is `2` for three
+stages and `√2` for four (section BE). -/
+theorem ring_threshold :
+    1 / Real.cos (Real.pi / 3) = 2 ∧ 1 / Real.cos (Real.pi / 4) = √2 := by
+  constructor
+  · rw [Real.cos_pi_div_three]; norm_num
+  · rw [Real.cos_pi_div_four, one_div, inv_div, div_eq_iff (by positivity)]
+    exact (Real.mul_self_sqrt (by norm_num)).symm
+
 end FHQM
