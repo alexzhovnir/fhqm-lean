@@ -301,6 +301,46 @@ along the circle `|t|² = 2`. Two measures were fixed before computing: (M1) *ta
    had been seen, gives a chance of `2 %` for so close a match. Taken literally it predicts
    `m_τ = 1776.984` MeV and requires Koide's relation to fail by `9·10⁻⁷`; if Koide's relation is
    exact it is excluded. We attach no meaning to it.
+8. **One internal state per direction: a disc, and Koide's circle as a curve of states**
+   **[numerical; algebra by hand]**. For a ring with the same internal state `v` on every
+   direction (Bloch vector `n` in the basis "up, normal", "down, in-plane") the link is
+
+   ```
+   t_v = (1 + i)(1 + z),      z = (n_z − i n_y)/2,      on-site term 2,
+   ```
+
+   and the levels are true eigenvalues of a `3 × 3` matrix. Pure states fill the disc
+   `|z| ≤ 1/2`; Koide's relation holds on the curve `n_z = −(n_y² + n_z²)/4` through the two
+   equal-weight states, and the measured triple is the point `n = (0.99686, −0.07913, −0.00157)`
+   of it, `4.54°` from the equal-weight state: two parameters of the state for two numbers, so
+   reaching it means nothing. A rigid rotation of the state about a fixed axis is tangent only
+   for the axes `(cos a, 0, sin a)`, with the defect
+   `|1 + z|² − 1 = sin a (cos a + ½ sin a)(1 − cos ω) − (sin⁴a/4)(1 − cos ω)²`: never
+   identically zero. The axis with `tan a = −2` has second-order contact with Koide's circle
+   (`−8·10⁻⁷` at the measured angle), but it is fitted by that very requirement.
+9. **The state that one act reproduces: an exceptional point** **[derived for the eigenvalue;
+   numerical for the rest]**. At the special point the link operator is a Jordan block (item 9 of
+   section 2): it has exactly **one** eigenvector, the equal-weight state `(1, 1)/√2`, and the
+   ring built on that state is the ideal one. A perturbation `δA` splits the double eigenvalue
+   `λ₀ = 1 + i` by a square root,
+
+   ```
+   λ = λ₀ ± √(λ₀·m) + ½ Tr δA,      m = ⟨w| δA |v⟩,      v = (1, 1)/√2,   w = (1, −1)/√2 :
+   ```
+
+   only one matrix element of the perturbation matters at leading order. For the Pauli term
+   `m/λ₀ = −κ − κ²/2 − iκ²/4`: for `κ > 0` the two self-reproducing states move along the tangent
+   by `±√κ`; for `κ < 0` they move radially. A change of energy does the same with
+   `√((s − 3)/6)` for `s > 3`. **With Schwinger's value `κ = α/2π`** (no free parameter) the two
+   rings have the phases `0.22828` and `0.29648` and Koide's numbers `2/3 + 3.8·10⁻⁴` and
+   `2/3 + 3.9·10⁻⁴`: against the measured `0.22222` and `2/3 − (2 ± 5)·10⁻⁶` this is **not** a
+   hit (the phase is off by `0.0061`, Koide's number by `76` standard errors). The measured
+   phase would need `κ = 1.40·(α/2π)`, i.e. `m/λ₀ = −0.675·(α/π)`, and the motion is again close
+   to the tangent (`+5.4·10⁻⁴`). What this item does show is a scale: on this read-out a
+   correction of relative size `α/2π ≈ 0.0012` turns the ring by `√(α/2π) = 0.034` rad, the
+   order of the missing `0.0396` rad. That the eigenvector of the link operator is the state to
+   use is one more **[assumed]** reading, and the closeness of the two numbers was noticed after
+   the missing turn was known.
 
 ## 5. What is not obtained
 
@@ -313,11 +353,15 @@ along the circle `|t|² = 2`. Two measures were fixed before computing: (M1) *ta
 * **The reading as masses.** That a finite set of directions, the centres rather than the levels,
   one mirror block, and `√m` should be used is assumed. Three generic directions at `s = 3` give
   nothing recognisable.
-* **Beyond tree level.** Loop corrections were not computed. Their natural size, `α/π`, is
-  seventeen times smaller than the required turn; but for the exact relations the relevant scale
-  is the precision of Koide's number, `5·10⁻⁶`: a relative change `δ` of the forward amplitude
-  against the links moves Koide's number by `−(2/3)δ`, so a correction of the size `α/π` would
-  move it by about three hundred standard errors. `T(0) = 2·𝟙` is a tree-level statement.
+* **Beyond tree level.** Loop corrections were not computed. For the centres their natural
+  size, `α/π`, is seventeen times smaller than the required turn; for the read-out of item 9 of
+  section 4 it is `√(α/π)`, the order of the turn itself, and the whole effect depends on one
+  matrix element of the one-loop amplitude that we have not computed (the Pauli term is only a
+  part of the correction of order `α`, and the amplitude is infrared divergent). For the exact
+  relations the relevant scale is the precision of Koide's number, `5·10⁻⁶`: a relative change
+  `δ` of the forward amplitude against the links moves Koide's number by `−(2/3)δ`, so a
+  correction of the size `α/π` would move it by about three hundred standard errors.
+  `T(0) = 2·𝟙` is a tree-level statement.
 * **Derivations.** The planar closed forms are exact identities checked by computer algebra, not
   derived by hand; those for the tetrahedron (levels, slope) are fitted and verified numerically
   only, and the origin of its zero level is unknown.
@@ -389,6 +433,12 @@ by a second reader; the three marked † by a third. What a source does not itse
   `g = (2/3)(1 + 2√(1 − (Zα)²))` (arXiv:1007.1176, eq. 14) gives `(g − 2)/2 = −0.08` at
   `Zα ≈ 0.48` (ours). Neither is parameter-free, and neither is proposed here as a mechanism.
 
+* **Exceptional points.** The square-root splitting of a defective (Jordan-block) operator under
+  a perturbation is standard (W. D. Heiss, "The physics of exceptional points",
+  arXiv:1210.7536), and defective Jones matrices are known in polarisation optics. Three generic
+  queries, read at the level of search results only, showed nothing that connects exceptional
+  points with Compton scattering or with Koide's relation.
+
 **Not found** (a limited search; not a claim of novelty): a derivation of `2/9`; any link between
 Koide's relation or Brannen's phase and Compton scattering, another amplitude or `g = 2`; a
 source singling out `s = 3m²` or `s = 2m²`; transversity amplitudes for `γ e → γ e`, or a
@@ -408,8 +458,9 @@ lake build && bash scripts/check_forbidden.sh
 
 Sections: BJ, BK (the ring from the amplitudes), BL (the symbol), BM (the tetrahedron), BN (the
 Pauli term), BO (the tangent line), BP (the balance), BQ (the statements corrected after the
-audit, recomputed), BR (the refinements added by the second round of the audit). The hypotheses were written down before each computation in
-`docs/PREDICTIONS.md`, records 71–78 (in Russian), including the expectations that turned out
+audit, recomputed), BR (the refinements added by the second round of the audit), BS (rings with
+one internal state; the exceptional point). The hypotheses were written down before each computation in
+`docs/PREDICTIONS.md`, records 71–79 (in Russian), including the expectations that turned out
 wrong and the corrections made after the audit.
 
 ## 8. Lean statements and what they certify
@@ -433,3 +484,5 @@ or algebra on the closed forms above; none contains a Dirac matrix or an amplitu
 | `tangency_pauli`, `tangency_echo`, `tangency_cube_fails`, `tangent_line_koide`, `spin_rotation_koide` | the functional of measure M1 for the listed shifts; Koide's number along the tangent |
 | `link_hermitian_part`, `helicity_half_wave` | half-trace `s − 3` and determinant `−4(s − 1)` of `K(s)`; the two brackets of the helicity-`1/2` amplitude coincide iff `s = 2` |
 | `pauli_tangent_slope`, `one_channel_circular_koide` | `(s − 1)(s − 3)/(2(s + 3)²) = 0` iff `s = 3` (for `s > 1`); Koide's number of `0, 3 ∓ √3/2` is `13/24` |
+| `bloch_koide_curve`, `osculating_axis_defect` | `(1 + n_z/2)² + (n_y/2)² = 1` iff `n_z = −(n_y² + n_z²)/4`; the defect of the fitted axis is `−(4/25)(1 − cos ω)²` |
+| `exceptional_point_char`, `pauli_exceptional_element`, `link_discriminant_energy` | the characteristic polynomial of a perturbed Jordan block; `m/λ₀ = −κ − κ²/2 − iκ²/4`; `(w − 1)² − sin²θ = 3(3s − 1)(s − 3)/(s + 3)²` at `120°` |

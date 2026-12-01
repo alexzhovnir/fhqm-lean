@@ -37,17 +37,19 @@ with cosine `c` and sine `s`; `ε'` is its energy afterwards. The electron then 
 Numerics: `scripts/koide_bridges.py`, section AL. None of this fixes the Brannen angle: sharing the
 incoming photon, the triangle and the square give `δ = π/12`, a massless electron.
 
-## The amplitude (sections BJ – BR of the script; `docs/AMPLITUDE_RING_EN.md`)
+## The amplitude (sections BJ – BS of the script; `docs/AMPLITUDE_RING_EN.md`)
 
 The later statements of this file (`act_*`, `half_wave_*`, `closed_ring_*`, `symbol_*`,
 `odd_ring_*`, `hexagon_*`, `link_*`, `simplex_*`, `tetra_*`, `pauli_*`, `tangency_*`,
 `tangent_line_koide`, `spin_rotation_koide`, `electric_magnetic_split`, `ring_levels_sums`,
-`koide_balance`, `ideal_centres_koide`, `schannel_*`, `helicity_half_wave`, `one_channel_*`)
+`koide_balance`, `ideal_centres_koide`, `schannel_*`, `helicity_half_wave`, `one_channel_*`,
+`bloch_koide_curve`, `osculating_axis_defect`, `exceptional_point_char`, `pauli_exceptional_element`)
 concern the tree-level Compton amplitude restricted to a few photon directions. **They are
 arithmetic or algebra on closed forms that were obtained numerically (several of them fitted;
 those of the planar ring were later checked exactly by computer algebra,
-`scripts/compton_ring_symbolic.py`); no Dirac matrix and no amplitude is formalised here.** What each one certifies is listed in section 8 of `docs/AMPLITUDE_RING_EN.md`. In
-particular the "zero" of the ring of three is the mean of two levels, not an eigenvalue.
+`scripts/compton_ring_symbolic.py`); no Dirac matrix and no amplitude is formalised here.**
+What each one certifies is listed in section 8 of `docs/AMPLITUDE_RING_EN.md`. In particular the
+"zero" of the ring of three is the mean of two levels, not an eigenvalue.
 -/
 
 namespace FHQM
@@ -514,5 +516,46 @@ theorem one_channel_circular_koide :
   have hd : (0 + (3 - √3 / 2) + (3 + √3 / 2)) ^ 2 = (36 : ℝ) := by ring
   rw [hn, hd]
   norm_num
+
+
+/-- A ring with one internal state per direction has the link `(1 + i)(1 + z)` with
+`z = (n_z - i n_y)/2`, `n` the Bloch vector of the state (section BS).  Koide's relation,
+`|1 + z|² = 1`, is the curve `n_z = -(n_y² + n_z²)/4` on the Bloch sphere. -/
+theorem bloch_koide_curve (ny nz : ℝ) :
+    (1 + nz / 2) ^ 2 + (ny / 2) ^ 2 = 1 ↔ nz = -(ny ^ 2 + nz ^ 2) / 4 := by
+  constructor <;> intro h <;> nlinarith [h]
+
+/-- A rigid rotation of the state about the axis `(1, 0, -2)/√5` of the Bloch sphere, by the angle
+`ω` with `c = cos ω`, gives `n_y² = (4/5)(1 - c²)` and `n_z = -(2/5)(1 - c)`; the defect
+`|1 + z|² - 1 = n_z + (n_y² + n_z²)/4` is then `-(4/25)(1 - c)²`: the contact with Koide's circle
+is of second order, not exact (section BS; the axis is fitted). -/
+theorem osculating_axis_defect (c : ℝ) :
+    -(2 / 5) * (1 - c) + ((4 / 5) * (1 - c ^ 2) + (-(2 / 5) * (1 - c)) ^ 2) / 4
+      = -(4 / 25) * (1 - c) ^ 2 := by ring
+
+/-- The rule at an exceptional point (section BS).  In the basis of the eigenvector and its
+orthogonal partner the link operator is `λ₀ (1 + N)` with `N = [[0, 1], [0, 0]]`; for a
+perturbation `[[a, b], [c, d]]` the shifts `x` of the eigenvalue are the roots of
+`x² - (a + d) x + (a d - c (λ₀ + b))`, so to leading order `x = ±√(λ₀ c)`: only the element `c`
+between the eigenvector and its partner matters. -/
+theorem exceptional_point_char (lam0 a b c d x : ℂ) :
+    (a - x) * (d - x) - c * (lam0 + b) = x ^ 2 - (a + d) * x + (a * d - c * (lam0 + b)) := by
+  ring
+
+/-- For the Pauli term that element is `m = -(λ₀/2) ((2κ + κ²) + i κ²/2)`, i.e.
+`m/λ₀ = -κ - κ²/2 - i κ²/4` (section BS): the eigenvalues of the link operator move by `±√κ`
+relative to `λ₀`. -/
+theorem pauli_exceptional_element (κ : ℝ) :
+    -(1 / 2 : ℂ) * ((2 * (κ : ℂ) + (κ : ℂ) ^ 2) + Complex.I * (κ : ℂ) ^ 2 / 2)
+      = -(κ : ℂ) - (κ : ℂ) ^ 2 / 2 - Complex.I * (κ : ℂ) ^ 2 / 4 := by ring
+
+/-- The discriminant of the link operator at `120°` as a function of the energy: with
+`w - 1 = 3 (s - 1)/(s + 3)` and `sin² θ = 12 s/(s + 3)²` the factor `(w - 1)² - sin² θ` is
+`3 (3s - 1)(s - 3)/(s + 3)²` (section BS): it changes sign at `s = 3`. -/
+theorem link_discriminant_energy (s : ℝ) (hs : s + 3 ≠ 0) :
+    (3 * (s - 1) / (s + 3)) ^ 2 - 12 * s / (s + 3) ^ 2
+      = 3 * (3 * s - 1) * (s - 3) / (s + 3) ^ 2 := by
+  field_simp
+  ring
 
 end FHQM

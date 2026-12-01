@@ -55,8 +55,11 @@ these are the levels of the electron-pole diagram, whose Koide number is `(1 + m
 one real condition met at an energy fixed beforehand, plus discrete choices — not a derivation,
 and the vanishing number is a mean of two levels, not a massless state. Several natural
 deformations (an anomalous magnetic moment, a second-order "echo") move the result along the
-tangent to Koide's circle and miss the lepton point by `5·10⁻⁴`. The measured phase is still
-not derived.
+tangent to Koide's circle and miss the lepton point by `5·10⁻⁴`. At that point the scattering
+operator between two directions is defective (an exceptional point): it has a single
+self-reproducing internal state, on which the ideal ring is built, and a small correction moves
+it by its square root — with the electron's anomalous moment `α/2π` by `0.034` rad, the order of
+the missing `0.0396` rad, though not equal to it. The measured phase is still not derived.
 
 **Found after the paper was circulated** (literature review of December 2026; details and
 references in section 6 of the addendum): the ideal circulant with the phase `π/12` and one

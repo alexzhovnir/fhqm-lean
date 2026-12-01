@@ -7018,6 +7018,245 @@ def sceptic_checks():
     print("   of a ring with one entangled spin-polarisation state per direction; no level of the full matrix of the triangle vanishes at g = 2, s = 3.")
 
 
+def eigen_channel():
+    section("BS. Ninety-third pass: the state that one act reproduces - rings with one internal state per direction and the exceptional point of the link operator")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 79.  Block 'spin up, normal' + 'spin down, in-plane', turning basis, s = 3, 120 degrees unless stated.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    QL = (ME + MMU + MTAU) / (math.sqrt(ME) + math.sqrt(MMU) + math.sqrt(MTAU)) ** 2
+    SIG = 5.1e-6
+    TH = 2 * PI / 3
+    AE = 1 / 137.035999084 / (2 * PI)
+    rng = random.Random(95)
+    psi = PI / 12 - DL
+    sx = np.array([[0, 1], [1, 0]], dtype=complex)
+    sy = np.array([[0, -1j], [1j, 0]], dtype=complex)
+    sz = np.array([[1, 0], [0, -1]], dtype=complex)
+
+    def link(s, u, kap=0.0, idx=(1, 2)):
+        H = restricted(s, [(1.0, 0.0, 0.0), (math.cos(u), math.sin(u), 0.0)], kappa=kap)
+        ph = [cmath.exp(1j * u / 2) if i < 2 else cmath.exp(-1j * u / 2) for i in idx]
+        return np.diag(ph) @ H[np.ix_([4 + i for i in idx], list(idx))]
+
+    def ring3(v, s=3.0, kap=0.0, idx=(1, 2)):
+        """True levels of the 3 x 3 matrix with the internal state v (turning basis) on every direction, cut out of the full 12 x 12 matrix."""
+        H = restricted(s, tri_dirs, kappa=kap)
+        V = np.zeros((12, 3), dtype=complex)
+        for j in range(3):
+            a = TH * j
+            for c, i in zip(v, idx):
+                V[4 * j + i, j] = c * (cmath.exp(-1j * a / 2) if i < 2 else cmath.exp(1j * a / 2))
+        M = V.conj().T @ H @ V
+        return np.linalg.eigvalsh(M), M
+
+    def qd3(ev):
+        """Koide number and folded angle of three levels read as square roots of masses (signs kept)."""
+        return qd([ev[2], ev[0], ev[1]]) if False else qd(sorted(ev, reverse=True))
+
+    def bloch(v):
+        v = np.array(v, dtype=complex) / np.linalg.norm(v)
+        return [float((v.conj() @ m @ v).real) for m in (sx, sy, sz)]
+
+    def state(n):
+        """A state with the Bloch vector n."""
+        th, ph = math.acos(max(-1.0, min(1.0, n[2]))), math.atan2(n[1], n[0])
+        return np.array([math.cos(th / 2), cmath.exp(1j * ph) * math.sin(th / 2)])
+    A0 = link(3.0, TH)
+    v0, w0 = np.array([1, 1]) / math.sqrt(2), np.array([1, -1]) / math.sqrt(2)
+
+    # E1
+    dev, sgn = 1e9, 0
+    sts = [state(unit((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1)))) for _ in range(200)]
+    for sg in (+1, -1):
+        d_ = 0.0
+        for v in sts:
+            n = bloch(v)
+            d_ = max(d_, abs(v.conj() @ A0 @ v - (1 + 1j) * (1 + (n[2] - sg * 1j * n[1]) / 2)))
+        if d_ < dev:
+            dev, sgn = d_, sg
+    d_ring, qs = 0.0, []
+    for v in sts[:40]:
+        ev, M = ring3(v)
+        tv = v.conj() @ A0 @ v
+        want = sorted(2 + 2 * (tv * cmath.exp(-1j * (2 * k + 1) * PI / 3)).real for k in range(3))
+        d_ring = max(d_ring, max(abs(a - b) for a, b in zip(sorted(ev), want)), abs(M[0, 0] - 2))
+    for v in sts:
+        tv = v.conj() @ A0 @ v
+        qs.append((1 + abs(tv) ** 2 / 2) / 3)
+    print(f"  E1. the link as a function of the internal state v with the Bloch vector n (200 random states): t_v = (1 + i)(1 + z), z = (n_z {'-' if sgn > 0 else '+'} i n_y)/2, to {dev:.0e};")
+    print(f"      the levels of the 3 x 3 matrix cut out of the full matrix are 2 + 2 Re(t_v e^(-i phi_k)), on-site 2 ({d_ring:.0e}).  Pure states fill the disc |z| <= 1/2:")
+    print(f"      Koide number (1 + |1 + z|^2)/3 between 5/12 = 0.4167 and 13/12 = 1.0833 (sample: {min(qs):.4f} .. {max(qs):.4f}); angle pi/12 - arg(1 + z), within pi/12 +- pi/6.")
+    ny_sign = -sgn                                   # z = (n_z - sgn i n_y)/2
+
+    # E2
+    def state_for(zc, branch=+1):
+        nz, ny = 2 * zc.real, -sgn * 2 * zc.imag
+        return state((branch * math.sqrt(max(0.0, 1 - nz * nz - ny * ny)), ny, nz))
+    zl = cmath.exp(1j * psi) - 1
+    rows = []
+    for br in (+1, -1):
+        vl = state_for(zl, br)
+        ev, _ = ring3(vl)
+        q_, d_ = qd3(ev)
+        n = bloch(vl)
+        tilt = math.degrees(math.acos(max(-1.0, min(1.0, br * n[0]))))
+        rows.append(f"n = ({n[0]:+.6f}, {n[1]:+.6f}, {n[2]:+.6f}), tilt {tilt:.4f} deg from n = {'+' if br > 0 else '-'}x: Koide number - 2/3 = {q_ - 2 / 3:+.1e}, angle {d_:.7f}")
+    dcurve = 0.0
+    for k in range(-12, 13):
+        ps_ = 2 * math.asin(0.25) * k / 12
+        zc = cmath.exp(1j * ps_) - 1
+        ev, _ = ring3(state_for(zc))
+        dcurve = max(dcurve, abs(qd3(ev)[0] - 2 / 3))
+    print(f"  E2. Koide's relation holds for the states with |1 + z| = 1, i.e. n_z = -(n_y^2 + n_z^2)/4: a curve on the Bloch sphere through n = +-x (the two equal-weight states);")
+    print(f"      along it the phase covers pi/12 +- 2 arcsin(1/4) = pi/12 +- {2 * math.asin(0.25):.4f} (25 states of the curve: Koide number - 2/3 within {dcurve:.0e}).  The measured triple:")
+    for r in rows:
+        print("      " + r)
+    print(f"      (measured angle {DL:.7f}).  An unremarkable point of the curve: two parameters of the state for two numbers.")
+
+    # E3, E4
+    def rot_state(m, om):
+        m = unit(m)
+        U = math.cos(om / 2) * np.eye(2) - 1j * math.sin(om / 2) * (m[0] * sx + m[1] * sy + m[2] * sz)
+        return U @ v0
+
+    def qd_state(v):
+        tv = v.conj() @ A0 @ v
+        zz = tv / (1 + 1j) - 1
+        return (1 + abs(1 + zz) ** 2) / 3, PI / 12 - cmath.phase(1 + zz)
+    print("  E3. a rigid rotation of the state about a fixed axis of the Bloch sphere, starting from the equal-weight state n = +x (closed list of axes):")
+    axes = (("z", (0, 0, 1)), ("y", (0, 1, 0)), ("(0, 1, 1)/sqrt2", (0, 1, 1)), ("(0, 1, -1)/sqrt2", (0, 1, -1)), ("(1, 0, -2)/sqrt5 [fitted]", (1, 0, -2)))
+    for nm, m in axes:
+        h = 1e-4
+        dq = (qd_state(rot_state(m, h))[0] - qd_state(rot_state(m, -h))[0]) / (2 * h)
+        dd = (qd_state(rot_state(m, h))[1] - qd_state(rot_state(m, -h))[1]) / (2 * h)
+        txt = f"dQ/d omega = {dq:+.6f}, d angle/d omega = {dd:+.6f}"
+        if abs(dq) < 1e-7 and abs(dd) > 1e-3:
+            lo, hi = (0.0, 0.3) if dd < 0 else (-0.3, 0.0)
+            f = lambda om: qd_state(rot_state(m, om))[1] - DL
+            flo = f(lo)
+            for _ in range(80):
+                mid = (lo + hi) / 2
+                fm = f(mid)
+                if flo * fm <= 0:
+                    hi = mid
+                else:
+                    lo, flo = mid, fm
+            om = (lo + hi) / 2
+            q_ = qd_state(rot_state(m, om))[0]
+            txt += f": tangent; measured angle at omega = {om:+.6f}, Koide number - 2/3 = {q_ - 2 / 3:+.3e} ({(q_ - 2 / 3) / SIG:+.2f} sigma)"
+            if "fitted" in nm:
+                txt += f"; closed form -(4/75)(1 - cos omega)^2 = {-(4 / 75) * (1 - math.cos(om)) ** 2:+.3e}"
+        elif abs(dd) < 1e-7:
+            txt += ": the angle does not move (radial motion)"
+        else:
+            txt += ": not tangent (measure M1 fails)"
+        print(f"      axis {nm}: {txt}")
+    rows, dform = [], 0.0
+    for a_deg in (0.0, 45.0, 90.0, math.degrees(math.atan2(-2, 1)) % 180, 135.0):
+        a = math.radians(a_deg)
+        m = (math.cos(a), 0.0, math.sin(a))
+        for om in (0.2, 0.5, 1.0):
+            want = math.sin(a) * (math.cos(a) + math.sin(a) / 2) * (1 - math.cos(om)) - math.sin(a) ** 4 / 4 * (1 - math.cos(om)) ** 2
+            dform = max(dform, abs(3 * (qd_state(rot_state(m, om))[0] - 2 / 3) - want))
+        worst = max(abs(qd_state(rot_state(m, om))[0] - 2 / 3) for om in (0.2, 0.5, 1.0))
+        rows.append(f"a = {a_deg:.2f} deg: {worst:.1e}")
+    print("  E4. no rigid rotation follows the circle exactly.  Only the axes m = (cos a, 0, sin a) are tangent, and for them the defect is")
+    print(f"      |1 + z|^2 - 1 = sin a (cos a + sin a / 2)(1 - cos omega) - (sin^4 a / 4)(1 - cos omega)^2   (to {dform:.0e}):")
+    print("      it vanishes identically only for a = 0 (the axis through the state itself: no motion); tan a = -2 removes the first term and leaves -(4/25)(1 - cos omega)^2.")
+    print("      Largest |Q - 2/3| at omega = 0.2, 0.5, 1.0 for " + ";  ".join(rows) + ".")
+
+    # E5
+    def eig_channels(s, kap, idx=(1, 2)):
+        A = link(s, TH, kap, idx)
+        lam, vec = np.linalg.eig(A)
+        out = []
+        for k in range(2):
+            v = vec[:, k] / np.linalg.norm(vec[:, k])
+            ev, M = ring3(v, s, kap, idx)
+            q_, d_ = qd3(ev)
+            out.append((lam[k], v, ev, q_, d_, M[0, 0].real))
+        out.sort(key=lambda t: t[4])
+        return out, abs(np.vdot(vec[:, 0] / np.linalg.norm(vec[:, 0]), vec[:, 1] / np.linalg.norm(vec[:, 1])))
+    lam0, vec0 = np.linalg.eig(A0)
+    ov0 = abs(np.vdot(vec0[:, 0], vec0[:, 1]))
+    print(f"  E5. the eigenvectors of the link operator (the internal states that one act returns to themselves).  kappa = 0: eigenvalues {lam0[0]:.6f}, {lam0[1]:.6f},")
+    print(f"      overlap of the two numerical eigenvectors {ov0:.8f}: ONE eigenvector, (1, 1)/sqrt2 (defect {np.linalg.norm(A0 @ v0 - (1 + 1j) * v0):.0e}); its partner (1, -1)/sqrt2 is the eigenvector of A^+ (defect {np.linalg.norm(A0.conj().T @ w0 - (1 - 1j) * w0):.0e}).")
+    print("      With the Pauli term the exceptional point splits (relative shift z = lambda/(1 + i) - 1; one-state ring of each eigenvector, on-site term included):")
+    for kap in (AE, 0.001, 0.01, -0.001, -0.01):
+        ch, ov = eig_channels(3.0, kap)
+        e = (1 - (1 + kap) ** 2) / 2
+        rk = math.sqrt(abs(kap))
+        lead = [1j * e / 2 + sg * (1j * rk * (1 + 0.75 * kap) + 0.375 * rk ** 3) for sg in (+1, -1)] if kap > 0 else [1j * e / 2 + sg * rk for sg in (+1, -1)]
+        zs = [c[0] / (1 + 1j) - 1 for c in ch]
+        dl = max(min(abs(z - l) for l in lead) for z in zs)
+        tag = "alpha/2pi" if kap == AE else f"{kap:+.3f}"
+        print(f"      kappa = {tag}: " + ";  ".join(f"z = {z.real:+.6f}{z.imag:+.6f}i, angle {c[4]:.6f}, Koide - 2/3 = {c[3] - 2 / 3:+.3e}, on-site {c[5]:.7f}" for z, c in zip(zs, ch))
+              + f"  (overlap of the two states {ov:.4f}; against the expansion: {dl:.0e})")
+    chS, _ = eig_channels(3.0, AE)
+    print(f"      Schwinger's value kappa = alpha/2pi = {AE:.8f}, sqrt(kappa) = {math.sqrt(AE):.6f}: angles {chS[0][4]:.5f} and {chS[1][4]:.5f}, Koide - 2/3 = {chS[0][3] - 2 / 3:+.2e} and {chS[1][3] - 2 / 3:+.2e};")
+    print(f"      measured {DL:.7f} and {(QL - 2 / 3):+.1e} +- {SIG:.1e}:  the angle is off by {chS[0][4] - DL:+.5f} ({(chS[0][4] - DL) / 6.3e-6:+.0f} sigma), Koide's number by {(chS[0][3] - QL) / SIG:+.0f} sigma.  NOT a hit.")
+    f = lambda kap: eig_channels(3.0, kap)[0][0][4] - DL
+    lo, hi = 0.0012, 0.0022
+    flo = f(lo)
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        fm = f(mid)
+        if flo * fm <= 0:
+            hi = mid
+        else:
+            lo, flo = mid, fm
+    ks = (lo + hi) / 2
+    cs_ = eig_channels(3.0, ks)[0][0]
+    print(f"      the measured angle would need kappa = {ks:.7f} = {ks / AE:.4f} x alpha/2pi, and then Koide - 2/3 = {cs_[3] - 2 / 3:+.3e} ({(cs_[3] - QL) / SIG:+.0f} sigma): near the tangent line again (tan^2(psi)/3 = {math.tan(psi) ** 2 / 3:.3e}).")
+
+    # E6
+    print("  E6. the eigenvalues of the link operator when the energy changes (kappa = 0, 120 degrees): the discriminant is proportional to 3(3s - 1)(s - 3)/(s + 3)^2;")
+    for s in (2.99, 3.01, 3.05):
+        A = link(s, TH)
+        lam = np.linalg.eigvals(A)
+        t = np.trace(A) / 2
+        w = 4 * s / (s + 3)
+        disc = (4 / w) * (3 * (3 * s - 1) * (s - 3) / (s + 3) ** 2) * cmath.exp(-1j * 2 * math.atan2(math.sin(TH / 2), math.sqrt(s) * math.cos(TH / 2)))
+        dd = abs((lam[0] - lam[1]) ** 2 - disc)
+        rel = (lam[0] - t) / (1 + 1j)
+        print(f"      s = {s}: splitting (lambda - t)/(1 + i) = +-({rel.real:+.6f}{rel.imag:+.6f}i), against sqrt(|s - 3|/6) = {math.sqrt(abs(s - 3) / 6):.6f} ({'tangent' if s > 3 else 'radial'}); discriminant formula to {dd:.0e}")
+    f = lambda s: eig_channels(s, 0.0)[0][0][4] - DL
+    lo, hi = 3.004, 3.03
+    flo = f(lo)
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        fm = f(mid)
+        if flo * fm <= 0:
+            hi = mid
+        else:
+            lo, flo = mid, fm
+    ss = (lo + hi) / 2
+    cE = eig_channels(ss, 0.0)[0][0]
+    print(f"      the measured angle at s = {ss:.5f}, and then Koide - 2/3 = {cE[3] - 2 / 3:+.3e}.")
+
+    # E7
+    print("  E7. the rule at an exceptional point: lambda = lambda0 +- sqrt(lambda0 m) + Tr(dA)/2, m = <w| dA |v> with v = (1, 1)/sqrt2, w = (1, -1)/sqrt2 (ONE matrix element):")
+    for kap in (AE, 0.001, -0.001):
+        dA = link(3.0, TH, kap) - A0
+        m = w0.conj() @ dA @ v0
+        lam = np.linalg.eigvals(link(3.0, TH, kap))
+        pred = [(1 + 1j) + sg * cmath.sqrt((1 + 1j) * m) + np.trace(dA) / 2 for sg in (+1, -1)]
+        dp = max(min(abs(l - p) for p in pred) for l in lam)
+        tag = "alpha/2pi" if kap == AE else f"{kap:+.3f}"
+        print(f"      kappa = {tag}: m/lambda0 = {(m / (1 + 1j)).real:+.7f}{(m / (1 + 1j)).imag:+.7f}i (expected -kappa = {-kap:+.7f}); rule against the exact eigenvalues: {dp:.1e}")
+    print(f"      for the measured angle the leading requirement is m/lambda0 = -tan^2(psi) = {-math.tan(psi) ** 2:.6f} = {-math.tan(psi) ** 2 / (2 * AE):.4f} x alpha/pi.")
+
+    # E8
+    ch2, _ = eig_channels(3.0, AE, idx=(0, 3))
+    d8 = max(abs(a - b) for c1, c2 in zip(chS, ch2) for a, b in zip(sorted(c1[2]), sorted(c2[2])))
+    print(f"  E8. the mirror block gives the same level sets (kappa = alpha/2pi: {d8:.0e}).")
+    print("-> the self-reproducing state exists, is unique at the special point and gives the ideal ring; a small correction moves it by its SQUARE ROOT, so the natural")
+    print(f"   size of a QED effect on this read-out is sqrt(alpha/2pi) = {math.sqrt(AE):.4f} rad against the missing turn {psi:.4f} rad - the same order, but Schwinger's term alone")
+    print("   does not give the measured angle, and the motion is along the tangent again.  No mechanism for 2/9; the question is reduced to one matrix element of the")
+    print("   correction to the link operator between the two equal-weight states.  The full one-loop amplitude is not computed here.")
+
+
 def write_svg_echo(path):
     """Passes 83-85: the echo levels in the cusp of the triangle and the arc on Koide's circle (English labels)."""
     W_, H_ = 1500, 900
@@ -8911,4 +9150,5 @@ if __name__ == "__main__":
     line_and_circle()
     audit_corrections()
     sceptic_checks()
+    eigen_channel()
     summary()

@@ -4,7 +4,7 @@ open FHQM
 /-! The triangle and the square as one Compton event: Compton's formula, the recoil circle, the
 numbers for a photon with the electron's rest energy, "a right angle is a third of a turn" only for
 three, the silver ratio.  Then the statements about the tree-level amplitude (sections BJ – BQ of
-the script, and BR): arithmetic and algebra on closed forms obtained numerically; see section 8
+the script, BR and BS): arithmetic and algebra on closed forms obtained numerically; see section 8
 of `docs/AMPLITUDE_RING_EN.md` for what each certifies. -/
 
 example (ε ε' c s : ℝ) (hcs : c ^ 2 + s ^ 2 = 1) :
@@ -236,3 +236,40 @@ example :
 
 /-- info: 'FHQM.one_channel_circular_koide' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms one_channel_circular_koide
+
+example (ny nz : ℝ) : (1 + nz / 2) ^ 2 + (ny / 2) ^ 2 = 1 ↔ nz = -(ny ^ 2 + nz ^ 2) / 4 :=
+  bloch_koide_curve ny nz
+
+example (c : ℝ) :
+    -(2 / 5) * (1 - c) + ((4 / 5) * (1 - c ^ 2) + (-(2 / 5) * (1 - c)) ^ 2) / 4
+      = -(4 / 25) * (1 - c) ^ 2 :=
+  osculating_axis_defect c
+
+example (lam0 a b c d x : ℂ) :
+    (a - x) * (d - x) - c * (lam0 + b) = x ^ 2 - (a + d) * x + (a * d - c * (lam0 + b)) :=
+  exceptional_point_char lam0 a b c d x
+
+example (κ : ℝ) :
+    -(1 / 2 : ℂ) * ((2 * (κ : ℂ) + (κ : ℂ) ^ 2) + Complex.I * (κ : ℂ) ^ 2 / 2)
+      = -(κ : ℂ) - (κ : ℂ) ^ 2 / 2 - Complex.I * (κ : ℂ) ^ 2 / 4 :=
+  pauli_exceptional_element κ
+
+example (s : ℝ) (hs : s + 3 ≠ 0) :
+    (3 * (s - 1) / (s + 3)) ^ 2 - 12 * s / (s + 3) ^ 2
+      = 3 * (3 * s - 1) * (s - 3) / (s + 3) ^ 2 :=
+  link_discriminant_energy s hs
+
+/-- info: 'FHQM.bloch_koide_curve' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms bloch_koide_curve
+
+/-- info: 'FHQM.osculating_axis_defect' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms osculating_axis_defect
+
+/-- info: 'FHQM.exceptional_point_char' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms exceptional_point_char
+
+/-- info: 'FHQM.pauli_exceptional_element' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms pauli_exceptional_element
+
+/-- info: 'FHQM.link_discriminant_energy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms link_discriminant_energy
