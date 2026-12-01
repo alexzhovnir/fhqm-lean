@@ -5248,6 +5248,72 @@ def echo_and_fourth():
     print("   the link amplitude 1 + i, and its massless mode survives a leak into a fourth stage.  Neither the echo line nor the leak reproduces the lepton roots.")
 
 
+def echo_resonance():
+    section("BH. Eighty-fourth pass: echo and resonance - the angle as the phase 'momentum x length' on a link of the ring")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 69.  Units m = c = hbar = 1: the reduced Compton wavelength is 1, the full one is 2 pi.")
+    import numpy as np
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SIG = 6.3e-6
+    A3 = (0.0, 2 * PI / 3, 4 * PI / 3)
+    dp, a = 2 / 9, 1.0
+    phi = dp * a
+    H = np.zeros((3, 3), dtype=complex)
+    for i in range(3):
+        H[i, i] = 1
+        H[(i + 1) % 3, i] = np.exp(1j * phi) / R2
+        H[i, (i + 1) % 3] = np.exp(-1j * phi) / R2
+    ev = sorted(np.linalg.eigvalsh(H))
+    rt = sorted(1 + R2 * math.cos(phi + x) for x in A3)
+    print(f"  F1. ring of three sites, hopping (1/sqrt2) e^(i phi), phi = dp a = {phi:.7f}: eigenvalues {', '.join(f'{v:.6f}' for v in ev)};")
+    print(f"      the roots at delta = phi: {', '.join(f'{v:.6f}' for v in rt)} (largest difference {max(abs(u - v) for u, v in zip(ev, rt)):.0e}).")
+    print("  F2. the two choices in the chain (link length: reduced or full wavelength; momentum: full width between the sides or half of it):")
+    for nm, v in (("reduced wavelength, full width", 2 / 9), ("reduced wavelength, half width", 1 / 9), ("full wavelength, full width", 2 * PI * 2 / 9), ("full wavelength, half width", 2 * PI / 9)):
+        vv = v % (2 * PI / 3)
+        vv = min(vv, 2 * PI / 3 - vv)
+        print(f"      {nm:32s} phase {v:.6f} (as an angle of the triple {vv:.6f}): {(vv - DL) / SIG:+10.1f} errors from the measured {DL:.7f}")
+    print("      -> one of four choices gives the measured angle; the freedom of choice is a factor of four.")
+    print("  F3. rule in N: echo level ((1 - c)/(1 + c))^2 with c = cos(pi/N), phase per link = twice the level; is N x phase = 2/N?")
+    row = []
+    for n in range(3, 8):
+        c = math.cos(PI / n)
+        d = 2 * ((1 - c) / (1 + c)) ** 2
+        row.append(f"N={n}: phase {d:.6f}, N x phase = {n * d:.6f}, 2/N = {2 / n:.6f}")
+    print("      " + ";  ".join(row))
+    print("      -> the equality holds at N = 3 only.")
+    # Barkhausen: the loop gain (sqrt2 e^{i(pi + delta)}/(1 + i w))^3 equals 1 for a real w exactly when a root vanishes (the ideal).
+    # Phase margin = what the loop phase lacks to a multiple of 2 pi at unit loop gain (|1 + i w| = sqrt2, w = -1 for the slow mode).
+    w = -1.0
+    lp = 3 * (PI + DL) - 3 * math.atan2(w, 1.0)
+    margin = min(abs(lp - 2 * PI * k) for k in range(0, 5))
+    lp0 = 3 * (PI + PI / 12) - 3 * math.atan2(w, 1.0)
+    print(f"  F4. resonance in the sense of Barkhausen (loop gain exactly 1): at the ideal the loop phase at unit gain is {lp0 / PI:.6f} pi, a multiple of 2 pi;")
+    print(f"      for the leptons it falls short by the phase margin pi/4 - 3 delta = {margin:.6f} +- {3 * SIG:.1e} rad; with the echo phase it would be pi/4 - 2/3 = {PI / 4 - 2 / 3:.6f} ({(PI / 4 - 2 / 3 - margin) / (3 * SIG):+.1f} errors).")
+    print(f"      per link: psi = pi/12 - 2/9 = (3 pi - 8)/36 = {(3 * PI - 8) / 36:.7f}; the electron's root is then sin(psi) + 1 - cos(psi) = {math.sin((3 * PI - 8) / 36) + 1 - math.cos((3 * PI - 8) / 36):.6f}"
+          f" (from the masses: {math.sqrt(ME) / ((math.sqrt(ME) + math.sqrt(MMU) + math.sqrt(MTAU)) / 3):.6f}).")
+    print("      -> the resonance alone asks for pi/12 per link, the echo supplies 2/9; the electron's mass is the detuning between the two.")
+    print("  F5. consequences are those of pass 79: with Koide's relation exact m_mu/m_e is 452 errors off; with the phase alone exact m_tau = 1776.9665 MeV.")
+    print("  Remarks added after the computation (not in the list fixed beforehand; nothing here counts as a hit):")
+    k1, k2 = (1.0, 1.0, 0.0), (1.0, 0.0, 1.0)
+    mdot = lambda x, y: x[0] * y[0] - x[1] * y[1] - x[2] * y[2]
+    worst = 0.0
+    for D in (1.0, 0.5, 1 / 3, 1 / 9, 1 / 27):
+        b, a_ = D, 1 / (2 * D)
+        u = tuple(a_ * k1[i] + b * k2[i] for i in range(3))
+        s1 = tuple(k1[i] - mdot(k1, u) * u[i] for i in range(3))
+        s2 = tuple(k2[i] - mdot(k2, u) * u[i] for i in range(3))
+        cosang = -mdot(s1, s2) / math.sqrt(mdot(s1, s1) * mdot(s2, s2))
+        worst = max(worst, abs(mdot(u, u) - 1), abs((u[0] - u[1]) - D), abs(u[2] - D), abs(cosang + 1))
+    print(f"      a) a side of the triangle is the set of frames in which the incoming photon and the photon scattered through a right angle are exactly")
+    print(f"         opposite (the scattering looks like a reflection); there the transverse momentum equals the level D (checked at five levels to {worst:.0e}).")
+    print("         So the arc between the two sides is the momentum of the 'left reflection' frame minus that of the 'right reflection' frame.")
+    alt = 2.0 % (2 * PI / 3)
+    alt = min(alt, 2 * PI / 3 - alt)
+    print(f"      b) a fifth choice of the link: the wavelength of the incoming light as seen at the echo level (nine times longer) gives the phase 2 rad,")
+    print(f"         as an angle of the triple {alt:.6f}: {(alt - DL) / SIG:+.0f} errors.  The freedom of choice is at least a factor of five.")
+    print("-> exact: the phase of a Bloch wave on a link is momentum x length; with the echo's width 2/9 mc and a link of one reduced Compton wavelength")
+    print("   it is 2/9 rad, and the electron's root is the detuning of this phase from the resonance value pi/12.  The choices are natural, not derived.")
+
+
 def write_svg_compton(path):
     """Pass 61: the triangle and the square of the lepton figure as one Compton event (photon energy = electron rest energy)."""
     W_, H_ = 1500, 900
@@ -6996,4 +7062,5 @@ if __name__ == "__main__":
     ring_threshold()
     genetic_code_counts()
     echo_and_fourth()
+    echo_resonance()
     summary()
