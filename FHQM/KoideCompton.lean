@@ -195,4 +195,90 @@ theorem link_modulus (c : ℝ) : (1 + c) ^ 2 + (1 - c) ^ 2 = 2 * (1 + c ^ 2) := 
 centres, `(1 + r²/2)/3`, is `2/3` (section BK). -/
 theorem koide_from_right_angle : (1 + 2 * (1 + (0 : ℝ) ^ 2) / 2) / 3 = 2 / 3 := by norm_num
 
+/-- The symbol of the ring (half the trace of the link operator in the turning basis) has the real
+part `cos (u/2) ((3s - 1) + (s + 1) cos u) / ((s + 1) + (s - 1) cos u)`.  At `s = 3` the two
+brackets are proportional for every angle, so the real part is `2 cos (u/2)`: a pure wave of
+angular momentum `±1/2` (section BL). -/
+theorem half_wave_point (c : ℝ) : (3 * 3 - 1) + (3 + 1) * c = 2 * ((3 + 1) + (3 - 1) * c) := by ring
+
+/-- The two brackets are proportional only at `s = 3` (`s = 0` is not a physical energy): the
+special point is singled out by the amplitude itself (section BL). -/
+theorem half_wave_unique (s : ℝ) (h : (3 * s - 1) * (s - 1) = (s + 1) ^ 2) : s = 0 ∨ s = 3 := by
+  have h2 : s * (s - 3) = 0 := by linear_combination h / 2
+  rcases mul_eq_zero.mp h2 with h0 | h3
+  · exact Or.inl h0
+  · exact Or.inr (by linarith)
+
+/-- The closed ring of three directions: the real part of the symbol at `120°` is
+`(5s - 3)/(2(s + 3))`, and the massless level needs it to be `1`: exactly `s = 3` (section BL). -/
+theorem closed_ring_zero_level (s : ℝ) (hs : s + 3 ≠ 0) :
+    (5 * s - 3) / (2 * (s + 3)) = 1 ↔ s = 3 := by
+  constructor
+  · intro h
+    have h2 : (2 * (s + 3) : ℝ) ≠ 0 := mul_ne_zero two_ne_zero hs
+    rw [div_eq_one_iff_eq h2] at h
+    linarith
+  · intro h
+    subst h
+    norm_num
+
+/-- Koide's relation on the closed ring of three, `|t|² = 2`, is the cubic
+`s (5s - 3)² + 27 (s + 1)² = 8 s (s + 3)²`, which factors as `(s - 3)(17 s² - 9)`: above the
+threshold `s = 1` the only root is `s = 3` (section BL). -/
+theorem closed_ring_koide_factor (s : ℝ) :
+    s * (5 * s - 3) ^ 2 + 27 * (s + 1) ^ 2 - 8 * s * (s + 3) ^ 2 = (s - 3) * (17 * s ^ 2 - 9) := by
+  ring
+
+/-- The closed form of the symbol at the special point (`s = 3`, `cos u = -1/2`, `cos (u/2) = 1/2`,
+`sin (u/2) = √3/2`): real part `1`, imaginary part `1` (section BL). -/
+theorem symbol_special_point :
+    (1 / 2 : ℝ) * ((3 * 3 - 1) + (3 + 1) * (-1 / 2)) / ((3 + 1) + (3 - 1) * (-1 / 2)) = 1 ∧
+      2 * (3 + 1) * (√3 / 2) ^ 3 / (√3 * ((3 + 1) + (3 - 1) * (-1 / 2))) = 1 := by
+  have hh : (√3 : ℝ) * √3 = 3 := Real.mul_self_sqrt (by norm_num)
+  constructor
+  · norm_num
+  · have hd : (√3 * ((3 + 1) + (3 - 1) * (-1 / 2)) : ℝ) ≠ 0 := by
+      have : ((3 + 1) + (3 - 1) * (-1 / 2) : ℝ) = 3 := by norm_num
+      rw [this]
+      positivity
+    rw [div_eq_one_iff_eq hd]
+    linear_combination √3 * hh
+
+/-- With `Re t = 2 cos (u/2)` the level of a ring of three directions at the Bloch phase `π` is
+`2 + 4 (-cos (π/3)) = 0` (section BL). -/
+theorem odd_ring_zero_three : 2 + 4 * (-Real.cos (Real.pi / 3)) = 0 := by
+  rw [Real.cos_pi_div_three]
+  norm_num
+
+/-- The same for five directions with links between all pairs:
+`2 + 4 (-cos (π/5) + cos (2π/5)) = 0` (section BL). -/
+theorem odd_ring_zero_five :
+    2 + 4 * (-Real.cos (Real.pi / 5) + Real.cos (2 * (Real.pi / 5))) = 0 := by
+  have h : 4 * Real.cos (Real.pi / 5) ^ 2 - 2 * Real.cos (Real.pi / 5) - 1 = 0 :=
+    Real.quadratic_root_cos_pi_div_five
+  rw [Real.cos_two_mul]
+  linear_combination 2 * h
+
+/-- The hexagon of two triangles at `s = 3`: on-site `2`, links `t(60°) = √3 + i √3/15`,
+`t(120°) = 1 + i`, `t(180°) = 4 i √3/3`; the centre at the Bloch phase `30°` is `6 + (12/5) √3`
+(section BL). -/
+theorem hexagon_top_level :
+    2 + (2 * √3 * (√3 / 2) + 2 * √3 / 15 * (1 / 2)) + (2 * (1 / 2) + 2 * (√3 / 2)) + 4 * √3 / 3
+      = 6 + 12 / 5 * √3 := by
+  have h : (√3 : ℝ) * √3 = 3 := Real.mul_self_sqrt (by norm_num)
+  linear_combination h
+
+/-- The discriminant of the link operator is `(4/w) ((w - 1)² - sin² θ) e^{-iθ}`; its real factor
+vanishes exactly on `w - 1 = ± sin θ`: the recoil circle inscribed in the ideal polygon
+(section BL). -/
+theorem link_discriminant_factor (w sn : ℝ) :
+    (w - 1) ^ 2 - sn ^ 2 = (w - 1 - sn) * (w - 1 + sn) := by ring
+
+/-- The triangle (rest, centre of mass, scattered photon) in velocity space has the angles `π/2`,
+`π/3`, `0` at the special point: its area is `π/6`, one of the six pieces cut from the ideal
+triangle by its medians, and the ideal angle `π/12` is half of it (section BL). -/
+theorem act_piece_area :
+    Real.pi - (Real.pi / 2 + Real.pi / 3) = Real.pi / 6 ∧ Real.pi / 6 / 2 = Real.pi / 12 := by
+  constructor <;> ring
+
 end FHQM

@@ -46,6 +46,12 @@ Summary of what the paper states (each claim is marked there as known, ours, or 
 A longer technical note with further material (a no-go statement, a chance estimate, neutrinos,
 radiative corrections) is [`docs/NOTE_EN.md`](docs/NOTE_EN.md).
 
+An addendum written after the paper was circulated,
+[`docs/AMPLITUDE_RING_EN.md`](docs/AMPLITUDE_RING_EN.md), shows that the ideal configuration
+(massless electron, `Q = 2/3`, phase `π/12`) follows from the tree-level Compton amplitude at the
+same kinematic point, and that this point is singled out by the amplitude itself. The measured
+phase is still not derived.
+
 ## The FHQM core
 
 `FHQM.mass_law` proves that log-additivity on the lattice `Λ = ℤ² ∪ ((½,½) + ℤ²)`, a
@@ -99,6 +105,7 @@ theorems and prints the axioms they depend on.
 | `scripts/` | numerical checks; `koide_bridges.py` is the main one |
 | `docs/paper/` | the paper: PDF, LaTeX source, figures |
 | `docs/PAPER_EN.md`, `docs/NOTE_EN.md` | paper source and the longer technical note |
+| `docs/AMPLITUDE_RING_EN.md` | addendum: the ideal ring from the tree-level Compton amplitude |
 | `docs/PREDICTIONS.md` | the pre-registration log (in Russian) |
 | `docs/figures/` | figures for later sections of the main script; not part of the paper |
 | `tools/` | a small formula checker |

@@ -73,3 +73,40 @@ example : (1 + 2 * (1 + (0 : ℝ) ^ 2) / 2) / 3 = 2 / 3 := koide_from_right_angl
 
 /-- info: 'FHQM.act_zero_level' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms act_zero_level
+
+example (c : ℝ) : (3 * 3 - 1) + (3 + 1) * c = 2 * ((3 + 1) + (3 - 1) * c) := half_wave_point c
+
+example (s : ℝ) (h : (3 * s - 1) * (s - 1) = (s + 1) ^ 2) : s = 0 ∨ s = 3 := half_wave_unique s h
+
+example (s : ℝ) (hs : s + 3 ≠ 0) : (5 * s - 3) / (2 * (s + 3)) = 1 ↔ s = 3 :=
+  closed_ring_zero_level s hs
+
+example (s : ℝ) :
+    s * (5 * s - 3) ^ 2 + 27 * (s + 1) ^ 2 - 8 * s * (s + 3) ^ 2 = (s - 3) * (17 * s ^ 2 - 9) :=
+  closed_ring_koide_factor s
+
+example :
+    (1 / 2 : ℝ) * ((3 * 3 - 1) + (3 + 1) * (-1 / 2)) / ((3 + 1) + (3 - 1) * (-1 / 2)) = 1 ∧
+      2 * (3 + 1) * (√3 / 2) ^ 3 / (√3 * ((3 + 1) + (3 - 1) * (-1 / 2))) = 1 :=
+  symbol_special_point
+
+example : 2 + 4 * (-Real.cos (Real.pi / 3)) = 0 := odd_ring_zero_three
+
+example : 2 + 4 * (-Real.cos (Real.pi / 5) + Real.cos (2 * (Real.pi / 5))) = 0 := odd_ring_zero_five
+
+example :
+    2 + (2 * √3 * (√3 / 2) + 2 * √3 / 15 * (1 / 2)) + (2 * (1 / 2) + 2 * (√3 / 2)) + 4 * √3 / 3
+      = 6 + 12 / 5 * √3 :=
+  hexagon_top_level
+
+example (w sn : ℝ) : (w - 1) ^ 2 - sn ^ 2 = (w - 1 - sn) * (w - 1 + sn) :=
+  link_discriminant_factor w sn
+
+example : Real.pi - (Real.pi / 2 + Real.pi / 3) = Real.pi / 6 ∧ Real.pi / 6 / 2 = Real.pi / 12 :=
+  act_piece_area
+
+/-- info: 'FHQM.half_wave_unique' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms half_wave_unique
+
+/-- info: 'FHQM.odd_ring_zero_five' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms odd_ring_zero_five

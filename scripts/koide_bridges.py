@@ -5696,6 +5696,200 @@ def qed_ring_levels():
     print("   2 (1 + sqrt2 cos(pi/12 + 2 pi k/3)) = 0, 3 - sqrt3, 3 + sqrt3 for the centre of each doublet.  The lepton point (the turn by 2.27 degrees) is not reached.")
 
 
+def ring_symbol():
+    section("BL. Eighty-eighth pass: a closed form for the ring from the amplitudes; the special point as a pure half-wave; the hexagon of two triangles")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 73.  Units m = 1, amplitudes in units of e^2.  u = angle in the centre-of-mass frame,")
+    print("theta = angle in the rest frame, w = omega/omega'.  A(u) = link operator in the turning basis (block 'spin up, normal' + 'spin down, in-plane'),")
+    print("t(u) = Tr A(u)/2 = the symbol of the ring: the centres of a ring of n directions are the sums of t(2 pi d/n) e^{-i d phi}, phi = (2k+1) pi/n.")
+    np, tmat, states, BASIS, NAMES, mink = _compton_tools()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SIG = 6.3e-6
+    TH = 2 * PI / 3
+    R3 = math.sqrt(3.0)
+    idx = (0, 1)
+    sg = [1 if BASIS[i][0] else -1 for i in idx]
+
+    def link(s, u):
+        T = tmat(s, 0.0, u)[0]
+        return np.diag([cmath.exp(1j * q * u / 2) for q in sg]) @ T[np.ix_(idx, idx)]
+
+    def sym(s, u):
+        return complex(np.trace(link(s, u))) / 2
+
+    def formula(s, u):
+        den = (s + 1) + (s - 1) * math.cos(u)
+        return (math.cos(u / 2) * ((3 * s - 1) + (s + 1) * math.cos(u)) + 2j * (s + 1) * math.sin(u / 2) ** 3 / math.sqrt(s)) / den
+
+    def rest(s, u):
+        """Angle in the rest frame, continuous in u on (0, 2 pi), and w."""
+        th = 2 * math.atan2(math.sin(u / 2), math.sqrt(s) * math.cos(u / 2))
+        return th, 1 + (s - 1) / 2 * (1 - math.cos(th))
+    rng = random.Random(88)
+    pts = [(rng.uniform(1.1, 10.0), rng.uniform(0.05, 2 * PI - 0.05)) for _ in range(12)]
+    d1 = max(abs(sym(s, u) - formula(s, u)) for s, u in pts)
+    d1b = 0.0
+    for s, u in pts:
+        th, w = rest(s, u)
+        d1b = max(d1b, abs(sym(s, u) - (math.sqrt(w) * cmath.exp(1j * th / 2) + math.cos(th) / math.sqrt(w) * cmath.exp(-1j * th / 2))))
+    herm = max(abs(link(s, -u) - link(s, u).conj().T).max() for s, u in pts)
+    anti = max(abs(link(s, u + 2 * PI) + link(s, u)).max() for s, u in pts)
+    print(f"  C1. twelve random points (1.1 < s < 10, 0 < u < 2 pi): t(u; s) from the Dirac matrices against")
+    print("        t = { cos(u/2) [(3s - 1) + (s + 1) cos u] + i 2 (s + 1) sin^3(u/2)/sqrt(s) } / [(s + 1) + (s - 1) cos u]")
+    print(f"      largest difference {d1:.0e}; in the rest-frame form sqrt(w) e^(i theta/2) + (cos theta/sqrt(w)) e^(-i theta/2): {d1b:.0e};")
+    print(f"      A(-u) = A(u)^+ to {herm:.0e}; A(u + 2 pi) = -A(u) to {anti:.0e}.")
+    grid = [2 * PI * j / 360 for j in range(1, 360)]
+    d2 = max(abs(sym(3.0, u).real - 2 * math.cos(u / 2)) for u in grid)
+
+    def harm(s, J, part):
+        """Weight of cos(J u) in Re t (part = 0) or of sin(J u) in Im t (part = 1): rectangle rule on a periodic integrand."""
+        N = 720
+        tot = 0.0
+        for j in range(N):
+            u = 2 * PI * (j + 0.5) / N
+            v = sym(s, u)
+            tot += (v.real * math.cos(J * u)) if part == 0 else (v.imag * math.sin(J * u))
+        return tot * 2 / N
+    row = []
+    for s in (1.5, 2.0, 2.5, 3.0, 3.5, 5.0):
+        row.append(f"s={s}: {harm(s, 0.5, 0) / 2:+.6f}, {harm(s, 1.5, 0) / 2:+.6f}")
+    print(f"  C2. s = 3: Re t - 2 cos(u/2) on a grid of 359 angles: at most {d2:.0e}.")
+    print("      weights of the waves with angular momentum 1/2 and 3/2 in Re t (per sign of the momentum): " + ";  ".join(row))
+    lo, hi = 2.0, 4.0
+    f32 = lambda s: harm(s, 1.5, 0)
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if f32(lo) * f32(mid) <= 0:
+            hi = mid
+        else:
+            lo = mid
+    print(f"      the weight of the wave 3/2 changes sign at s = {(lo + hi) / 2:.9f}; condition in closed form: (3s - 1)(s - 1) = (s + 1)^2, i.e. s = 3.")
+    print("      -> the special point is the one energy at which the real part of the symbol is a pure wave of angular momentum +-1/2: Re t = 2 cos(u/2).")
+    d3 = 0.0
+    for s in (1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 6.0, 2.775773):
+        v = sym(s, TH)
+        d3 = max(d3, abs(v.real - (5 * s - 3) / (2 * (s + 3))), abs(v.imag - 3 * R3 * (s + 1) / (2 * math.sqrt(s) * (s + 3))))
+    sl = 2.775773
+    vl = formula(sl, TH)
+    print(f"  C3. the closed ring of three (u = 120 degrees): Re t = (5s - 3)/(2(s + 3)), Im t = 3 sqrt3 (s + 1)/(2 sqrt(s) (s + 3)): largest difference at eight energies {d3:.0e};")
+    print(f"      at s = {sl}: modulus {abs(vl):.6f}, angle {PI / 3 - cmath.phase(vl):.6f} (section BK: 1.387860 and 2/9 = {2 / 9:.6f});")
+    pol = lambda s: s * (5 * s - 3) ** 2 + 27 * (s + 1) ** 2 - 8 * s * (s + 3) ** 2
+    print(f"      zero level <=> Re t = 1 <=> s = 3; Koide <=> |t|^2 = 2 <=> s (5s-3)^2 + 27 (s+1)^2 - 8 s (s+3)^2 = (s - 3)(17 s^2 - 9) = 0:"
+          f" identity at s = 2, 5, 7.5: {max(abs(pol(s) - (s - 3) * (17 * s * s - 9)) for s in (2.0, 5.0, 7.5)):.0e}; the other roots are +-3/sqrt17 = +-{3 / math.sqrt(17):.4f} (below the threshold s = 1).")
+    h = 1e-5
+    dd_ = ((PI / 3 - cmath.phase(formula(3 + h, TH))) - (PI / 3 - cmath.phase(formula(3 - h, TH)))) / (2 * h)
+    dr2 = (abs(formula(3 + h, TH)) ** 2 - abs(formula(3 - h, TH)) ** 2) / (2 * h)
+    print(f"      near the ideal: d(delta)/ds = {dd_:.6f} (1/6), d(r^2)/ds = {dr2:.6f} (1/3): moving along the family changes the angle and breaks Koide at the same order.")
+    d4 = [0.0, 0.0, 0.0]
+    for s, u in pts:
+        A = link(s, u)
+        th, w = rest(s, u)
+        d4[0] = max(d4[0], abs(abs(A[0, 1]) - abs(math.sqrt(w) - 1 / math.sqrt(w))), abs(abs(A[1, 0]) - abs(math.sqrt(w) - 1 / math.sqrt(w))))
+        d4[1] = max(d4[1], abs(A[0, 1] * A[1, 0] - (w - 1) ** 2 / w * cmath.exp(-1j * th)))
+        d4[2] = max(d4[2], abs(np.trace(A) ** 2 - 4 * np.linalg.det(A) - 4 / w * ((w - 1) ** 2 - math.sin(th) ** 2) * cmath.exp(-1j * th)))
+    print(f"  C4. the same twelve points: |A12| = |A21| = sqrt(w) - 1/sqrt(w) to {d4[0]:.0e}; A12 A21 = ((w - 1)^2/w) e^(-i theta) to {d4[1]:.0e};")
+    print(f"      discriminant (Tr A)^2 - 4 det A = (4/w) ((w - 1)^2 - sin^2 theta) e^(-i theta) to {d4[2]:.0e}.")
+    ok4 = d4[1] < 1e-9 and d4[2] < 1e-9
+    if ok4:
+        print("      -> the guess holds: the link operator has a double eigenvalue exactly where w - 1 = sin theta, i.e. eps tan(theta/2) = 1 - the recoil circle inscribed in the ideal polygon;")
+        print("         eigenvalues in general: t +- e^(-i theta/2) sqrt((w - 1)^2 - sin^2 theta)/sqrt(w).")
+    else:
+        print("      -> the guess for the phase of A12 A21 is WRONG away from the curve; the closed form of the discriminant stays unknown.")
+
+    def centres(n, s):
+        ts = [sym(s, 2 * PI * d / n) for d in range(n)]
+        out = []
+        for k in range(n):
+            ph = (2 * k + 1) * PI / n
+            out.append(sum(ts[d] * cmath.exp(-1j * d * ph) for d in range(n)))
+        return out
+    print("  C5. rings of n directions with links between all pairs: the level at the Bloch phase pi (it exists for odd n), and the largest imaginary part of all the centres:")
+    for s in (3.0, 2.5, 3.5):
+        row = []
+        for n in (3, 5, 7, 9):
+            cs = centres(n, s)
+            row.append(f"n={n}: {cs[(n - 1) // 2].real:+.2e} (imag. {max(abs(c.imag) for c in cs):.0e})")
+        print(f"      s = {s}: " + ";  ".join(row))
+    for n in (5, 7):
+        cs = [c.real for c in centres(n, 3.0)]
+        print(f"      s = 3, n = {n}: centres " + ", ".join(f"{c:+.6f}" for c in cs) + f";  sum of squares/(sum)^2 = {sum(c * c for c in cs) / sum(cs) ** 2:.6f}")
+    print("      -> at s = 3 every odd ring has an exactly massless centre level; this is the pure half-wave of C2 seen through the sum 2 + 4 sum (-1)^d cos(pi d/n) = 0.")
+    print("  C6. the hexagon (two triangles, links between all pairs) at s = 3:")
+    t60, t180 = sym(3.0, PI / 3), sym(3.0, PI)
+    lab60 = rest(3.0, PI / 3)[0]
+    print(f"      the act by 60 degrees: tan(theta/2) = {math.tan(lab60 / 2):.9f} (1/3), cos theta = {math.cos(lab60):.9f} (4/5): the 3-4-5 triangle in the rest frame;")
+    print(f"      t(60) = {t60.real:.9f} + {t60.imag:.9f} i (sqrt3 + i/(5 sqrt3) = {R3:.9f} + {1 / (5 * R3):.9f} i);  t(180) = {t180.real:+.1e} + {t180.imag:.9f} i (4i/sqrt3 = {4 / R3:.9f} i)")
+    cs6 = [c.real for c in centres(6, 3.0)]
+    pred = [6 + 2.4 * R3, -1.2 * R3, 0.4 * R3, -0.4 * R3, 1.2 * R3, 6 - 2.4 * R3]
+    print("      centres for phi = 30, 90, ..., 330 degrees: " + ", ".join(f"{c:+.6f}" for c in cs6))
+    print(f"      against 6 + (12/5) sqrt3, -(6/5) sqrt3, (2/5) sqrt3, -(2/5) sqrt3, (6/5) sqrt3, 6 - (12/5) sqrt3: largest difference {max(abs(a - b) for a, b in zip(cs6, pred)):.0e}")
+    w3 = cmath.exp(2j * PI / 3)
+    for nm, ks in (("even k (phi = 30, 150, 270)", (0, 2, 4)), ("odd k (phi = 90, 210, 330)", (1, 3, 5))):
+        tri = [cs6[k] for k in ks]
+        q = sum(v * v for v in tri) / sum(tri) ** 2
+        if min(tri) > 0:
+            _, rr, dl = brannen(tuple(v * v for v in tri))
+            print(f"      triple with {nm}: {', '.join(f'{v:+.6f}' for v in tri)}: Koide number {q:.6f}, modulus {rr:.6f}, angle {dl:.6f}  (leptons: 2/3, {R2:.6f}, {DL:.6f}; angle {(dl - DL) / SIG:+.0f} errors)")
+        else:
+            print(f"      triple with {nm}: {', '.join(f'{v:+.6f}' for v in tri)}: mixed signs, sum of squares/(sum)^2 = {q:.4f} - not a triple of masses")
+    print("      -> no lepton triple: the second triangle (with the back-scattering direction) spoils Koide's relation instead of turning the ring.")
+    N = 1440
+    cJ = {}
+    for J in (0.5, -0.5, 1.5, -1.5, 2.5, -2.5):
+        tot = 0j
+        for j in range(N):
+            u = 2 * PI * (j + 0.5) / N
+            tot += sym(3.0, u) * cmath.exp(-1j * J * u)
+        cJ[J] = tot / N
+    print("  C7. all directions (n -> infinity), s = 3: Fourier coefficients of the symbol, t(u) = sum of c_J e^(i J u):")
+    print(f"      c(+1/2) = {cJ[0.5].real:.9f} (4 - 4/sqrt3 = {4 - 4 / R3:.9f}), c(-1/2) = {cJ[-0.5].real:.9f} (4/sqrt3 - 2 = {4 / R3 - 2:.9f}),")
+    print(f"      c(+3/2) = {cJ[1.5].real:+.9f}, c(-3/2) = {cJ[-1.5].real:+.9f} (-+(9 - 5 sqrt3) = -+{9 - 5 * R3:.9f}), c(+5/2) = {cJ[2.5].real:+.9f}, c(-5/2) = {cJ[-2.5].real:+.9f}; imaginary parts at most {max(abs(v.imag) for v in cJ.values()):.0e}")
+    print("      -> no zero and no Koide triple in the continuum: the triple belongs to three directions, not to the amplitude as a whole.")
+
+    def tangent(p, x0):
+        """Unit tangent (Euclidean direction) at the point p of the geodesic from p to the ideal point (x0, 0) of the half-plane."""
+        c = (x0 * x0 - p[0] * p[0] - p[1] * p[1]) / (2 * (x0 - p[0]))
+        v = (p[1], c - p[0])            # perpendicular to the radius (p - centre)
+        if (x0 - p[0]) * v[0] < 0:
+            v = (-v[0], -v[1])
+        nrm = math.hypot(*v)
+        return (v[0] / nrm, v[1] / nrm)
+    d8 = 0.0
+    for _ in range(6):
+        s = rng.uniform(1.2, 6.0)
+        u = rng.uniform(0.3, 2.8)
+        th = rest(s, u)[0]
+        x0 = math.sqrt(s) / math.tan(u / 2)              # ideal point of the scattered photon; rest = (0, 1), centre of mass = (0, sqrt s)
+        tR, tC = tangent((0.0, 1.0), x0), tangent((0.0, math.sqrt(s)), x0)
+        angR = math.acos(max(-1.0, min(1.0, tR[1])))     # against the direction up (towards the centre of mass)
+        angC = math.acos(max(-1.0, min(1.0, -tC[1])))    # against the direction down (towards rest)
+        area = PI - angR - angC
+        d8 = max(d8, abs(area + 2 * cmath.phase(tmat(s, 0.0, u)[0][0, 0])), abs(angR - th), abs(angC - (PI - u)))
+    # the special point by brute force: the piece {0 < x < 1, above the circle of radius 2 about (1, 0)} of the ideal triangle
+    M = 200000
+    piece = sum(1 / math.sqrt(4 - ((j + 0.5) / M - 1) ** 2) for j in range(M)) / M
+    print(f"  C8. six random points: the triangle (rest, centre of mass, scattered photon) on the half-plane has the angles theta, pi - u, 0 and the area u - theta;")
+    print(f"      phase of the element 'spin up, normal' in the fixed basis = -area/2: largest deviation {d8:.0e}.")
+    print(f"      at the special point the area is pi/6 = {PI / 6:.9f}: one of the six pieces cut from the ideal triangle by its medians (direct integration {piece:.9f});")
+    print(f"      the ideal angle pi/12 is half of it - the spin-1/2 holonomy round that piece; twice the measured angle is {2 * DL:.7f}, short of pi/6 by {PI / 6 - 2 * DL:.7f}.")
+    print("  Corollaries of C1-C2 (written after the computation; they follow from the closed form and are not new tests):")
+    dc = 0.0
+    for eps in (0.3, 1.0, 2.5):
+        s = 1 + 2 * eps
+        dc = max(dc, abs(sym(s, 2 * math.atan(math.sqrt(s))) - math.sqrt(1 + eps) * cmath.exp(1j * PI / 4)))
+    print(f"      a) a right angle in the rest frame: the term with cos theta drops out and t = sqrt(1 + eps) e^(i pi/4) at any energy (eps = 0.3, 1, 2.5: to {dc:.0e}):")
+    print("         the stage lag of 45 degrees is half the right angle; three directions then fix eps = 1 and the gain sqrt2.")
+    dp = 0.0
+    for n in range(3, 10):
+        cs = [c.real for c in centres(n, 3.0)]
+        for k in range(n):
+            dp = max(dp, abs(cs[k] + cs[n - 1 - k] - (2 * n if k in (0, n - 1) else 0)))
+    print(f"      b) at s = 3 the centres of a ring of n directions (n = 3..9, all links) come in pairs of opposite sign, E(phi) + E(-phi) = 0, except the pair")
+    print(f"         phi = +-pi/n, whose sum is 2n (to {dp:.0e}); for three directions that leaves 0 and 3 +- sqrt3 Im t(120), and Koide's 2/3 is Im t(120) = 1.")
+    print("-> exact: the centres of any ring built from the tree amplitudes are fixed by one function, t(u; s), in closed form.  The special point s = 3 m^2 is")
+    print("   singled out by the amplitude itself: only there Re t = 2 cos(u/2), which makes a massless level in every odd ring, and in the ring of three also Koide's 2/3.")
+    print("   The lepton point is not reached by the closed ring, by the hexagon or by the continuum; the turn of 2.27 degrees is still missing.")
+
+
 def write_svg_echo(path):
     """Passes 83-85: the echo levels in the cusp of the triangle and the arc on Koide's circle (English labels)."""
     W_, H_ = 1500, 900
@@ -7582,4 +7776,5 @@ if __name__ == "__main__":
     echo_resonance_developed()
     qed_ring()
     qed_ring_levels()
+    ring_symbol()
     summary()
