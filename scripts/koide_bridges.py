@@ -6141,19 +6141,13 @@ def tetra_ring():
     print(f"      (1 + i)(sqrt3 +- 1)/2 = {lam[0].real:.6f}(1 + i), {lam[1].real:.6f}(1 + i): the phase is again 45 degrees (a right angle in the rest frame), but the two eigenvalues are no longer equal.")
 
 
-def pauli_ring():
-    section("BN. Ninetieth pass: does the massless level rest on g = 2?  The rings with an anomalous magnetic moment")
-    print("Fixed beforehand: docs/PREDICTIONS.md, section 75.  Vertices with the Pauli term (m = 1): absorption eps-slash - (kappa/2) eps-slash k-slash,")
-    print("emission eps'-slash + (kappa/2) eps'-slash k'-slash; kappa = F2(0) is the anomalous moment (the electron: alpha/2 pi).  Both signs of kappa are shown.")
+def _triangle_types():
+    """The triangle (three coplanar directions at 120 degrees): the turn by 120 degrees about the normal, the projectors onto the three symmetry
+    types of the block 'spin up, normal' + 'spin down, in-plane' (angular momentum 1/2, 3/2, -1/2), means over these types, Koide number and angle."""
     np, restricted, clusters, unit, site = _ring_tools()
-    _, RL, DL = brannen((ME, MMU, MTAU))
-    SIG = 6.3e-6
-    R3 = math.sqrt(3.0)
     TH = 2 * PI / 3
     w3 = cmath.exp(2j * PI / 3)
-    AE = 1 / 137.035999084 / (2 * PI)
     tri_dirs = [(math.cos(a), math.sin(a), 0.0) for a in (0.0, TH, 2 * TH)]
-    tet = [unit(v) for v in ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))]
     g = np.zeros((12, 12), dtype=complex)
     for a in range(3):
         for sp in range(2):
@@ -6165,15 +6159,33 @@ def pauli_ring():
         lam = cmath.exp(-1j * J * TH)
         PJ.append(sum(lam ** (-k) * np.linalg.matrix_power(g, k) for k in range(3)) / 3 @ Pb)
 
-    def means(s, kap):
-        """Means over the three symmetry types of the triangle (block 'up, normal' + 'down, in-plane'; angular momentum 1/2, 3/2, -1/2)."""
-        H = restricted(s, tri_dirs, kappa=kap)
+    def type_means(H):
         return [(np.trace(P @ H) / np.trace(P)).real for P in PJ]
+
+    def means(s, kap):
+        """Means over the three symmetry types of the restricted matrix at the energy s with the anomalous moment kap."""
+        return type_means(restricted(s, tri_dirs, kappa=kap))
 
     def qd(tri):
         a = sum(tri) / 3
         c1 = sum(v * w3 ** (-k) for k, v in enumerate(tri))
         return sum(v * v for v in tri) / sum(tri) ** 2, abs(((cmath.phase(c1 / a) + TH / 2) % TH) - TH / 2)
+    return tri_dirs, g, PJ, type_means, means, qd
+
+
+def pauli_ring():
+    section("BN. Ninetieth pass: does the massless level rest on g = 2?  The rings with an anomalous magnetic moment")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 75.  Vertices with the Pauli term (m = 1): absorption eps-slash - (kappa/2) eps-slash k-slash,")
+    print("emission eps'-slash + (kappa/2) eps'-slash k'-slash; kappa = F2(0) is the anomalous moment (the electron: alpha/2 pi).  Both signs of kappa are shown.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SIG = 6.3e-6
+    R3 = math.sqrt(3.0)
+    TH = 2 * PI / 3
+    w3 = cmath.exp(2j * PI / 3)
+    AE = 1 / 137.035999084 / (2 * PI)
+    tet = [unit(v) for v in ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))]
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
     K0 = 0.3
     H3, H4 = restricted(3.0, tri_dirs, kappa=K0), restricted(2.0, tet, kappa=K0)
     mask3, mask4 = 1 - np.kron(np.eye(3), np.ones((4, 4))), 1 - np.kron(np.eye(4), np.ones((4, 4)))
@@ -6378,6 +6390,163 @@ def pauli_ring():
     print(f"  E4. if Koide's relation is exact, m_mu/m_e fixes the angle, {dK:.9f} +- 4e-10; then kappa = {solK[1]:+.9f} +- {sK:.0e}, and -1/(4 pi) is {abs(K4 - solK[1]) / sK:.0f} errors away.")
     verdict = "rejected" if abs(mt1 - MTAU) > 3 * DMTAU else ("a weak coincidence, not a finding" if cov / (hi_i - lo_i) > 0.01 else "an unlikely coincidence; still seen after the fit")
     print(f"  -> the hypothesis kappa = -1/(4 pi): {verdict}.  It needs Koide's relation to be inexact ({q1 - 2 / 3:+.1e}) and predicts m_tau = {mt1:.4f} MeV.")
+
+
+def ring_deformations():
+    section("BO. Ninety-first pass: which deformations turn the ring - the tangent line and the circle")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 77.  Triangle at s = 3: the means of the restricted matrix over the three symmetry types are")
+    print("E = 3 + sqrt3, 0, 3 - sqrt3 (sum 6, sum of squares 24).  NOTE: the zero is a mean over a symmetry type (of the two levels +-sqrt2), not an eigenvalue.")
+    print("Measure M1 (tangency): a shift dE of the three means leaves the Koide number unchanged at first order iff F = sum (E_k - 4) dE_k = 0 (dQ = F/18).")
+    print("Measure M2 (exactness): the Koide number at the lepton angle.  Any motion along the tangent, t = (1 + i)(1 + i tau), gives 2/3 + tau^2/3.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SIG, SQ = 6.3e-6, 5.1e-6
+    R3 = math.sqrt(3.0)
+    TH = 2 * PI / 3
+    H0 = restricted(3.0, tri_dirs)
+    E0 = type_means(H0)
+    I12 = np.eye(12)
+    psi = PI / 12 - DL
+
+    def twisted(chi, phase):
+        """Each link a -> a+1 multiplied by diag(e^{i chi}, e^{-i chi}) on the spin index (a spin rotation about the normal) and by e^{i phase}; reverse links by the conjugate."""
+        S = np.kron(np.diag([cmath.exp(1j * chi), cmath.exp(-1j * chi)]), np.eye(2)) * cmath.exp(1j * phase)
+        H = H0.copy()
+        for a in range(3):
+            b = (a + 1) % 3
+            H[4 * b:4 * b + 4, 4 * a:4 * a + 4] = S @ H0[4 * b:4 * b + 4, 4 * a:4 * a + 4]
+            H[4 * a:4 * a + 4, 4 * b:4 * b + 4] = H0[4 * a:4 * a + 4, 4 * b:4 * b + 4] @ S.conj().T
+        return H
+
+    def F(dE):
+        return sum((e - 4) * d for e, d in zip(E0, dE))
+    h = 1e-5
+    diff = lambda fp, fm: [(a - b) / (2 * h) for a, b in zip(fp, fm)]
+    fams = (
+        ("the energy s", diff(means(3 + h, 0.0), means(3 - h, 0.0))),
+        ("the Pauli term kappa", diff(means(3.0, h), means(3.0, -h))),
+        ("the echo H + eps H^2", type_means(H0 @ H0)),
+        ("H + eps H^3", type_means(H0 @ H0 @ H0)),
+        ("a spin rotation on each link", diff(type_means(twisted(h, 0.0)), type_means(twisted(-h, 0.0)))),
+        ("a common phase on each link", diff(type_means(twisted(0.0, h)), type_means(twisted(0.0, -h)))),
+    )
+    print(f"  Z1. M1 at the special point (ideal means {E0[0]:.6f}, {E0[1]:+.6f}, {E0[2]:.6f}; hermiticity of the twisted matrices {abs(twisted(0.3, 0.2) - twisted(0.3, 0.2).conj().T).max():.0e}):")
+    for nm, dE in fams:
+        f_ = F(dE)
+        print(f"      {nm:30s}: dE = {dE[0]:+.6f}, {dE[1]:+.6f}, {dE[2]:+.6f};  F = {f_:+.6f}  -> {'tangent' if abs(f_) < 1e-6 else 'NOT tangent (dQ = ' + format(f_ / 18, '+.6f') + ' per unit)'}")
+
+    def solve(fam, lo, hi):
+        """The parameter at which the angle of the three means equals the measured angle (bisection; the bracket is checked)."""
+        f = lambda p: qd(fam(p))[1] - DL
+        if f(lo) * f(hi) > 0:
+            return None
+        for _ in range(100):
+            mid = (lo + hi) / 2
+            if f(lo) * f(mid) <= 0:
+                hi = mid
+            else:
+                lo = mid
+        return (lo + hi) / 2
+    sgn_chi = 1.0 if qd(type_means(twisted(1e-3, 0.0)))[1] < PI / 12 else -1.0
+    sgn_ph = 1.0 if qd(type_means(twisted(0.0, 1e-3)))[1] < PI / 12 else -1.0
+    series = lambda eps: type_means(H0 @ np.linalg.inv(I12 - eps * H0))
+    cases = (
+        ("the Pauli term, kappa = -p", lambda p: means(3.0, -p), 0.0, 0.3),
+        ("the echo H + p H^2", lambda p: type_means(H0 + p * (H0 @ H0)), 0.0, 0.3),
+        ("the echo series H/(1 - p H)", series, 0.0, 0.12),
+        ("a spin rotation, chi = p", lambda p: type_means(twisted(sgn_chi * p, 0.0)), 0.0, 0.5),
+        ("a common phase, psi = p", lambda p: type_means(twisted(0.0, sgn_ph * p)), 0.0, 0.3),
+    )
+    print(f"  Z2. M2 at the measured angle {DL:.7f} (psi = {psi:.7f}; tan^2(psi)/3 = {math.tan(psi) ** 2 / 3:.3e}; one error of the measured Koide number = {SQ:.1e}):")
+    for nm, fam, lo, hi in cases:
+        p = solve(fam, lo, hi)
+        if p is None:
+            print(f"      {nm:30s}: the measured angle is not reached for p between {lo} and {hi}")
+            continue
+        m_ = fam(p)
+        q_, d_ = qd(m_)
+        print(f"      {nm:30s}: p = {p:.6f}; means {m_[0]:.6f}, {m_[1]:+.6f}, {m_[2]:.6f}; Koide number - 2/3 = {q_ - 2 / 3:+.3e} ({(q_ - 2 / 3) / SQ:+.0f} errors)")
+    t_chi = lambda chi: (2 - type_means(twisted(chi, 0.0))[1]) / 2 + 1j * (type_means(twisted(chi, 0.0))[0] - type_means(twisted(chi, 0.0))[2]) / (2 * R3)
+    dev_chi = max(abs(t_chi(sgn_chi * c) - (1 + 1j) * (math.cos(c) + 0.5j * math.sin(c))) for c in (0.05, 0.2, 0.7))
+    dev_chi2 = max(abs(t_chi(-sgn_chi * c) - (1 + 1j) * (math.cos(c) + 0.5j * math.sin(c))) for c in (0.05, 0.2, 0.7))
+    print(f"      (the symbol under the spin rotation against (1 + i)(cos chi + (i/2) sin chi): {min(dev_chi, dev_chi2):.0e} for one of the two signs of chi)")
+    print("      -> the Pauli term and the echo move the symbol along the SAME straight line, the tangent; only a common phase follows the circle, and it has no mechanism here.")
+
+    # Z3: dependence on kappa only through (1 + kappa)^2 ?
+    def symbols(s, u, kap):
+        H = restricted(s, [(1.0, 0.0, 0.0), (math.cos(u), math.sin(u), 0.0)], kappa=kap)
+        idx = [1, 2]                                  # block 'spin up, normal' + 'spin down, in-plane' (index = 2 spin + polarisation; polarisation 0 = in-plane, 1 = normal)
+        link = H[np.ix_([4 + i for i in idx], idx)]
+        A = np.diag([cmath.exp(1j * u / 2), cmath.exp(-1j * u / 2)]) @ link
+        return complex(np.trace(A)) / 2, complex(np.trace(H[np.ix_(idx, idx)])) / 2
+    rng = random.Random(91)
+    pts = [(rng.uniform(1.1, 10.0), rng.uniform(0.05, 2 * PI - 0.05)) for _ in range(12)]
+    form = lambda s, u: (math.cos(u / 2) * ((3 * s - 1) + (s + 1) * math.cos(u)) + 2j * (s + 1) * math.sin(u / 2) ** 3 / math.sqrt(s)) / ((s + 1) + (s - 1) * math.cos(u))
+    same = max(abs(symbols(s, u, 0.0)[0] - form(s, u)) for s, u in pts)
+    w3_ = [0.0, 0.0, 0.0, 0.0]
+    for s, u in pts:
+        v = {k: symbols(s, u, k) for k in (-1.0, 0.0, 1.0, 2.0)}
+        for j in range(2):
+            c2 = (v[1.0][j] + v[-1.0][j]) / 2 - v[0.0][j]
+            b1 = (v[1.0][j] - v[-1.0][j]) / 2
+            cubic = v[2.0][j] - (v[0.0][j] + 2 * b1 + 4 * c2)
+            w3_[j] = max(w3_[j], abs(b1 - 2 * c2))
+            w3_[2 + j] = max(w3_[2 + j], abs(cubic))
+    v = {k: symbols(3.0, TH, k) for k in (-1.0, 0.0, 1.0)}
+    cM = (v[1.0][0] + v[-1.0][0]) / 2 - v[0.0][0]
+    cE = v[0.0][0] - cM
+    print(f"  Z3. the symbol with kappa, t = a + b kappa + c kappa^2, at twelve random (s, u) (the same object as in section BL at kappa = 0: {same:.0e}; no cubic term: {max(w3_[2:]):.0e}):")
+    print(f"      |b - 2c| is at most {w3_[0]:.0e} for the link symbol and {w3_[1]:.0e} for the forward (on-site) half-trace.")
+    if max(w3_[:2]) < 1e-9:
+        print("      -> the hypothesis holds: t = t_E + (1 + kappa)^2 t_M, an 'electric' part plus (g/2)^2 times a 'magnetic' part, at every energy and angle.")
+        print(f"         At the special point t_E = {cE.real:+.6f}{cE.imag:+.6f}i = (3 + 5i)/4 and t_M = {cM.real:+.6f}{cM.imag:+.6f}i = (1 - i)/4.")
+    else:
+        print("      -> the hypothesis FAILS: the dependence on kappa is not through (1 + kappa)^2 alone.")
+    print("  Z4. the Pauli term at other energies: derivatives of the Koide number and of the angle with respect to kappa at kappa = 0:")
+    row = []
+    for s in (2.0, 2.5, 3.0, 3.5, 4.0):
+        qp, qm = qd(means(s, h)), qd(means(s, -h))
+        row.append(f"s = {s}: {(qp[0] - qm[0]) / (2 * h):+.6f}, {(qp[1] - qm[1]) / (2 * h):+.6f}")
+    print("      " + ";  ".join(row))
+    tet = [unit(v_) for v_ in ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))]
+    sk = 2 * R3 - 1
+
+    def tq(kap):
+        lv = [abs(v_) for v_, m in clusters(np.linalg.eigvalsh(restricted(sk, tet, kappa=kap))) if m == 4]
+        return sum(x * x for x in lv) / sum(lv) ** 2 if len(lv) == 3 else float("nan")
+    hk = 1e-4
+    print(f"  Z5. the tetrahedron at s = 2 sqrt3 - 1 (moduli of the three four-fold levels): Koide number {tq(0.0):.9f} at kappa = 0; one-sided derivatives with respect to |kappa|:")
+    print(f"      {(tq(hk) - tq(0.0)) / hk:+.4f} (kappa > 0), {(tq(-hk) - tq(0.0)) / hk:+.4f} (kappa < 0): a first-order change - on the tetrahedron kappa is not a turn.")
+
+    def cross(a, b):
+        return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+    print("  Z6. the tetrahedron: are the four zero modes the kernel of the map 'state -> (eps, khat x eps) (x) spin' (a 12 x 16 matrix B)?")
+    for s, kap in ((1.5, 0.0), (2.0, 0.0), (3.0, 0.0), (5.0, 0.0), (2.0, 0.1)):
+        cols = []
+        for n in tet:
+            pol = site(s, n)[2]
+            for sp in range(2):
+                for e4 in pol:
+                    e = e4[1:]
+                    vv = np.zeros(12, dtype=complex)
+                    vv[6 * sp:6 * sp + 3] = e
+                    vv[6 * sp + 3:6 * sp + 6] = cross(n, e)
+                    cols.append(vv)
+        B = np.array(cols).T
+        sv = np.linalg.svd(B, compute_uv=False)
+        rank = int(sum(1 for x in sv if x > 1e-9))
+        _, _, Vh = np.linalg.svd(B)
+        N = Vh[rank:].conj().T                       # an orthonormal basis of the kernel of B
+        H = restricted(s, tet, kappa=kap)
+        w_, V_ = np.linalg.eigh(H)
+        V0 = V_[:, [i for i in range(16) if abs(w_[i]) < 1e-9]]
+        inv = abs(H @ N - N @ (N.conj().T @ H @ N)).max()
+        sub = np.linalg.eigvalsh(N.conj().T @ H @ N)
+        print(f"      s = {s}, kappa = {kap}: rank of B = {rank}, kernel of dimension {16 - rank}; zero modes of H: {V0.shape[1]}; |B V0| = {abs(B @ V0).max() if V0.shape[1] else float('nan'):.0e};"
+              f" |H on ker B| = {abs(H @ N).max():.1e}; ker B invariant under H to {inv:.0e}, levels of H there: {', '.join(f'{x:+.6f}' for x in sub)}")
+    print("-> the tangent line is common to several natural deformations (the anomalous moment, the echo H^2, a spin rotation); the lepton point lies on the circle,")
+    print("   5e-4 away in the Koide number, and only a common phase on the links follows the circle.  That phase is the missing piece.")
 
 
 def write_svg_echo(path):
@@ -8269,4 +8438,5 @@ if __name__ == "__main__":
     ring_symbol()
     tetra_ring()
     pauli_ring()
+    ring_deformations()
     summary()
