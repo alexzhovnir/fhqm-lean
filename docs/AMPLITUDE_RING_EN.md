@@ -89,7 +89,43 @@ The on-site term `d = 0` is the forward amplitude.
    the area is `π/6`, one of the six pieces into which the medians cut the ideal triangle, and
    the ideal phase `π/12` is half of it. (Lean: `act_spin_phase`, `act_piece_area`.)
 
-## 3. What is not obtained
+## 3. The regular ideal tetrahedron
+
+The ring does not need the turning basis: one can restrict the tree-level matrix of Compton
+scattering directly to the states "photon along one of `N` directions, electron opposite"
+(`4N` states with spin and polarisation). For the triangle at `s = 3` this `12 × 12` matrix has
+the levels `3 + √3 ± √2`, `±√2`, `3 − √3 ± √2`, each twice, and the centres of item 5 above are
+the means over the three symmetry types — an independent check of section 2.
+
+1. **A right angle for every regular simplex.** Take `N` equal light-like vectors pointing to the
+   vertices of a regular simplex, the photon being one of them and the electron the sum of the
+   other `N − 1`. Then `s = N/(N − 2)`, `cos u = −1/(N − 1)`, `tan²(u/2) = s`, so the scattering
+   angle in the rest frame is a right angle for every `N`, with `ε = 1/(N − 2)`. In velocity space
+   the electron states are the points where the inscribed sphere of radius `artanh(1/(N − 1))`
+   touches the faces of the regular ideal simplex. Three space dimensions allow two cases: the
+   triangle (`s = 3`, `ε = 1`, radius `½ ln 3`) and the tetrahedron (`s = 2`, `t = −1/3`,
+   `u = 1/3`, `ε = 1/2`, radius `½ ln 2`). (Lean: `simplex_right_angle`.)
+2. **The levels of the tetrahedron.** Under the double group of the tetrahedron the sixteen
+   states decompose as `Γ₆ + Γ₇ + 3Γ₈`: two two-fold levels and three four-fold ones. Numerically
+   (forty energies, agreement to `10⁻¹⁴`; closed forms fitted, not derived)
+
+   ```
+   four-fold:  −4(s − 1)/(s + 2),   0,   4(s + 3)/(s + 2);        two-fold:  (8/(s + 2))·(s ∓ 1/√s).
+   ```
+
+   At the tetrahedral point `s = 2` these are `−1, 0, 5` and `4 ∓ √2`. One four-fold level is
+   exactly massless at every energy. (Lean: `tetra_special_levels`, `tetra_levels_trace`,
+   `tetra_levels_square_sum`.)
+3. **Koide's relation on the tetrahedron.** The moduli of the four-fold levels are in the ratio
+   `(s − 1) : 0 : (s + 3)`; Koide's relation for them is `(s + 1)² = 12`, i.e. `s = 2√3 − 1`,
+   which is not the tetrahedral point (there the number is `13/18`). With a massless level,
+   Koide's relation by itself gives the phase `π/12`.
+   (Lean: `tetra_koide_moduli`, `tetra_koide_point`.)
+
+A massless state is thus generic in these rings: at the special point for the triangle, at
+`s = 3` for every odd ring, at every energy for the tetrahedron.
+
+## 4. What is not obtained
 
 * **The measured phase.** The charged leptons have `δ = 0.2222248(63)`, not `π/12 = 0.2617994`.
   In the language of the symbol they need `t(120°) = (1 + i)·e^{iψ}` with `ψ = 2.27°`: a turn
@@ -99,6 +135,9 @@ The on-site term `d = 0` is the forward amplitude.
   centres `6 ± (12/5)√3, ±(6/5)√3, ±(2/5)√3` and no lepton triple (the positive triple has
   `0.646`); the continuum of all directions has no Koide triple at all
   (`c_{±1/2} = 4 − 4/√3, 4/√3 − 2`; `c_{±3/2} = ∓(9 − 5√3)`).
+  On the tetrahedron the two non-zero four-fold levels are in the ratio `5` at `s = 2`; the ideal
+  needs `2 + √3 = 3.732`, the leptons have `√(m_τ/m_μ) = 4.101` together with a non-zero electron
+  mass, and the third level is exactly zero at every energy.
 * **The ring itself.** That masses should be read from a ring of three directions, and from the
   centre of each doublet rather than from its branches, is an assumption, not a derivation.
 * **Beyond tree level.** Loop corrections were not computed; their natural size, `α/π`, is more
@@ -107,13 +146,13 @@ The on-site term `d = 0` is the forward amplitude.
   material. A limited search did not find the statements of section 2 about the point `s = 3m²`
   or a link to Brannen's phase; "not found" is not a claim of novelty.
 
-## 4. Reproducing
+## 5. Reproducing
 
 ```
-python3 scripts/koide_bridges.py     # sections BJ, BK, BL
+python3 scripts/koide_bridges.py     # sections BJ, BK, BL, BM
 lake build && bash scripts/check_forbidden.sh
 ```
 
 The Lean statements are in `FHQM/KoideCompton.lean` (tests in `FHQMTest/KoideCompton.lean`). The
-hypotheses were written down before each computation in `docs/PREDICTIONS.md`, records 71–73 (in
+hypotheses were written down before each computation in `docs/PREDICTIONS.md`, records 71–74 (in
 Russian), including the expectations that turned out wrong.

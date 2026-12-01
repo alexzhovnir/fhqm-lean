@@ -110,3 +110,29 @@ example : Real.pi - (Real.pi / 2 + Real.pi / 3) = Real.pi / 6 ∧ Real.pi / 6 / 
 
 /-- info: 'FHQM.odd_ring_zero_five' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms odd_ring_zero_five
+
+example (N c : ℝ) (hc : c * (N - 1) = -1) : (N - 2) * (1 - c) = N * (1 + c) :=
+  simplex_right_angle N c hc
+
+example :
+    -4 * ((2 : ℝ) - 1) / (2 + 2) = -1 ∧ 4 * ((2 : ℝ) + 3) / (2 + 2) = 5 ∧
+      8 / ((2 : ℝ) + 2) * 2 = 4 :=
+  tetra_special_levels
+
+example (s d : ℝ) (hs : s + 2 ≠ 0) :
+    2 * (8 / (s + 2) * (s - d) + 8 / (s + 2) * (s + d))
+      + 4 * (-4 * (s - 1) / (s + 2) + 0 + 4 * (s + 3) / (s + 2)) = 32 :=
+  tetra_levels_trace s d hs
+
+example : 2 * ((4 - √2) ^ 2 + (4 + √2) ^ 2) + 4 * ((-1 : ℝ) ^ 2 + 0 ^ 2 + 5 ^ 2) = 176 :=
+  tetra_levels_square_sum
+
+example (s : ℝ) :
+    3 * ((s - 1) ^ 2 + 0 ^ 2 + (s + 3) ^ 2) - 2 * ((s - 1) + 0 + (s + 3)) ^ 2
+      = -2 * ((s + 1) ^ 2 - 12) :=
+  tetra_koide_moduli s
+
+example : (2 * √3 - 1 + 1) ^ 2 = 12 := tetra_koide_point
+
+/-- info: 'FHQM.tetra_levels_trace' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms tetra_levels_trace

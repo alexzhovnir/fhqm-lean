@@ -5424,8 +5424,8 @@ def echo_resonance_developed():
     print("   a wave of unit strength makes the electron run round this circle, so the angle is a phase of light.  What stops it at 2/9 is not derived.")
 
 
-def _compton_tools():
-    """Tree-level Compton scattering with Dirac matrices: electron spin along the normal to the plane, linear photon polarisations."""
+def _dirac_tools():
+    """Dirac matrices, slashed vectors, the Minkowski product and spinors with the spin along z in the rest frame."""
     import numpy as np
     I2 = np.eye(2, dtype=complex)
     sx = np.array([[0, 1], [1, 0]], dtype=complex)
@@ -5448,6 +5448,12 @@ def _compton_tools():
         chi = np.array([1, 0], dtype=complex) if up else np.array([0, 1], dtype=complex)
         low = (p[1] * sx + p[2] * sy + p[3] * sz) @ chi / n
         return np.concatenate([n * chi, low])
+    return np, g0, ID, slash, mink, spinor
+
+
+def _compton_tools():
+    """Tree-level Compton scattering with Dirac matrices: electron spin along the normal to the plane, linear photon polarisations."""
+    np, g0, ID, slash, mink, spinor = _dirac_tools()
 
     def states(s, a):
         """Photon along the angle a in the plane, electron opposite (centre-of-mass frame); polarisations: normal, in-plane."""
@@ -5888,6 +5894,239 @@ def ring_symbol():
     print("-> exact: the centres of any ring built from the tree amplitudes are fixed by one function, t(u; s), in closed form.  The special point s = 3 m^2 is")
     print("   singled out by the amplitude itself: only there Re t = 2 cos(u/2), which makes a massless level in every odd ring, and in the ring of three also Koide's 2/3.")
     print("   The lepton point is not reached by the closed ring, by the hexagon or by the continuum; the turn of 2.27 degrees is still missing.")
+
+
+def tetra_ring():
+    section("BM. Eighty-ninth pass: the ring on the regular ideal tetrahedron - four light directions")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 74.  Units m = 1, amplitudes in units of e^2.  The matrix of tree-level Compton scattering is restricted")
+    print("to the states 'photon along one of N directions, electron opposite' (centre-of-mass frame), 4 N states with spin and polarisation; no turning basis is used.")
+    np, g0, ID, slash, mink, spinor = _dirac_tools()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SIG = 6.3e-6
+    R3 = math.sqrt(3.0)
+    TH = 2 * PI / 3
+    w3 = cmath.exp(2j * PI / 3)
+
+    def cross(a, b):
+        return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+    def unit(a):
+        n = math.sqrt(sum(x * x for x in a))
+        return tuple(x / n for x in a)
+
+    def site(s, n):
+        """Photon along n, electron opposite; polarisations: e1 = z x n (or x x n), e2 = n x e1."""
+        kap, E = (s - 1) / (2 * math.sqrt(s)), (s + 1) / (2 * math.sqrt(s))
+        e1 = unit(cross((0.0, 0.0, 1.0) if abs(n[2]) < 0.9 else (1.0, 0.0, 0.0), n))
+        e2 = cross(n, e1)
+        k = (kap,) + tuple(kap * x for x in n)
+        p = (E,) + tuple(-kap * x for x in n)
+        return k, p, ((0.0,) + e1, (0.0,) + e2), (spinor(p, True), spinor(p, False))
+
+    def restricted(s, dirs, gauge=False):
+        """T restricted to the directions dirs; index = 4 site + 2 spin + polarisation (spin 0 = up along z, polarisation 0 = e1, 1 = e2)."""
+        st = [site(s, n) for n in dirs]
+        N = len(dirs)
+        H = np.zeros((4 * N, 4 * N), dtype=complex)
+        for b in range(N):
+            k2, p2, pol2, sp2 = st[b]
+            ub = [x.conj() @ g0 for x in sp2]
+            for a in range(N):
+                k1, p1, pol1, sp1 = st[a]
+                P = tuple(x + y for x, y in zip(p1, k1))
+                q = tuple(x - y for x, y in zip(p1, k2))
+                den_s, den_u = mink(P, P) - 1, mink(q, q) - 1
+                for ji in range(2):
+                    e1m = slash(k1 if gauge else pol1[ji])
+                    for jf in range(2):
+                        e2m = slash(pol2[jf])
+                        G = e2m @ (slash(P) + ID) @ e1m / den_s + e1m @ (slash(q) + ID) @ e2m / den_u
+                        for sf in range(2):
+                            for si in range(2):
+                                H[4 * b + 2 * sf + jf, 4 * a + 2 * si + ji] = ub[sf] @ G @ sp1[si]
+        return H
+
+    def clusters(vals, tol=1e-7):
+        out = []
+        for v in sorted(vals):
+            if out and abs(v - out[-1][0]) < tol:
+                out[-1][1] += 1
+            else:
+                out.append([v, 1])
+        return [(v, m) for v, m in out]
+
+    def qd(tri):
+        """Koide number, modulus and folded angle of a triple read as square roots of masses (signs kept)."""
+        a = sum(tri) / 3
+        c1 = sum(v * w3 ** (-k) for k, v in enumerate(tri))
+        q = sum(v * v for v in tri) / sum(tri) ** 2
+        return q, 2 * abs(c1) / 3 / abs(a), abs(((cmath.phase(c1 / a) + TH / 2) % TH) - TH / 2)
+    xl = [math.sqrt(m) for m in (ME, MMU, MTAU)]
+    QL = sum(m for m in (ME, MMU, MTAU)) / sum(xl) ** 2
+    dq = (MTAU + 0.09) / (xl[0] + xl[1] + math.sqrt(MTAU + 0.09)) ** 2 + (ME + MMU) / (xl[0] + xl[1] + math.sqrt(MTAU + 0.09)) ** 2 - QL
+    SQ = abs(dq)
+    print(f"  Leptons: Koide number {QL:.7f} +- {SQ:.7f} (from the error of the tau mass), angle {DL:.7f} +- {SIG:.7f}; the ideal: 2/3, pi/12 = {PI / 12:.7f}.")
+
+    # G0: the triangle by direct restriction
+    tri_dirs = [(math.cos(a), math.sin(a), 0.0) for a in (0.0, TH, 2 * TH)]
+    H3 = restricted(3.0, tri_dirs)
+    ev3 = np.linalg.eigvalsh(H3)
+    exp3 = sorted([3 + R3 + R2, 3 + R3 - R2, R2, -R2, 3 - R3 + R2, 3 - R3 - R2] * 2)
+    print(f"  G0. the triangle at s = 3, direct restriction (12 x 12): Hermitian to {abs(H3 - H3.conj().T).max():.0e}; levels (value x multiplicity): "
+          + ", ".join(f"{v:+.6f} x{m}" for v, m in clusters(ev3)))
+    print(f"      against 3 + sqrt3 +- sqrt2, +-sqrt2, 3 - sqrt3 +- sqrt2, each twice: largest difference {max(abs(a - b) for a, b in zip(sorted(ev3), exp3)):.0e}.")
+    # symmetry types of the triangle: the turn by 120 degrees about the normal (spin phases e^{-+i 60 deg}; e1 turns with the direction, e2 is the normal) and the parity block
+    g = np.zeros((12, 12), dtype=complex)
+    for a in range(3):
+        for sp in range(2):
+            for pl in range(2):
+                g[4 * ((a + 1) % 3) + 2 * sp + pl, 4 * a + 2 * sp + pl] = cmath.exp((-1j if sp == 0 else 1j) * TH / 2)
+    comm = abs(g @ H3 - H3 @ g).max()
+    row = []
+    for blk, nm in (((1, 2), "block 'up, normal' + 'down, in-plane'"), ((0, 3), "block 'up, in-plane' + 'down, normal'")):
+        Pb = np.diag([1.0 if (i % 4) in blk else 0.0 for i in range(12)])
+        means = []
+        for J in (0.5, 1.5, -0.5):
+            lam = cmath.exp(-1j * J * TH)
+            PJ = sum(lam ** (-k) * np.linalg.matrix_power(g, k) for k in range(3)) / 3
+            Pr = PJ @ Pb
+            means.append((np.trace(Pr @ H3) / np.trace(Pr)).real)
+        row.append(f"{nm}: " + ", ".join(f"{v:+.6f}" for v in means))
+    print(f"      the turn by 120 degrees commutes with the matrix to {comm:.0e}; means over each symmetry type (angular momentum 1/2, 3/2, -1/2 about the normal):")
+    print("        " + ";  ".join(row))
+    print(f"      -> the direct restriction reproduces passes 86-88: the centres 3 + sqrt3 = {3 + R3:.6f}, 0, 3 - sqrt3 = {3 - R3:.6f} are the means over the three symmetry types.")
+
+    # G1: the tetrahedron
+    tet = [unit(v) for v in ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))]
+    s4 = 2.0
+    k1, p1, _, _ = site(s4, tet[0])
+    k2, p2, _, _ = site(s4, tet[1])
+    P = tuple(x + y for x, y in zip(p1, k1))
+    dk = tuple(x - y for x, y in zip(k1, k2))
+    q = tuple(x - y for x, y in zip(p1, k2))
+    cu = sum(x * y for x, y in zip(tet[0], tet[1]))
+    lab = 2 * math.atan(math.sqrt((1 - cu) / (1 + cu)) / math.sqrt(s4))
+    others = tuple(sum(site(s4, tet[j])[0][i] for j in (1, 2, 3)) for i in range(4))
+    H4 = restricted(s4, tet)
+    onsite = max(abs(H4[4 * a:4 * a + 4, 4 * a:4 * a + 4] - 2 * np.eye(4)).max() for a in range(4))
+    gau = abs(restricted(s4, tet, gauge=True) * (1 - np.kron(np.eye(4), np.ones((4, 4))))).max()
+    print(f"  G1. the tetrahedron: four directions with cos u = {cu:.6f} (-1/3); s = {mink(P, P):.6f}, t = {mink(dk, dk):.6f} (-1/3), u = {mink(q, q):.6f} (1/3);")
+    print(f"      the angle in the rest frame {math.degrees(lab):.6f} degrees; photon energy there {(s4 - 1) / 2:.3f}, w = {1 + (s4 - 1) / 2 * (1 - math.cos(lab)):.6f} (3/2);")
+    print(f"      the electron = the sum of the other three photon vectors to {max(abs(x - y) for x, y in zip(p1, others)):.0e}; inscribed sphere: tanh(radius) = {k1[0] / p1[0]:.6f} (1/3), radius {math.atanh(k1[0] / p1[0]):.6f} = ln(2)/2 = {math.log(2) / 2:.6f};")
+    print(f"      the matrix 16 x 16 is Hermitian to {abs(H4 - H4.conj().T).max():.0e}; on-site blocks = 2 x identity to {onsite:.0e}; gauge invariance of the links {gau:.0e}.")
+    row = []
+    for N in (3, 4):
+        sN = N / (N - 2)
+        cN = -1 / (N - 1)
+        row.append(f"N={N}: s = {sN:.4f}, angle in the rest frame {math.degrees(2 * math.atan(math.sqrt((1 - cN) / (1 + cN)) / math.sqrt(sN))):.4f} degrees, eps = {1 / (N - 2):.4f}, radius {math.atanh(1 / (N - 1)):.6f}")
+    print("      regular simplex of N light directions, electron = sum of N - 1 of them: " + ";  ".join(row))
+    ev4 = np.linalg.eigvalsh(H4)
+    cl4 = clusters(ev4)
+    print("  G2. spectrum at s = 2 (value x multiplicity): " + ", ".join(f"{v:+.9f} x{m}" for v, m in cl4))
+    print(f"      sum of the levels {sum(ev4):.9f} (32), sum of their squares {sum(v * v for v in ev4):.9f} (176).")
+    dbl = [v for v, m in cl4 if m == 2]
+    qrt = [v for v, m in cl4 if m == 4]
+    ok = len(dbl) == 2 and len(qrt) == 3 and len(cl4) == 5
+    print(f"      pattern 2 + 2 + 4 + 4 + 4: {'yes' if ok else 'NO'}")
+    if ok:
+        bbar = sum(qrt) / 3
+        print(f"  G3. mean of the two two-fold levels {sum(dbl) / 2:.9f} (expected 3, 3.5 or 4); mean of the three four-fold levels {bbar:.9f} (5/3, 3/2 or 4/3).")
+        print("  G4. the two triples at s = 2, read as square roots of masses:")
+        for nm, tri in (("means over the symmetry types (a1, a2, mean b)", (dbl[0], dbl[1], bbar)), ("the three four-fold levels (b1, b2, b3)", tuple(qrt))):
+            q_, r_, d_ = qd(tri)
+            sgn = "same sign" if min(tri) * max(tri) > 0 else "mixed signs"
+            print(f"      {nm}: {', '.join(f'{v:+.6f}' for v in tri)} ({sgn}): Koide number {q_:.6f}, modulus {r_:.6f}, angle {d_:.6f};"
+                  f" against the leptons: {(q_ - QL) / SQ:+.0f} and {(d_ - DL) / SIG:+.0f} errors")
+            am = tuple(abs(v) for v in tri)
+            if sgn == "mixed signs":
+                q_, r_, d_ = qd(am)
+                print(f"        by moduli: Koide number {q_:.6f}, modulus {r_:.6f}, angle {d_:.6f}; against the leptons: {(q_ - QL) / SQ:+.0f} and {(d_ - DL) / SIG:+.0f} errors")
+
+    def triples(s):
+        cl = clusters(np.linalg.eigvalsh(restricted(s, tet)))
+        d_ = [v for v, m in cl if m == 2]
+        q_ = [v for v, m in cl if m == 4]
+        if len(d_) != 2 or len(q_) != 3 or len(cl) != 5:
+            return None
+        return (d_[0], d_[1], sum(q_) / 3), tuple(q_)
+    print("  G5. the family in energy, 1.05 <= s <= 10 (359 points): where the Koide number of a triple equals 2/3, and the angle there:")
+    grid = [1.05 + 8.95 * j / 358 for j in range(359)]
+    tab = [(s, triples(s)) for s in grid]
+    bad = sum(1 for _, t_ in tab if t_ is None)
+    for which, nm in ((0, "means over the symmetry types"), (1, "the three four-fold levels")):
+        for mode, mn in ((0, "signs kept"), (1, "moduli")):
+            f = lambda s: (qd(triples(s)[which])[0] if mode == 0 else qd(tuple(abs(v) for v in triples(s)[which]))[0]) - 2 / 3
+            hits = []
+            prev = None
+            for s, t_ in tab:
+                if t_ is None:
+                    prev = None
+                    continue
+                v = f(s)
+                if prev is not None and prev[1] * v < 0 and abs(prev[1]) < 5 and abs(v) < 5:
+                    lo, hi = prev[0], s
+                    flo = prev[1]
+                    for _ in range(60):
+                        mid = (lo + hi) / 2
+                        fm = f(mid) if triples(mid) is not None else flo
+                        if flo * fm <= 0:
+                            hi = mid
+                        else:
+                            lo, flo = mid, fm
+                    sm = (lo + hi) / 2
+                    tri = triples(sm)[which]
+                    if mode == 1:
+                        tri = tuple(abs(x) for x in tri)
+                    q_, r_, d_ = qd(tri)
+                    if abs(q_ - 2 / 3) < 1e-6:
+                        hits.append(f"s = {sm:.6f}: angle {d_:.6f} ({(d_ - DL) / SIG:+.0f} errors from the leptons, {(d_ - PI / 12) / SIG:+.0f} from pi/12)")
+                prev = (s, v)
+            rng_q = [f(s) + 2 / 3 for s, t_ in tab if t_ is not None]
+            print(f"      {nm}, {mn}: Koide number between {min(rng_q):.4f} and {max(rng_q):.4f}; " + ("crossings of 2/3: " + ";  ".join(hits) if hits else "no crossing of 2/3"))
+    print(f"      (points where the pattern of multiplicities was not 2 + 2 + 4 + 4 + 4: {bad})")
+    print("  G6. the star tetrahedron (eight directions - the vertices of a cube), for information only:")
+    cube = [unit((a, b, c)) for a in (1, -1) for b in (1, -1) for c in (1, -1)]
+    for s in (2.0, 4.0 / 3.0):
+        H8 = restricted(s, cube)
+        ev8 = np.linalg.eigvalsh(H8)
+        print(f"      s = {s:.6f}: Hermitian to {abs(H8 - H8.conj().T).max():.0e}; levels (value x multiplicity): " + ", ".join(f"{v:+.5f} x{m}" for v, m in clusters(ev8)))
+    print("  Noticed after the computation (not in the list fixed beforehand; closed forms fitted to the numbers, no derivation):")
+    worst = 0.0
+    for j in range(40):
+        s = 1.02 + 0.23 * j
+        ev = sorted(np.linalg.eigvalsh(restricted(s, tet)))
+        pred = sorted([-4 * (s - 1) / (s + 2)] * 4 + [0.0] * 4 + [4 * (s + 3) / (s + 2)] * 4
+                      + [8 / (s + 2) * (s - 1 / math.sqrt(s))] * 2 + [8 / (s + 2) * (s + 1 / math.sqrt(s))] * 2)
+        worst = max(worst, max(abs(x - y) for x, y in zip(ev, pred)))
+    print(f"      a) at every energy the levels of the tetrahedron are: four-fold -4(s - 1)/(s + 2), 0, 4(s + 3)/(s + 2); two-fold (8/(s + 2)) (s -+ 1/sqrt(s))")
+    print(f"         (40 energies from 1.02 to 9.99: largest deviation {worst:.0e}).  One four-fold level is exactly massless at every energy, not only at s = 2.")
+    sk = 2 * R3 - 1
+    print(f"      b) the moduli of the four-fold levels are in the ratio (s - 1) : 0 : (s + 3); their Koide number (s^2 + 2s + 5)/(2 (s + 1)^2) equals 2/3 at (s + 1)^2 = 12,")
+    print(f"         s = 2 sqrt3 - 1 = {sk:.6f} - the crossing found in G5; with a zero level Koide's 2/3 forces the angle pi/12, so that angle is not a second coincidence.")
+    print(f"         At the tetrahedral point s = 2 the ratio is 1 : 0 : 5 and the number is 13/18 = {13 / 18:.6f}; the ideal needs 1 : 0 : 2 + sqrt3 = {2 + R3:.6f}; the leptons have sqrt(m_tau/m_mu) = {math.sqrt(MTAU / MMU):.6f}.")
+    print("      c) the one grid point without the pattern 2 + 2 + 4 + 4 + 4 is s = 4, where a two-fold level meets a four-fold one (both 14/3).")
+
+    sig = (np.array([[0, 1], [1, 0]], dtype=complex), np.array([[0, -1j], [1j, 0]], dtype=complex), np.array([[1, 0], [0, -1]], dtype=complex))
+    cols = []
+    for a_, n in enumerate(tet):
+        w_, v_ = np.linalg.eigh(n[0] * sig[0] + n[1] * sig[1] + n[2] * sig[2])       # spin projection on n: -1/2, +1/2
+        for lam_, j in ((1, 1), (-1, 0)):                                               # photon helicity +-1 with the spin projection +-1/2
+            col = np.zeros(16, dtype=complex)
+            col[4 * a_:4 * a_ + 4] = np.kron(v_[:, j], np.array([1, 1j * lam_]) / R2)
+            cols.append(col)
+    B32 = np.array(cols).T                                                               # the eight states of total helicity +-3/2
+    wts = []
+    for s in (2.0, 3.0):
+        w_, V_ = np.linalg.eigh(restricted(s, tet))
+        V0 = V_[:, [i for i in range(16) if abs(w_[i]) < 1e-9]]
+        wts.append(f"{np.trace(V0.conj().T @ B32 @ B32.conj().T @ V0).real / V0.shape[1]:.6f} at s = {s:.0f} ({V0.shape[1]} states)")
+    print("         the massless states are a mixture: the share of total helicity +-3/2 in them is " + ", ".join(wts) + " (4/5, 5/6) - no simple helicity rule.")
+    e32 = np.linalg.eigvalsh(B32.conj().T @ restricted(2.0, tet) @ B32)
+    print(f"      d) a curiosity at s = 2: kept to the states with total helicity +-3/2 alone, the matrix has the levels {e32[0]:+.9f} and {e32[-1]:+.9f}, four times each:")
+    print(f"         2 -+ sqrt5 = {2 - math.sqrt(5):+.9f}, {2 + math.sqrt(5):+.9f}, the cube of the golden ratio and minus its inverse.  It does not bear on the leptons.")
+    lam = [cmath.exp(1j * PI / 4) * (math.sqrt(1.5) + sg * math.sqrt(0.5)) for sg in (1, -1)]
+    print("  Corollary of section BL (not in the list fixed beforehand): at the tetrahedral point the link operator of one act has the eigenvalues")
+    print(f"      (1 + i)(sqrt3 +- 1)/2 = {lam[0].real:.6f}(1 + i), {lam[1].real:.6f}(1 + i): the phase is again 45 degrees (a right angle in the rest frame), but the two eigenvalues are no longer equal.")
 
 
 def write_svg_echo(path):
@@ -7777,4 +8016,5 @@ if __name__ == "__main__":
     qed_ring()
     qed_ring_levels()
     ring_symbol()
+    tetra_ring()
     summary()

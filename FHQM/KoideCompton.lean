@@ -281,4 +281,46 @@ theorem act_piece_area :
     Real.pi - (Real.pi / 2 + Real.pi / 3) = Real.pi / 6 ∧ Real.pi / 6 / 2 = Real.pi / 12 := by
   constructor <;> ring
 
+/-- `N` equal light-like vectors pointing to the vertices of a regular simplex, the electron being
+the sum of `N - 1` of them: `s = N/(N - 2)` and `cos u = c = -1/(N - 1)`, so
+`tan² (u/2) = (1 - c)/(1 + c) = s` and the angle in the rest frame is a right angle for every `N`
+(section BM).  In three space dimensions this allows the triangle and the tetrahedron only. -/
+theorem simplex_right_angle (N c : ℝ) (hc : c * (N - 1) = -1) :
+    (N - 2) * (1 - c) = N * (1 + c) := by
+  linear_combination (-2 : ℝ) * hc
+
+/-- The ring on the regular tetrahedron at `s = 2`: the four-fold levels `-4(s - 1)/(s + 2) = -1`
+and `4(s + 3)/(s + 2) = 5`, and the centre `8s/(s + 2) = 4` of the two two-fold levels
+(section BM). -/
+theorem tetra_special_levels :
+    -4 * ((2 : ℝ) - 1) / (2 + 2) = -1 ∧ 4 * ((2 : ℝ) + 3) / (2 + 2) = 5 ∧
+      8 / ((2 : ℝ) + 2) * 2 = 4 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num
+
+/-- The closed forms of the sixteen levels add up to the trace `32` at every energy (`d` stands
+for `1/√s`) (section BM). -/
+theorem tetra_levels_trace (s d : ℝ) (hs : s + 2 ≠ 0) :
+    2 * (8 / (s + 2) * (s - d) + 8 / (s + 2) * (s + d))
+      + 4 * (-4 * (s - 1) / (s + 2) + 0 + 4 * (s + 3) / (s + 2)) = 32 := by
+  field_simp
+  ring
+
+/-- At `s = 2` the squares of the sixteen levels `4 ± √2` (twice each), `-1`, `0`, `5` (four times
+each) add up to `176`, the value fixed by the Klein–Nishina formula (section BM). -/
+theorem tetra_levels_square_sum :
+    2 * ((4 - √2) ^ 2 + (4 + √2) ^ 2) + 4 * ((-1 : ℝ) ^ 2 + 0 ^ 2 + 5 ^ 2) = 176 := by
+  have h : (√2 : ℝ) * √2 = 2 := Real.mul_self_sqrt (by norm_num)
+  linear_combination 4 * h
+
+/-- The moduli of the four-fold levels are proportional to `s - 1`, `0`, `s + 3`.  Koide's
+relation `3 Σ x² = 2 (Σ x)²` for them is `(s + 1)² = 12` (section BM). -/
+theorem tetra_koide_moduli (s : ℝ) :
+    3 * ((s - 1) ^ 2 + 0 ^ 2 + (s + 3) ^ 2) - 2 * ((s - 1) + 0 + (s + 3)) ^ 2
+      = -2 * ((s + 1) ^ 2 - 12) := by ring
+
+/-- It holds at `s = 2 √3 - 1`, which is not the tetrahedral point `s = 2` (section BM). -/
+theorem tetra_koide_point : (2 * √3 - 1 + 1) ^ 2 = 12 := by
+  have h : (√3 : ℝ) * √3 = 3 := Real.mul_self_sqrt (by norm_num)
+  linear_combination 4 * h
+
 end FHQM
