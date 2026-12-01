@@ -543,8 +543,20 @@ wrong and the corrections made after the audit.
 
 ## 8. Lean statements and what they certify
 
-All are in `FHQM/KoideCompton.lean` (tests in `FHQMTest/KoideCompton.lean`). They are arithmetic
-or algebra on the closed forms above; none contains a Dirac matrix or an amplitude.
+**The amplitude itself, from the Feynman rules** — `FHQM/ComptonExact.lean` (tests in
+`FHQMTest/ComptonExact.lean`). Dirac matrices, unnormalised spinors, polarisation vectors and the
+two pole terms are defined in Lean, and the link operator between the photon directions `0°` and
+`120°` at `s = 3m²` is computed from them: it equals `((1 + i)/2)·[[3, −1], [1, 1]]` and is a
+Jordan block (`link_matrix`, `link_jordan_feynman`; `√3` enters as a number `t` with `t² = 3`).
+The same module proves, on the closed forms of the link operator, the discriminant identity and the
+defectiveness along `ε·tan(θ/2) = 1` for every energy (`link_discriminant`, `link_jordan`), and
+that the `Γ₈` block of the tetrahedron is singular at every energy with the levels
+`−4(s − 1), 0, 4(s + 3)` over `s + 2` (`gamma8_det`, `gamma8_charpoly`). For the last two the
+closed forms come from computer algebra; Lean checks the algebra.
+
+The remaining statements are in `FHQM/KoideCompton.lean` (tests in `FHQMTest/KoideCompton.lean`).
+They are arithmetic or algebra on the closed forms above; none contains a Dirac matrix or an
+amplitude.
 
 | statement | what it is |
 |---|---|

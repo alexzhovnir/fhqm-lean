@@ -66,7 +66,8 @@ the missing `0.0396` rad, though not equal to it. The measured phase is still no
 addendum) concludes that the bridge from these amplitudes to masses is not built: on all
 directions, where the spectrum has a physical meaning, there is no Koide triple, and `γe → γe`
 has no pole but the electron. The rigorous part is a statement about scattering: a defective
-spin–polarisation transfer operator along `ε·tan(θ/2) = 1`.
+spin–polarisation transfer operator along `ε·tan(θ/2) = 1`. At `ε = 1` and a right angle this
+is proved in Lean from the Feynman rules themselves (`FHQM/ComptonExact.lean`).
 
 **Found after the paper was circulated** (literature review of December 2026; details and
 references in section 6 of the addendum): the ideal circulant with the phase `π/12` and one
