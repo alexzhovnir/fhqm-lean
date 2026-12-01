@@ -7860,13 +7860,23 @@ def quark_ladder():
             print(f"  {scale:6s} {nm:15s}: delta = {d0:.4f} (+{hi - d0:.4f} / -{d0 - lo:.4f}); step {step:.4f}: {(step - d0) / sig:+.1f} sigma;  Koide number {q0:.4f} ({qs[int(0.1587 * len(qs))]:.4f} .. {qs[int(0.8413 * len(qs))]:.4f})")
     _, RL, DL = brannen((ME, MMU, MTAU))
     print(f"  leptons (e, mu, tau): delta = {DL:.7f}; 6/27 = {6 / 27:.7f}.")
+    # the same with the 2024 masses of the Particle Data Group, brought to M_Z with the ratios of the rows of the table above
+    f_l, f_c, f_b, f_t = 0.575, 0.638 / 1.29, 2.86 / 4.19, 172.1 / 163.3
+    pdg = {"u": (2.16, 0.07, 0.07, f_l), "d": (4.70, 0.07, 0.07, f_l), "s": (93.5, 0.8, 0.8, f_l), "c": (1273.0, 4.6, 4.6, f_c), "b": (4183.0, 7.0, 7.0, f_b), "t": (162500.0, 2100.0, 1500.0, f_t)}
+    print("  With the 2024 summary values of the Particle Data Group (u, d, s at 2 GeV; c, b at their own scale; t: MS-bar mass from cross-sections), brought to M_Z;")
+    print("  uncertainty: the quoted mass errors plus 3 % on each running factor (the 3 % is an assumption made here):")
+    for nm, tr, st2, st27 in (("up (u, c, t)", "uct", 2 / 9 / 4, 2 / 27), ("down (d, s, b)", "dsb", 2 / 9 / 2, 4 / 27)):
+        d0 = dq(*(pdg[x][0] * pdg[x][3] for x in tr))[0]
+        ds = sorted(dq(*(draw(*pdg[x][:3]) * pdg[x][3] * (1 + 0.03 * rng.gauss(0, 1)) for x in tr))[0] for _ in range(40000))
+        lo, hi = ds[int(0.1587 * len(ds))], ds[int(0.8413 * len(ds))]
+        print(f"      {nm:15s}: delta = {d0:.5f} (+{hi - d0:.5f} / -{d0 - lo:.5f}); doubling step {st2:.5f}: {(st2 - d0) / (hi - d0):+.1f} sigma; step {st27:.5f}: {(st27 - d0) / (hi - d0):+.1f} sigma")
     print("-> see the summary in docs/PREDICTIONS.md, section 85.")
 
 
 def neutrino_ladder():
     section("CA. Hundredth pass: the doubling ladder of phases and the neutrinos")
-    print("Fixed beforehand: docs/PREDICTIONS.md, section 86.  Dm21^2 = 7.42e-5 eV^2, |Dm31^2| = 2.51e-3 eV^2 (from memory); steps (2/9) 2^n, n = -3 .. 1.")
-    d21, d31 = 7.42e-5, 2.51e-3
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 86.  Dm21^2 = 7.49e-5 eV^2, |Dm31^2| = 2.513e-3 eV^2 (NuFIT 6.0); steps (2/9) 2^n, n = -3 .. 1.")
+    d21, d31 = 7.49e-5, 2.513e-3            # NuFIT 6.0 (arXiv:2410.05380, Table 1, with SK atmospheric data, normal ordering)
 
     def delta(m, order, sgn):
         ms = [m, math.sqrt(m * m + d21), math.sqrt(m * m + d31)] if order == "normal" else [m, math.sqrt(m * m + d31 - d21), math.sqrt(m * m + d31)]
