@@ -378,6 +378,19 @@ along the circle `|t|² = 2`. Two measures were fixed before computing: (M1) *ta
    order of the missing `0.0396` rad. That the eigenvector of the link operator is the state to
    use is one more **[assumed]** reading, and the closeness of the two numbers was noticed after
    the missing turn was known.
+10. **The full one-loop correction** **[numerical; from published formulas]**. The complete
+   virtual correction of order `α` to the link operator was evaluated from the one-loop helicity
+   amplitudes of Denner and Dittmaier (arXiv:hep-ph/9805443), transcribed twice independently
+   and checked against tree-level unitarity (all sixteen elements, `10⁻¹⁵`), the infrared
+   factorisation, crossing and the low-energy limit of the Hermitian part. With
+   `T = T₀ + (α/π)T₁` the decisive element is `m₁/λ₀ = −0.3218 − 0.0122i`, independent of the
+   photon mass (the Pauli-term model gave `−0.5`; the measured phase would need about
+   `−0.675`). The two self-reproducing states then give the phases `0.2350` and `0.2896`
+   against the measured `0.2222`: **no hit** (the pre-registered window was `0.001`). The
+   absorptive part, fixed by unitarity and computable from the tree amplitude alone
+   (`scripts/koide_bridges.py`, section BT), contributes `−0.0506 − 0.0180i`. Caveats: the
+   dispersive part rests on one published source; one-loop gauge invariance could not be tested;
+   the module is not in this repository.
 
 ## 5. What is not obtained
 
@@ -392,9 +405,9 @@ along the circle `|t|² = 2`. Two measures were fixed before computing: (M1) *ta
   nothing recognisable.
 * **Beyond tree level.** Loop corrections were not computed. For the centres their natural
   size, `α/π`, is seventeen times smaller than the required turn; for the read-out of item 9 of
-  section 4 it is `√(α/π)`, the order of the turn itself, and the whole effect depends on one
-  matrix element of the one-loop amplitude that we have not computed (the Pauli term is only a
-  part of the correction of order `α`, and the amplitude is infrared divergent). For the exact
+  section 4 it is `√(α/π)`, the order of the turn itself; the one-loop matrix element has now
+  been computed (item 10 of section 4) and does not give the measured phase. Two-loop terms
+  would change the phase by a few `10⁻⁴`. For the exact
   relations the relevant scale is the precision of Koide's number, `5·10⁻⁶`: a relative change
   `δ` of the forward amplitude against the links moves Koide's number by `−(2/3)δ`, so a
   correction of the size `α/π` would move it by about three hundred standard errors.
