@@ -7695,6 +7695,71 @@ def frames_view():
     print(f"-> measured: Koide number {QL:.6f}, angle {DL:.6f}.")
 
 
+def around_the_point():
+    section("BX. Ninety-seventh pass: going around the exceptional point of the link operator - do the two self-reproducing states exchange?")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 83.  Link operator A(s, kappa) at 120 degrees with the Pauli term; branches followed continuously.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    TH = 2 * PI / 3
+    AE = 1 / 137.035999084 / (2 * PI)
+
+    def link(s, kap):
+        H = restricted(s, [(1.0, 0.0, 0.0), (math.cos(TH), math.sin(TH), 0.0)], kappa=kap)
+        return np.diag([cmath.exp(1j * TH / 2), cmath.exp(-1j * TH / 2)]) @ H[np.ix_([5, 6], [1, 2])]
+
+    def follow(path, turns, n=2000):
+        """Follow the two eigenvalues and one eigenvector continuously along the closed path, 'turns' times around."""
+        A = link(*path(0.0))
+        lam, vec = np.linalg.eig(A)
+        cur, v = [lam[0], lam[1]], vec[:, 0] / np.linalg.norm(vec[:, 0])
+        start, v0 = list(cur), v.copy()
+        wind, dprev, gap = 0.0, None, 9.0
+        track = []
+        for j in range(1, turns * n + 1):
+            ph = 2 * PI * j / n
+            A = link(*path(ph))
+            lam, vec = np.linalg.eig(A)
+            if abs(lam[0] - cur[0]) + abs(lam[1] - cur[1]) > abs(lam[1] - cur[0]) + abs(lam[0] - cur[1]):
+                lam, vec = lam[::-1], vec[:, ::-1]
+            cur = [lam[0], lam[1]]
+            w = vec[:, 0] / np.linalg.norm(vec[:, 0])
+            w = w * np.exp(-1j * np.angle(np.vdot(v, w)))          # parallel transport of the phase
+            v = w
+            d = np.trace(A) ** 2 - 4 * np.linalg.det(A)
+            if dprev is not None:
+                wind += cmath.phase(d / dprev)
+            dprev = d
+            gap = min(gap, abs(lam[0] - lam[1]))
+            if j % n == 0:
+                track.append((j // n, abs(cur[0] - start[0]), abs(cur[0] - start[1]), abs(np.vdot(v0, v)), np.vdot(v0, v)))
+        return track, wind / (2 * PI * turns), gap
+    rho = 0.01
+    tr, wn, gap = follow(lambda ph: (3.0 + 6 * rho * math.cos(ph), rho * math.sin(ph)), 2)
+    print(f"  P1. circle in the REAL plane (s - 3, kappa) = ({6 * rho:.2f} cos, {rho} sin): winding number of the discriminant per turn {wn:+.3f}; smallest gap between the two eigenvalues on the path {gap:.4f};")
+    print("      after one turn: " + ("the branches are EXCHANGED" if tr[0][2] < tr[0][1] else "each branch returns to itself") + f" (distances to the own / the other starting value: {tr[0][1]:.1e} / {tr[0][2]:.1e}).")
+    for rr in (0.01, AE):
+        tr, wn, gap = follow(lambda ph, rr=rr: (3.0, rr * cmath.exp(1j * ph)), 4)
+        print(f"  P2. circle in the COMPLEX plane kappa = {rr:.6f} e^(i phi), s = 3: winding number of the discriminant per turn {wn:+.3f}; smallest gap {gap:.4f};")
+        for k, d_own, d_other, ov, ovc in tr:
+            print(f"      after {k} turn(s): " + ("exchanged" if d_other < d_own else "returned  ") + f" (own {d_own:.1e}, other {d_other:.1e}); overlap of the transported eigenvector with the initial one {ovc.real:+.4f}{ovc.imag:+.4f}i")
+    # P3: the angle along the complex circle at rho = alpha/2pi
+    rr = AE
+    lam, _ = np.linalg.eig(link(3.0, rr))
+    cur = sorted(lam, key=lambda z: cmath.phase(z))
+    out = []
+    n = 720
+    for j in range(0, 2 * n + 1):
+        ph = 2 * PI * j / n
+        l2, _ = np.linalg.eig(link(3.0, rr * cmath.exp(1j * ph)))
+        if abs(l2[0] - cur[0]) + abs(l2[1] - cur[1]) > abs(l2[1] - cur[0]) + abs(l2[0] - cur[1]):
+            l2 = l2[::-1]
+        cur = [l2[0], l2[1]]
+        if j % (n // 4) == 0:
+            out.append((ph / PI, PI / 3 - cmath.phase(cur[0]), abs(cur[0]) ** 2 / 2))
+    print("  P3. the angle of the ring (pi/3 - arg lambda) along the complex circle at |kappa| = alpha/2pi, one branch followed through two turns:")
+    print("      " + ";  ".join(f"phi = {a:.1f} pi: {d:.5f} (|lambda|^2/2 = {m:.5f})" for a, d, m in out))
+    print("-> inside the real plane the two states only touch; they exchange only when the parameter leaves the real axis.")
+
+
 def write_svg_echo(path):
     """Passes 83-85: the echo levels in the cusp of the triangle and the arc on Koide's circle (English labels)."""
     W_, H_ = 1500, 900
@@ -9593,4 +9658,5 @@ if __name__ == "__main__":
     three_hints()
     three_hints_2()
     frames_view()
+    around_the_point()
     summary()
