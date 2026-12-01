@@ -4892,6 +4892,141 @@ def write_svg_rule(path):
         fh.write("\n".join(out))
 
 
+def feedback_loop():
+    section("BD. Eightieth pass: a feedback loop - a turn that reproduces itself")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 64.  The turn psi = pi/12 - delta is taken from the masses; a loop is an equation")
+    print("psi = F(psi) built from what the turned figure itself produces.  psi = 0 (the massless electron) is always a solution.")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    PSI, SIG = PI / 12 - DL, 6.3e-6
+    AL = 1 / 137.035999084
+    A3 = (0.0, 2 * PI / 3, 4 * PI / 3)
+
+    def roots(psi):
+        return sorted(1 + R2 * math.cos(PI / 12 - psi + a) for a in A3)
+
+    def shares(psi):
+        pl = [(1 - math.cos(a - psi)) / 3 for a in A3]
+        pr = [(1 - math.cos(a - psi - PI / 2)) / 3 for a in A3]
+        k = min(range(3), key=lambda i: pl[i] * pr[i])
+        return pl[k], pr[k]
+
+    def dot(x, y):
+        return x[0] * y[0] - x[1] * y[1] - x[2] * y[2]
+
+    def comb(*terms):
+        return tuple(sum(c * v[i] for c, v in terms) for i in range(3))
+
+    def act(fr, a, e):
+        u, e1, e2 = fr
+        e_out = e / (1 + e)
+        kout = comb((e_out, u), (-e_out * math.sin(a), e1), (e_out * math.cos(a), e2))
+        g = 1 + e - e_out
+        p1, p2 = e * math.cos(a) + e_out * math.sin(a), e * math.sin(a) - e_out * math.cos(a)
+        un = comb((g, u), (p1, e1), (p2, e2))
+        f1 = comb((1, e1), (p1 / (g + 1), u), (p1 / (g + 1), un))
+        f2 = comb((1, e2), (p2 / (g + 1), u), (p2 / (g + 1), un))
+        return (un, f1, f2), kout
+
+    F0 = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
+
+    def round_of_three(e):
+        """Three right-angle acts at photon energy e, each using the photon just created: (axis turn per round, angle per step seen from the centre)."""
+        fr, a = F0, 0.0
+        fr1, kout = act(fr, a, e)
+        a1 = math.atan2(-dot(kout, fr1[2]), -dot(kout, fr1[1]))
+        tau = (a1 - a + PI) % (2 * PI) - PI
+        d = math.acosh(dot(F0[0], fr1[0]))
+        c = math.cosh(d / 2) * math.cos(tau / 2)
+        if c < 1:
+            th = 2 * math.acos(c)
+            return 3 * (abs(tau) - th), th
+        return 3 * abs(tau), 0.0
+
+    def fixed_points(F, lo=1e-4, hi=PI / 12, n=20000):
+        out, prev = [], None
+        for i in range(n + 1):
+            x = lo + (hi - lo) * i / n
+            g = x - F(x)
+            if prev is not None and prev[1] * g < 0 and abs(prev[1] - g) < 0.05:
+                a, b = prev[0], x
+                for _ in range(80):
+                    m = (a + b) / 2
+                    if (a - F(a)) * (m - F(m)) <= 0:
+                        b = m
+                    else:
+                        a = m
+                out.append((a + b) / 2)
+            prev = (x, g)
+        return out
+
+    xe = roots(PSI)[0]
+    print(f"    measured turn psi = {PSI:.6f} +- {SIG:.1e} rad; electron's root there {xe:.6f}; slope dx_e/dpsi near the ideal = {(roots(1e-6)[0]) / 1e-6:.4f}")
+    w1, th1 = round_of_three(1.0)
+    print(f"    exact: x_e = sin(psi) + 1 - cos(psi) (difference {abs(xe - (math.sin(PSI) + 1 - math.cos(PSI))):.1e}), so the loop psi = x_e is tangent to the ideal: marginal, not selecting.")
+    print(f"    check of the round at eps = 1: axis turn {w1:.6f} (0.359707 expected), angle per step {th1 * 180 / PI:.4f} deg")
+    loops, comp = [], 0
+    for nm, F in (("psi = x_e", lambda p: roots(p)[0]), ("psi = x_e^2", lambda p: roots(p)[0] ** 2), ("psi = x_e/2", lambda p: roots(p)[0] / 2), ("psi = x_e/3", lambda p: roots(p)[0] / 3)):
+        loops.append((nm, fixed_points(F)))
+    for nm, E in (("eps = m_mu/m_tau", lambda p: (roots(p)[1] / roots(p)[2]) ** 2), ("eps = m_e/m_mu", lambda p: (roots(p)[0] / roots(p)[1]) ** 2), ("eps = 1/(1 + x_e)", lambda p: 1 / (1 + roots(p)[0]))):
+        loops.append(("psi = W(" + nm[6:] + ") mod pi/6", fixed_points(lambda p, E=E: round_of_three(E(p))[0] % (PI / 6))))
+    for nm, F in (("psi = pL_e", lambda p: shares(p)[0]), ("psi = pi pL_e", lambda p: PI * shares(p)[0]), ("psi = 2 pi pL_e", lambda p: 2 * PI * shares(p)[0]), ("psi = pL_e/pR_e", lambda p: shares(p)[0] / shares(p)[1])):
+        loops.append((nm, fixed_points(F)))
+    hits = 0
+    print("  L1, L3, L5. loops through the electron's root, through the axis turn of a round (mod pi/6), through the electron's share:")
+    for nm, fp in loops:
+        comp += max(1, len(fp))
+        if fp:
+            best = min(fp, key=lambda v: abs(v - PSI))
+            h = abs(best - PSI) < 3 * SIG
+            hits += h
+            print(f"      {nm:34s} non-trivial solutions: {', '.join(f'{v:.6f}' for v in fp[:4])}; nearest is {(best - PSI) / SIG:+.1f} errors from the measured turn{'  HIT' if h else ''}")
+        else:
+            print(f"      {nm:34s} no solution other than psi = 0")
+    print("  L2. the act on the turned figure, light measured in electron masses (eps = 1/x_e^2):")
+    e_l = 1 / xe ** 2
+    w_l, th_l = round_of_three(e_l)
+    print(f"      at the measured turn eps = {e_l:.1f}; recoil circle th r = {e_l / (1 + e_l):.6f}; angle per step {th_l * 180 / PI:.3f} deg (a closed round of three needs 120)")
+    lo, hi = 0.3, 30.0
+    for _ in range(100):
+        m = math.sqrt(lo * hi)
+        if round_of_three(m)[1] > 2 * PI / 3:
+            hi = m
+        else:
+            lo = m
+    print(f"      the round of three closes at eps = {math.sqrt(lo * hi):.6f} only, i.e. x_e = 1 - not at the leptons.")
+    print("  L4. a gap equation x_e = lam x_e ln(...): the coupling it needs, against simple numbers:")
+    cands = [("alpha", AL), ("alpha/2", AL / 2), ("alpha/pi", AL / PI), ("alpha/2pi", AL / (2 * PI)), ("alpha/3pi", AL / (3 * PI)), ("alpha/4pi", AL / (4 * PI)),
+             ("2alpha/3pi", 2 * AL / (3 * PI)), ("alpha^2", AL ** 2), ("alpha^2/2", AL ** 2 / 2), ("(alpha/pi)^2", (AL / PI) ** 2), ("(alpha/2pi)^2", (AL / (2 * PI)) ** 2),
+             ("alpha^3", AL ** 3), ("1/6", 1 / 6), ("1/2pi", 1 / (2 * PI))]
+
+    def lam_needed(psi):
+        r = roots(psi)
+        return 1 / math.log(1 / r[0] ** 2), 1 / math.log((r[2] / r[0]) ** 2)
+
+    def lam_hit(psi):
+        n = 0
+        for j in range(2):
+            v = lam_needed(psi)[j]
+            s = abs(lam_needed(psi + SIG)[j] - v)
+            n += any(abs(c - v) < 3 * s for _, c in cands)
+        return n
+    for j, nm in enumerate(("ln(1/x_e^2)", "ln(m_tau/m_e)")):
+        v = lam_needed(PSI)[j]
+        s = abs(lam_needed(PSI + SIG)[j] - v)
+        cn, cv = min(cands, key=lambda c: abs(c[1] - v))
+        comp += len(cands)
+        print(f"      with {nm:14s} lam = {v:.6f} +- {s:.1e}; nearest in the list: {cn} = {cv:.6f} ({(cv - v) / s:+.0f} errors);  pi/20 = {PI / 20:.6f} ({(PI / 20 - v) / s:+.0f} errors)")
+    hits += lam_hit(PSI)
+    rng = random.Random(80)
+    allfp = [v for _, fp in loops for v in fp]
+    N, ch = 2000, 0
+    for _ in range(N):
+        p = rng.uniform(0.02, 0.06)
+        ch += any(abs(v - p) < 3 * SIG for v in allfp) or lam_hit(p) > 0
+    print(f"  L6. control: of {N} foreign turns between 0.02 and 0.06, {ch / N * 100:.1f} per cent get a hit from the same loops.")
+    print(f"-> {comp} comparisons, {hits} inside the tolerance.")
+
+
 def write_svg_compton(path):
     """Pass 61: the triangle and the square of the lepton figure as one Compton event (photon energy = electron rest energy)."""
     W_, H_ = 1500, 900
@@ -6636,4 +6771,5 @@ if __name__ == "__main__":
     value_plus_correction()
     mechanism_constant()
     angle_as_constant()
+    feedback_loop()
     summary()
