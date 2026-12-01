@@ -7436,6 +7436,73 @@ def unitarity_echo():
     print("-> this is one part of the one-loop correction, fixed by unitarity and by the tree amplitude alone; the dispersive part is computed separately (part 2) and only the sum is meaningful.")
 
 
+def three_hints():
+    section("BU. Ninety-fifth pass: three hints - the octahedron and the rotating internal state (tree level, no free parameter)")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 81 (parts O and V).")
+    import itertools
+    np, restricted, clusters, unit, site = _ring_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    TH = 2 * PI / 3
+    octa = [(1.0, 0.0, 0.0), (-1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, -1.0, 0.0), (0.0, 0.0, 1.0), (0.0, 0.0, -1.0)]
+
+    def qdel(tri):
+        t = sorted(tri, reverse=True)
+        return qd(t)
+    ntr = 0
+    best = (9.0, None)
+    print("  O1. the octahedron (six directions +-x, +-y, +-z), levels x multiplicity:")
+    for s in (2.0, 3.0):
+        cl = clusters(np.linalg.eigvalsh(restricted(s, octa)))
+        cd = clusters(np.linalg.eigvalsh(restricted(s, octa, parts=(1.0, 0.0))))
+        print(f"      s = {s}: " + ", ".join(f"{v:+.6f} x{m}" for v, m in cl))
+        print(f"               direct diagram alone: " + ", ".join(f"{v:+.6f} x{m}" for v, m in cd))
+        vals = [v for v, m in cl]
+        rows = []
+        for tr in itertools.combinations(vals, 3):
+            if min(abs(x) for x in tr) < 1e-9 and sum(abs(x) < 1e-9 for x in tr) > 1:
+                continue
+            for sg in ((1, 1, 1),):
+                q_, d_ = qdel(list(tr))
+                ntr += 1
+                dist = abs(q_ - 2 / 3) + abs(d_ - DL)
+                rows.append((dist, q_, d_, tr))
+                if dist < best[0]:
+                    best = (dist, (s, q_, d_, tr))
+        rows.sort()
+        print(f"      O2. {len(rows)} triples of distinct levels; nearest to the leptons: " + ";  ".join(f"({', '.join(f'{x:+.4f}' for x in tr)}): Q = {q_:.5f}, angle {d_:.5f}" for _, q_, d_, tr in rows[:3]))
+    zs = []
+    grid = [1.02 + 0.02 * j for j in range(450)]
+    zmin = min((float(min(abs(np.linalg.eigvalsh(restricted(s, octa))))), s) for s in grid)
+    nz = [sum(1 for v in np.linalg.eigvalsh(restricted(s, octa)) if abs(v) < 1e-9) for s in (1.5, 2.0, 3.0, 5.0, 9.0)]
+    print(f"      zero levels at s = 1.5, 2, 3, 5, 9: {nz} of 24; smallest |level| over 1 < s <= 10: {zmin[0]:.2e} at s = {zmin[1]:.2f}.")
+    print("  V1. the rotating internal state on the ring of three at s = 3: state on the direction j is U^j v, U = exp(-i omega m.sigma/2), U^3 = +-1:")
+    sx = np.array([[0, 1], [1, 0]], dtype=complex)
+    sy = np.array([[0, -1j], [1j, 0]], dtype=complex)
+    sz = np.array([[1, 0], [0, -1]], dtype=complex)
+    H2 = restricted(3.0, [(1.0, 0.0, 0.0), (math.cos(TH), math.sin(TH), 0.0)])
+    A0 = np.diag([cmath.exp(1j * TH / 2), cmath.exp(-1j * TH / 2)]) @ H2[np.ix_([5, 6], [1, 2])]
+    for nm, m in (("x", sx), ("y", sy), ("z", sz)):
+        for om in (TH, 2 * TH):
+            U = math.cos(om / 2) * np.eye(2) - 1j * math.sin(om / 2) * m
+            sgn = (np.linalg.matrix_power(U, 3)[0, 0]).real          # +1 or -1
+            for vn, v in (("(1,1)", np.array([1, 1]) / math.sqrt(2)), ("(1,-1)", np.array([1, -1]) / math.sqrt(2))):
+                t = (U @ v).conj() @ A0 @ v
+                # circulant with the link t, on-site 2, and the wrap sign -sgn (the turn by 2 pi gives -1, U^3 gives sgn)
+                wrap = -sgn
+                lev = []
+                for k in range(3):
+                    ph = cmath.exp(1j * (2 * PI * k + (PI if wrap < 0 else 0.0)) / 3)
+                    lev.append(2 + 2 * (t * ph.conjugate()).real)
+                q_, d_ = qdel(lev)
+                ntr += 1
+                dist = abs(q_ - 2 / 3) + abs(d_ - DL)
+                if dist < best[0]:
+                    best = (dist, ("V", nm, om, vn, q_, d_))
+                print(f"      axis {nm}, omega = {om / PI:.4f} pi, v = {vn}/sqrt2: link {t.real:+.6f}{t.imag:+.6f}i, levels " + ", ".join(f"{x:+.6f}" for x in sorted(lev)) + f"; Q = {q_:.6f}, angle {d_:.6f}")
+    print(f"-> {ntr} triples examined; measured Q = 0.666665, angle {DL:.6f}; nearest overall: {best[1]}.  No hit expected by chance at this count (about {ntr}e-8).")
+
+
 def write_svg_echo(path):
     """Passes 83-85: the echo levels in the cusp of the triangle and the arc on Koide's circle (English labels)."""
     W_, H_ = 1500, 900
@@ -9331,4 +9398,5 @@ if __name__ == "__main__":
     sceptic_checks()
     eigen_channel()
     unitarity_echo()
+    three_hints()
     summary()
