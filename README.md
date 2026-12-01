@@ -58,6 +58,13 @@ deformations (an anomalous magnetic moment, a second-order "echo") move the resu
 tangent to Koide's circle and miss the lepton point by `5·10⁻⁴`. The measured phase is still
 not derived.
 
+**Found after the paper was circulated** (literature review of December 2026; details and
+references in section 6 of the addendum): the ideal circulant with the phase `π/12` and one
+vanishing eigenvalue is Brannen's (arXiv:1006.3114); the angle by which the leptons are turned
+away from it is Koide's `ε = 2.2676°` (arXiv:0706.2534); the incompatibility of the two exact
+fractions, with the same two values of the τ mass, was stated by Żenczykowski
+(arXiv:1210.4125). The paper does not cite these three; it should.
+
 ## The FHQM core
 
 `FHQM.mass_law` proves that log-additivity on the lattice `Λ = ℤ² ∪ ((½,½) + ℤ²)`, a
@@ -108,7 +115,7 @@ theorems and prints the axioms they depend on.
 | path | content |
 |---|---|
 | `FHQM/`, `FHQMTest/` | Lean sources and tests |
-| `scripts/` | numerical checks; `koide_bridges.py` is the main one |
+| `scripts/` | numerical checks; `koide_bridges.py` is the main one; `compton_ring_symbolic.py` checks the closed forms of the addendum exactly |
 | `docs/paper/` | the paper: PDF, LaTeX source, figures |
 | `docs/PAPER_EN.md`, `docs/NOTE_EN.md` | paper source and the longer technical note |
 | `docs/AMPLITUDE_RING_EN.md` | addendum: the ideal ring from the tree-level Compton amplitude |

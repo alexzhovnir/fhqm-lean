@@ -6780,7 +6780,15 @@ def audit_corrections():
     for a, b in zip(grid, grid[1:]):
         cur = fold(b) - 2 / 9
         if prev * cur < 0 and abs(prev) < 0.01 and abs(cur) < 0.01:
-            cross.append((a + b) / 2)
+            lo, hi, flo = a, b, prev
+            for _ in range(50):                      # bisection inside the bracket
+                mid = (lo + hi) / 2
+                fm = fold(mid) - 2 / 9
+                if flo * fm <= 0:
+                    hi = mid
+                else:
+                    lo, flo = mid, fm
+            cross.append((lo + hi) / 2)
         prev = cur
     print("  Q8. on the closed ring of three the angle 2/9 is reached at " + " and ".join(f"s = {c:.4f}" for c in cross) + " (the earlier search was bracketed to [2, 3] and reported one).")
     w9 = [0.0, 0.0]
@@ -6801,6 +6809,24 @@ def audit_corrections():
         fw.append(f"s = {s}, kappa = {kap}: {abs(Hf - 2 * np.eye(4)).max():.6f} against kappa^2 omega = {kap * kap * (s - 1) / 2:.6f}")
     print(f"  Q10. gauge substitution on all blocks, links and on-site: incoming photon {gi:.0e}, outgoing photon {go:.0e}.  (With eps -> k the Pauli term vanishes identically, so this test")
     print("      does not see the kappa-dependent part.)  A physical test of the Pauli term: the spin-dependent part of the forward amplitude, " + ";  ".join(fw) + ".")
+    w11, w12 = 0.0, 0.0
+    for _ in range(12):
+        s_, u_, kap = rng.uniform(1.1, 10.0), rng.uniform(0.05, PI - 0.05), rng.uniform(-2.0, 1.5)
+        th = 2 * math.atan2(math.sin(u_ / 2), math.sqrt(s_) * math.cos(u_ / 2))
+        eps = (s_ - 1) / 2
+        w = 1 + eps * (1 - math.cos(th))
+        e = (1 - (1 + kap) ** 2) / 2
+        want = math.sqrt(w) * cmath.exp(1j * th / 2) + math.cos(th) / math.sqrt(w) * cmath.exp(-1j * th / 2) + 1j * e * eps * math.sin(th) / math.sqrt(w) * cmath.exp(1j * th / 2)
+        w11 = max(w11, abs(symbols(s_, u_, kap)[0] - want))
+        H2 = restricted(s_, [(1.0, 0.0, 0.0), (math.cos(u_), math.sin(u_), 0.0)], kappa=kap)
+        tot = float((abs(H2[4:8, 0:4]) ** 2).sum())
+        z = 1 - math.cos(th)
+        born = 8 * (w + 1 / w - math.sin(th) ** 2 + eps * (eps / w) * (2 * kap * z * z + kap ** 2 * (4 * z + z * z / 2) + kap ** 3 * (2 * z + math.sin(th) ** 2) + kap ** 4 / 2 * (1 + math.sin(th) ** 2 / 2)))
+        w12 = max(w12, abs(tot - born) / born)
+    print(f"  Q11. the symbol with the Pauli term at any energy and angle (derived by two independent computer-algebra runs and, separately, from the published Born amplitudes):")
+    print(f"      t = sqrt(w) e^(i th/2) + (cos th/sqrt(w)) e^(-i th/2) + i e (eps sin th/sqrt(w)) e^(i th/2), e = (1 - (g/2)^2)/2: twelve random (s, u, kappa): {w11:.0e}.")
+    print(f"  Q12. the sum of the sixteen squared amplitudes with the Pauli term against the published Born cross-section with an anomalous moment (odd powers of kappa included,")
+    print(f"      so the sign of kappa is tested): 8 {{w + 1/w - sin^2 + om om' [2 k z^2 + k^2 (4z + z^2/2) + k^3 (2z + sin^2) + (k^4/2)(1 + sin^2/2)]}}, z = 1 - cos th: relative deviation {w12:.0e}.")
 
 
 def write_svg_echo(path):

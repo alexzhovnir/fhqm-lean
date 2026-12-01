@@ -26,13 +26,16 @@ means read as `√m` rather than `m` (`0.5505`).
 
 Status labels used below:
 
+* **[derived]** — an exact identity checked by computer algebra
+  (`scripts/compton_ring_symbolic.py`, 85 checks with negative controls; a second derivation in a
+  different representation, Weyl matrices and helicity states, agreed). Not a derivation by hand;
 * **[numerical]** — verified in double precision at the stated points (and, by independent
   reviewers, at thousands of random points and with 50-digit arithmetic);
 * **[fitted]** — a closed form guessed from numbers and then verified numerically; not derived;
 * **[by hand]** — a short derivation is given;
 * **[assumed]** — a choice of the construction.
 
-**What Lean certifies.** The Lean statements quoted in section 7 are algebraic identities that
+**What Lean certifies.** The Lean statements listed in section 8 are algebraic identities that
 follow *once the closed forms are granted*. The Dirac algebra and the amplitudes are not
 formalised in Lean; no statement below is "proved in Lean" in the sense of the physics.
 
@@ -95,7 +98,7 @@ E_{π/3} = 2 + Re t + √3 Im t,      E_π = 2 − 2 Re t,      E_{5π/3} = 2 + 
    diagram contributes the same sector traces as the direct one** (`2.366, 0, 0.634` each;
    at `s = 2` they are `2.561, 0, 0.439` and `2.049, 0.600, 0.351`). At the special point
    `t_s = t_u = (1 + i)/2`.
-2. **Closed form of the symbol** **[fitted]**.
+2. **Closed form of the symbol** **[derived]**.
 
    ```
    t(u; s) = { cos(u/2)·[(3s − 1) + (s + 1) cos u] + i·2(s + 1)·sin³(u/2)/√s } / [(s + 1) + (s − 1) cos u]
@@ -104,17 +107,17 @@ E_{π/3} = 2 + Re t + √3 Im t,      E_π = 2 − 2 Re t,      E_{5π/3} = 2 + 
 
    It satisfies `t(−u) = t(u)*` and `t(0; s) = 2` (the forward amplitude is `2·𝟙` at every
    energy). In the Thomson limit `s → 1` it is `2(cos³(u/2) + i sin³(u/2))`.
-3. **A right angle in the rest frame** **[fitted]**. There the term with `cos θ` drops out and
+3. **A right angle in the rest frame** **[derived]**. There the term with `cos θ` drops out and
    `t = √(1 + ε)·e^{iπ/4}` at any energy: the phase is half the right angle because the spin is
    `1/2`; a spinless charged particle gives a real link. Three directions (`u = 120°`) are right
    angles only for `ε = 1` (`s = 3`), and then `|t| = √2`.
-4. **`Re t = 2 cos(u/2)` only at `s = 3`** **[fitted]**:
+4. **`Re t = 2 cos(u/2)` only at `s = 3`** **[derived]**:
    `Re t − 2 cos(u/2) = cos(u/2)(1 − cos u)(s − 3)/((s + 1) + (s − 1) cos u)`. This is the same
    algebraic fact as the vanishing centre, not independent support, and it is a property of this
    particular trace (equal weights of both polarisations): the same test applied to the in-plane
    polarisation alone singles out `s = 5`, to the normal polarisation alone `s = 1`, and to the
    no-flip amplitude of total helicity `1/2` `s = 2` (the last one computed in the audit only).
-5. **The centres of three directions** **[numerical]**. At `s = 3`, `t(120°) = 1 + i` and
+5. **The centres of three directions** **[derived]**. At `s = 3`, `t(120°) = 1 + i` and
 
    ```
    E_k = 2·(1 + √2·cos(π/12 + 2πk/3)) = 3 + √3,  0,  3 − √3 .
@@ -123,13 +126,13 @@ E_{π/3} = 2 + Re t + √3 Im t,      E_π = 2 − 2 Re t,      E_{5π/3} = 2 + 
    Read as `√m_k` they have Koide's number `2/3` and Brannen's phase `π/12`. **The zero is the
    mean of two levels, `+√2` and `−√2`; it is not an eigenvalue.** The twelve levels of the
    matrix are `3 + √3 ± √2`, `±√2`, `3 − √3 ± √2`, each twice; the smallest in modulus is `0.146`.
-   A true zero level of the triangle exists at `s = 4.5386`, not at `s = 3`. With a vanishing
-   centre Koide's relation by itself gives the phase `π/12`.
-6. **Only at `s = 3` on the closed ring of three, for `s > 1`** **[fitted]**. For `u = 120°`,
+   A true zero level of the triangle exists at `s = 4.5386` (numerical), not at `s = 3`. With a
+   vanishing centre Koide's relation by itself gives the phase `π/12`.
+6. **Only at `s = 3` on the closed ring of three, for `s > 1`** **[derived]**. For `u = 120°`,
    `Re t = (5s − 3)/(2(s + 3))`, `Im t = 3√3 (s + 1)/(2√s (s + 3))`; the vanishing centre needs
    `Re t = 1`, Koide's relation needs `|t|² = 2`, i.e. `(s − 3)(17s² − 9) = 0`. Away from `s = 3`
-   the angle `2/9` is reached at `s = 1.2501` and `s = 2.7758`, with Koide's numbers `0.610` and
-   `0.654`.
+   the angle `2/9` is reached (numerically) at `s = 1.2501` and `s = 2.7758`, with Koide's
+   numbers `0.610` and `0.654`.
 7. **Koide's relation as a balance** **[by hand]**. For any ring of three with on-site term `t₀`
    and link symbol `t`, the three centres have the sum `3t₀` and the sum of squares
    `3t₀² + 6|t|²`, so Koide's number is `(1 + 2|t|²/t₀²)/3`. It equals `2/3` exactly when
@@ -140,7 +143,7 @@ E_{π/3} = 2 + Re t + √3 Im t,      E_π = 2 − 2 Re t,      E_{5π/3} = 2 + 
    sum); numerically checked for `n ≤ 9`. Again a centre, not a level (in the audit the smallest
    levels were found to be `±0.643` for `n = 5` and `±0.241` for `n = 7`). With links between neighbours only (a different
    ring) the square also has a vanishing centre; with all pairs it has not.
-9. **The inscribed circle and a double eigenvalue** **[fitted]**. `|A₁₂| = |A₂₁| = √w − 1/√w`,
+9. **The inscribed circle and a double eigenvalue** **[derived]**. `|A₁₂| = |A₂₁| = √w − 1/√w`,
    `A₁₂ A₂₁ = ((w − 1)²/w)·e^{−iθ}`, `(Tr A)² − 4 det A = (4/w)·((w − 1)² − sin²θ)·e^{−iθ}`. For
    `0 < θ < π` the link operator has a double eigenvalue exactly where `w − 1 = sin θ`, i.e.
    `ε·tan(θ/2) = 1` — the condition that the recoil circle is inscribed in the ideal polygon. At
@@ -190,7 +193,7 @@ along the circle `|t|² = 2`. Two measures were fixed before computing: (M1) *ta
 `δE` of the centres leaves Koide's number unchanged at first order iff `Σ (E_k − 4) δE_k = 0`;
 (M2) *exactness* — Koide's number at the measured angle within `2·10⁻⁵` of `2/3`.
 
-1. **The Pauli term** **[fitted]**. With the vertices `ε̸ − (κ/2) ε̸ k̸` (absorption) and
+1. **The Pauli term** **[derived]**. With the vertices `ε̸ − (κ/2) ε̸ k̸` (absorption) and
    `ε̸′ + (κ/2) ε̸′ k̸′` (emission), `g/2 = 1 + κ` (sign checked through the Gordon identity; the
    spin-dependent part of the forward amplitude comes out as `κ²ω`). At **any** right angle in
    the rest frame and any energy
@@ -200,12 +203,23 @@ along the circle `|t|² = 2`. Two measures were fixed before computing: (M1) *ta
    ```
 
    so the Pauli term moves the symbol along the tangent to the circle `|t| = const`. This is a
-   property of the right angle, not a further coincidence of `s = 3`. More generally the symbol
-   is `t_E + (g/2)²·t_M` at every energy and angle; at the special point `t_E = (3 + 5i)/4`,
-   `t_M = (1 − i)/4`, and the centres are `e`, `3 − √3 − e(√3 + 1)/2`, `3 + √3 + e(√3 − 1)/2`.
-2. **What vanishes at `g = 2` is a centre** **[numerical]**. In the symmetry type concerned the
+   property of the right angle, not a further coincidence of `s = 3`. At every energy and angle
+
+   ```
+   t(u; s, κ) = √w·e^{iθ/2} + (cos θ/√w)·e^{−iθ/2} + i·e·(ε sin θ/√w)·e^{iθ/2} :
+   ```
+
+   an "electric" part plus `(g/2)²` times a "magnetic" one, `t_E + (g/2)²·t_M`; at the special
+   point `t_E = (3 + 5i)/4`, `t_M = (1 − i)/4`, and the centres are `e`,
+   `3 − √3 − e(√3 + 1)/2`, `3 + √3 + e(√3 − 1)/2`. In the link operator the in-plane element does
+   not depend on `κ` at all, the normal one depends on it only through `(g/2)²`, and the
+   off-diagonal elements contain `κ` and `κ²` separately. All this follows from the published
+   Born amplitudes (section 6).
+2. **What vanishes at `g = 2` is a centre** **[derived]**. In the symmetry type concerned the
    `2 × 2` block has the trace `1 − (g/2)²` and the determinant `−2(g/2)²`: its levels are `±√2`
-   at `g = ±2`, and a true zero level appears at `g = 0`, not at `g = 2`. On the tetrahedron the
+   at `g = ±2`, and a true zero level appears at `g = 0`, not at `g = 2`. At another energy the
+   centre is `3[(3 − s) + e(s − 1)]/(s + 3)`; it vanishes where `(g/2)²(s − 1) = 5 − s`, so even
+   for the centre "`g = 2`" is tied to `s = 3`. On the tetrahedron the
    true zero level does leave zero at first order in `κ`, with the slope
    `−4(s − 1)(s + 7)/((s + 2)(s + 3))` **[fitted]**.
 3. **Signs.** For `g > 2` the centre that vanishes at `g = 2` is negative. With the sign kept
@@ -255,15 +269,91 @@ along the circle `|t|² = 2`. Two measures were fixed before computing: (M1) *ta
   is the precision of Koide's number, `5·10⁻⁶`: a relative change `δ` of the forward amplitude
   against the links moves Koide's number by `−(2/3)δ`, so a correction of the size `α/π` would
   move it by about three hundred standard errors. `T(0) = 2·𝟙` is a tree-level statement.
-* **Derivations.** The closed forms marked **[fitted]** are verified numerically only.
-* **Novelty.** Partial-wave and helicity decompositions of Compton amplitudes are textbook
-  material. A limited search did not find the statements above about the point `s = 3m²` or a
-  link to Brannen's phase; "not found" is not a claim of novelty.
+* **Derivations.** The planar closed forms are exact identities checked by computer algebra, not
+  derived by hand; those for the tetrahedron (levels, slope) are fitted and verified numerically
+  only, and the origin of its zero level is unknown.
+* **Novelty.** See section 6: the ideal circulant, the angle of the turn and the incompatibility
+  of the two exact fractions are in the literature.
 
-## 6. Reproducing
+## 6. Related work
+
+From a literature review made after the results above (five lines of search, essentially arXiv
+only). Every statement attributed to a source below was read in the source and checked against it
+by a second reader; the three marked † by a third. What a source does not itself say is marked
+"ours".
+
+* **The ideal circulant is Brannen's** †. C. Brannen, "Spin path integrals and generations",
+  arXiv:1006.3114 (Found. Phys. 40 (2010) 1681): a circulant with the off-diagonal entries
+  `(1/√2)·e^{iπ/12}·e^{2πig/3}` (eq. 29), built from products of spin-`1/2` projection operators
+  along three perpendicular axes, with eigenvalues in the ratio `1 : (2 − √3) : 0` (eq. 47). The
+  product `Z X Y Z` carries the geometric phase `π/4` (eq. 17) and the cube of the entry is
+  `(1 + i)/4`, so `π/12` is one third of that phase (ours: the paper does not put it so). Up to
+  scale this is the matrix of the ideal ring of section 2 (`(3 − √3)/(3 + √3) = 2 − √3`; ours:
+  Koide's number of the three eigenvalues is `2/3`). In that paper the eigenvalues appear in the
+  long-time limit of a propagator and are not read as square roots of masses; for the charged
+  leptons it quotes Rosen's formula with `2/9` in place of `π/12`, for the neutrinos
+  `π/12 + 2/9`, and it gives no derivation of `2/9`. There is no scattering amplitude or magnetic
+  moment in it. What is ours is only that the same matrix comes out of the tree-level Compton
+  amplitude at `s = 3m²`.
+* **The turn is Koide's `ε`** †. Y. Koide, arXiv:0706.2534, eq. (3.6): `ξ_e = π/4 − ε` with
+  `ε = 2.2676°` (also hep-ph/0605074, eq. 2.9). In our notation `ξ = δ + π/6`, so
+  `ε = π/12 − δ` is the angle `ψ` of section 4, and `ξ = π/4` is the configuration with one
+  vanishing root (ours: the papers give `ε` no such meaning). On the relation
+  `ξ_e = π/6 + 2/9` the paper says that "at present, there is no reason" for it; hep-ph/0605074
+  notes that in Koide's own and in Brannen's circulant matrix the constraint that gives Koide's
+  relation "has been assumed (not derived)".
+* **The incompatibility of the two exact fractions** † (section 6 of our paper, marked "known in
+  outline" there, without this reference): P. Żenczykowski, arXiv:1210.4125, gives
+  `δ_L = 0.2222324` and the predictions `m_τ = 1776.9689` MeV (Koide's relation exact) and
+  `1776.9664` MeV (`δ_L = 2/9`), which are "mutually incompatible". Our `1776.9690` and
+  `1776.9665` are the same two numbers with the current electron and muon masses. The paper
+  proposes no mechanism. (A search snippet, which we could not verify because the document did
+  not open, attributes a similar remark to Brannen's notes of 2006.)
+* **The Born amplitude with an anomalous moment is published.** Babusci, Giordano, L'vov, Matone,
+  Nathan, arXiv:hep-ph/9803347, eqs. (4.3)–(4.4): six invariant amplitudes with pole residues
+  `r₃ = r₅ = κ² + 2κ`, `r₄ = κ²`, … (unit charge). It follows [our inference, confirmed by three
+  independent computations] that for spin along the normal the in-plane-polarisation amplitude
+  does not depend on `κ` and the normal-polarisation one contains `κ` only through
+  `κ² + 2κ = (g/2)² − 1`: item 1 of section 4. Their eq. (4.31a), the Born part of the
+  unpolarised cross-section (called Powell's cross-section elsewhere, e.g. arXiv:hep-ph/0212124),
+  agrees identically with the sum of our sixteen squared amplitudes, odd powers of `κ` included,
+  which fixes the sign of `κ`. The forward amplitude `2 ± κ²ω` is the Born forward amplitude of
+  the Dirac + Pauli vertex, a constant plus a spin term linear in the energy at every energy
+  (arXiv:hep-ph/9805434, eq. 2.8); its low-energy limit is the theorem of Low and of Gell-Mann
+  and Goldberger. The paper does not mention `g = 2`.
+* **Model dependence.** Identifying the pole terms with "the Born contribution" is "not a unique
+  choice" (arXiv:1203.6834, after eq. 2.4); Born terms built from different on-shell-equivalent
+  vertices "differ among each other through regular terms" (arXiv:nucl-th/9605030, Sect. IV).
+  Hence (ours) the `κ`-dependent statements of section 4 are those of the Dirac + Pauli vertex
+  without contact terms, not of "a particle with `g ≠ 2`" in general.
+* **`g = 2` at tree level.** In the sources read, `g = 2` is special in Compton scattering
+  through identities valid at all energies, through limits, or through energy integrals (for
+  example arXiv:1204.1064: the helicity-odd forward amplitude is proportional to `(g − 2)²`),
+  never through a zero at one finite energy. Our vanishing centre involves a different
+  combination, `(g/2)² − 1`.
+* **A right angle in the rest frame** is known in Compton polarimetry: the longitudinal
+  asymmetry "becomes negative below 9.1 GeV, corresponding to scattering angles smaller than
+  90° in the electron rest frame" (arXiv:physics/0009047, Sect. 2).
+* **Negative anomalous moments.** A light pseudoscalar with Yukawa coupling `y` gives
+  `κ = −(y²/16π²)·h`, `h → 1` for a massless boson (arXiv:1708.00443, eqs. 37–38): `κ ≈ −0.08`
+  would need `y²/4π ≈ 1` (ours). Binding lowers `g`: Breit's formula
+  `g = (2/3)(1 + 2√(1 − (Zα)²))` (arXiv:1007.1176, eq. 14) gives `(g − 2)/2 = −0.08` at
+  `Zα ≈ 0.48` (ours). Neither is parameter-free, and neither is proposed here as a mechanism.
+
+**Not found** (a limited search; not a claim of novelty): a derivation of `2/9`; any link between
+Koide's relation or Brannen's phase and Compton scattering, another amplitude or `g = 2`; a
+source singling out `s = 3m²` or `s = 2m²`; transversity amplitudes for `γ e → γ e`, or a
+scattering matrix restricted to a few directions. The search covered arXiv listings and full
+texts of about fifty papers; INSPIRE and journals were not searched. The originals of Low, of
+Gell-Mann and Goldberger, of Powell, of Breit, Brannen's 2006 note, Rosen's 2007 paper, Koide's
+papers of 1982–83, Weinberg's 1970 lectures and Ferrara–Porrati–Telegdi (1992) could not be
+opened; they are known here through secondary sources only.
+
+## 7. Reproducing
 
 ```
-python3 scripts/koide_bridges.py     # sections BJ – BQ
+python3 scripts/koide_bridges.py            # sections BJ – BQ (double precision)
+python3 scripts/compton_ring_symbolic.py    # the planar closed forms as exact identities (about a minute)
 lake build && bash scripts/check_forbidden.sh
 ```
 
@@ -273,7 +363,7 @@ audit, recomputed). The hypotheses were written down before each computation in
 `docs/PREDICTIONS.md`, records 71–78 (in Russian), including the expectations that turned out
 wrong and the corrections made after the audit.
 
-## 7. Lean statements and what they certify
+## 8. Lean statements and what they certify
 
 All are in `FHQM/KoideCompton.lean` (tests in `FHQMTest/KoideCompton.lean`). They are arithmetic
 or algebra on the closed forms above; none contains a Dirac matrix or an amplitude.
