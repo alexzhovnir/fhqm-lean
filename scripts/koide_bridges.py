@@ -8245,6 +8245,74 @@ def pair_in_dimensions():
     print(f"  the ideal: 0, 3 - sqrt3 = {3 - math.sqrt(3):.5f}, 3 + sqrt3 = {3 + math.sqrt(3):.5f}; Koide 2/3, angle pi/12 = {PI / 12:.6f}.")
 
 
+def geometric_flux():
+    section("CE. Hundred-and-fourth pass: geometric flux - Thomas-Wigner holonomy of closed paths in velocity space (Lobachevsky geometry)")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 90.  Phase per link = (half the hyperbolic area for spin 1/2)/3; computed both from the area and as the holonomy")
+    print("of three pure boosts in SL(2, C).  Needed: psi = pi/12 - delta = 0.039575 rad per link.")
+    import numpy as np
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    psi = PI / 12 - DL
+    sig = [np.array([[0, 1], [1, 0]], dtype=complex), np.array([[0, -1j], [1j, 0]], dtype=complex), np.array([[1, 0], [0, -1]], dtype=complex)]
+
+    def L(v):
+        b = float(np.linalg.norm(v))
+        if b < 1e-15:
+            return np.eye(2, dtype=complex)
+        eta = math.atanh(b)
+        n = np.array(v) / b
+        ns = sum(n[i] * sig[i] for i in range(3))
+        return math.cosh(eta / 2) * np.eye(2) + math.sinh(eta / 2) * ns
+
+    def psd_sqrt(M):
+        w, V = np.linalg.eigh(M)
+        return V @ np.diag(np.sqrt(w)) @ V.conj().T
+
+    def holonomy(vs):
+        P = np.eye(2, dtype=complex)
+        for k in range(len(vs)):
+            a, b = L(vs[k]), L(vs[(k + 1) % len(vs)])
+            M = np.linalg.inv(a) @ b
+            H = psd_sqrt(M @ M.conj().T)
+            P = (a @ H @ np.linalg.inv(a)) @ P
+        R = np.linalg.inv(L(vs[0])) @ P @ L(vs[0])
+        return 2 * math.acos(max(-1.0, min(1.0, (np.trace(R) / 2).real)))
+
+    def area(vs):
+        """Hyperbolic area of the triangle with these velocities (curvature -1): pi minus the sum of the angles."""
+        import itertools
+        def dist(u, w):
+            g = lambda x: 1 / math.sqrt(1 - float(np.dot(x, x)))
+            return math.acosh(g(u) * g(w) * (1 - float(np.dot(u, w))))
+        a, b, c = dist(vs[1], vs[2]), dist(vs[0], vs[2]), dist(vs[0], vs[1])
+        ang = lambda x, y, z: math.acos((math.cosh(y) * math.cosh(z) - math.cosh(x)) / (math.sinh(y) * math.sinh(z)))
+        return PI - ang(a, b, c) - ang(b, c, a) - ang(c, a, b)
+
+    def boost_to(v, u):
+        """Velocity v seen from the rest frame of u (relativistic velocity subtraction)."""
+        gu = 1 / math.sqrt(1 - float(np.dot(u, u)))
+        uu = float(np.dot(u, u))
+        par = (float(np.dot(v, u)) / uu) * np.array(u) if uu > 0 else np.zeros(3)
+        perp = np.array(v) - par
+        den = 1 - float(np.dot(v, u))
+        return (par - np.array(u) + perp / gu) / den
+    TH = 2 * PI / 3
+    tri = [-0.5 * np.array([math.cos(TH * k), math.sin(TH * k), 0.0]) for k in range(3)]
+    seen = [boost_to(v, tri[0]) for v in tri]
+    t1 = np.array([1, 1, 1]) / math.sqrt(3)
+    tet = [-(1 / 3) * np.array(v) / np.linalg.norm(v) for v in ((1, 1, 1), (1, -1, -1), (-1, 1, -1))]
+    contact = [0.5 * np.array([math.cos(TH * k + PI / 3), math.sin(TH * k + PI / 3), 0.0]) for k in range(3)]
+    rows = (("G0 velocities of the three electrons of the ring (beta = 1/2, 120 deg)", tri),
+            ("G1 the same, seen from the rest frame of electron 0", seen),
+            ("G2 contact triangle of the incircle of the ideal triangle (beta = 1/2)", contact),
+            ("G3 a face of the tetrahedron (beta = 1/3)", tet))
+    for nm, vs in rows:
+        A = area(vs)
+        h = holonomy(vs)
+        print(f"  {nm}: area {A:.6f}; holonomy angle {h:.6f}; per link (half area)/3 = {A / 6:.6f}  against {psi:.6f} (ratio {psi / (A / 6):.4f})")
+    print(f"  G4 the ideal triangle of the paper (vertices at infinity): area pi, per link pi/6 = {PI / 6:.6f}.")
+    print("-> no path of the list gives the needed flux; the phases of G0 and G3 lie on either side of it.")
+
+
 def write_svg_echo(path):
     """Passes 83-85: the echo levels in the cusp of the triangle and the arc on Koide's circle (English labels)."""
     W_, H_ = 1500, 900
@@ -10150,4 +10218,5 @@ if __name__ == "__main__":
     ladder_of_worlds()
     worlds_steps()
     pair_in_dimensions()
+    geometric_flux()
     summary()
