@@ -136,3 +136,12 @@ example : (2 * √3 - 1 + 1) ^ 2 = 12 := tetra_koide_point
 
 /-- info: 'FHQM.tetra_levels_trace' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms tetra_levels_trace
+
+example (κ : ℝ) : (1 - (1 + κ) ^ 2) / 2 = 0 ↔ κ = 0 ∨ κ = -2 := pauli_zero_level κ
+
+example (e : ℝ) : (1 - e / 2) ^ 2 + (1 + e / 2) ^ 2 = 2 + e ^ 2 / 2 := pauli_tangent e
+
+example (e : ℝ) : (1 + (2 + e ^ 2 / 2) / 2) / 3 = 2 / 3 + e ^ 2 / 12 := pauli_koide_shift e
+
+/-- info: 'FHQM.pauli_zero_level' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms pauli_zero_level

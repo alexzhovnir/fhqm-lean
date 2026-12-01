@@ -5896,16 +5896,9 @@ def ring_symbol():
     print("   The lepton point is not reached by the closed ring, by the hexagon or by the continuum; the turn of 2.27 degrees is still missing.")
 
 
-def tetra_ring():
-    section("BM. Eighty-ninth pass: the ring on the regular ideal tetrahedron - four light directions")
-    print("Fixed beforehand: docs/PREDICTIONS.md, section 74.  Units m = 1, amplitudes in units of e^2.  The matrix of tree-level Compton scattering is restricted")
-    print("to the states 'photon along one of N directions, electron opposite' (centre-of-mass frame), 4 N states with spin and polarisation; no turning basis is used.")
+def _ring_tools():
+    """The tree-level matrix of Compton scattering restricted to a set of photon directions (centre-of-mass frame), with spin and polarisation."""
     np, g0, ID, slash, mink, spinor = _dirac_tools()
-    _, RL, DL = brannen((ME, MMU, MTAU))
-    SIG = 6.3e-6
-    R3 = math.sqrt(3.0)
-    TH = 2 * PI / 3
-    w3 = cmath.exp(2j * PI / 3)
 
     def cross(a, b):
         return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
@@ -5923,8 +5916,9 @@ def tetra_ring():
         p = (E,) + tuple(-kap * x for x in n)
         return k, p, ((0.0,) + e1, (0.0,) + e2), (spinor(p, True), spinor(p, False))
 
-    def restricted(s, dirs, gauge=False):
-        """T restricted to the directions dirs; index = 4 site + 2 spin + polarisation (spin 0 = up along z, polarisation 0 = e1, 1 = e2)."""
+    def restricted(s, dirs, gauge=False, kappa=0.0):
+        """T restricted to the directions dirs; index = 4 site + 2 spin + polarisation (spin 0 = up along z, polarisation 0 = e1, 1 = e2).
+        kappa adds the Pauli term (anomalous magnetic moment) to both vertices."""
         st = [site(s, n) for n in dirs]
         N = len(dirs)
         H = np.zeros((4 * N, 4 * N), dtype=complex)
@@ -5938,8 +5932,12 @@ def tetra_ring():
                 den_s, den_u = mink(P, P) - 1, mink(q, q) - 1
                 for ji in range(2):
                     e1m = slash(k1 if gauge else pol1[ji])
+                    if kappa:
+                        e1m = e1m - kappa / 2 * (e1m @ slash(k1))
                     for jf in range(2):
                         e2m = slash(pol2[jf])
+                        if kappa:
+                            e2m = e2m + kappa / 2 * (e2m @ slash(k2))
                         G = e2m @ (slash(P) + ID) @ e1m / den_s + e1m @ (slash(q) + ID) @ e2m / den_u
                         for sf in range(2):
                             for si in range(2):
@@ -5954,6 +5952,20 @@ def tetra_ring():
             else:
                 out.append([v, 1])
         return [(v, m) for v, m in out]
+    return np, restricted, clusters, unit, site
+
+
+def tetra_ring():
+    section("BM. Eighty-ninth pass: the ring on the regular ideal tetrahedron - four light directions")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 74.  Units m = 1, amplitudes in units of e^2.  The matrix of tree-level Compton scattering is restricted")
+    print("to the states 'photon along one of N directions, electron opposite' (centre-of-mass frame), 4 N states with spin and polarisation; no turning basis is used.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    mink = _dirac_tools()[4]
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SIG = 6.3e-6
+    R3 = math.sqrt(3.0)
+    TH = 2 * PI / 3
+    w3 = cmath.exp(2j * PI / 3)
 
     def qd(tri):
         """Koide number, modulus and folded angle of a triple read as square roots of masses (signs kept)."""
@@ -6127,6 +6139,172 @@ def tetra_ring():
     lam = [cmath.exp(1j * PI / 4) * (math.sqrt(1.5) + sg * math.sqrt(0.5)) for sg in (1, -1)]
     print("  Corollary of section BL (not in the list fixed beforehand): at the tetrahedral point the link operator of one act has the eigenvalues")
     print(f"      (1 + i)(sqrt3 +- 1)/2 = {lam[0].real:.6f}(1 + i), {lam[1].real:.6f}(1 + i): the phase is again 45 degrees (a right angle in the rest frame), but the two eigenvalues are no longer equal.")
+
+
+def pauli_ring():
+    section("BN. Ninetieth pass: does the massless level rest on g = 2?  The rings with an anomalous magnetic moment")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 75.  Vertices with the Pauli term (m = 1): absorption eps-slash - (kappa/2) eps-slash k-slash,")
+    print("emission eps'-slash + (kappa/2) eps'-slash k'-slash; kappa = F2(0) is the anomalous moment (the electron: alpha/2 pi).  Both signs of kappa are shown.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SIG = 6.3e-6
+    R3 = math.sqrt(3.0)
+    TH = 2 * PI / 3
+    w3 = cmath.exp(2j * PI / 3)
+    AE = 1 / 137.035999084 / (2 * PI)
+    tri_dirs = [(math.cos(a), math.sin(a), 0.0) for a in (0.0, TH, 2 * TH)]
+    tet = [unit(v) for v in ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))]
+    g = np.zeros((12, 12), dtype=complex)
+    for a in range(3):
+        for sp in range(2):
+            for pl in range(2):
+                g[4 * ((a + 1) % 3) + 2 * sp + pl, 4 * a + 2 * sp + pl] = cmath.exp((-1j if sp == 0 else 1j) * TH / 2)
+    Pb = np.diag([1.0 if (i % 4) in (1, 2) else 0.0 for i in range(12)])
+    PJ = []
+    for J in (0.5, 1.5, -0.5):
+        lam = cmath.exp(-1j * J * TH)
+        PJ.append(sum(lam ** (-k) * np.linalg.matrix_power(g, k) for k in range(3)) / 3 @ Pb)
+
+    def means(s, kap):
+        """Means over the three symmetry types of the triangle (block 'up, normal' + 'down, in-plane'; angular momentum 1/2, 3/2, -1/2)."""
+        H = restricted(s, tri_dirs, kappa=kap)
+        return [(np.trace(P @ H) / np.trace(P)).real for P in PJ]
+
+    def qd(tri):
+        a = sum(tri) / 3
+        c1 = sum(v * w3 ** (-k) for k, v in enumerate(tri))
+        return sum(v * v for v in tri) / sum(tri) ** 2, abs(((cmath.phase(c1 / a) + TH / 2) % TH) - TH / 2)
+    K0 = 0.3
+    H3, H4 = restricted(3.0, tri_dirs, kappa=K0), restricted(2.0, tet, kappa=K0)
+    mask3, mask4 = 1 - np.kron(np.eye(3), np.ones((4, 4))), 1 - np.kron(np.eye(4), np.ones((4, 4)))
+    gau = max(abs(restricted(3.0, tri_dirs, gauge=True, kappa=K0) * mask3).max(), abs(restricted(2.0, tet, gauge=True, kappa=K0) * mask4).max())
+    comm = abs(g @ H3 - H3 @ g).max()
+    on3 = abs(H3[0:4, 0:4] - 2 * np.eye(4)).max()
+    print(f"  D0. kappa = {K0}: Hermitian to {max(abs(H3 - H3.conj().T).max(), abs(H4 - H4.conj().T).max()):.0e}; gauge invariance of the links {gau:.0e}; the turn by 120 degrees commutes to {comm:.0e};")
+    print(f"      the forward (on-site) block differs from 2 x identity by {on3:.4f} at s = 3: with kappa the forward amplitude depends on the spin.")
+    print("  D1. the triangle at s = 3: means over the three symmetry types, as kappa changes:")
+    for kap in (-0.1, -0.01, 0.0, 0.01, 0.1):
+        m_ = means(3.0, kap)
+        q_, d_ = qd(m_)
+        print(f"      kappa = {kap:+.2f}: {m_[0]:+.6f}, {m_[1]:+.6f}, {m_[2]:+.6f};  Koide number {q_:.6f}, angle {d_:.6f}")
+    h = 1e-5
+    mp, mm = means(3.0, h), means(3.0, -h)
+    dz = (mp[1] - mm[1]) / (2 * h)
+    dq = (qd(mp)[0] - qd(mm)[0]) / (2 * h)
+    dd = (qd(mp)[1] - qd(mm)[1]) / (2 * h)
+    d2q = (qd(mp)[0] - 2 * qd(means(3.0, 0.0))[0] + qd(mm)[0]) / h ** 2
+    print(f"      derivative of the massless level with respect to kappa at 0: {dz:+.6f}")
+    print(f"  D2. derivatives at kappa = 0: Koide number {dq:+.6f}, angle {dd:+.6f}  (second derivative of the Koide number {d2q:+.3f})")
+    if abs(dq) < 1e-6 and abs(dd) > 1e-3:
+        print("      -> to first order the anomalous moment TURNS the ring without changing the Koide number.")
+    elif abs(dq) < 1e-6 and abs(dd) < 1e-6:
+        print("      -> to first order the anomalous moment changes neither the Koide number nor the angle.")
+    else:
+        print("      -> the anomalous moment changes the Koide number at first order: it is not a pure turn.")
+    f = lambda kap: qd(means(3.0, kap))[1] - 2 / 9
+    found = []
+    ks = [-1.0 + 0.01 * j for j in range(201)]
+    prev = None
+    for kap in ks:
+        v = f(kap)
+        if prev is not None and prev[1] * v < 0:
+            lo, hi, flo = prev[0], kap, prev[1]
+            for _ in range(60):
+                mid = (lo + hi) / 2
+                fm = f(mid)
+                if flo * fm <= 0:
+                    hi = mid
+                else:
+                    lo, flo = mid, fm
+            km = (lo + hi) / 2
+            if abs(f(km)) < 1e-9:
+                found.append(km)
+        prev = (kap, v)
+    print("  D3. s = 3: values of kappa between -1 and 1 at which the angle equals 2/9: " + (";  ".join(
+        f"kappa = {km:+.6f} ({km / AE:+.1f} x alpha/2 pi), Koide number {qd(means(3.0, km))[0]:.6f} ({(qd(means(3.0, km))[0] - 2 / 3):+.2e} from 2/3)" for km in found) if found else "none"))
+    # D4: two parameters (s, kappa): Koide number 2/3 and angle 2/9, Newton's method from several starts near (3, 0)
+    sols = []
+    for s0, k0 in ((2.9, 0.05), (2.9, -0.05), (3.1, 0.05), (3.1, -0.05), (2.8, 0.2), (2.8, -0.2)):
+        x = [s0, k0]
+        ok = True
+        for _ in range(60):
+            F = lambda s, k: (qd(means(s, k))[0] - 2 / 3, qd(means(s, k))[1] - 2 / 9)
+            f0 = F(*x)
+            e = 1e-6
+            fs, fk = F(x[0] + e, x[1]), F(x[0], x[1] + e)
+            a11, a12, a21, a22 = (fs[0] - f0[0]) / e, (fk[0] - f0[0]) / e, (fs[1] - f0[1]) / e, (fk[1] - f0[1]) / e
+            det = a11 * a22 - a12 * a21
+            if abs(det) < 1e-14:
+                ok = False
+                break
+            ds = (-f0[0] * a22 + f0[1] * a12) / det
+            dk = (-f0[1] * a11 + f0[0] * a21) / det
+            step = max(1.0, abs(ds) / 0.3, abs(dk) / 0.3)
+            x = [x[0] + ds / step, x[1] + dk / step]
+            if not (1.05 < x[0] < 10 and abs(x[1]) < 3):
+                ok = False
+                break
+            if abs(ds) + abs(dk) < 1e-12:
+                break
+        if ok and max(abs(v) for v in F(*x)) < 1e-9 and not any(abs(x[0] - y[0]) + abs(x[1] - y[1]) < 1e-6 for y in sols):
+            sols.append(tuple(x))
+    print("  D4. two parameters (s, kappa) fitted to the two lepton numbers (Koide 2/3, angle 2/9): " + (";  ".join(
+        f"s = {s_:.6f}, kappa = {k_:+.6f} ({k_ / AE:+.1f} x alpha/2 pi)" for s_, k_ in sols) if sols else "no solution found near (3, 0)"))
+    print(f"      (alpha/2 pi = {AE:.7f}; two numbers fitted by two parameters carry no information unless kappa is a known value.)")
+    print("  D5. the tetrahedron with kappa: levels (value x multiplicity):")
+    for s in (2.0, 3.0):
+        for kap in (-0.1, -0.01, 0.01, 0.1):
+            cl = clusters(np.linalg.eigvalsh(restricted(s, tet, kappa=kap)))
+            print(f"      s = {s:.0f}, kappa = {kap:+.2f}: " + ", ".join(f"{v:+.6f} x{m}" for v, m in cl))
+    zs = []
+    for s in (2.0, 3.0):
+        lev = lambda kap: min((abs(v), v) for v, m in clusters(np.linalg.eigvalsh(restricted(s, tet, kappa=kap))) if m == 4)[1]
+        zs.append(f"s = {s:.0f}: {(lev(1e-4) - lev(-1e-4)) / 2e-4:+.6f}")
+    print("      derivative with respect to kappa of the four-fold level that is massless at kappa = 0: " + ", ".join(zs))
+    print("  Noticed after the computation (closed forms fitted to the numbers; not derived, not counted as hits):")
+    wv = [0.0, 0.0, 0.0]
+    for kap in (-0.3, -0.2, -0.0826, -0.01, 0.05, 0.2, 0.3):
+        e = (1 - (1 + kap) ** 2) / 2
+        m_ = means(3.0, kap)
+        pred = (3 + R3 + e * (R3 - 1) / 2, e, 3 - R3 - e * (R3 + 1) / 2)
+        q_, d_ = qd(m_)
+        wv = [max(wv[0], max(abs(x - y) for x, y in zip(m_, pred))), max(wv[1], abs(q_ - (2 / 3 + e * e / 12))), max(wv[2], abs(d_ - (PI / 12 - math.atan(e / 2))))]
+    print(f"      a) the triangle at s = 3, seven values of kappa from -0.3 to 0.3: the level that is massless at kappa = 0 equals e = (1 - (1 + kappa)^2)/2 = (1 - (g/2)^2)/2,")
+    print(f"         the other two 3 +- sqrt3 + e (sqrt3 -+ 1)/2 * (+-1) (largest deviation {wv[0]:.0e}); Koide number 2/3 + e^2/12 (to {wv[1]:.0e}), angle pi/12 - arctan(e/2) (to {wv[2]:.0e}).")
+    print("         In terms of the symbol: t(120) = (1 + i)(1 + i e/2) - the anomalous moment moves the symbol along the TANGENT to the Koide circle:")
+    print("         a turn to first order, a stretch by e^2/8 at second order.  The massless level exists exactly at g = 2 (or g = -2).")
+    psi = PI / 12 - DL
+    el = 2 * math.tan(psi)
+    kl = -1 + math.sqrt(1 - 2 * el)
+    print(f"      b) the lepton angle on this line: e = 2 tan(psi) = {el:.6f}, kappa = {kl:+.6f} (g = {2 * (1 + kl):.6f}), Koide number 2/3 + {el * el / 12:.2e}:")
+    print(f"         {el * el / 12 / 5.1e-6:.0f} errors of the measured number away - on the line of s = 3 the lepton point is not reached; the energy has to be re-tuned (D4).")
+    row = []
+    wt = 0.0
+    for s in (1.5, 2.0, 3.0, 4.5, 5.0, 7.0, 9.0):
+        lev = lambda kap: min((abs(v), v) for v, m in clusters(np.linalg.eigvalsh(restricted(s, tet, kappa=kap))) if m == 4)[1]
+        dv = (lev(1e-4) - lev(-1e-4)) / 2e-4
+        wt = max(wt, abs(dv + 4 * (s - 1) * (s + 7) / ((s + 2) * (s + 3))))
+        row.append(f"s = {s:g}: {dv:+.6f}")
+    print("      c) the tetrahedron: the derivative of its massless level with respect to kappa: " + ";  ".join(row))
+    print(f"         against -4 (s - 1)(s + 7)/((s + 2)(s + 3)), a form fitted to three of these energies: largest deviation {wt:.0e}.")
+    print("         -> it is not zero: the massless level of the tetrahedron is a property of g = 2 as well.")
+    if sols:
+        ks_ = min(sols, key=lambda x: abs(x[0] - 3))[1]
+
+        def angle_at(kap):
+            lo, hi = 2.8, 3.2
+            f_ = lambda s: qd(means(s, kap))[0] - 2 / 3
+            for _ in range(80):
+                mid = (lo + hi) / 2
+                if f_(lo) * f_(mid) <= 0:
+                    hi = mid
+                else:
+                    lo = mid
+            return (lo + hi) / 2, qd(means((lo + hi) / 2, kap))[1]
+        s4p, d4p = angle_at(-1 / (4 * PI))
+        print(f"      d) the fitted kappa of D4, {ks_:+.7f}, is close to -1/(4 pi) = {-1 / (4 * PI):+.7f} (relative difference {abs(ks_ + 1 / (4 * PI)) * 4 * PI:.1e}).  With kappa = -1/(4 pi) and the energy")
+        print(f"         tuned to Koide's 2/3 (s = {s4p:.6f}) the angle is {d4p:.7f}: {(d4p - DL) / SIG:+.1f} errors from the measured angle, {d4p - 2 / 9:+.1e} from 2/9.")
+        print("         A coincidence of one number at the level 1e-4, seen after the fit, in a scheme where the energy is the compensating parameter: not a finding.")
 
 
 def write_svg_echo(path):
@@ -8017,4 +8195,5 @@ if __name__ == "__main__":
     qed_ring_levels()
     ring_symbol()
     tetra_ring()
+    pauli_ring()
     summary()

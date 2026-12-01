@@ -323,4 +323,25 @@ theorem tetra_koide_point : (2 * √3 - 1 + 1) ^ 2 = 12 := by
   have h : (√3 : ℝ) * √3 = 3 := Real.mul_self_sqrt (by norm_num)
   linear_combination 4 * h
 
+/-- With an anomalous magnetic moment `κ` (so `g/2 = 1 + κ`) the level of the ring of three that
+is massless for the Dirac electron equals `(1 - (1 + κ)²)/2`; it vanishes exactly at `g = 2` or
+`g = -2` (section BN). -/
+theorem pauli_zero_level (κ : ℝ) : (1 - (1 + κ) ^ 2) / 2 = 0 ↔ κ = 0 ∨ κ = -2 := by
+  constructor
+  · intro h
+    have h2 : κ * (κ + 2) = 0 := by linear_combination (-2 : ℝ) * h
+    rcases mul_eq_zero.mp h2 with h0 | h1
+    · exact Or.inl h0
+    · exact Or.inr (by linarith)
+  · rintro (h | h) <;> subst h <;> norm_num
+
+/-- The symbol becomes `(1 + i)(1 + i e/2)`, `e` being that level: real part `1 - e/2`, imaginary
+part `1 + e/2`.  It moves along the tangent to the circle `|t|² = 2`: the squared modulus changes
+only at second order (section BN). -/
+theorem pauli_tangent (e : ℝ) : (1 - e / 2) ^ 2 + (1 + e / 2) ^ 2 = 2 + e ^ 2 / 2 := by ring
+
+/-- Hence the Koide number of the three centres, `(1 + |t|²/2)/3`, is `2/3 + e²/12`: unchanged at
+first order (section BN). -/
+theorem pauli_koide_shift (e : ℝ) : (1 + (2 + e ^ 2 / 2) / 2) / 3 = 2 / 3 + e ^ 2 / 12 := by ring
+
 end FHQM
