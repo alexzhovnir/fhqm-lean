@@ -46,12 +46,17 @@ Summary of what the paper states (each claim is marked there as known, ours, or 
 A longer technical note with further material (a no-go statement, a chance estimate, neutrinos,
 radiative corrections) is [`docs/NOTE_EN.md`](docs/NOTE_EN.md).
 
-An addendum written after the paper was circulated,
-[`docs/AMPLITUDE_RING_EN.md`](docs/AMPLITUDE_RING_EN.md), shows that the ideal configuration
-(massless electron, `Q = 2/3`, phase `π/12`) follows from the tree-level Compton amplitude at the
-same kinematic point, that this point is singled out by the amplitude itself, and that the
-massless state exists exactly at `g = 2`: an anomalous magnetic moment turns the ring to first
-order without spoiling Koide's relation. The measured phase is still not derived.
+An addendum written after the paper was circulated, and revised after an independent audit,
+[`docs/AMPLITUDE_RING_EN.md`](docs/AMPLITUDE_RING_EN.md), looks at the tree-level Compton
+amplitude at the same kinematic point. Restricted to three photon directions, with the forward
+amplitude as the on-site term and the means over symmetry types read as `√m`, it gives the ideal
+configuration (`0`, `3 − √3`, `3 + √3`: `Q = 2/3`, phase `π/12`); the simplest reason is that
+these are the levels of the electron-pole diagram, whose Koide number is `(1 + m²/s)/2`. This is
+one real condition met at an energy fixed beforehand, plus discrete choices — not a derivation,
+and the vanishing number is a mean of two levels, not a massless state. Several natural
+deformations (an anomalous magnetic moment, a second-order "echo") move the result along the
+tangent to Koide's circle and miss the lepton point by `5·10⁻⁴`. The measured phase is still
+not derived.
 
 ## The FHQM core
 

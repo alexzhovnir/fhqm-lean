@@ -1,192 +1,294 @@
-# The ideal Koide ring from the tree-level Compton amplitude
+# The ideal Koide configuration and the tree-level Compton amplitude
 
-*An addendum to the paper, written after it was circulated (December 2026). Exact statements
-with numerical and Lean checks; no mechanism for the measured phase is derived. Where a closed
-form was fitted to numbers rather than derived, this is said.*
+*An addendum to the paper, written after it was circulated (December 2026) and revised after an
+independent audit. No mechanism for the measured phase is derived.*
+
+## 0. What is claimed, and with what status
+
+The tree-level amplitude of Compton scattering, restricted to three photon directions at the
+energy `s = 3m²`, reproduces the *ideal* Koide configuration: three numbers `0`, `3 − √3`,
+`3 + √3` with Koide's number `2/3` and Brannen's phase `π/12`. It does not give the lepton
+masses: the measured phase is `0.2222`, not `π/12 = 0.2618`.
+
+How much is this? **One real condition, met at an energy fixed beforehand, plus discrete
+choices.** The energy `s = 3m²` is fixed by the kinematics of the paper (three directions, each
+act a right angle in the electron's rest frame). At a right angle the relevant quantity has the
+phase `45°` at any energy (section 2, item 3), so the vanishing of one mean and Koide's `2/3`
+are the *same* condition, `|t(120°)| = t(0)/√2`, and it holds there. The simplest way to see why
+is item 1 of section 2: the triple is the spectrum of the direct (electron-pole) diagram, and
+Koide's number for it is `(1 + m²/s)/2`.
+
+The discrete choices, each of which loses the result if made differently (computed): three
+coplanar directions; means over symmetry types rather than the levels themselves (the levels
+give `0.448` and `0.548`); one mirror block rather than both (both give `3, 0, 3` and `1/2`); the
+forward amplitude as the on-site term with weight one (weight `λ` gives `(1 + 1/λ²)/3`); the
+means read as `√m` rather than `m` (`0.5505`).
+
+Status labels used below:
+
+* **[numerical]** — verified in double precision at the stated points (and, by independent
+  reviewers, at thousands of random points and with 50-digit arithmetic);
+* **[fitted]** — a closed form guessed from numbers and then verified numerically; not derived;
+* **[by hand]** — a short derivation is given;
+* **[assumed]** — a choice of the construction.
+
+**What Lean certifies.** The Lean statements quoted in section 7 are algebraic identities that
+follow *once the closed forms are granted*. The Dirac algebra and the amplitudes are not
+formalised in Lean; no statement below is "proved in Lean" in the sense of the physics.
 
 ## 1. Setting
 
-The paper reads Koide's relation as a figure of Compton kinematics: an ideal triangle in
-velocity space whose inscribed circle is the recoil circle of a photon of energy `mc²`. There,
-only kinematics was used. This note adds the amplitude.
+Take tree-level Compton scattering `γ e → γ e` in the centre-of-mass frame. Units: `m = 1`; the
+amplitude is `M = −e² T`. For a set of `N` photon directions consider the states "photon along
+one of the directions, electron opposite", with two electron spin states and two linear
+polarisations: `4N` states. The **restricted matrix** `H` is the matrix of `T` between these
+states, including the forward amplitude on the diagonal blocks. It is Hermitian and does not
+depend on the polarisation frames or on the spin axis **[numerical]**. That this finite matrix,
+with the forward amplitude entering with weight one, is the object to look at is **[assumed]**.
 
-Take tree-level Compton scattering `γ e → γ e` in the centre-of-mass frame, all momenta in one
-plane, the electron spin quantised along the normal to the plane, the photon polarised linearly
-(along the normal or in the plane). Units: `m = 1`; the amplitude is `M = −e² T`. Reflection in
-the plane splits the four internal states into two blocks of two; we use the block "spin up,
-normal" + "spin down, in-plane" (the other block is its mirror image).
+For coplanar directions the reflection in the plane splits the internal states into two mirror
+blocks ("spin up, normal polarisation" + "spin down, in-plane polarisation", and its mirror
+image), and the turn by `2π/n` about the normal splits each block by an angular momentum about
+the normal. We call the resulting sectors *symmetry types*. For three directions each type
+contains two levels of `H`; the quantity used throughout is the **mean of `H` over a symmetry
+type** (a sector trace), called a *centre*. That masses are to be read from the centres, and as
+`√m`, is **[assumed]**.
 
-Let `u` be the scattering angle in the centre-of-mass frame, `θ` the angle in the rest frame of
-the initial electron, `tan(θ/2) = tan(u/2)/√s`, `ε = (s − 1)/2` the photon energy in that frame
-and `w = ω/ω′ = 1 + ε(1 − cos θ)`. Define the states at the direction `u` by turning the states
-at the direction `0` about the normal (a turn by `2π` changes the sign of a one-electron state).
-In this turning basis the amplitude between two directions depends only on their difference; call
-it the link operator `A(u)` (a `2 × 2` matrix), and call `t(u; s) = ½ Tr A(u)` the *symbol*.
-
-A ring of `n` equally spaced directions with these links has, for each allowed Bloch phase
-`φ_k = (2k + 1)π/n`, a doublet of levels whose centre is
+Equivalently, let `u` be the scattering angle in the centre-of-mass frame, `θ` the angle in the
+rest frame of the initial electron, `tan(θ/2) = tan(u/2)/√s`, `ε = (s − 1)/2` the photon energy
+in that frame and `w = ω/ω′ = 1 + ε(1 − cos θ)`. Define the states at the direction `u` by
+turning the states at the direction `0` about the normal (a turn by `2π` changes the sign of a
+one-electron state). The amplitude between two directions then depends only on their difference;
+call it the link operator `A(u)` (`2 × 2` for one block) and `t(u; s) = ½ Tr A(u)` the *symbol*.
+The centres of a ring of `n` equally spaced directions with links between all pairs are
 
 ```
-E_k = Σ_d t(2πd/n; s) · e^{−i d φ_k},        d = 0, …, n − 1.
+E_k = Σ_d t(2πd/n; s) · e^{−i d φ_k},        φ_k = (2k + 1)π/n,   d = 0, …, n − 1,
 ```
 
-The on-site term `d = 0` is the forward amplitude.
+with the forward amplitude `t(0; s) = 2` as the term `d = 0`. For three directions
 
-## 2. Exact statements
+```
+E_{π/3} = 2 + Re t + √3 Im t,      E_π = 2 − 2 Re t,      E_{5π/3} = 2 + Re t − √3 Im t,      t = t(120°; s).
+```
 
-1. **Forward amplitude.** `T(0) = 2·𝟙` for every spin and polarisation, at every energy
-   (Thomson's value), so `t(0; s) = 2`.
-2. **Closed form of the symbol.**
+## 2. The planar ring
+
+1. **The triple is the spectrum of the direct diagram** **[numerical]**. In the gauge used here
+   (transverse polarisations in the centre-of-mass frame; the split into two diagrams is gauge
+   dependent, their sum is not) the direct (`s`-channel) diagram alone, restricted to any `N`
+   directions whose unit vectors add up to zero, has the levels
+
+   ```
+   0  (4N − 4 times),      N(1 − m/√s),      N(1 + m/√s)   (twice each)
+   ```
+
+   at every energy (checked for the triangle, the square and the tetrahedron). Their Koide number
+   is `(1 + m²/s)/2`: it equals `2/3` exactly at `s = 3m²`, whatever `N`. The zero is a selection
+   rule: one virtual electron at rest cannot carry the angular momentum `3/2`. In terms of the
+   symbol, `t_s = cos(u/2) + i sin(u/2)/√s` (a single harmonic of the in-plane angle at every
+   energy), `Re t_u = 2 cos(u/2)(s − 1 + cos u)/((s + 1) + (s − 1) cos u)`, and each diagram
+   gives half of the forward amplitude.
+
+   For three directions the centres of the full matrix are `3 + √3, 0, 3 − √3` at `s = 3`, twice
+   the centres of the direct diagram: **the one non-trivial fact is that at `s = 3m²` the crossed
+   diagram contributes the same sector traces as the direct one** (`2.366, 0, 0.634` each;
+   at `s = 2` they are `2.561, 0, 0.439` and `2.049, 0.600, 0.351`). At the special point
+   `t_s = t_u = (1 + i)/2`.
+2. **Closed form of the symbol** **[fitted]**.
 
    ```
    t(u; s) = { cos(u/2)·[(3s − 1) + (s + 1) cos u] + i·2(s + 1)·sin³(u/2)/√s } / [(s + 1) + (s − 1) cos u]
            = √w·e^{iθ/2} + (cos θ/√w)·e^{−iθ/2}.
    ```
 
-   It satisfies `t(−u) = t(u)*` and `t(u + 2π) = −t(u)`. In the Thomson limit `s → 1` it is
-   `2(cos³(u/2) + i sin³(u/2))`.
-3. **The special point is a pure half-wave.** `Re t = 2 cos(u/2)` for all angles if and only if
-   `(3s − 1)(s − 1) = (s + 1)²`, that is `s = 3` (photon energy `mc²` in the rest frame). Only
-   there does the real part of the symbol contain the single angular momentum `±1/2`.
-   (Lean: `half_wave_point`, `half_wave_unique`.)
-4. **A massless level in every odd ring.** At `s = 3` the centre at the Bloch phase `π` is
-   `2 + 4 Σ_{d=1}^{(n−1)/2} (−1)^d cos(πd/n) = 0` for every odd `n`; all other centres come in
-   pairs of opposite sign except the pair `φ = ±π/n`, whose sum is `2n`.
-   (Lean: `odd_ring_zero_three`, `odd_ring_zero_five`.)
-5. **The ring of three is the ideal Koide ring.** At `s = 3`, `t(120°) = 1 + i`, and the three
-   centres are
-
-   ```
-   E_k = 2·(1 + √2·cos(π/12 + 2πk/3)) = 3 + √3,  0,  3 − √3 :
-   ```
-
-   Read as `√m_k`, they have Koide's number `Σ E² / (Σ E)² = 2/3`, Brannen's phase `π/12` and one
-   exactly massless state: the ideal configuration of the paper. The two branches of each doublet
-   lie at `E_k ± √2`.
-   (Lean: `symbol_special_point`, `act_zero_level`, `koide_from_right_angle`.)
-6. **Uniqueness on the closed ring of three.** For `u = 120°`,
-   `Re t = (5s − 3)/(2(s + 3))` and `Im t = 3√3 (s + 1)/(2√s (s + 3))`. The massless level
-   requires `Re t = 1`, i.e. `s = 3`; Koide's relation requires `|t|² = 2`, i.e.
-   `(s − 3)(17s² − 9) = 0`, whose only root above the threshold is again `s = 3`.
-   (Lean: `closed_ring_zero_level`, `closed_ring_koide_factor`.)
-7. **Why `45°` and `√2`.** At a right angle in the rest frame the term with `cos θ` drops out and
+   It satisfies `t(−u) = t(u)*` and `t(0; s) = 2` (the forward amplitude is `2·𝟙` at every
+   energy). In the Thomson limit `s → 1` it is `2(cos³(u/2) + i sin³(u/2))`.
+3. **A right angle in the rest frame** **[fitted]**. There the term with `cos θ` drops out and
    `t = √(1 + ε)·e^{iπ/4}` at any energy: the phase is half the right angle because the spin is
-   `1/2`. Three directions (`u = 120°`) then force `ε = 1`, hence the modulus `√2`. A spinless
-   charged particle gives a real link and the phase `0`.
-8. **The inscribed circle is an exceptional point.** `|A₁₂| = |A₂₁| = √w − 1/√w`,
-   `A₁₂ A₂₁ = ((w − 1)²/w)·e^{−iθ}`, and
+   `1/2`; a spinless charged particle gives a real link. Three directions (`u = 120°`) are right
+   angles only for `ε = 1` (`s = 3`), and then `|t| = √2`.
+4. **`Re t = 2 cos(u/2)` only at `s = 3`** **[fitted]**:
+   `Re t − 2 cos(u/2) = cos(u/2)(1 − cos u)(s − 3)/((s + 1) + (s − 1) cos u)`. This is the same
+   algebraic fact as the vanishing centre, not independent support, and it is a property of this
+   particular trace (equal weights of both polarisations): the same test applied to the in-plane
+   polarisation alone singles out `s = 5`, to the normal polarisation alone `s = 1`, and to the
+   no-flip amplitude of total helicity `1/2` `s = 2` (the last one computed in the audit only).
+5. **The centres of three directions** **[numerical]**. At `s = 3`, `t(120°) = 1 + i` and
 
    ```
-   (Tr A)² − 4 det A = (4/w)·((w − 1)² − sin²θ)·e^{−iθ}.
+   E_k = 2·(1 + √2·cos(π/12 + 2πk/3)) = 3 + √3,  0,  3 − √3 .
    ```
 
-   The link operator has a double eigenvalue exactly where `w − 1 = sin θ`, i.e.
+   Read as `√m_k` they have Koide's number `2/3` and Brannen's phase `π/12`. **The zero is the
+   mean of two levels, `+√2` and `−√2`; it is not an eigenvalue.** The twelve levels of the
+   matrix are `3 + √3 ± √2`, `±√2`, `3 − √3 ± √2`, each twice; the smallest in modulus is `0.146`.
+   A true zero level of the triangle exists at `s = 4.5386`, not at `s = 3`. With a vanishing
+   centre Koide's relation by itself gives the phase `π/12`.
+6. **Only at `s = 3` on the closed ring of three, for `s > 1`** **[fitted]**. For `u = 120°`,
+   `Re t = (5s − 3)/(2(s + 3))`, `Im t = 3√3 (s + 1)/(2√s (s + 3))`; the vanishing centre needs
+   `Re t = 1`, Koide's relation needs `|t|² = 2`, i.e. `(s − 3)(17s² − 9) = 0`. Away from `s = 3`
+   the angle `2/9` is reached at `s = 1.2501` and `s = 2.7758`, with Koide's numbers `0.610` and
+   `0.654`.
+7. **Koide's relation as a balance** **[by hand]**. For any ring of three with on-site term `t₀`
+   and link symbol `t`, the three centres have the sum `3t₀` and the sum of squares
+   `3t₀² + 6|t|²`, so Koide's number is `(1 + 2|t|²/t₀²)/3`. It equals `2/3` exactly when
+   `t₀² = 2|t|²`: "staying" and "hopping to the two neighbours" weigh the same.
+8. **Odd rings** **[by hand, given item 4]**. At `s = 3` the centre at the Bloch phase `π` of a
+   ring of `n = 2m + 1` directions with links between all pairs is
+   `2 + 4 Σ_{d=1}^{m} (−1)^d cos(πd/n) = 2 Σ_{d=−m}^{m} e^{iπd(n+1)/n} = 0` (a finite geometric
+   sum); numerically checked for `n ≤ 9`. Again a centre, not a level (in the audit the smallest
+   levels were found to be `±0.643` for `n = 5` and `±0.241` for `n = 7`). With links between neighbours only (a different
+   ring) the square also has a vanishing centre; with all pairs it has not.
+9. **The inscribed circle and a double eigenvalue** **[fitted]**. `|A₁₂| = |A₂₁| = √w − 1/√w`,
+   `A₁₂ A₂₁ = ((w − 1)²/w)·e^{−iθ}`, `(Tr A)² − 4 det A = (4/w)·((w − 1)² − sin²θ)·e^{−iθ}`. For
+   `0 < θ < π` the link operator has a double eigenvalue exactly where `w − 1 = sin θ`, i.e.
    `ε·tan(θ/2) = 1` — the condition that the recoil circle is inscribed in the ideal polygon. At
-   the special point `A = (1 + i)/2 · [[3, −1], [1, 1]]` with the double eigenvalue `1 + i`.
-   (Lean: `act_link_double_root`, `link_discriminant_factor`.)
-9. **The phase as an area.** In the fixed basis the phase of the element "spin up, normal → spin
-   up, normal" is minus half the area of the triangle (rest frame, centre-of-mass frame,
-   scattered photon) in velocity space, whose angles are `θ`, `π − u`, `0`. At the special point
-   the area is `π/6`, one of the six pieces into which the medians cut the ideal triangle, and
-   the ideal phase `π/12` is half of it. (Lean: `act_spin_phase`, `act_piece_area`.)
+   the special point `A = (1 + i)/2 · [[3, −1], [1, 1]]`, a Jordan block with the eigenvalue
+   `1 + i`.
+10. **The phase as an area** **[numerical]**. In the fixed basis the phase of the element "spin
+    up, normal → spin up, normal" is minus half the area of the triangle (rest frame,
+    centre-of-mass frame, scattered photon) in velocity space, whose angles are `θ`, `π − u`,
+    `0`. At the special point the area is `π/6`, one of the six pieces into which the medians cut
+    the ideal triangle.
 
 ## 3. The regular ideal tetrahedron
 
-The ring does not need the turning basis: one can restrict the tree-level matrix of Compton
-scattering directly to the states "photon along one of `N` directions, electron opposite"
-(`4N` states with spin and polarisation). For the triangle at `s = 3` this `12 × 12` matrix has
-the levels `3 + √3 ± √2`, `±√2`, `3 − √3 ± √2`, each twice, and the centres of item 5 above are
-the means over the three symmetry types — an independent check of section 2.
-
-1. **A right angle for every regular simplex.** Take `N` equal light-like vectors pointing to the
-   vertices of a regular simplex, the photon being one of them and the electron the sum of the
-   other `N − 1`. Then `s = N/(N − 2)`, `cos u = −1/(N − 1)`, `tan²(u/2) = s`, so the scattering
-   angle in the rest frame is a right angle for every `N`, with `ε = 1/(N − 2)`. In velocity space
-   the electron states are the points where the inscribed sphere of radius `artanh(1/(N − 1))`
-   touches the faces of the regular ideal simplex. Three space dimensions allow two cases: the
-   triangle (`s = 3`, `ε = 1`, radius `½ ln 3`) and the tetrahedron (`s = 2`, `t = −1/3`,
-   `u = 1/3`, `ε = 1/2`, radius `½ ln 2`). (Lean: `simplex_right_angle`.)
-2. **The levels of the tetrahedron.** Under the double group of the tetrahedron the sixteen
-   states decompose as `Γ₆ + Γ₇ + 3Γ₈`: two two-fold levels and three four-fold ones. Numerically
-   (forty energies, agreement to `10⁻¹⁴`; closed forms fitted, not derived)
+1. **A right angle for every regular simplex** **[by hand]**. Take `N` equal light-like vectors
+   pointing to the vertices of a regular simplex, the photon being one of them and the electron
+   the sum of the other `N − 1`. Then `s = N/(N − 2)`, the centre-of-mass angle has
+   `cos = −1/(N − 1)`, and the angle in the rest frame is a right angle for every `N`, with
+   `ε = 1/(N − 2)`. Three space dimensions allow the triangle (`s = 3`, `ε = 1`) and the
+   tetrahedron (`s = 2`, Mandelstam `t = −1/3`, `u = +1/3`, `ε = 1/2`); the inscribed spheres of
+   the ideal simplices in velocity space have the radii `½ ln 3` and `½ ln 2`.
+2. **The levels of the tetrahedron** **[fitted]**. The sixteen states decompose under the double
+   group of the tetrahedron as `Γ₆ + Γ₇ + 3Γ₈` (characters `−1` on the threefold turns, `0` on the
+   other classes): two two-fold and three four-fold levels,
 
    ```
-   four-fold:  −4(s − 1)/(s + 2),   0,   4(s + 3)/(s + 2);        two-fold:  (8/(s + 2))·(s ∓ 1/√s).
+   four-fold:  −4(s − 1)/(s + 2),   0,   4(s + 3)/(s + 2);        two-fold:  (8/(s + 2))·(s ∓ 1/√s),
    ```
 
-   At the tetrahedral point `s = 2` these are `−1, 0, 5` and `4 ∓ √2`. One four-fold level is
-   exactly massless at every energy. (Lean: `tetra_special_levels`, `tetra_levels_trace`,
-   `tetra_levels_square_sum`.)
-3. **Koide's relation on the tetrahedron.** The moduli of the four-fold levels are in the ratio
-   `(s − 1) : 0 : (s + 3)`; Koide's relation for them is `(s + 1)² = 12`, i.e. `s = 2√3 − 1`,
-   which is not the tetrahedral point (there the number is `13/18`). With a massless level,
-   Koide's relation by itself gives the phase `π/12`.
-   (Lean: `tetra_koide_moduli`, `tetra_koide_point`.)
+   verified at forty energies to `2·10⁻¹⁴` (by reviewers at 300 energies). At `s = 2`: `−1, 0, 5`
+   and `4 ∓ √2`. **Here the zero is a true four-fold level, at every energy**; it comes from the
+   crossed diagram alone (the direct diagram vanishes on the four-fold levels). Its origin is not
+   understood: the zero modes are not the kernel of the map "state → (`ε`, `k̂ × ε`) ⊗ spin".
+3. **Two different read-outs.** With the read-out that gives the triangle its zero (means over
+   symmetry types) the tetrahedron has `4 − √2`, `4 + √2`, `4/3` at `s = 2`: no zero, Koide's
+   number `0.434`. With the read-out that gives the tetrahedron its zero (true levels) the
+   triangle has none. "A massless state" is therefore **not** a common property of the two
+   figures under any single definition.
+4. **Koide's relation for the four-fold levels**: their moduli are in the ratio
+   `(s − 1) : 0 : (s + 3)`, and Koide's relation holds at `(s + 1)² = 12`, `s = 2√3 − 1`, which is
+   not the tetrahedral point (there the number is `13/18`). Taking the modulus of the negative
+   level is **[assumed]**.
 
-A massless state is thus generic in these rings: at the special point for the triangle, at
-`s = 3` for every odd ring, at every energy for the tetrahedron.
+## 4. Deformations: a tangent line, not the circle
 
-## 4. Beyond `g = 2`: the anomalous magnetic moment turns the ring
+The lepton point needs `t(120°) = (1 + i)·e^{iψ}` with `ψ = 0.039575` rad (`2.27°`): a motion
+along the circle `|t|² = 2`. Two measures were fixed before computing: (M1) *tangency* — a shift
+`δE` of the centres leaves Koide's number unchanged at first order iff `Σ (E_k − 4) δE_k = 0`;
+(M2) *exactness* — Koide's number at the measured angle within `2·10⁻⁵` of `2/3`.
 
-Add the Pauli term to both vertices (absorption `ε̸ − (κ/2) ε̸ k̸`, emission
-`ε̸′ + (κ/2) ε̸′ k̸′`, `m = 1`), where `κ = F₂(0)` is the anomalous magnetic moment and
-`g/2 = 1 + κ`. The restricted matrix stays Hermitian and gauge invariant.
-
-1. **The massless level is a property of `g = 2`.** For the ring of three at `s = 3` (closed forms
-   fitted to the numerics at seven values of `κ`, agreement to `10⁻¹⁵`; not derived) the three
-   centres are
+1. **The Pauli term** **[fitted]**. With the vertices `ε̸ − (κ/2) ε̸ k̸` (absorption) and
+   `ε̸′ + (κ/2) ε̸′ k̸′` (emission), `g/2 = 1 + κ` (sign checked through the Gordon identity; the
+   spin-dependent part of the forward amplitude comes out as `κ²ω`). At **any** right angle in
+   the rest frame and any energy
 
    ```
-   e = (1 − (g/2)²)/2,      3 − √3 − e(√3 + 1)/2,      3 + √3 + e(√3 − 1)/2,
+   t = e^{iπ/4}·[ √(1 + ε) + i·e·ε/√(1 + ε) ],      e = (1 − (g/2)²)/2,      t(0) = 2,
    ```
 
-   i.e. `t(120°) = (1 + i)(1 + i e/2)`. The first level vanishes exactly at `g = ±2`. On the
-   tetrahedron the massless level moves with the slope `−4(s − 1)(s + 7)/((s + 2)(s + 3))` in
-   `κ`, so it is a property of `g = 2` as well. (Lean: `pauli_zero_level`.)
-2. **A turn at first order.** The symbol moves along the tangent to the circle `|t|² = 2`:
-   Koide's number is `2/3 + e²/12` and the phase is `π/12 − arctan(e/2)`. To first order the
-   anomalous moment changes the phase (by `κ/2`), gives the lightest state its mass, and leaves
-   Koide's relation intact. It is the only deformation examined here that acts as a rigid turn.
-   (Lean: `pauli_tangent`, `pauli_koide_shift`.)
-3. **The size needed.** At `s = 3` the measured phase requires `κ = −0.0826` (`g = 1.835`), where
-   Koide's number is too large by `5.2·10⁻⁴`, about a hundred standard errors. With the energy
-   re-tuned as well, the three measured masses give `s = 2.99092`, `κ = −0.07955 ± 0.00004`.
-   The QED value for the electron, `+α/2π = +0.00116`, is seventy times smaller and of the other
-   sign. Nothing here explains the required value.
-4. **A remark, not a result.** The fitted `κ` lies `0.6` standard errors from `−1/(4π)`. For a
-   family of 129 simple constants fixed before the check, the chance of so close a match is `2 %`.
-   Taken literally, `κ = −1/(4π)` predicts `m_τ = 1776.984` MeV and requires Koide's relation to
-   fail by `9·10⁻⁷`; if Koide's relation is exact it is excluded. We attach no meaning to it.
+   so the Pauli term moves the symbol along the tangent to the circle `|t| = const`. This is a
+   property of the right angle, not a further coincidence of `s = 3`. More generally the symbol
+   is `t_E + (g/2)²·t_M` at every energy and angle; at the special point `t_E = (3 + 5i)/4`,
+   `t_M = (1 − i)/4`, and the centres are `e`, `3 − √3 − e(√3 + 1)/2`, `3 + √3 + e(√3 − 1)/2`.
+2. **What vanishes at `g = 2` is a centre** **[numerical]**. In the symmetry type concerned the
+   `2 × 2` block has the trace `1 − (g/2)²` and the determinant `−2(g/2)²`: its levels are `±√2`
+   at `g = ±2`, and a true zero level appears at `g = 0`, not at `g = 2`. On the tetrahedron the
+   true zero level does leave zero at first order in `κ`, with the slope
+   `−4(s − 1)(s + 7)/((s + 2)(s + 3))` **[fitted]**.
+3. **Signs.** For `g > 2` the centre that vanishes at `g = 2` is negative. With the sign kept
+   (a negative `√m`) Koide's number is unchanged at first order on both sides; read through the
+   masses it changes at first order for `g > 2` (one-sided derivative `−4/9`). The statement "the
+   anomalous moment turns the ring without spoiling Koide's relation at first order" holds for
+   `g < 2`, or with a signed root.
+4. **Several deformations share the tangent** **[numerical]**: the Pauli term, the "echo"
+   `H + εH²` (the centres shift by `E² + 2`, and `Σ E³ = 108` makes the functional vanish), a spin
+   rotation on each link, and a common phase on each link. Not tangent: a change of energy
+   (`dQ/ds = 1/18`) and `H + εH³`. The echo is tangent to the circle at the ideal point only: on
+   the circle the functional is `12(√2 cos 3δ − 1)`.
+5. **None of them reaches the lepton point** **[numerical]**. Every motion along the tangent,
+   `t = (1 + i)(1 + iτ)`, gives Koide's number `2/3 + τ²/3`; at the measured angle this is
+   `+5.2·10⁻⁴` (about a hundred standard errors) for the Pauli term (`κ = −0.0826`) and for the
+   echo (`ε = 0.0494`) alike. A spin rotation gives `−1.6·10⁻³`; the echo series `H/(1 − εH)`
+   `+6.7·10⁻³`; `H + εH² + ε²` is exact through second order and gives `−1.3·10⁻⁴`. Only a common
+   phase `ψ` on the links follows the circle exactly, and nothing here produces it. Keeping the
+   balance of item 7 of section 2 would turn any tangent step into an arc, but that balance *is*
+   Koide's relation, and the angle stays free.
+6. **Fits, for the record.** With the energy re-tuned as well, the three measured masses are
+   reproduced at `s = 2.99092`, `κ = −0.07955 ± 0.00004` (the error is that of the τ mass only)
+   on the branch with three positive centres near the ideal; a second solution exists at
+   `s = 3.6535`, `κ = −0.1962` (negative lightest centre), and each has a mirror `κ → −2 − κ`.
+   Two numbers fitted by two parameters carry no information. The QED value `+α/2π = +0.00116`
+   is seventy times smaller and of the other sign, and second-order statements in `κ` depend on
+   the model: the Pauli term is only one completion of `g ≠ 2`.
+7. **A remark, not a result.** The fitted `κ` lies `0.6` standard errors from `−1/(4π)`. A family
+   of 129 simple constants, fixed before the control was computed but *after* the coincidence
+   had been seen, gives a chance of `2 %` for so close a match. Taken literally it predicts
+   `m_τ = 1776.984` MeV and requires Koide's relation to fail by `9·10⁻⁷`; if Koide's relation is
+   exact it is excluded. We attach no meaning to it.
 
 ## 5. What is not obtained
 
-* **The measured phase.** The charged leptons have `δ = 0.2222248(63)`, not `π/12 = 0.2617994`.
-  In the language of the symbol they need `t(120°) = (1 + i)·e^{iψ}` with `ψ = 2.27°`: a turn
-  with no change of modulus. Apart from the anomalous moment of section 4, which does so to first
-  order only and with an unexplained value, none of the deformations examined acts in this way:
-  the closed ring of three at another energy reaches `δ = 2/9` at `s = 2.7758` with Koide's
-  number `0.6544`; the hexagon of two triangles (which adds the acts by `60°` and `180°`) has the
-  centres `6 ± (12/5)√3, ±(6/5)√3, ±(2/5)√3` and no lepton triple (the positive triple has
-  `0.646`); the continuum of all directions has no Koide triple at all
-  (`c_{±1/2} = 4 − 4/√3, 4/√3 − 2`; `c_{±3/2} = ∓(9 − 5√3)`).
-  On the tetrahedron the two non-zero four-fold levels are in the ratio `5` at `s = 2`; the ideal
-  needs `2 + √3 = 3.732`, the leptons have `√(m_τ/m_μ) = 4.101` together with a non-zero electron
-  mass, and the third level is exactly zero at every energy.
-* **The ring itself.** That masses should be read from a ring of three directions, and from the
-  centre of each doublet rather than from its branches, is an assumption, not a derivation.
-* **Beyond tree level.** Loop corrections were not computed; their natural size, `α/π`, is more
-  than ten times smaller than the required turn.
+* **The measured phase.** Besides the deformations of section 4: the hexagon of two triangles
+  has the centres `6 ± (12/5)√3, ±(6/5)√3, ±(2/5)√3` and no lepton triple (the positive triple
+  has `0.646`); the continuum of all directions has no Koide triple (`c_{±1/2} = 4 − 4/√3,
+  4/√3 − 2`; `c_{±3/2} = ∓(9 − 5√3)`); on the tetrahedron the two non-zero four-fold levels are in
+  the ratio `5` at `s = 2`, the ideal needs `2 + √3 = 3.732`, the leptons have
+  `√(m_τ/m_μ) = 4.101` together with a non-zero electron mass.
+* **The reading as masses.** That a finite set of directions, the centres rather than the levels,
+  one mirror block, and `√m` should be used is assumed. Three generic directions at `s = 3` give
+  nothing recognisable.
+* **Beyond tree level.** Loop corrections were not computed. Their natural size, `α/π`, is
+  seventeen times smaller than the required turn; but for the exact relations the relevant scale
+  is the precision of Koide's number, `5·10⁻⁶`: a relative change `δ` of the forward amplitude
+  against the links moves Koide's number by `−(2/3)δ`, so a correction of the size `α/π` would
+  move it by about three hundred standard errors. `T(0) = 2·𝟙` is a tree-level statement.
+* **Derivations.** The closed forms marked **[fitted]** are verified numerically only.
 * **Novelty.** Partial-wave and helicity decompositions of Compton amplitudes are textbook
-  material. A limited search did not find the statements of section 2 about the point `s = 3m²`
-  or a link to Brannen's phase; "not found" is not a claim of novelty.
+  material. A limited search did not find the statements above about the point `s = 3m²` or a
+  link to Brannen's phase; "not found" is not a claim of novelty.
 
 ## 6. Reproducing
 
 ```
-python3 scripts/koide_bridges.py     # sections BJ, BK, BL, BM, BN
+python3 scripts/koide_bridges.py     # sections BJ – BQ
 lake build && bash scripts/check_forbidden.sh
 ```
 
-The Lean statements are in `FHQM/KoideCompton.lean` (tests in `FHQMTest/KoideCompton.lean`). The
-hypotheses were written down before each computation in `docs/PREDICTIONS.md`, records 71–76 (in
-Russian), including the expectations that turned out wrong.
+Sections: BJ, BK (the ring from the amplitudes), BL (the symbol), BM (the tetrahedron), BN (the
+Pauli term), BO (the tangent line), BP (the balance), BQ (the statements corrected after the
+audit, recomputed). The hypotheses were written down before each computation in
+`docs/PREDICTIONS.md`, records 71–78 (in Russian), including the expectations that turned out
+wrong and the corrections made after the audit.
+
+## 7. Lean statements and what they certify
+
+All are in `FHQM/KoideCompton.lean` (tests in `FHQMTest/KoideCompton.lean`). They are arithmetic
+or algebra on the closed forms above; none contains a Dirac matrix or an amplitude.
+
+| statement | what it is |
+|---|---|
+| `half_wave_point`, `half_wave_unique` | the two brackets of `Re t` are proportional iff `s = 3` (or `s = 0`) |
+| `closed_ring_zero_level`, `closed_ring_koide_factor` | algebra of item 6 of section 2 |
+| `symbol_special_point`, `act_zero_level` | the closed form at `s = 3`, `120°` gives `1 + i`; `2 + 2√2 cos(3π/4) = 0` |
+| `odd_ring_zero_three`, `odd_ring_zero_five` | the sum of item 8 for `n = 3` and `n = 5` only |
+| `ring_levels_sums`, `koide_balance` | item 7 of section 2 |
+| `ideal_centres_koide`, `schannel_levels_koide`, `schannel_koide_point` | Koide's number of `3 + √3, 0, 3 − √3` is `2/3`; of `0, N(1 − a), N(1 + a)` it is `(1 + a²)/2`, equal to `2/3` iff `a² = 1/3` |
+| `act_link_double_root`, `link_discriminant_factor` | the characteristic polynomial of `[[3, −1], [1, 1]]`; `a² − b² = (a − b)(a + b)` |
+| `act_spin_phase`, `act_piece_area` | `tan 60°/√3 = tan 45°`; `π − π/2 − π/3 = π/6` |
+| `simplex_right_angle` | item 1 of section 3 |
+| `tetra_special_levels`, `tetra_levels_trace`, `tetra_levels_square_sum`, `tetra_koide_moduli`, `tetra_koide_point` | consistency of the fitted levels with the trace (every energy) and with the sum of squares (at `s = 2`); the Koide condition for `(s − 1, 0, s + 3)` |
+| `pauli_zero_level`, `pauli_block_det`, `pauli_tangent`, `pauli_koide_shift`, `electric_magnetic_split` | roots of the half-trace `(1 − (1 + κ)²)/2`; the product of the two levels of that block is `−2(g/2)²`; algebra of the tangent |
+| `tangency_pauli`, `tangency_echo`, `tangency_cube_fails`, `tangent_line_koide`, `spin_rotation_koide` | the functional of measure M1 for the listed shifts; Koide's number along the tangent |

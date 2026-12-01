@@ -36,6 +36,17 @@ with cosine `c` and sine `s`; `ε'` is its energy afterwards. The electron then 
 
 Numerics: `scripts/koide_bridges.py`, section AL. None of this fixes the Brannen angle: sharing the
 incoming photon, the triangle and the square give `δ = π/12`, a massless electron.
+
+## The amplitude (sections BJ – BQ of the script; `docs/AMPLITUDE_RING_EN.md`)
+
+The later statements of this file (`act_*`, `half_wave_*`, `closed_ring_*`, `symbol_*`,
+`odd_ring_*`, `hexagon_*`, `link_*`, `simplex_*`, `tetra_*`, `pauli_*`, `tangency_*`,
+`tangent_line_koide`, `spin_rotation_koide`, `electric_magnetic_split`, `ring_levels_sums`,
+`koide_balance`, `ideal_centres_koide`, `schannel_*`) concern the tree-level Compton amplitude
+restricted to a few photon directions. **They are arithmetic or algebra on closed forms that were
+obtained numerically (several of them fitted); no Dirac matrix and no amplitude is formalised
+here.** What each one certifies is listed in section 7 of `docs/AMPLITUDE_RING_EN.md`. In
+particular the "zero" of the ring of three is the mean of two levels, not an eigenvalue.
 -/
 
 namespace FHQM
@@ -323,9 +334,10 @@ theorem tetra_koide_point : (2 * √3 - 1 + 1) ^ 2 = 12 := by
   have h : (√3 : ℝ) * √3 = 3 := Real.mul_self_sqrt (by norm_num)
   linear_combination 4 * h
 
-/-- With an anomalous magnetic moment `κ` (so `g/2 = 1 + κ`) the level of the ring of three that
-is massless for the Dirac electron equals `(1 - (1 + κ)²)/2`; it vanishes exactly at `g = 2` or
-`g = -2` (section BN). -/
+/-- With an anomalous magnetic moment `κ` (so `g/2 = 1 + κ`) the centre of the doublet of the ring
+of three that vanishes for the Dirac electron — the half-trace of a `2 × 2` block, not a level —
+equals `(1 - (1 + κ)²)/2`; it vanishes exactly at `g = 2` or `g = -2` (section BN; see
+`pauli_block_det` for the two levels themselves). -/
 theorem pauli_zero_level (κ : ℝ) : (1 - (1 + κ) ^ 2) / 2 = 0 ↔ κ = 0 ∨ κ = -2 := by
   constructor
   · intro h
@@ -386,5 +398,63 @@ theorem electric_magnetic_split (μ : ℝ) :
     3 / 4 + μ ^ 2 / 4 = 1 - ((1 - μ ^ 2) / 2) / 2 ∧
       5 / 4 - μ ^ 2 / 4 = 1 + ((1 - μ ^ 2) / 2) / 2 := by
   constructor <;> ring
+
+/-- A ring of three with on-site term `a` and link symbol `t = x + i y` has the levels
+`a + x + √3 y`, `a - 2x`, `a + x - √3 y` (Bloch phases `π/3`, `π`, `5π/3`): their sum is `3a`
+and the sum of their squares is `3a² + 6 |t|²` (section BP). -/
+theorem ring_levels_sums (a x y : ℝ) :
+    (a + (x + √3 * y)) + (a - 2 * x) + (a + (x - √3 * y)) = 3 * a ∧
+      (a + (x + √3 * y)) ^ 2 + (a - 2 * x) ^ 2 + (a + (x - √3 * y)) ^ 2
+        = 3 * a ^ 2 + 6 * (x ^ 2 + y ^ 2) := by
+  have h : (√3 : ℝ) * √3 = 3 := Real.mul_self_sqrt (by norm_num)
+  constructor
+  · ring
+  · linear_combination (2 * y ^ 2) * h
+
+/-- Hence the Koide number of such a ring is `(1 + 2 |t|²/a²)/3`, and it equals `2/3` exactly
+when `a² = 2 |t|²`: Koide's relation is the balance between staying on a site and hopping to the
+two neighbours (section BP; `T` stands for `|t|²`). -/
+theorem koide_balance (a T : ℝ) (ha : a ≠ 0) :
+    (1 + 2 * T / a ^ 2) / 3 = 2 / 3 ↔ a ^ 2 = 2 * T := by
+  have ha2 : a ^ 2 ≠ 0 := pow_ne_zero 2 ha
+  constructor
+  · intro h
+    have h1 : 2 * T / a ^ 2 = 1 := by linarith
+    have h2 := (div_eq_one_iff_eq ha2).mp h1
+    linarith
+  · intro h
+    rw [← h, div_self ha2]
+    norm_num
+
+/-- The three centres of the ring of three at the special point, `3 + √3`, `0`, `3 - √3`, have
+the Koide number `Σ E² / (Σ E)² = 2/3` (sections BK, BQ). -/
+theorem ideal_centres_koide :
+    ((3 + √3) ^ 2 + (0 : ℝ) ^ 2 + (3 - √3) ^ 2) / ((3 + √3) + 0 + (3 - √3)) ^ 2 = 2 / 3 := by
+  have h : (√3 : ℝ) * √3 = 3 := Real.mul_self_sqrt (by norm_num)
+  have hn : (3 + √3) ^ 2 + (0 : ℝ) ^ 2 + (3 - √3) ^ 2 = 24 := by linear_combination 2 * h
+  have hd : ((3 + √3) + 0 + (3 - √3)) ^ 2 = (36 : ℝ) := by ring
+  rw [hn, hd]
+  norm_num
+
+/-- The direct (electron-pole) diagram restricted to `N` balanced directions has the levels `0`,
+`N (1 - a)`, `N (1 + a)` with `a = m/√s`; their Koide number is `(1 + a²)/2` for every `N`
+(section BQ). -/
+theorem schannel_levels_koide (N a : ℝ) (hN : N ≠ 0) :
+    ((N * (1 - a)) ^ 2 + 0 ^ 2 + (N * (1 + a)) ^ 2) / (N * (1 - a) + 0 + N * (1 + a)) ^ 2
+      = (1 + a ^ 2) / 2 := by
+  have hs : N * (1 - a) + 0 + N * (1 + a) = 2 * N := by ring
+  rw [hs]
+  field_simp
+  ring
+
+/-- It equals `2/3` exactly when `a² = m²/s = 1/3` (section BQ). -/
+theorem schannel_koide_point (a : ℝ) : (1 + a ^ 2) / 2 = 2 / 3 ↔ a ^ 2 = 1 / 3 := by
+  constructor <;> intro h <;> linarith
+
+/-- In the symmetry type whose centre vanishes at `g = 2`, the two levels are
+`e ± ½ √(G² + 6G + 1)` with `G = (g/2)²` and `e = (1 - G)/2`; their product is `-2G`: it vanishes
+only at `g = 0`, so the ring of three has no zero level at `g = 2` (section BQ). -/
+theorem pauli_block_det (G : ℝ) :
+    ((1 - G) / 2) ^ 2 - (G ^ 2 + 6 * G + 1) / 4 = -2 * G := by ring
 
 end FHQM

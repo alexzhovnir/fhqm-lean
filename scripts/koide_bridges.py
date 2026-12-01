@@ -5916,9 +5916,10 @@ def _ring_tools():
         p = (E,) + tuple(-kap * x for x in n)
         return k, p, ((0.0,) + e1, (0.0,) + e2), (spinor(p, True), spinor(p, False))
 
-    def restricted(s, dirs, gauge=False, kappa=0.0):
+    def restricted(s, dirs, gauge=False, kappa=0.0, parts=(1.0, 1.0), gauge_out=False):
         """T restricted to the directions dirs; index = 4 site + 2 spin + polarisation (spin 0 = up along z, polarisation 0 = e1, 1 = e2).
-        kappa adds the Pauli term (anomalous magnetic moment) to both vertices."""
+        kappa adds the Pauli term (anomalous magnetic moment) to both vertices; parts weighs the direct (s-channel) and the crossed
+        (u-channel) diagram; gauge / gauge_out replace the incoming / outgoing polarisation by the photon momentum."""
         st = [site(s, n) for n in dirs]
         N = len(dirs)
         H = np.zeros((4 * N, 4 * N), dtype=complex)
@@ -5935,10 +5936,10 @@ def _ring_tools():
                     if kappa:
                         e1m = e1m - kappa / 2 * (e1m @ slash(k1))
                     for jf in range(2):
-                        e2m = slash(pol2[jf])
+                        e2m = slash(k2 if gauge_out else pol2[jf])
                         if kappa:
                             e2m = e2m + kappa / 2 * (e2m @ slash(k2))
-                        G = e2m @ (slash(P) + ID) @ e1m / den_s + e1m @ (slash(q) + ID) @ e2m / den_u
+                        G = parts[0] * (e2m @ (slash(P) + ID) @ e1m) / den_s + parts[1] * (e1m @ (slash(q) + ID) @ e2m) / den_u
                         for sf in range(2):
                             for si in range(2):
                                 H[4 * b + 2 * sf + jf, 4 * a + 2 * si + ji] = ub[sf] @ G @ sp1[si]
@@ -6660,6 +6661,146 @@ def line_and_circle():
     print("      repeated from the new position it leaves the circle.")
     print("-> the three pairs are real structures of the ring, but none of the simple ways of turning the straight step into an arc selects the lepton angle:")
     print("   keeping the balance t0^2 = 2 |t|^2 is Koide's relation itself, and the angle stays free.")
+
+
+def audit_corrections():
+    section("BQ. Audit of passes 86-90 by independent reviewers: the statements that had to be corrected, recomputed here")
+    print("The reviewers found no wrong number, but several statements were too strong.  Everything below is recomputed with the project's own matrices.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    R3 = math.sqrt(3.0)
+    TH = 2 * PI / 3
+    rng = random.Random(93)
+    idx = [1, 2]
+
+    def symbols(s, u, kap=0.0, parts=(1.0, 1.0)):
+        H = restricted(s, [(1.0, 0.0, 0.0), (math.cos(u), math.sin(u), 0.0)], kappa=kap, parts=parts)
+        A = np.diag([cmath.exp(1j * u / 2), cmath.exp(-1j * u / 2)]) @ H[np.ix_([4 + i for i in idx], idx)]
+        return complex(np.trace(A)) / 2, complex(np.trace(H[np.ix_(idx, idx)])) / 2
+    pts = [(rng.uniform(1.1, 10.0), rng.uniform(0.05, 2 * PI - 0.05)) for _ in range(12)]
+    d_s = max(abs(symbols(s, u, parts=(1.0, 0.0))[0] - (math.cos(u / 2) + 1j * math.sin(u / 2) / math.sqrt(s))) for s, u in pts)
+    d_u = max(abs(symbols(s, u, parts=(0.0, 1.0))[0].real - 2 * math.cos(u / 2) * (s - 1 + math.cos(u)) / ((s + 1) + (s - 1) * math.cos(u))) for s, u in pts)
+    d_f = max(max(abs(symbols(s, u, parts=p)[1] - 1) for p in ((1.0, 0.0), (0.0, 1.0))) for s, u in pts)
+    ts, tu = symbols(3.0, TH, parts=(1.0, 0.0))[0], symbols(3.0, TH, parts=(0.0, 1.0))[0]
+    print("  Q1. the two diagrams separately (in the gauge used here: transverse polarisations in the centre-of-mass frame; the split is gauge dependent, the sum is not):")
+    print(f"      direct (s-channel) symbol t_s = cos(u/2) + i sin(u/2)/sqrt(s): {d_s:.0e} at twelve random points - a pure half-wave at EVERY energy;")
+    print(f"      crossed (u-channel): Re t_u = 2 cos(u/2) (s - 1 + cos u)/((s+1) + (s-1) cos u): {d_u:.0e}; each diagram gives half of the forward amplitude ({d_f:.0e});")
+    print(f"      at the special point t_s = {ts.real:.6f}{ts.imag:+.6f}i and t_u = {tu.real:.6f}{tu.imag:+.6f}i: both equal (1 + i)/2.")
+    print("  Q2. the direct diagram alone, restricted to N directions whose unit vectors add up to zero: levels (value x multiplicity) against 0, N(1 - 1/sqrt s), N(1 + 1/sqrt s):")
+    figs = (("triangle", tri_dirs), ("square", [(1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0), (0.0, -1.0, 0.0)]),
+            ("tetrahedron", [unit(v) for v in ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))]))
+    for nm, dirs in figs:
+        row = []
+        for s in (3.0, 2.2):
+            cl = clusters(np.linalg.eigvalsh(restricted(s, dirs, parts=(1.0, 0.0))))
+            N = len(dirs)
+            want = sorted([(0.0, 4 * N - 4), (N * (1 - 1 / math.sqrt(s)), 2), (N * (1 + 1 / math.sqrt(s)), 2)])
+            ok = len(cl) == 3 and all(abs(a[0] - b[0]) < 1e-9 and a[1] == b[1] for a, b in zip(cl, want))
+            row.append(f"s = {s}: " + ", ".join(f"{v:+.6f} x{m}" for v, m in cl) + (" (as expected)" if ok else " (NOT as expected)"))
+        print(f"      {nm}: " + ";  ".join(row))
+    print(f"      Koide number of 0, 1 - a, 1 + a is (1 + a^2)/2 with a = m/sqrt(s): 2/3 exactly at s = 3 m^2, whatever the number of directions.  The zero is a selection rule:")
+    print("      one virtual electron at rest cannot carry the angular momentum 3/2.")
+    print("  Q3. the triangle: means over the symmetry types of each diagram separately:")
+    for s in (2.0, 3.0, 3.5):
+        ms = type_means(restricted(s, tri_dirs, parts=(1.0, 0.0)))
+        mu = type_means(restricted(s, tri_dirs, parts=(0.0, 1.0)))
+        print(f"      s = {s}: direct {ms[0]:.6f}, {ms[1]:+.6f}, {ms[2]:.6f};  crossed {mu[0]:.6f}, {mu[1]:+.6f}, {mu[2]:.6f}")
+    print("      -> the ideal triple 3 + sqrt3, 0, 3 - sqrt3 is twice the triple of the direct diagram; the one non-trivial fact is that at s = 3 the crossed diagram contributes the same.")
+    # Q4: the block of the symmetry type whose mean is 'the zero'
+    wP, vP = np.linalg.eigh((PJ[1] + PJ[1].conj().T) / 2)
+    Bz = vP[:, [i for i in range(12) if wP[i] > 0.5]]
+    w4 = [0.0, 0.0]
+    for kap in (-3.0, -2.0, -1.0, -0.0826, 0.0, 0.3, 1.0, 2.5):
+        blk = Bz.conj().T @ restricted(3.0, tri_dirs, kappa=kap) @ Bz
+        G = (1 + kap) ** 2
+        w4 = [max(w4[0], abs(np.trace(blk).real - (1 - G))), max(w4[1], abs(np.linalg.det(blk).real + 2 * G))]
+    lev0 = np.linalg.eigvalsh(restricted(3.0, tri_dirs))
+    levm1 = np.linalg.eigvalsh(Bz.conj().T @ restricted(3.0, tri_dirs, kappa=-1.0) @ Bz)
+    f0 = lambda s: min(abs(v) for v in np.linalg.eigvalsh(restricted(s, tri_dirs)))
+    sc = [3.0 + 0.01 * j for j in range(300)]
+    s_min = min(sc, key=f0)
+    lo, hi = s_min - 0.01, s_min + 0.01
+    fd = lambda s: min(np.linalg.eigvalsh(restricted(s, tri_dirs)), key=abs)       # the level nearest to zero, with its sign
+    assert fd(lo) * fd(hi) < 0
+    for _ in range(80):
+        mid = (lo + hi) / 2
+        if fd(lo) * fd(mid) <= 0:
+            hi = mid
+        else:
+            lo = mid
+    print(f"  Q4. the triangle's 'zero' is the MEAN of two levels.  In that symmetry type (dimension {Bz.shape[1]}) the 2 x 2 block has trace 1 - (g/2)^2 and determinant -2 (g/2)^2")
+    print(f"      (eight values of kappa from -3 to 2.5: {w4[0]:.0e}, {w4[1]:.0e}): its levels are +-sqrt2 at g = +-2 and {levm1[0]:+.6f}, {levm1[1]:+.6f} at g = 0.")
+    print(f"      The smallest |level| of the 12 x 12 matrix at g = 2, s = 3 is {min(abs(v) for v in lev0):.6f}; a true zero level appears at g = 0, and at g = 2 only at s = {(lo + hi) / 2:.6f}.")
+    print("      -> 'the massless level exists exactly at g = 2' holds for the centre of the doublet only.  Only the tetrahedron has a true zero level.")
+    # Q5: signed root versus masses
+    h = 1e-5
+    q0 = 2 / 3
+    qabs = lambda kap: qd([abs(v) for v in means(3.0, kap)])[0]
+    print(f"  Q5. for kappa > 0 the mean that vanishes at kappa = 0 is NEGATIVE ({means(3.0, 0.01)[1]:+.6f} at kappa = 0.01).  One-sided derivatives of the Koide number at kappa = 0:")
+    print(f"      with the sign kept: {(qd(means(3.0, h))[0] - q0) / h:+.6f} (kappa > 0), {(q0 - qd(means(3.0, -h))[0]) / h:+.6f} (kappa < 0);  from the masses (moduli): {(qabs(h) - q0) / h:+.6f} (kappa > 0, -4/9), {(q0 - qabs(-h)) / h:+.6f} (kappa < 0).")
+    print("      -> 'a turn that leaves Koide's relation intact' holds for g < 2, or if a negative square root of the mass is admitted; for g > 2 read through masses it fails at first order.")
+
+    def newton2(F, x0):
+        x = list(x0)
+        for _ in range(80):
+            f_ = F(*x)
+            e_ = 1e-7
+            fs, fk = F(x[0] + e_, x[1]), F(x[0], x[1] + e_)
+            a11, a12, a21, a22 = (fs[0] - f_[0]) / e_, (fk[0] - f_[0]) / e_, (fs[1] - f_[1]) / e_, (fk[1] - f_[1]) / e_
+            det = a11 * a22 - a12 * a21
+            ds, dk = (-f_[0] * a22 + f_[1] * a12) / det, (-f_[1] * a11 + f_[0] * a21) / det
+            x = [x[0] + ds, x[1] + dk]
+            if abs(ds) + abs(dk) < 1e-13:
+                break
+        return x, max(abs(v) for v in F(*x))
+
+    def ratios(s, kap):
+        m_ = means(s, kap)
+        return (m_[2] / m_[1]) ** 2, (m_[0] / m_[2]) ** 2
+    Fm = lambda s, k: (ratios(s, k)[0] - MMU / ME, ratios(s, k)[1] - MTAU / MMU)
+    x1, r1 = newton2(Fm, (2.99, -0.08))
+    x2, r2 = newton2(Fm, (3.6, -0.2))
+    m2 = means(x2[0], x2[1])
+    print(f"  Q6. the inverse problem (s, kappa) from the three measured masses has more than one solution: ({x1[0]:.6f}, {x1[1]:+.7f}) [residual {r1:.0e}] and ({x2[0]:.6f}, {x2[1]:+.7f}) [residual {r2:.0e}],")
+    print(f"      each with a mirror kappa -> -2 - kappa.  In the second the lightest mean is negative ({m2[1]:+.6f}) and the signed Koide number is {qd(m2)[0]:.6f}.  The values quoted before are for the branch")
+    print("      with three positive means near the ideal.")
+
+    def centres_all(n, s):
+        ts_ = [symbols(s, 2 * PI * d / n)[0] if d else 2.0 for d in range(n)]
+        return [sum(ts_[d] * cmath.exp(-1j * d * (2 * k + 1) * PI / n) for d in range(n)).real for k in range(n)]
+    c4 = (1 + math.cos(PI / 4)) / (1 - math.cos(PI / 4))
+    print(f"  Q7. two different 'rings of n directions' were used: links between neighbours only (section BK, S5) and links between all pairs (from section BL on).")
+    print(f"      The square at s = {c4:.4f} with all pairs has the centres " + ", ".join(f"{v:+.6f}" for v in centres_all(4, c4)) + ": no zero.  The 'exact zero of the square' belongs to the neighbour-only ring.")
+    ang = lambda s: PI / 3 - cmath.phase(symbols(s, TH)[0])
+    fold = lambda s: abs(((ang(s) + TH / 2) % TH) - TH / 2)
+    grid = [1.001 + 0.0005 * j for j in range(int((60 - 1.001) / 0.0005))]
+    cross = []
+    prev = fold(grid[0]) - 2 / 9
+    for a, b in zip(grid, grid[1:]):
+        cur = fold(b) - 2 / 9
+        if prev * cur < 0 and abs(prev) < 0.01 and abs(cur) < 0.01:
+            cross.append((a + b) / 2)
+        prev = cur
+    print("  Q8. on the closed ring of three the angle 2/9 is reached at " + " and ".join(f"s = {c:.4f}" for c in cross) + " (the earlier search was bracketed to [2, 3] and reported one).")
+    w9 = [0.0, 0.0]
+    for _ in range(20):
+        eps, kap = rng.uniform(0.05, 20.0), rng.uniform(-2.5, 1.5)
+        s = 1 + 2 * eps
+        u = 2 * math.atan(math.sqrt(s))
+        t_, f_ = symbols(s, u, kap)
+        e = (1 - (1 + kap) ** 2) / 2
+        w9 = [max(w9[0], abs(t_ - cmath.exp(1j * PI / 4) * (math.sqrt(1 + eps) + 1j * e * eps / math.sqrt(1 + eps))) / abs(t_)), max(w9[1], abs(f_ - 2))]
+    print(f"  Q9. at ANY right angle in the rest frame, for every photon energy eps and every kappa: t = e^(i pi/4) [sqrt(1 + eps) + i e eps/sqrt(1 + eps)], e = (1 - (1 + kappa)^2)/2,")
+    print(f"      forward half-trace 2 (twenty random points: {w9[0]:.0e}, {w9[1]:.0e}).  The 'tangent' motion is a property of the right angle, not a further coincidence of s = 3.")
+    go = max(abs(restricted(3.0, tri_dirs, gauge_out=True, kappa=k)).max() for k in (0.0, 0.3))
+    gi = max(abs(restricted(3.0, tri_dirs, gauge=True, kappa=k)).max() for k in (0.0, 0.3))
+    fw = []
+    for s, kap in ((3.0, 0.3), (2.0, 0.5), (5.0, -0.2)):
+        Hf = restricted(s, tri_dirs, kappa=kap)[0:4, 0:4]
+        fw.append(f"s = {s}, kappa = {kap}: {abs(Hf - 2 * np.eye(4)).max():.6f} against kappa^2 omega = {kap * kap * (s - 1) / 2:.6f}")
+    print(f"  Q10. gauge substitution on all blocks, links and on-site: incoming photon {gi:.0e}, outgoing photon {go:.0e}.  (With eps -> k the Pauli term vanishes identically, so this test")
+    print("      does not see the kappa-dependent part.)  A physical test of the Pauli term: the spin-dependent part of the forward amplitude, " + ";  ".join(fw) + ".")
 
 
 def write_svg_echo(path):
@@ -8553,4 +8694,5 @@ if __name__ == "__main__":
     pauli_ring()
     ring_deformations()
     line_and_circle()
+    audit_corrections()
     summary()

@@ -3,7 +3,9 @@ open FHQM
 
 /-! The triangle and the square as one Compton event: Compton's formula, the recoil circle, the
 numbers for a photon with the electron's rest energy, "a right angle is a third of a turn" only for
-three, the silver ratio. -/
+three, the silver ratio.  Then the statements about the tree-level amplitude (sections BJ – BQ of
+the script): arithmetic and algebra on closed forms obtained numerically; see section 7 of
+`docs/AMPLITUDE_RING_EN.md` for what each certifies. -/
 
 example (ε ε' c s : ℝ) (hcs : c ^ 2 + s ^ 2 = 1) :
     (1 + ε - ε') ^ 2 - ((ε - ε' * c) ^ 2 + (ε' * s) ^ 2) = 1 ↔ ε' * (1 + ε * (1 - c)) = ε :=
@@ -175,3 +177,35 @@ example (μ : ℝ) :
 
 /-- info: 'FHQM.tangency_echo' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms tangency_echo
+
+example (a x y : ℝ) :
+    (a + (x + √3 * y)) + (a - 2 * x) + (a + (x - √3 * y)) = 3 * a ∧
+      (a + (x + √3 * y)) ^ 2 + (a - 2 * x) ^ 2 + (a + (x - √3 * y)) ^ 2
+        = 3 * a ^ 2 + 6 * (x ^ 2 + y ^ 2) :=
+  ring_levels_sums a x y
+
+example (a T : ℝ) (ha : a ≠ 0) : (1 + 2 * T / a ^ 2) / 3 = 2 / 3 ↔ a ^ 2 = 2 * T :=
+  koide_balance a T ha
+
+/-- info: 'FHQM.koide_balance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms koide_balance
+
+
+example :
+    ((3 + √3) ^ 2 + (0 : ℝ) ^ 2 + (3 - √3) ^ 2) / ((3 + √3) + 0 + (3 - √3)) ^ 2 = 2 / 3 :=
+  ideal_centres_koide
+
+example (N a : ℝ) (hN : N ≠ 0) :
+    ((N * (1 - a)) ^ 2 + 0 ^ 2 + (N * (1 + a)) ^ 2) / (N * (1 - a) + 0 + N * (1 + a)) ^ 2
+      = (1 + a ^ 2) / 2 :=
+  schannel_levels_koide N a hN
+
+example (a : ℝ) : (1 + a ^ 2) / 2 = 2 / 3 ↔ a ^ 2 = 1 / 3 := schannel_koide_point a
+
+example (G : ℝ) : ((1 - G) / 2) ^ 2 - (G ^ 2 + 6 * G + 1) / 4 = -2 * G := pauli_block_det G
+
+/-- info: 'FHQM.ideal_centres_koide' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms ideal_centres_koide
+
+/-- info: 'FHQM.schannel_levels_koide' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms schannel_levels_koide
