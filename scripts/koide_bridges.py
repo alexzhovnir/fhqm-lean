@@ -5617,7 +5617,7 @@ def qed_ring_levels():
     print(f"  S4. six random points: |A(up, normal)| = sqrt(w) + 1/sqrt(w) to {w_[0]:.0e}; |A(down, in-plane)| = sqrt((sqrt(w) - 1/sqrt(w))^2 + 4 cos^2) to {w_[1]:.0e}"
           f" (w = omega/omega', cos of the angle in the rest frame); phase of the first = half that angle to {w_[2]:.0e}.")
     print("      at a right angle the two moduli add up to 2 sqrt(w) = 2 sqrt(1 + eps): Koide's sqrt2 is the square root of the photon's energy loss, a factor of two.")
-    print("  S5. regular n-gons: the smallest |centre level| of the ring (zero means a massless state), for two ways of fixing the energy:")
+    print("  S5. regular n-gons: the smallest |centre level| of the ring (zero means a vanishing centre: a mean of levels, see BQ), for two ways of fixing the energy:")
     rows = []
     for n in range(3, 9):
         th = 2 * PI / n
@@ -5769,7 +5769,8 @@ def ring_symbol():
         else:
             lo = mid
     print(f"      the weight of the wave 3/2 changes sign at s = {(lo + hi) / 2:.9f}; condition in closed form: (3s - 1)(s - 1) = (s + 1)^2, i.e. s = 3.")
-    print("      -> the special point is the one energy at which the real part of the symbol is a pure wave of angular momentum +-1/2: Re t = 2 cos(u/2).")
+    print("      -> s = 3 is the one energy at which the real part of the symbol (the trace with equal weights of both polarisations) is a single harmonic")
+    print("         of the in-plane angle: Re t = 2 cos(u/2).  Other polarisation combinations pick other energies (BR, R2); it is not a partial wave.")
     d3 = 0.0
     for s in (1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 6.0, 2.775773):
         v = sym(s, TH)
@@ -5818,7 +5819,7 @@ def ring_symbol():
     for n in (5, 7):
         cs = [c.real for c in centres(n, 3.0)]
         print(f"      s = 3, n = {n}: centres " + ", ".join(f"{c:+.6f}" for c in cs) + f";  sum of squares/(sum)^2 = {sum(c * c for c in cs) / sum(cs) ** 2:.6f}")
-    print("      -> at s = 3 every odd ring has an exactly massless centre level; this is the pure half-wave of C2 seen through the sum 2 + 4 sum (-1)^d cos(pi d/n) = 0.")
+    print("      -> at s = 3 every odd ring has an exactly vanishing centre (a mean of levels, not a level: BQ); this is the single harmonic of C2 seen through the sum 2 + 4 sum (-1)^d cos(pi d/n) = 0.")
     print("  C6. the hexagon (two triangles, links between all pairs) at s = 3:")
     t60, t180 = sym(3.0, PI / 3), sym(3.0, PI)
     lab60 = rest(3.0, PI / 3)[0]
@@ -5891,8 +5892,9 @@ def ring_symbol():
             dp = max(dp, abs(cs[k] + cs[n - 1 - k] - (2 * n if k in (0, n - 1) else 0)))
     print(f"      b) at s = 3 the centres of a ring of n directions (n = 3..9, all links) come in pairs of opposite sign, E(phi) + E(-phi) = 0, except the pair")
     print(f"         phi = +-pi/n, whose sum is 2n (to {dp:.0e}); for three directions that leaves 0 and 3 +- sqrt3 Im t(120), and Koide's 2/3 is Im t(120) = 1.")
-    print("-> exact: the centres of any ring built from the tree amplitudes are fixed by one function, t(u; s), in closed form.  The special point s = 3 m^2 is")
-    print("   singled out by the amplitude itself: only there Re t = 2 cos(u/2), which makes a massless level in every odd ring, and in the ring of three also Koide's 2/3.")
+    print("-> exact: the centres of any ring built from the tree amplitudes are fixed by one function, t(u; s), in closed form.  At s = 3 m^2, and only there,")
+    print("   Re t = 2 cos(u/2) for this trace; this is the same condition as the vanishing centre (BQ), it gives a vanishing centre in every odd ring, and in the")
+    print("   ring of three also Koide's 2/3.")
     print("   The lepton point is not reached by the closed ring, by the hexagon or by the continuum; the turn of 2.27 degrees is still missing.")
 
 
@@ -6133,7 +6135,7 @@ def tetra_ring():
         w_, V_ = np.linalg.eigh(restricted(s, tet))
         V0 = V_[:, [i for i in range(16) if abs(w_[i]) < 1e-9]]
         wts.append(f"{np.trace(V0.conj().T @ B32 @ B32.conj().T @ V0).real / V0.shape[1]:.6f} at s = {s:.0f} ({V0.shape[1]} states)")
-    print("         the massless states are a mixture: the share of total helicity +-3/2 in them is " + ", ".join(wts) + " (4/5, 5/6) - no simple helicity rule.")
+    print("         the zero-level states are a mixture: the share of total helicity +-3/2 in them is " + ", ".join(wts) + " (4/5, 5/6) - no simple helicity rule.")
     e32 = np.linalg.eigvalsh(B32.conj().T @ restricted(2.0, tet) @ B32)
     print(f"      d) a curiosity at s = 2: kept to the states with total helicity +-3/2 alone, the matrix has the levels {e32[0]:+.9f} and {e32[-1]:+.9f}, four times each:")
     print(f"         2 -+ sqrt5 = {2 - math.sqrt(5):+.9f}, {2 + math.sqrt(5):+.9f}, the cube of the golden ratio and minus its inverse.  It does not bear on the leptons.")
@@ -6175,7 +6177,7 @@ def _triangle_types():
 
 
 def pauli_ring():
-    section("BN. Ninetieth pass: does the massless level rest on g = 2?  The rings with an anomalous magnetic moment")
+    section("BN. Ninetieth pass: does the vanishing centre (triangle) or the zero level (tetrahedron) rest on g = 2?  The rings with an anomalous magnetic moment")
     print("Fixed beforehand: docs/PREDICTIONS.md, section 75.  Vertices with the Pauli term (m = 1): absorption eps-slash - (kappa/2) eps-slash k-slash,")
     print("emission eps'-slash + (kappa/2) eps'-slash k'-slash; kappa = F2(0) is the anomalous moment (the electron: alpha/2 pi).  Both signs of kappa are shown.")
     np, restricted, clusters, unit, site = _ring_tools()
@@ -6206,7 +6208,7 @@ def pauli_ring():
     dq = (qd(mp)[0] - qd(mm)[0]) / (2 * h)
     dd = (qd(mp)[1] - qd(mm)[1]) / (2 * h)
     d2q = (qd(mp)[0] - 2 * qd(means(3.0, 0.0))[0] + qd(mm)[0]) / h ** 2
-    print(f"      derivative of the massless level with respect to kappa at 0: {dz:+.6f}")
+    print(f"      derivative of the vanishing centre with respect to kappa at 0: {dz:+.6f}")
     print(f"  D2. derivatives at kappa = 0: Koide number {dq:+.6f}, angle {dd:+.6f}  (second derivative of the Koide number {d2q:+.3f})")
     if abs(dq) < 1e-6 and abs(dd) > 1e-3:
         print("      -> to first order the anomalous moment TURNS the ring without changing the Koide number.")
@@ -6285,7 +6287,7 @@ def pauli_ring():
     print(f"      a) the triangle at s = 3, seven values of kappa from -0.3 to 0.3: the level that is massless at kappa = 0 equals e = (1 - (1 + kappa)^2)/2 = (1 - (g/2)^2)/2,")
     print(f"         the other two 3 +- sqrt3 + e (sqrt3 -+ 1)/2 * (+-1) (largest deviation {wv[0]:.0e}); Koide number 2/3 + e^2/12 (to {wv[1]:.0e}), angle pi/12 - arctan(e/2) (to {wv[2]:.0e}).")
     print("         In terms of the symbol: t(120) = (1 + i)(1 + i e/2) - the anomalous moment moves the symbol along the TANGENT to the Koide circle:")
-    print("         a turn to first order, a stretch by e^2/8 at second order.  The massless level exists exactly at g = 2 (or g = -2).")
+    print("         a turn to first order, a stretch by e^2/8 at second order.  The vanishing centre exists exactly at g = 2 (or g = -2); it is a mean of two levels (BQ, Q4).")
     psi = PI / 12 - DL
     el = 2 * math.tan(psi)
     kl = -1 + math.sqrt(1 - 2 * el)
@@ -6298,9 +6300,9 @@ def pauli_ring():
         dv = (lev(1e-4) - lev(-1e-4)) / 2e-4
         wt = max(wt, abs(dv + 4 * (s - 1) * (s + 7) / ((s + 2) * (s + 3))))
         row.append(f"s = {s:g}: {dv:+.6f}")
-    print("      c) the tetrahedron: the derivative of its massless level with respect to kappa: " + ";  ".join(row))
+    print("      c) the tetrahedron: the derivative of its zero level with respect to kappa: " + ";  ".join(row))
     print(f"         against -4 (s - 1)(s + 7)/((s + 2)(s + 3)), a form fitted to three of these energies: largest deviation {wt:.0e}.")
-    print("         -> it is not zero: the massless level of the tetrahedron is a property of g = 2 as well.")
+    print("         -> it is not zero: the zero level of the tetrahedron is a property of g = 2 as well.")
     if sols:
         ks_ = min(sols, key=lambda x: abs(x[0] - 3))[1]
 
@@ -6827,6 +6829,193 @@ def audit_corrections():
     print(f"      t = sqrt(w) e^(i th/2) + (cos th/sqrt(w)) e^(-i th/2) + i e (eps sin th/sqrt(w)) e^(i th/2), e = (1 - (g/2)^2)/2: twelve random (s, u, kappa): {w11:.0e}.")
     print(f"  Q12. the sum of the sixteen squared amplitudes with the Pauli term against the published Born cross-section with an anomalous moment (odd powers of kappa included,")
     print(f"      so the sign of kappa is tested): 8 {{w + 1/w - sin^2 + om om' [2 k z^2 + k^2 (4z + z^2/2) + k^3 (2z + sin^2) + (k^4/2)(1 + sin^2/2)]}}, z = 1 - cos th: relative deviation {w12:.0e}.")
+
+
+def sceptic_checks():
+    section("BR. Second round of the audit (sceptics): refinements of the corrected statements, recomputed here")
+    print("Each reviewer's finding was handed to an independent sceptic whose task was to refute it.  None was refuted; the sceptics added the exact statements below.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    R3 = math.sqrt(3.0)
+    TH = 2 * PI / 3
+    rng = random.Random(94)
+    idx = [1, 2]
+
+    def link(s, u, kap=0.0):
+        H = restricted(s, [(1.0, 0.0, 0.0), (math.cos(u), math.sin(u), 0.0)], kappa=kap)
+        return np.diag([cmath.exp(1j * u / 2), cmath.exp(-1j * u / 2)]) @ H[np.ix_([4 + i for i in idx], idx)]
+
+    def planar(n):
+        return [(math.cos(2 * PI * j / n), math.sin(2 * PI * j / n), 0.0) for j in range(n)]
+    tet = [unit(v) for v in ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))]
+    H3 = restricted(3.0, tri_dirs)
+
+    # R1: the full symmetry group of the triangle
+    Rf = np.zeros((12, 12), dtype=complex)          # reflection in the plane: spin -> -i sigma_z, e1 -> e1, e2 -> -e2
+    Uh = np.zeros((12, 12), dtype=complex)          # half-turn about the in-plane axis through direction 0: spin -> -i sigma_x, e1 -> -e1', e2 -> -e2'
+    perm = {0: 0, 1: 2, 2: 1}
+    for j in range(3):
+        for sp in range(2):
+            for pl in range(2):
+                Rf[4 * j + 2 * sp + pl, 4 * j + 2 * sp + pl] = (-1j if sp == 0 else 1j) * (1 if pl == 0 else -1)
+                Uh[4 * perm[j] + 2 * (1 - sp) + pl, 4 * j + 2 * sp + pl] = 1j
+    G = [np.eye(12, dtype=complex)]
+    grew = True
+    while grew:
+        grew = False
+        for A in list(G):
+            for B in (g, Rf, Uh):
+                C = A @ B
+                if not any(abs(C - X).max() < 1e-9 for X in G):
+                    G.append(C)
+                    grew = True
+    rows = []
+    for s, kap in ((3.0, 0.0), (2.0, 0.0), (4.2, 0.3)):
+        H = restricted(s, tri_dirs, kappa=kap)
+        comm = max(abs(X @ H - H @ X).max() for X in G)
+        X0 = np.array([[complex(rng.gauss(0, 1), rng.gauss(0, 1)) for _ in range(12)] for _ in range(12)])
+        X0 = X0 + X0.conj().T
+        M = sum(A @ X0 @ A.conj().T for A in G) / len(G)       # a generic element of the commutant: its eigenspaces are irreducible
+        w, V = np.linalg.eigh(M)
+        spaces = []
+        for i, x in enumerate(w):
+            if spaces and abs(x - w[spaces[-1][-1]]) < 1e-8:
+                spaces[-1].append(i)
+            else:
+                spaces.append([i])
+        types = []
+        for ix in spaces:
+            P = V[:, ix] @ V[:, ix].conj().T
+            ch = np.array([np.trace(P @ A) for A in G])
+            for t in types:
+                if abs(t[0] - ch).max() < 1e-7:
+                    t[2] += 1
+                    break
+            else:
+                types.append([ch, len(ix), 1])
+        comp = []
+        for ch, d, mult in types:
+            Pi = (d / len(G)) * sum(np.conj(c) * A for c, A in zip(ch, G))
+            comp.append((float(np.trace(Pi @ H).real / np.trace(Pi).real), d, mult))
+        comp.sort(reverse=True)
+        blk = sorted(type_means(H), reverse=True)
+        dev = max(abs(a[0] - b) for a, b in zip(comp, blk))
+        rows.append((s, kap, comm, [len(ix) for ix in spaces], comp, dev))
+    print(f"  R1. the full symmetry group of the three directions (third-turn about the normal, reflection in the plane, half-turn about an in-plane axis) has {len(G)} elements")
+    print("      on these states; the restricted matrix commutes with all of them, and the twelve states split into three irreducible types of dimension 2, each occurring twice:")
+    for s, kap, comm, dims, comp, dev in rows:
+        print(f"      s = {s}, kappa = {kap}: commutators {comm:.0e}; irreducible dimensions {dims}; means over the three types "
+              + ", ".join(f"{m:+.6f}" for m, d, mult in comp) + f"  (equal to the means over one mirror block to {dev:.0e})")
+    print("      -> the three centres are the means over the irreducible types of the full symmetry group; no mirror block has to be chosen.  The half-turn maps the type J of one")
+    print("         block to the type -J of the other.  Ignoring the reflection (the turn alone) merges them into 3, 0, 3 and discards an exact symmetry.")
+
+    # R2: the Hermitian part of the link operator
+    dev, sgn = 1e9, 0
+    pts = [(rng.uniform(1.1, 10.0), rng.uniform(0.05, PI - 0.05)) for _ in range(12)]
+    for sg in (+1, -1):
+        d_ = 0.0
+        for s, u in pts:
+            A = link(s, u)
+            KK = np.array([[s - 1, -sg * 1j * (s - 1)], [sg * 1j * (s - 1), s - 5]])
+            want = 2 * math.cos(u / 2) * np.eye(2) + math.cos(u / 2) * (1 - math.cos(u)) * KK / ((s + 1) + (s - 1) * math.cos(u))
+            d_ = max(d_, abs((A + A.conj().T) / 2 - want).max())
+        if d_ < dev:
+            dev, sgn = d_, sg
+    print(f"  R2. the Hermitian part of the link operator in the turning basis (up-normal, down-in-plane), twelve random (s, u): {dev:.0e} for")
+    print("      (A + A^+)/2 = 2 cos(u/2) 1 + cos(u/2)(1 - cos u) K(s)/((s+1) + (s-1) cos u),   K(s) = [[s - 1, " + ("-" if sgn > 0 else "+") + "i(s - 1)], [" + ("+" if sgn > 0 else "-") + "i(s - 1), s - 5]],")
+    print("      K independent of the angle, with the eigenvalues (s - 3) +- sqrt(s^2 - 2s + 5): one positive, one negative for every s > 1.  So 'real part = 2 cos(u/2) at all angles'")
+    print("      is ONE linear condition, Tr(rho K) = 0, on the polarisation state rho: the normal polarisation alone gives s = 1, the in-plane one s = 5, equal weights s = 3;")
+    print("      some state satisfies it at every energy.  At s = 3 the link operator itself is not a single harmonic (K has the eigenvalues +-2 sqrt2); only its trace is.")
+
+    # R3: one internal state per direction
+    def one_channel(H, dirs, vec):
+        N = len(dirs)
+        V = np.zeros((4 * N, N), dtype=complex)
+        for j, n in enumerate(dirs):
+            v = np.array(vec(j, n), dtype=complex)
+            V[4 * j:4 * j + 4, j] = v / np.linalg.norm(v)
+        return V, V.conj().T @ H @ V
+
+    def koide(v):
+        return sum(x * x for x in v) / sum(v) ** 2
+    _, Mc = one_channel(H3, tri_dirs, lambda j, n: [1, 1j, 0, 0])
+    ec = np.linalg.eigvalsh(Mc)
+    Vs, Ms = one_channel(H3, tri_dirs, lambda j, n: [0, 1, -cmath.exp(1j * 2 * PI * j / 3), 0])
+    es, vs = np.linalg.eigh(Ms)
+    bloch = Vs @ vs[:, 0]
+    resid = float(np.linalg.norm(H3 @ bloch - es[0] * bloch))
+    print("  R3. rings with ONE internal state per direction (their centres are true levels of an N x N matrix), s = 3:")
+    print(f"      a) spin up along the normal, circularly polarised photon: levels {ec[0]:+.6f}, {ec[1]:.6f}, {ec[2]:.6f} = 0, 3 -+ sqrt3/2; Koide number {koide(ec):.6f} = 13/24;")
+    print(f"      b) the equal-weight superposition of 'up, normal' and 'down, in-plane': levels {es[0]:+.6f}, {es[1]:.6f}, {es[2]:.6f} = 0, 3 -+ sqrt3; Koide number {koide(es):.6f}.")
+    print(f"         This is the centre rewritten as an expectation value: the state with the level 0 is not an eigenstate of the full 12 x 12 matrix (residual {resid:.6f} = sqrt2).")
+
+    def spin_state(n, sign):
+        sig = np.array([[n[2], n[0] - 1j * n[1]], [n[0] + 1j * n[1], -n[2]]])
+        w, v = np.linalg.eigh(sig)
+        return v[:, 0] if sign < 0 else v[:, 1]
+
+    def hel(j, n):                                   # photon helicity +1, electron spin against the photon direction: total helicity 1/2
+        return np.kron(spin_state(n, -1), np.array([1, 1j]) / math.sqrt(2))
+    rows = []
+    for nm, dirs in (("triangle", planar(3)), ("pentagon", planar(5)), ("tetrahedron", tet)):
+        e2 = np.linalg.eigvalsh(one_channel(restricted(2.0, dirs), dirs, hel)[1])
+        e3 = np.linalg.eigvalsh(one_channel(restricted(3.0, dirs), dirs, hel)[1])
+        rows.append(f"{nm}: s = 2: " + ", ".join(f"{abs(v) if abs(v) < 5e-10 else v:.4f}" for v in e2) + f";  s = 3: smallest |level| {min(abs(e3)):.4f}")
+    dh = 0.0
+    for _ in range(12):
+        s, u = rng.uniform(1.1, 10.0), rng.uniform(0.05, PI - 0.05)
+        dirs = [(1.0, 0.0, 0.0), (math.cos(u), math.sin(u), 0.0)]
+        a = one_channel(restricted(s, dirs), dirs, hel)[1][1, 0]
+        dh = max(dh, abs(abs(a) - 2 * math.cos(u / 2) * ((2 * s - 1) + math.cos(u)) / ((s + 1) + (s - 1) * math.cos(u))))
+    print(f"      c) one state of total helicity 1/2 per direction: the amplitude has the modulus 2 cos(u/2) ((2s - 1) + cos u)/((s + 1) + (s - 1) cos u) ({dh:.0e} at twelve random points);")
+    print("         at s = 2 it is 2 cos(u/2) exactly, a pure partial wave of angular momentum 1/2, so the N x N matrix has rank two and N - 2 zero levels for ANY set of directions:")
+    for r in rows:
+        print("         " + r)
+    print("      -> a zero at s = 3 is not confined to the read-out of the summary, and a third read-out gives zeros to odd rings and to the tetrahedron alike, but at s = 2, not at s = 3.")
+
+    # R4: the true zero levels of the full 12 x 12 matrix of the triangle
+    xr = [z.real for z in np.roots([1, -1, -1, -3]) if abs(z.imag) < 1e-9][0]
+    lev0 = float(min(abs(np.linalg.eigvalsh(restricted(xr * xr, tri_dirs)))))
+
+    def smallest(kap):
+        return float(min(abs(np.linalg.eigvalsh(restricted(3.0, tri_dirs, kappa=kap)))))
+
+    def argmin(lo, hi):
+        gr = (math.sqrt(5) - 1) / 2
+        for _ in range(70):
+            c, d = hi - gr * (hi - lo), lo + gr * (hi - lo)
+            if smallest(c) < smallest(d):
+                hi = d
+            else:
+                lo = c
+        return (lo + hi) / 2
+    zs = [argmin(*iv) for iv in ((-1.65, -1.55), (-1.05, -0.95), (3.1, 3.2))]
+    kn = argmin(-0.3, -0.1)
+    print(f"  R4. true zero levels of the full matrix of the triangle.  At g = 2: only at s = {xr * xr:.9f}, where sqrt(s) = {xr:.9f} is the real root of x^3 - x^2 - x - 3 (smallest |level| {lev0:.0e}).")
+    print("      At s = 3 with the Pauli term: at kappa = " + ", ".join(f"{k:+.6f} (g = {2 * (1 + k):+.4f}; {smallest(k):.0e})" for k in zs) + ";")
+    print(f"      near g = 2 the smallest |level| has a local minimum {smallest(kn):.6f} at kappa = {kn:+.6f}, and it is {smallest(0.0):.6f} at kappa = 0.  No level vanishes at g = 2.")
+
+    # R5: tangency if and only if the angle in the rest frame is a right angle
+    dt_, h = 0.0, 1e-6
+    for _ in range(12):
+        s, u = rng.uniform(1.1, 10.0), rng.uniform(0.05, PI - 0.05)
+        th = 2 * math.atan2(math.sin(u / 2), math.sqrt(s) * math.cos(u / 2))
+        eps = (s - 1) / 2
+        w = 1 + eps * (1 - math.cos(th))
+        t0 = np.trace(link(s, u)) / 2
+        dte = (np.trace(link(s, u, h)) - np.trace(link(s, u, -h))) / 2 / (2 * h) / (-1.0)       # de/dkappa = -1 at kappa = 0
+        dt_ = max(dt_, abs((np.conj(t0) * dte).real - (-eps * math.sin(th) ** 2 * math.cos(th) / w)))
+    row = []
+    for s in (2.0, 2.5, 3.0, 3.5, 4.0):
+        num = (qd(means(s, 1e-5))[0] - qd(means(s, -1e-5))[0]) / 2e-5
+        row.append(f"s = {s}: {num:+.6f} against {(s - 1) * (s - 3) / (2 * (s + 3) ** 2):+.6f}")
+    print(f"  R5. the Pauli term enters as t = t0 + e F with Re(conj(t0) F) = -eps sin^2(theta) cos(theta)/w ({dt_:.0e} at twelve random points): for 0 < u < pi the motion is tangent")
+    print("      to |t| = const if and only if the angle in the rest frame is a right angle.  On the closed ring of three dQ/dkappa at kappa = 0 is (s - 1)(s - 3)/(2 (s + 3)^2):")
+    print("      " + ";  ".join(row) + ".")
+    print("      -> tangency and the phase of 45 degrees have one cause (the term with cos(theta) drops out); neither is a further coincidence of s = 3.")
+    print("-> no reported number changes.  What changes is the reading: the centres need no choice of a block; 'the real part is a single harmonic' is one linear condition on the")
+    print("   polarisation state and picks every energy for some state (s = 3 for the unpolarised trace, s = 2 for total helicity 1/2); the ideal triple also appears as the true levels")
+    print("   of a ring with one entangled spin-polarisation state per direction; no level of the full matrix of the triangle vanishes at g = 2, s = 3.")
 
 
 def write_svg_echo(path):
@@ -8721,4 +8910,5 @@ if __name__ == "__main__":
     ring_deformations()
     line_and_circle()
     audit_corrections()
+    sceptic_checks()
     summary()

@@ -4,8 +4,8 @@ open FHQM
 /-! The triangle and the square as one Compton event: Compton's formula, the recoil circle, the
 numbers for a photon with the electron's rest energy, "a right angle is a third of a turn" only for
 three, the silver ratio.  Then the statements about the tree-level amplitude (sections BJ – BQ of
-the script): arithmetic and algebra on closed forms obtained numerically; see section 7 of
-`docs/AMPLITUDE_RING_EN.md` for what each certifies. -/
+the script, and BR): arithmetic and algebra on closed forms obtained numerically; see section 8
+of `docs/AMPLITUDE_RING_EN.md` for what each certifies. -/
 
 example (ε ε' c s : ℝ) (hcs : c ^ 2 + s ^ 2 = 1) :
     (1 + ε - ε') ^ 2 - ((ε - ε' * c) ^ 2 + (ε' * s) ^ 2) = 1 ↔ ε' * (1 + ε * (1 - c)) = ε :=
@@ -209,3 +209,30 @@ example (G : ℝ) : ((1 - G) / 2) ^ 2 - (G ^ 2 + 6 * G + 1) / 4 = -2 * G := paul
 
 /-- info: 'FHQM.schannel_levels_koide' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms schannel_levels_koide
+
+example (s : ℝ) :
+    ((s - 1) + (s - 5)) / 2 = s - 3 ∧ (s - 1) * (s - 5) - (s - 1) * (s - 1) = -4 * (s - 1) :=
+  link_hermitian_part s
+
+example (s : ℝ) : (∀ c : ℝ, (2 * s - 1) + c = (s + 1) + (s - 1) * c) ↔ s = 2 :=
+  helicity_half_wave s
+
+example (s : ℝ) (hs : 1 < s) : (s - 1) * (s - 3) / (2 * (s + 3) ^ 2) = 0 ↔ s = 3 :=
+  pauli_tangent_slope s hs
+
+example :
+    ((0 : ℝ) ^ 2 + (3 - √3 / 2) ^ 2 + (3 + √3 / 2) ^ 2) / (0 + (3 - √3 / 2) + (3 + √3 / 2)) ^ 2
+      = 13 / 24 :=
+  one_channel_circular_koide
+
+/-- info: 'FHQM.link_hermitian_part' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms link_hermitian_part
+
+/-- info: 'FHQM.helicity_half_wave' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms helicity_half_wave
+
+/-- info: 'FHQM.pauli_tangent_slope' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms pauli_tangent_slope
+
+/-- info: 'FHQM.one_channel_circular_koide' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms one_channel_circular_koide

@@ -1,7 +1,8 @@
 # The ideal Koide configuration and the tree-level Compton amplitude
 
 *An addendum to the paper, written after it was circulated (December 2026) and revised after an
-independent audit. No mechanism for the measured phase is derived.*
+independent audit in two rounds (reviewers, then sceptics set against the reviewers). No mechanism
+for the measured phase is derived.*
 
 ## 0. What is claimed, and with what status
 
@@ -18,11 +19,15 @@ are the *same* condition, `|t(120°)| = t(0)/√2`, and it holds there. The simp
 is item 1 of section 2: the triple is the spectrum of the direct (electron-pole) diagram, and
 Koide's number for it is `(1 + m²/s)/2`.
 
-The discrete choices, each of which loses the result if made differently (computed): three
-coplanar directions; means over symmetry types rather than the levels themselves (the levels
-give `0.448` and `0.548`); one mirror block rather than both (both give `3, 0, 3` and `1/2`); the
-forward amplitude as the on-site term with weight one (weight `λ` gives `(1 + 1/λ²)/3`); the
-means read as `√m` rather than `m` (`0.5505`).
+The reading assumptions, each of which loses the conjunction "one vanishing centre and `2/3`" if
+made differently (computed): three coplanar directions; the mean over a symmetry type rather than
+the levels themselves (the upper and the lower branches of the levels give `0.448` and, by
+moduli, `0.548`); the forward amplitude as the on-site term with weight one (a weight `λ` gives
+`(1 + 1/λ²)/3`); the means read as `√m` rather than `m` (`0.5505`). Parts of the result survive
+some of these changes — for instance the vanishing centre exists in every odd ring. The symmetry
+types themselves are not a choice: they are the irreducible types of the full symmetry group of
+the three directions (section 1); only if the reflection in the plane is ignored do they merge
+into `3, 0, 3` (Koide's number `1/2`).
 
 Status labels used below:
 
@@ -56,6 +61,13 @@ the normal. We call the resulting sectors *symmetry types*. For three directions
 contains two levels of `H`; the quantity used throughout is the **mean of `H` over a symmetry
 type** (a sector trace), called a *centre*. That masses are to be read from the centres, and as
 `√m`, is **[assumed]**.
+
+The same three centres are obtained without choosing a mirror block **[numerical]**: the full
+symmetry group of the three directions (the third-turn about the normal, the reflection in the
+plane, the half-turns about in-plane axes) has 24 elements on these states, all commuting with
+`H`; the twelve states split into three irreducible types of dimension two, each occurring twice,
+and the means of `H` over the three types are the centres. A half-turn maps the type `J` of one
+block to the type `−J` of the other.
 
 Equivalently, let `u` be the scattering angle in the centre-of-mass frame, `θ` the angle in the
 rest frame of the initial electron, `tan(θ/2) = tan(u/2)/√s`, `ε = (s − 1)/2` the photon energy
@@ -114,9 +126,23 @@ E_{π/3} = 2 + Re t + √3 Im t,      E_π = 2 − 2 Re t,      E_{5π/3} = 2 + 
 4. **`Re t = 2 cos(u/2)` only at `s = 3`** **[derived]**:
    `Re t − 2 cos(u/2) = cos(u/2)(1 − cos u)(s − 3)/((s + 1) + (s − 1) cos u)`. This is the same
    algebraic fact as the vanishing centre, not independent support, and it is a property of this
-   particular trace (equal weights of both polarisations): the same test applied to the in-plane
-   polarisation alone singles out `s = 5`, to the normal polarisation alone `s = 1`, and to the
-   no-flip amplitude of total helicity `1/2` `s = 2` (the last one computed in the audit only).
+   particular trace (equal weights of both polarisations). In general **[by hand from item 2 and
+   the elements of `A`; numerical check]** the Hermitian part of the link operator is
+
+   ```
+   (A + A†)/2 = 2 cos(u/2)·𝟙 + cos(u/2)(1 − cos u)·K(s)/((s + 1) + (s − 1) cos u),
+   K(s) = [[s − 1, −i(s − 1)], [i(s − 1), s − 5]],
+   ```
+
+   with `K` independent of the angle and indefinite for every `s > 1` (determinant `−4(s − 1)`).
+   "The real part is `2 cos(u/2)` at all angles" is therefore one linear condition,
+   `Tr(ρK) = 0`, on the polarisation state `ρ`, and *some* state satisfies it at every energy:
+   the normal polarisation alone at `s = 1`, the in-plane one at `s = 5`, equal weights at
+   `s = 3`. At `s = 3` the link operator itself is not a single harmonic; only its trace is. For
+   one state of total helicity `1/2` the amplitude is
+   `2 cos(u/2)·((2s − 1) + cos u)/((s + 1) + (s − 1) cos u)` (modulus; numerical), which is
+   `2 cos(u/2)` exactly at `s = 2` — there a genuine partial wave of angular momentum `1/2`. The
+   harmonic of the trace at `s = 3` is not a partial wave.
 5. **The centres of three directions** **[derived]**. At `s = 3`, `t(120°) = 1 + i` and
 
    ```
@@ -126,8 +152,19 @@ E_{π/3} = 2 + Re t + √3 Im t,      E_π = 2 − 2 Re t,      E_{5π/3} = 2 + 
    Read as `√m_k` they have Koide's number `2/3` and Brannen's phase `π/12`. **The zero is the
    mean of two levels, `+√2` and `−√2`; it is not an eigenvalue.** The twelve levels of the
    matrix are `3 + √3 ± √2`, `±√2`, `3 − √3 ± √2`, each twice; the smallest in modulus is `0.146`.
-   A true zero level of the triangle exists at `s = 4.5386` (numerical), not at `s = 3`. With a
-   vanishing centre Koide's relation by itself gives the phase `π/12`.
+   A true zero level of the triangle exists only at `s = 4.5386` (numerical; `√s` is the real
+   root of `x³ − x² − x − 3`), not at `s = 3`. With a vanishing centre Koide's relation by itself
+   gives the phase `π/12`.
+
+   The triple does appear as true levels in a smaller matrix **[numerical]**: keep one internal
+   state per direction, the equal-weight superposition of "spin up, normal" and "spin down,
+   in-plane" (an entangled spin–polarisation state). The `3 × 3` matrix then has the on-site term
+   `2` and the link `1 + i`, and its levels are `0, 3 − √3, 3 + √3`. This is the centre rewritten
+   as an expectation value — up to the factor `2` and a choice of phases, Brannen's circulant
+   (section 6) — and its
+   zero-level state is not an eigenstate of the full matrix (residual `√2`). Another one-state
+   ring, spin along the normal with a circularly polarised photon, has the levels
+   `0, 3 − √3/2, 3 + √3/2`: a zero, but Koide's number `13/24`.
 6. **Only at `s = 3` on the closed ring of three, for `s > 1`** **[derived]**. For `u = 120°`,
    `Re t = (5s − 3)/(2(s + 3))`, `Im t = 3√3 (s + 1)/(2√s (s + 3))`; the vanishing centre needs
    `Re t = 1`, Koide's relation needs `|t|² = 2`, i.e. `(s − 3)(17s² − 9) = 0`. Away from `s = 3`
@@ -179,8 +216,12 @@ E_{π/3} = 2 + Re t + √3 Im t,      E_π = 2 − 2 Re t,      E_{5π/3} = 2 + 
 3. **Two different read-outs.** With the read-out that gives the triangle its zero (means over
    symmetry types) the tetrahedron has `4 − √2`, `4 + √2`, `4/3` at `s = 2`: no zero, Koide's
    number `0.434`. With the read-out that gives the tetrahedron its zero (true levels) the
-   triangle has none. "A massless state" is therefore **not** a common property of the two
-   figures under any single definition.
+   triangle has none. "A massless state at the figure's own energy" is therefore **not** a
+   common property of the two figures under either definition. A third read-out, one state of
+   total helicity `1/2` per direction, gives zeros to both figures and to any other set of `N`
+   directions (`N − 2` zero levels, the others equal to `N`), but at `s = 2` for all of them: it
+   is the statement that this amplitude is a pure partial wave of angular momentum `1/2` there
+   (item 4 of section 2) **[numerical]**.
 4. **Koide's relation for the four-fold levels**: their moduli are in the ratio
    `(s − 1) : 0 : (s + 3)`, and Koide's relation holds at `(s + 1)² = 12`, `s = 2√3 − 1`, which is
    not the tetrahedral point (there the number is `13/18`). Taking the modulus of the negative
@@ -203,7 +244,12 @@ along the circle `|t|² = 2`. Two measures were fixed before computing: (M1) *ta
    ```
 
    so the Pauli term moves the symbol along the tangent to the circle `|t| = const`. This is a
-   property of the right angle, not a further coincidence of `s = 3`. At every energy and angle
+   property of the right angle, not a further coincidence of `s = 3`: for `0 < u < π` the motion
+   is tangent **if and only if** the angle in the rest frame is a right angle, because with
+   `t = t₀ + e·F` one has `Re(t₀* F) = −ε sin²θ cos θ/w` **[by hand from the formula below]**.
+   On the closed ring of three the derivative of Koide's number with respect to `κ` at `κ = 0` is
+   `(s − 1)(s − 3)/(2(s + 3)²)`. The phase `45°` and the tangency have one cause: the term with
+   `cos θ` drops out. At every energy and angle
 
    ```
    t(u; s, κ) = √w·e^{iθ/2} + (cos θ/√w)·e^{−iθ/2} + i·e·(ε sin θ/√w)·e^{iθ/2} :
@@ -217,7 +263,10 @@ along the circle `|t|² = 2`. Two measures were fixed before computing: (M1) *ta
    Born amplitudes (section 6).
 2. **What vanishes at `g = 2` is a centre** **[derived]**. In the symmetry type concerned the
    `2 × 2` block has the trace `1 − (g/2)²` and the determinant `−2(g/2)²`: its levels are `±√2`
-   at `g = ±2`, and a true zero level appears at `g = 0`, not at `g = 2`. At another energy the
+   at `g = ±2`, and a true zero level appears at `g = 0`, not at `g = 2`. (In the full matrix at
+   `s = 3` the zero levels are at `g = 0`, `g = −1.2014` and `g = 8.32`; near `g = 2` the smallest
+   level in modulus has a local minimum `0.018` at `κ = −0.2007`, and it is `0.146` at `κ = 0`
+   **[numerical]**.) At another energy the
    centre is `3[(3 − s) + e(s − 1)]/(s + 3)`; it vanishes where `(g/2)²(s − 1) = 5 − s`, so even
    for the centre "`g = 2`" is tied to `s = 3`. On the tetrahedron the
    true zero level does leave zero at first order in `κ`, with the slope
@@ -359,7 +408,7 @@ lake build && bash scripts/check_forbidden.sh
 
 Sections: BJ, BK (the ring from the amplitudes), BL (the symbol), BM (the tetrahedron), BN (the
 Pauli term), BO (the tangent line), BP (the balance), BQ (the statements corrected after the
-audit, recomputed). The hypotheses were written down before each computation in
+audit, recomputed), BR (the refinements added by the second round of the audit). The hypotheses were written down before each computation in
 `docs/PREDICTIONS.md`, records 71–78 (in Russian), including the expectations that turned out
 wrong and the corrections made after the audit.
 
@@ -382,3 +431,5 @@ or algebra on the closed forms above; none contains a Dirac matrix or an amplitu
 | `tetra_special_levels`, `tetra_levels_trace`, `tetra_levels_square_sum`, `tetra_koide_moduli`, `tetra_koide_point` | consistency of the fitted levels with the trace (every energy) and with the sum of squares (at `s = 2`); the Koide condition for `(s − 1, 0, s + 3)` |
 | `pauli_zero_level`, `pauli_block_det`, `pauli_tangent`, `pauli_koide_shift`, `electric_magnetic_split` | roots of the half-trace `(1 − (1 + κ)²)/2`; the product of the two levels of that block is `−2(g/2)²`; algebra of the tangent |
 | `tangency_pauli`, `tangency_echo`, `tangency_cube_fails`, `tangent_line_koide`, `spin_rotation_koide` | the functional of measure M1 for the listed shifts; Koide's number along the tangent |
+| `link_hermitian_part`, `helicity_half_wave` | half-trace `s − 3` and determinant `−4(s − 1)` of `K(s)`; the two brackets of the helicity-`1/2` amplitude coincide iff `s = 2` |
+| `pauli_tangent_slope`, `one_channel_circular_koide` | `(s − 1)(s − 3)/(2(s + 3)²) = 0` iff `s = 3` (for `s > 1`); Koide's number of `0, 3 ∓ √3/2` is `13/24` |

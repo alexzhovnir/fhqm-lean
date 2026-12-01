@@ -37,15 +37,16 @@ with cosine `c` and sine `s`; `ε'` is its energy afterwards. The electron then 
 Numerics: `scripts/koide_bridges.py`, section AL. None of this fixes the Brannen angle: sharing the
 incoming photon, the triangle and the square give `δ = π/12`, a massless electron.
 
-## The amplitude (sections BJ – BQ of the script; `docs/AMPLITUDE_RING_EN.md`)
+## The amplitude (sections BJ – BR of the script; `docs/AMPLITUDE_RING_EN.md`)
 
 The later statements of this file (`act_*`, `half_wave_*`, `closed_ring_*`, `symbol_*`,
 `odd_ring_*`, `hexagon_*`, `link_*`, `simplex_*`, `tetra_*`, `pauli_*`, `tangency_*`,
 `tangent_line_koide`, `spin_rotation_koide`, `electric_magnetic_split`, `ring_levels_sums`,
-`koide_balance`, `ideal_centres_koide`, `schannel_*`) concern the tree-level Compton amplitude
-restricted to a few photon directions. **They are arithmetic or algebra on closed forms that were
-obtained numerically (several of them fitted); no Dirac matrix and no amplitude is formalised
-here.** What each one certifies is listed in section 7 of `docs/AMPLITUDE_RING_EN.md`. In
+`koide_balance`, `ideal_centres_koide`, `schannel_*`, `helicity_half_wave`, `one_channel_*`)
+concern the tree-level Compton amplitude restricted to a few photon directions. **They are
+arithmetic or algebra on closed forms that were obtained numerically (several of them fitted;
+those of the planar ring were later checked exactly by computer algebra,
+`scripts/compton_ring_symbolic.py`); no Dirac matrix and no amplitude is formalised here.** What each one certifies is listed in section 8 of `docs/AMPLITUDE_RING_EN.md`. In
 particular the "zero" of the ring of three is the mean of two levels, not an eigenvalue.
 -/
 
@@ -208,12 +209,14 @@ theorem koide_from_right_angle : (1 + 2 * (1 + (0 : ℝ) ^ 2) / 2) / 3 = 2 / 3 :
 
 /-- The symbol of the ring (half the trace of the link operator in the turning basis) has the real
 part `cos (u/2) ((3s - 1) + (s + 1) cos u) / ((s + 1) + (s - 1) cos u)`.  At `s = 3` the two
-brackets are proportional for every angle, so the real part is `2 cos (u/2)`: a pure wave of
-angular momentum `±1/2` (section BL). -/
+brackets are proportional for every angle, so the real part is `2 cos (u/2)`: a single harmonic
+of the in-plane angle (section BL).  This is a property of this trace (equal weights of both
+polarisations), not a partial wave. -/
 theorem half_wave_point (c : ℝ) : (3 * 3 - 1) + (3 + 1) * c = 2 * ((3 + 1) + (3 - 1) * c) := by ring
 
-/-- The two brackets are proportional only at `s = 3` (`s = 0` is not a physical energy): the
-special point is singled out by the amplitude itself (section BL). -/
+/-- The two brackets are proportional only at `s = 3` (`s = 0` is not a physical energy).  For
+other polarisation combinations the same test gives other energies (section BQ), and the
+condition is the same as the vanishing of the centre in `closed_ring_zero_level`. -/
 theorem half_wave_unique (s : ℝ) (h : (3 * s - 1) * (s - 1) = (s + 1) ^ 2) : s = 0 ∨ s = 3 := by
   have h2 : s * (s - 3) = 0 := by linear_combination h / 2
   rcases mul_eq_zero.mp h2 with h0 | h3
@@ -221,7 +224,8 @@ theorem half_wave_unique (s : ℝ) (h : (3 * s - 1) * (s - 1) = (s + 1) ^ 2) : s
   · exact Or.inr (by linarith)
 
 /-- The closed ring of three directions: the real part of the symbol at `120°` is
-`(5s - 3)/(2(s + 3))`, and the massless level needs it to be `1`: exactly `s = 3` (section BL). -/
+`(5s - 3)/(2(s + 3))`, and the vanishing centre (a mean of two levels, not a level) needs it to be
+`1`: exactly `s = 3` (section BL). -/
 theorem closed_ring_zero_level (s : ℝ) (hs : s + 3 ≠ 0) :
     (5 * s - 3) / (2 * (s + 3)) = 1 ↔ s = 3 := by
   constructor
@@ -456,5 +460,59 @@ theorem schannel_koide_point (a : ℝ) : (1 + a ^ 2) / 2 = 2 / 3 ↔ a ^ 2 = 1 /
 only at `g = 0`, so the ring of three has no zero level at `g = 2` (section BQ). -/
 theorem pauli_block_det (G : ℝ) :
     ((1 - G) / 2) ^ 2 - (G ^ 2 + 6 * G + 1) / 4 = -2 * G := by ring
+
+
+/-- The Hermitian part of the link operator of the ring is `2 cos (u/2)` plus a common factor
+times an angle-independent matrix `K(s) = [[s - 1, -i (s - 1)], [i (s - 1), s - 5]]` (section BR).
+Its half-trace is `s - 3` and its determinant is `-4 (s - 1)`: negative for every `s > 1`, so `K`
+is indefinite and "the real part is a single harmonic" is one linear condition on the polarisation
+state. -/
+theorem link_hermitian_part (s : ℝ) :
+    ((s - 1) + (s - 5)) / 2 = s - 3 ∧ (s - 1) * (s - 5) - (s - 1) * (s - 1) = -4 * (s - 1) := by
+  constructor <;> ring
+
+/-- For one state of total helicity `1/2` the amplitude is
+`2 cos (u/2) ((2s - 1) + cos u)/((s + 1) + (s - 1) cos u)`; the two brackets coincide for every
+angle exactly at `s = 2` (section BR). -/
+theorem helicity_half_wave (s : ℝ) :
+    (∀ c : ℝ, (2 * s - 1) + c = (s + 1) + (s - 1) * c) ↔ s = 2 := by
+  constructor
+  · intro h
+    have h0 := h 0
+    norm_num at h0
+    linarith
+  · rintro rfl c
+    ring
+
+/-- On the closed ring of three the derivative of Koide's number with respect to the anomalous
+moment at `κ = 0` is `(s - 1)(s - 3)/(2 (s + 3)²)` (section BR): above the threshold it vanishes
+only at `s = 3`, where `120°` is a right angle in the rest frame. -/
+theorem pauli_tangent_slope (s : ℝ) (hs : 1 < s) :
+    (s - 1) * (s - 3) / (2 * (s + 3) ^ 2) = 0 ↔ s = 3 := by
+  have h : s + 3 ≠ 0 := ne_of_gt (by linarith)
+  have h3 : (2 * (s + 3) ^ 2 : ℝ) ≠ 0 := mul_ne_zero two_ne_zero (pow_ne_zero 2 h)
+  rw [div_eq_zero_iff]
+  constructor
+  · rintro (h1 | h1)
+    · rcases mul_eq_zero.mp h1 with h2 | h2
+      · linarith
+      · linarith
+    · exact absurd h1 h3
+  · rintro rfl
+    left
+    norm_num
+
+/-- A ring with one internal state per direction (spin along the normal, circularly polarised
+photon) has at `s = 3` the levels `0`, `3 - √3/2`, `3 + √3/2` (section BR): a true zero level, but
+Koide's number `13/24`, not `2/3`. -/
+theorem one_channel_circular_koide :
+    ((0 : ℝ) ^ 2 + (3 - √3 / 2) ^ 2 + (3 + √3 / 2) ^ 2) / (0 + (3 - √3 / 2) + (3 + √3 / 2)) ^ 2
+      = 13 / 24 := by
+  have h : (√3 : ℝ) * √3 = 3 := Real.mul_self_sqrt (by norm_num)
+  have hn : (0 : ℝ) ^ 2 + (3 - √3 / 2) ^ 2 + (3 + √3 / 2) ^ 2 = 39 / 2 := by
+    linear_combination (1 / 2 : ℝ) * h
+  have hd : (0 + (3 - √3 / 2) + (3 + √3 / 2)) ^ 2 = (36 : ℝ) := by ring
+  rw [hn, hd]
+  norm_num
 
 end FHQM
