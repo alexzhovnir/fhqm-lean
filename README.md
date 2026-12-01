@@ -49,8 +49,9 @@ radiative corrections) is [`docs/NOTE_EN.md`](docs/NOTE_EN.md).
 An addendum written after the paper was circulated,
 [`docs/AMPLITUDE_RING_EN.md`](docs/AMPLITUDE_RING_EN.md), shows that the ideal configuration
 (massless electron, `Q = 2/3`, phase `π/12`) follows from the tree-level Compton amplitude at the
-same kinematic point, and that this point is singled out by the amplitude itself. The measured
-phase is still not derived.
+same kinematic point, that this point is singled out by the amplitude itself, and that the
+massless state exists exactly at `g = 2`: an anomalous magnetic moment turns the ring to first
+order without spoiling Koide's relation. The measured phase is still not derived.
 
 ## The FHQM core
 

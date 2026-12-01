@@ -1,7 +1,8 @@
 # The ideal Koide ring from the tree-level Compton amplitude
 
 *An addendum to the paper, written after it was circulated (December 2026). Exact statements
-with numerical and Lean checks; no mechanism for the measured phase is derived.*
+with numerical and Lean checks; no mechanism for the measured phase is derived. Where a closed
+form was fitted to numbers rather than derived, this is said.*
 
 ## 1. Setting
 
@@ -125,11 +126,44 @@ the means over the three symmetry types — an independent check of section 2.
 A massless state is thus generic in these rings: at the special point for the triangle, at
 `s = 3` for every odd ring, at every energy for the tetrahedron.
 
-## 4. What is not obtained
+## 4. Beyond `g = 2`: the anomalous magnetic moment turns the ring
+
+Add the Pauli term to both vertices (absorption `ε̸ − (κ/2) ε̸ k̸`, emission
+`ε̸′ + (κ/2) ε̸′ k̸′`, `m = 1`), where `κ = F₂(0)` is the anomalous magnetic moment and
+`g/2 = 1 + κ`. The restricted matrix stays Hermitian and gauge invariant.
+
+1. **The massless level is a property of `g = 2`.** For the ring of three at `s = 3` (closed forms
+   fitted to the numerics at seven values of `κ`, agreement to `10⁻¹⁵`; not derived) the three
+   centres are
+
+   ```
+   e = (1 − (g/2)²)/2,      3 − √3 − e(√3 + 1)/2,      3 + √3 + e(√3 − 1)/2,
+   ```
+
+   i.e. `t(120°) = (1 + i)(1 + i e/2)`. The first level vanishes exactly at `g = ±2`. On the
+   tetrahedron the massless level moves with the slope `−4(s − 1)(s + 7)/((s + 2)(s + 3))` in
+   `κ`, so it is a property of `g = 2` as well. (Lean: `pauli_zero_level`.)
+2. **A turn at first order.** The symbol moves along the tangent to the circle `|t|² = 2`:
+   Koide's number is `2/3 + e²/12` and the phase is `π/12 − arctan(e/2)`. To first order the
+   anomalous moment changes the phase (by `κ/2`), gives the lightest state its mass, and leaves
+   Koide's relation intact. It is the only deformation examined here that acts as a rigid turn.
+   (Lean: `pauli_tangent`, `pauli_koide_shift`.)
+3. **The size needed.** At `s = 3` the measured phase requires `κ = −0.0826` (`g = 1.835`), where
+   Koide's number is too large by `5.2·10⁻⁴`, about a hundred standard errors. With the energy
+   re-tuned as well, the three measured masses give `s = 2.99092`, `κ = −0.07955 ± 0.00004`.
+   The QED value for the electron, `+α/2π = +0.00116`, is seventy times smaller and of the other
+   sign. Nothing here explains the required value.
+4. **A remark, not a result.** The fitted `κ` lies `0.6` standard errors from `−1/(4π)`. For a
+   family of 129 simple constants fixed before the check, the chance of so close a match is `2 %`.
+   Taken literally, `κ = −1/(4π)` predicts `m_τ = 1776.984` MeV and requires Koide's relation to
+   fail by `9·10⁻⁷`; if Koide's relation is exact it is excluded. We attach no meaning to it.
+
+## 5. What is not obtained
 
 * **The measured phase.** The charged leptons have `δ = 0.2222248(63)`, not `π/12 = 0.2617994`.
   In the language of the symbol they need `t(120°) = (1 + i)·e^{iψ}` with `ψ = 2.27°`: a turn
-  with no change of modulus. None of the deformations examined acts in this way:
+  with no change of modulus. Apart from the anomalous moment of section 4, which does so to first
+  order only and with an unexplained value, none of the deformations examined acts in this way:
   the closed ring of three at another energy reaches `δ = 2/9` at `s = 2.7758` with Koide's
   number `0.6544`; the hexagon of two triangles (which adds the acts by `60°` and `180°`) has the
   centres `6 ± (12/5)√3, ±(6/5)√3, ±(2/5)√3` and no lepton triple (the positive triple has
@@ -146,13 +180,13 @@ A massless state is thus generic in these rings: at the special point for the tr
   material. A limited search did not find the statements of section 2 about the point `s = 3m²`
   or a link to Brannen's phase; "not found" is not a claim of novelty.
 
-## 5. Reproducing
+## 6. Reproducing
 
 ```
-python3 scripts/koide_bridges.py     # sections BJ, BK, BL, BM
+python3 scripts/koide_bridges.py     # sections BJ, BK, BL, BM, BN
 lake build && bash scripts/check_forbidden.sh
 ```
 
 The Lean statements are in `FHQM/KoideCompton.lean` (tests in `FHQMTest/KoideCompton.lean`). The
-hypotheses were written down before each computation in `docs/PREDICTIONS.md`, records 71–74 (in
+hypotheses were written down before each computation in `docs/PREDICTIONS.md`, records 71–76 (in
 Russian), including the expectations that turned out wrong.

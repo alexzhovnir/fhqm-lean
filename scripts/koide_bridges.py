@@ -6305,6 +6305,79 @@ def pauli_ring():
         print(f"      d) the fitted kappa of D4, {ks_:+.7f}, is close to -1/(4 pi) = {-1 / (4 * PI):+.7f} (relative difference {abs(ks_ + 1 / (4 * PI)) * 4 * PI:.1e}).  With kappa = -1/(4 pi) and the energy")
         print(f"         tuned to Koide's 2/3 (s = {s4p:.6f}) the angle is {d4p:.7f}: {(d4p - DL) / SIG:+.1f} errors from the measured angle, {d4p - 2 / 9:+.1e} from 2/9.")
         print("         A coincidence of one number at the level 1e-4, seen after the fit, in a scheme where the energy is the compensating parameter: not a finding.")
+    print("  Fixed beforehand: docs/PREDICTIONS.md, section 76 - the check of the coincidence kappa ~ -1/(4 pi) noticed above.")
+    K4 = -1 / (4 * PI)
+
+    def newton2(F, x0):
+        x = list(x0)
+        for _ in range(80):
+            f0 = F(*x)
+            e_ = 1e-7
+            fs, fk = F(x[0] + e_, x[1]), F(x[0], x[1] + e_)
+            a11, a12, a21, a22 = (fs[0] - f0[0]) / e_, (fk[0] - f0[0]) / e_, (fs[1] - f0[1]) / e_, (fk[1] - f0[1]) / e_
+            det = a11 * a22 - a12 * a21
+            ds, dk = (-f0[0] * a22 + f0[1] * a12) / det, (-f0[1] * a11 + f0[0] * a21) / det
+            x = [x[0] + ds, x[1] + dk]
+            if abs(ds) + abs(dk) < 1e-13:
+                break
+        return x
+
+    def ratios(s, kap):
+        m_ = means(s, kap)                      # tau, electron, muon
+        return (m_[2] / m_[1]) ** 2, (m_[0] / m_[2]) ** 2
+    lo, hi = 2.98, 3.0
+    fr = lambda s: ratios(s, K4)[0] - MMU / ME
+    for _ in range(100):
+        mid = (lo + hi) / 2
+        if fr(lo) * fr(mid) <= 0:
+            hi = mid
+        else:
+            lo = mid
+    s1 = (lo + hi) / 2
+    mt1 = MMU * ratios(s1, K4)[1]
+    q1, d1 = qd(means(s1, K4))
+    print(f"  E1. kappa = -1/(4 pi), the energy fitted to m_mu/m_e (bracket check {fr(2.98) * fr(3.0) < 0}): s = {s1:.7f}; predicted m_tau = {mt1:.4f} MeV")
+    print(f"      (measured {MTAU} +- {DMTAU}: {(mt1 - MTAU) / DMTAU:+.2f} errors); Koide number {q1:.7f} ({q1 - 2 / 3:+.1e} from 2/3), angle {d1:.7f} ({d1 - 2 / 9:+.1e} from 2/9).")
+    sol = {}
+    for nm, mt in (("central", MTAU), ("plus", MTAU + DMTAU), ("minus", MTAU - DMTAU)):
+        sol[nm] = newton2(lambda s, k: (ratios(s, k)[0] - MMU / ME, ratios(s, k)[1] - mt / MMU), (s1, K4))
+    kc = sol["central"][1]
+    sk = abs(sol["plus"][1] - sol["minus"][1]) / 2
+    print(f"  E2. the inverse problem, (s, kappa) from the three measured masses: s = {sol['central'][0]:.7f}, kappa = {kc:+.7f} +- {sk:.7f} (from the error of the tau mass);")
+    print(f"      -1/(4 pi) = {K4:+.7f} is {(K4 - kc) / sk:+.2f} errors away.")
+    dist = abs(K4 - kc)
+    lo_i, hi_i = abs(kc) / 2, 2 * abs(kc)
+    fam = sorted({p_ / (q_ * PI ** k_) for p_ in range(1, 5) for q_ in range(1, 17) for k_ in (0, 1, 2)})
+    segs = sorted((max(lo_i, v - dist), min(hi_i, v + dist)) for v in fam if v + dist > lo_i and v - dist < hi_i)
+    cov, cur = 0.0, None
+    for a_, b_ in segs:
+        if cur is None or a_ > cur[1]:
+            if cur is not None:
+                cov += cur[1] - cur[0]
+            cur = [a_, b_]
+        else:
+            cur[1] = max(cur[1], b_)
+    if cur is not None:
+        cov += cur[1] - cur[0]
+    nin = sum(1 for v in fam if lo_i < v < hi_i)
+    print(f"  E3. control: the family p/(q pi^k), p = 1..4, q = 1..16, k = 0, 1, 2 has {len(fam)} distinct members, {nin} of them between |kappa|/2 and 2 |kappa|;")
+    print(f"      a random number in that interval lies within the observed distance ({dist:.1e}) of some member with probability {cov / (hi_i - lo_i):.3f}.")
+    # E4: Koide exact - the angle from m_mu/m_e
+    lo, hi = 0.20, 0.25
+    fk_ = lambda d_: ((1 + R2 * math.cos(d_ + 2 * PI / 3)) / (1 + R2 * math.cos(d_ + 4 * PI / 3))) ** 2 - ME / MMU
+    for _ in range(100):
+        mid = (lo + hi) / 2
+        if fk_(lo) * fk_(mid) <= 0:
+            hi = mid
+        else:
+            lo = mid
+    dK = (lo + hi) / 2
+    solK = newton2(lambda s, k: (qd(means(s, k))[0] - 2 / 3, qd(means(s, k))[1] - dK), (s1, K4))
+    solK2 = newton2(lambda s, k: (qd(means(s, k))[0] - 2 / 3, qd(means(s, k))[1] - dK - 4e-10), (s1, K4))
+    sK = abs(solK2[1] - solK[1])
+    print(f"  E4. if Koide's relation is exact, m_mu/m_e fixes the angle, {dK:.9f} +- 4e-10; then kappa = {solK[1]:+.9f} +- {sK:.0e}, and -1/(4 pi) is {abs(K4 - solK[1]) / sK:.0f} errors away.")
+    verdict = "rejected" if abs(mt1 - MTAU) > 3 * DMTAU else ("a weak coincidence, not a finding" if cov / (hi_i - lo_i) > 0.01 else "an unlikely coincidence; still seen after the fit")
+    print(f"  -> the hypothesis kappa = -1/(4 pi): {verdict}.  It needs Koide's relation to be inexact ({q1 - 2 / 3:+.1e}) and predicts m_tau = {mt1:.4f} MeV.")
 
 
 def write_svg_echo(path):
