@@ -118,7 +118,7 @@ E_{π/3} = 2 + Re t + √3 Im t,      E_π = 2 − 2 Re t,      E_{5π/3} = 2 + 
    gauge dependent**: after a shift of the in-plane polarisation vectors by `0.3·k/|k|` the sum
    is unchanged, but the direct diagram alone has the non-zero levels `2.546` and `5.074`
    (Koide's number `0.555`). What survives in every gauge tried is that the direct diagram has
-   rank four and never reaches the type `3/2`; the gauge-invariant statement about the centres
+   rank at most four and never reaches the type `3/2`; the gauge-invariant statement about the centres
    is item 6.
 2. **Closed form of the symbol** **[derived]**.
 
@@ -447,7 +447,9 @@ by a second reader; the three marked † by a third. What a source does not itse
   `κ² + 2κ = (g/2)² − 1`: item 1 of section 4. Their eq. (4.31a), the Born part of the
   unpolarised cross-section (called Powell's cross-section elsewhere, e.g. arXiv:hep-ph/0212124),
   agrees identically with the sum of our sixteen squared amplitudes, odd powers of `κ` included,
-  which fixes the sign of `κ`. The forward amplitude `2 ± κ²ω` is the Born forward amplitude of
+  which fixes the sign of `κ`. (An audit checker compared the same polynomial term by term
+  with the formula printed as eq. 4.32 of arXiv:hep-ph/9501384; Powell's original paper was
+  not consulted.) The forward amplitude `2 ± κ²ω` is the Born forward amplitude of
   the Dirac + Pauli vertex, a constant plus a spin term linear in the energy at every energy
   (arXiv:hep-ph/9805434, eq. 2.8); its low-energy limit is the theorem of Low and of Gell-Mann
   and Goldberger. The paper does not mention `g = 2`.
