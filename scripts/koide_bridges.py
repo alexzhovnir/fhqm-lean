@@ -5424,6 +5424,138 @@ def echo_resonance_developed():
     print("   a wave of unit strength makes the electron run round this circle, so the angle is a phase of light.  What stops it at 2/9 is not derived.")
 
 
+def qed_ring():
+    section("BJ. Eighty-sixth pass: the missing link - the phase of the quantum amplitude of the act (tree-level Compton scattering with spin)")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 71.  Units m = 1; the amplitude is M = -e^2 T; the effective hopping is H = -M = e^2 T.")
+    import numpy as np
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SIG = 6.3e-6
+    I2 = np.eye(2, dtype=complex)
+    sx = np.array([[0, 1], [1, 0]], dtype=complex)
+    sy = np.array([[0, -1j], [1j, 0]], dtype=complex)
+    sz = np.array([[1, 0], [0, -1]], dtype=complex)
+    Z2 = np.zeros((2, 2), dtype=complex)
+    g0 = np.block([[I2, Z2], [Z2, -I2]])
+    gs = [np.block([[Z2, s_], [-s_, Z2]]) for s_ in (sx, sy, sz)]
+    ID = np.eye(4, dtype=complex)
+
+    def slash(a):
+        return a[0] * g0 - a[1] * gs[0] - a[2] * gs[1] - a[3] * gs[2]
+
+    def mink(a, b):
+        return a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3]
+
+    def spinor(p, up):
+        E = math.sqrt(1 + p[1] ** 2 + p[2] ** 2 + p[3] ** 2)
+        n = math.sqrt(E + 1)
+        chi = np.array([1, 0], dtype=complex) if up else np.array([0, 1], dtype=complex)
+        low = (p[1] * sx + p[2] * sy + p[3] * sz) @ chi / n
+        return np.concatenate([n * chi, low])
+
+    def states(s, a):
+        """Photon along the angle a in the plane, electron opposite (centre-of-mass frame); polarisations: normal, in-plane."""
+        kap, E = (s - 1) / (2 * math.sqrt(s)), (s + 1) / (2 * math.sqrt(s))
+        k = (kap, kap * math.cos(a), kap * math.sin(a), 0.0)
+        p = (E, -kap * math.cos(a), -kap * math.sin(a), 0.0)
+        return k, p, ((0.0, 0.0, 0.0, 1.0), (0.0, -math.sin(a), math.cos(a), 0.0))
+    BASIS = ((True, 0), (False, 1), (True, 1), (False, 0))   # (spin up?, polarisation index): the two parity blocks are (0, 1) and (2, 3)
+    NAMES = ("spin up, normal", "spin down, in-plane", "spin up, in-plane", "spin down, normal")
+
+    def tmat(s, a1, a2, eps1=None):
+        k1, p1, pol1 = states(s, a1)
+        k2, p2, pol2 = states(s, a2)
+        P = tuple(x + y for x, y in zip(p1, k1))
+        q = tuple(x - y for x, y in zip(p1, k2))
+        den_s, den_u = mink(P, P) - 1, mink(q, q) - 1
+        T = np.zeros((4, 4), dtype=complex)
+        for f, (upf, jf) in enumerate(BASIS):
+            ub = spinor(p2, upf).conj() @ g0
+            for i, (upi, ji) in enumerate(BASIS):
+                e1 = slash(eps1 if eps1 is not None else pol1[ji])
+                e2 = slash(pol2[jf])
+                G = e2 @ (slash(P) + ID) @ e1 / den_s + e1 @ (slash(q) + ID) @ e2 / den_u
+                T[f, i] = ub @ G @ spinor(p1, upi)
+        return T, (mink(P, P), mink(tuple(x - y for x, y in zip(k1, k2)), tuple(x - y for x, y in zip(k1, k2))), mink(q, q)), (k1, p1, k2, p2, q)
+    TH = 2 * PI / 3
+    T, (s_, t_, u_), (k1, p1, k2, p2, q) = tmat(3.0, 0.0, TH)
+    print(f"  Y1. the special point: s = {s_:.6f}, t = {t_:.6f}, u = {u_:.6f} (in units of m^2).  With three null vectors n_j of energy 1/sqrt3 at 120 degrees:")
+    nv = [states(3.0, a)[0] for a in (0.0, TH, 2 * TH)]
+    d1 = max(abs(x - (y + z)) for x, y, z in zip(p1, nv[1], nv[2]))
+    d2 = max(abs(x - (y + z)) for x, y, z in zip(p2, nv[0], nv[2]))
+    d3 = max(abs(x - y) for x, y in zip(q, nv[2]))
+    print(f"      the electron before = n2 + n3 ({d1:.0e}), after = n1 + n3 ({d2:.0e}); the virtual electron of the crossed diagram = n3, a null vector ({d3:.0e}).")
+    tot = float((abs(T) ** 2).sum())
+    Tg, _, _ = tmat(3.0, 0.0, TH, eps1=k1)
+    zeros = sorted(abs(T[f, i]) for f in range(4) for i in range(4) if (f < 2) != (i < 2))
+    print(f"  Y2. checks: sum of |T|^2 over the sixteen elements = {tot:.6f} (Klein-Nishina: 12); gauge invariance (polarisation -> photon momentum): {abs(Tg).max():.0e};")
+    print(f"      the eight elements forbidden by reflection in the plane: at most {zeros[-1]:.0e}.")
+    print("      link matrix T (rows: final state, columns: initial state), modulus and phase in degrees:")
+    for f in range(4):
+        print("        " + f"{NAMES[f]:20s}" + "  ".join(f"{abs(T[f, i]):.6f} @ {math.degrees(cmath.phase(T[f, i])) if abs(T[f, i]) > 1e-12 else 0.0:+9.4f}" for i in range(4)))
+    t00 = T[0, 0]
+    rot = t00 * cmath.exp(1j * TH / 2)
+    print(f"  Y3. spin up, polarisation along the normal, no flip: modulus {abs(t00):.9f} (3/sqrt2 = {3 / R2:.9f}), phase {cmath.phase(t00):+.9f} (-pi/12 = {-PI / 12:.9f});")
+    print(f"      in the basis turning with the particles: {rot.real:.9f} + {rot.imag:.9f} i = (3/2)(1 + i): the stage lag of 45 degrees, gain sqrt2.")
+    rng = random.Random(86)
+    worst = 0.0
+    for _ in range(6):
+        s = rng.uniform(1.2, 6.0)
+        th = rng.uniform(0.3, 2.8)
+        Tr, _, _ = tmat(s, 0.0, th)
+        lab = 2 * math.atan(math.tan(th / 2) / math.sqrt(s))
+        worst = max(worst, abs(cmath.phase(Tr[0, 0]) + (th - lab) / 2))
+    print(f"  Y4. six random energies and angles: phase of this element = -(theta_cm - theta_rest)/2, tan(theta_rest/2) = tan(theta_cm/2)/sqrt(s): largest deviation {worst:.0e}.")
+    print("      -> the phase of the link is the spin-1/2 phase of the Wigner rotation between the centre-of-mass frame and the rest frame (half the aberration angle).")
+    print("  Y5. the family of regular n-gons (s = (1 + c)/(1 - c), c = cos(pi/n), a step of 1/n of a turn):")
+    row = []
+    for n in range(3, 9):
+        c = math.cos(PI / n)
+        s = (1 + c) / (1 - c)
+        Tn, _, _ = tmat(s, 0.0, 2 * PI / n)
+        dn = -cmath.phase(Tn[0, 0])
+        per = 2 * PI / n
+        ideal = abs(((3 * PI / 4 + per / 2) % per) - per / 2)
+        row.append(f"n={n}: link {math.degrees(dn):.4f}, ideal {math.degrees(ideal):.4f}")
+    print("      phase of the link against the phase that gives a zero level at the modulus sqrt2 (degrees): " + ";  ".join(row))
+    print("      -> they agree at n = 3 only (there the angle in the rest frame is a right angle, and half of it is 45 degrees).")
+    w = cmath.exp(2j * PI / 3)
+    print("  Y6. the ring of three with the mixing of the two channels kept.  In the basis turning with the particles (|site j+1> = R |site j>, R = the turn")
+    print("      by 120 degrees; three turns make a full turn, which changes the sign of a state with one electron) the link operator is A = D T,")
+    print("      D = diag(e^{+-i 60 deg}) for spin up/down; levels in units of e^2, on-site energy left out:")
+    T2, _, _ = tmat(3.0, TH, 2 * TH)
+    for nm, idx, unit in (("block 'spin up, normal' + 'spin down, in-plane'", (0, 1), (1 + 1j) / 2), ("block 'spin up, in-plane' + 'spin down, normal'", (2, 3), (1 - 1j) / 2)):
+        Tb = T[np.ix_(idx, idx)]
+        sg = [1 if BASIS[i][0] else -1 for i in idx]
+        Dm = np.diag([cmath.exp(1j * s_ * TH / 2) for s_ in sg])
+        A = Dm @ Tb
+        cov = max(abs(T2[idx[a_], idx[b_]] - cmath.exp(-1j * (sg[a_] - sg[b_]) * TH / 2) * Tb[a_, b_]) for a_ in range(2) for b_ in range(2))
+        R_ = A / unit
+        ev = np.linalg.eigvals(A)
+        print(f"      {nm}: covariance of the next link {cov:.0e};")
+        print(f"        A = ({unit.real:+.1f}{unit.imag:+.1f}i) x [[{R_[0, 0].real:+.4f}, {R_[0, 1].real:+.4f}], [{R_[1, 0].real:+.4f}, {R_[1, 1].real:+.4f}]] (imaginary parts at most {abs(R_.imag).max():.0e});"
+              f" eigenvalues of A: {ev[0].real:+.5f}{ev[0].imag:+.5f}i, {ev[1].real:+.5f}{ev[1].imag:+.5f}i")
+        lev = []
+        for k in range(3):
+            ph = PI / 3 + 2 * PI * k / 3
+            h = A * cmath.exp(-1j * ph) + A.conj().T * cmath.exp(1j * ph)
+            lev.append(sorted(np.linalg.eigvalsh(h)))
+        print("        levels for the three allowed Bloch phases: " + ";  ".join(f"{lev[k][0]:+.6f}, {lev[k][1]:+.6f}" for k in range(3)))
+        for band, lab_ in ((0, "lower branch"), (1, "upper branch")):
+            vals = [lev[k][band] for k in range(3)]
+            c1 = sum(v * w ** (-k) for k, v in enumerate(vals))
+            a_, g_ = sum(vals) / 3, 2 * abs(c1) / 3
+            per = 2 * PI / 3
+            dlt = abs(((cmath.phase(c1) + per / 2) % per) - per / 2)
+            print(f"        {lab_}: mean {a_:+.6f}, amplitude {g_:.6f}, phase of the first harmonic {dlt:.9f} (pi/12 = {PI / 12:.9f}; measured delta = {DL:.7f}: {(dlt - DL) / SIG:+.0f} errors)")
+    print("      -> each block is (1 +- i)/2 times an integer matrix with the double eigenvalue 2: the link operator has the single eigenvalue 1 +- i,")
+    print("         and both branches of the ring have exactly the ideal angle pi/12; the mixing only shifts the branches by +-sqrt2.")
+    print("  Y7. arctangent-type angles against the measured delta (a linear response gives such angles):")
+    for nm, v in (("arctan(2/9)", math.atan(2 / 9)), ("2 arctan(1/9)", 2 * math.atan(1 / 9)), ("arcsin(2/9)", math.asin(2 / 9)), ("arctan(2/3)/3", math.atan(2 / 3) / 3), ("arcsin(2/3)/3", math.asin(2 / 3) / 3)):
+        print(f"      {nm:14s} = {v:.7f}: {(v - DL) / SIG:+8.0f} errors")
+    print("-> exact: the tree amplitude of the act for an electron with spin 1/2 has the phase of the ideal, pi/12 (45 degrees per stage in the turning basis);")
+    print("   a ring with this link and a zero level has the modulus sqrt2, Koide's relation.  The turn of 2.27 degrees away from the ideal is not produced.")
+
+
 def write_svg_echo(path):
     """Passes 83-85: the echo levels in the cusp of the triangle and the arc on Koide's circle (English labels)."""
     W_, H_ = 1500, 900
@@ -7308,4 +7440,5 @@ if __name__ == "__main__":
     echo_and_fourth()
     echo_resonance()
     echo_resonance_developed()
+    qed_ring()
     summary()

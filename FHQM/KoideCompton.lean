@@ -155,4 +155,27 @@ theorem echo_factor_three :
     (1 + Real.cos (Real.pi / 3)) / (1 - Real.cos (Real.pi / 3)) = 3 := by
   rw [Real.cos_pi_div_three]; norm_num
 
+/-- Mandelstam variables of Compton scattering in units of the electron mass, `s = 1 + 2ε`,
+`t = -2εε'(1 - c)`, `u = 1 - 2ε'`, add up to `2` by Compton's formula (section BJ). -/
+theorem act_mandelstam (ε ε' c : ℝ) (h : ε' * (1 + ε * (1 - c)) = ε) :
+    (1 + 2 * ε) + (-2 * ε * ε' * (1 - c)) + (1 - 2 * ε') = 2 := by
+  linear_combination (-2 : ℝ) * h
+
+/-- At the special point (`ε = 1`, a right angle, `ε' = 1/2`) they are `3`, `-1` and `0`: the
+virtual electron of the crossed diagram is on the light cone (section BJ). -/
+theorem act_special_point :
+    (1 : ℝ) + 2 * 1 = 3 ∧ -2 * (1 : ℝ) * (1 / 2) * (1 - 0) = -1 ∧ (1 : ℝ) - 2 * (1 / 2) = 0 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num
+
+/-- The link operator of the act is `(1 + i)/2` times the integer matrix `[[3, -1], [1, 1]]`,
+whose characteristic polynomial is `(x - 2)²`: a single eigenvalue, `1 + i` (section BJ). -/
+theorem act_link_double_root (x : ℝ) : (3 - x) * (1 - x) - (-1) * 1 = (x - 2) ^ 2 := by ring
+
+/-- The phase of the link in the turning basis: `tan φ = tan (θ_cm/2) / √s` with `θ_cm` a third of
+a turn and `s = 3`, so `φ` is half a right angle (section BJ). -/
+theorem act_spin_phase : Real.tan (Real.pi / 3) / √3 = Real.tan (Real.pi / 4) := by
+  have h3 : (√3 : ℝ) ≠ 0 := by positivity
+  rw [Real.tan_pi_div_four, Real.tan_eq_sin_div_cos, Real.sin_pi_div_three, Real.cos_pi_div_three]
+  field_simp
+
 end FHQM

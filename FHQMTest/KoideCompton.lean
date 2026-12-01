@@ -52,3 +52,15 @@ example : (1 + Real.cos (Real.pi / 3)) / (1 - Real.cos (Real.pi / 3)) = 3 := ech
 
 /-- info: 'FHQM.echo_strips' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms echo_strips
+
+example (ε ε' c : ℝ) (h : ε' * (1 + ε * (1 - c)) = ε) :
+    (1 + 2 * ε) + (-2 * ε * ε' * (1 - c)) + (1 - 2 * ε') = 2 := act_mandelstam ε ε' c h
+
+example : (1 : ℝ) - 2 * (1 / 2) = 0 := act_special_point.2.2
+
+example (x : ℝ) : (3 - x) * (1 - x) - (-1) * 1 = (x - 2) ^ 2 := act_link_double_root x
+
+example : Real.tan (Real.pi / 3) / √3 = Real.tan (Real.pi / 4) := act_spin_phase
+
+/-- info: 'FHQM.act_spin_phase' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms act_spin_phase
