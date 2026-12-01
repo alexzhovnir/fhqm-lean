@@ -7340,6 +7340,102 @@ def eigen_channel():
     print("   correction to the link operator between the two equal-weight states.  The full one-loop amplitude is not computed here.")
 
 
+def unitarity_echo():
+    section("BT. Ninety-fourth pass, part 1: the absorptive part of the one-loop amplitude from unitarity - the echo through ALL intermediate directions")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 80 (check U3, item F4).  Normalisation M = -e^2 [T0 + (alpha/pi) T1]; unitarity with the two-body phase space gives")
+    print("[T1(f <- i) - conj T1(i <- f)]/(2i) = -((s - 1)/(16 s)) sum over spin'', pol'' of the integral over the full sphere of conj T0(n'' <- f) T0(n'' <- i).  Tree-level input only.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    _, g0, ID, slash, mink, _spinor = _dirac_tools()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    TH = 2 * PI / 3
+    AE = 1 / 137.035999084
+    psi = PI / 12 - DL
+    idx = [1, 2]
+
+    def tblock(s, n_in, n_out):
+        """T0[f, i] for the photon directions n_in -> n_out (index 2 spin + polarisation), as in restricted()."""
+        k1, p1, pol1, sp1 = site(s, n_in)
+        k2, p2, pol2, sp2 = site(s, n_out)
+        P = tuple(x + y for x, y in zip(p1, k1))
+        q = tuple(x - y for x, y in zip(p1, k2))
+        Sp, Sq = (slash(P) + ID) / (mink(P, P) - 1), (slash(q) + ID) / (mink(q, q) - 1)
+        ub = [x.conj() @ g0 for x in sp2]
+        T = np.zeros((4, 4), dtype=complex)
+        for ji in range(2):
+            e1m = slash(pol1[ji])
+            for jf in range(2):
+                e2m = slash(pol2[jf])
+                G = e2m @ Sp @ e1m + e1m @ Sq @ e2m
+                for sf in range(2):
+                    for si in range(2):
+                        T[2 * sf + jf, 2 * si + ji] = ub[sf] @ G @ sp1[si]
+        return T
+
+    def kernel(s, n_i, n_f, nth, nph):
+        """K(f <- i) = integral over the sphere of T0(n'' <- n_f)^+ T0(n'' <- n_i)."""
+        xs, ws = np.polynomial.legendre.leggauss(nth)
+        K = np.zeros((4, 4), dtype=complex)
+        for x, w in zip(xs, ws):
+            st = math.sqrt(1 - x * x)
+            for j in range(nph):
+                ph = 2 * PI * (j + 0.5) / nph
+                n2 = (st * math.cos(ph), st * math.sin(ph), float(x))
+                K += w * (2 * PI / nph) * (tblock(s, n_f, n2).conj().T @ tblock(s, n_i, n2))
+        return K
+    n0, nu, nm = (1.0, 0.0, 0.0), (math.cos(TH), math.sin(TH), 0.0), (math.cos(TH), -math.sin(TH), 0.0)
+    chk = max(abs(tblock(3.0, n0, nu) - restricted(3.0, [n0, nu])[4:8, 0:4]).max(), abs(tblock(2.2, n0, n0) - restricted(2.2, [n0])[0:4, 0:4]).max())
+    s = 3.0
+    Kf_lo, Kf = kernel(s, n0, n0, 16, 32), kernel(s, n0, n0, 32, 64)
+    Kl_lo, Kl = kernel(s, n0, nu, 16, 32), kernel(s, n0, nu, 32, 64)
+    Km = kernel(s, n0, nm, 32, 64)
+    conv = max(abs(Kf - Kf_lo).max(), abs(Kl - Kl_lo).max())
+    # the trace of the forward kernel against the closed form of the unpolarised sum, 8 (w + 1/w - sin^2 theta), integrated over the centre-of-mass angle
+    xs, ws = np.polynomial.legendre.leggauss(200)
+    tot = 0.0
+    for x, w in zip(xs, ws):
+        c2sq, s2sq = (1 + x) / 2, (1 - x) / 2
+        D = s * c2sq + s2sq
+        cth, ww = (s * c2sq - s2sq) / D, s / D
+        tot += w * 2 * PI * 8 * (ww + 1 / ww - (1 - cth * cth))
+    xk = (s - 1) / 2
+    kn = 2 * PI * ((1 + xk) / xk ** 3 * (2 * xk * (1 + xk) / (1 + 2 * xk) - math.log(1 + 2 * xk)) + math.log(1 + 2 * xk) / (2 * xk) - (1 + 3 * xk) / (1 + 2 * xk) ** 2)
+    cross = max(abs(Kl[np.ix_([0, 3], idx)]).max(), abs(Kl[np.ix_(idx, [0, 3])]).max())
+    print(f"  T1. the tree block used here equals the project's restricted() ({chk:.0e}); quadrature 32 x 64 against 16 x 32 on the sphere: {conv:.0e}; the kernel does not connect the two mirror blocks ({cross:.0e}).")
+    print(f"  T2. forward kernel, trace = integral of the sum of the sixteen squared amplitudes: {np.trace(Kf).real:.6f}; from the closed form 8 (w + 1/w - sin^2 theta): {tot:.6f};")
+    print(f"      from the Klein-Nishina total cross-section (formula quoted from memory), 16 s sigma/alpha^2: {16 * s * kn:.6f}.  The forward kernel is {abs(Kf - np.trace(Kf) / 4 * np.eye(4)).max():.1e} away from a multiple of the identity.")
+    c = -(s - 1) / (16 * s)
+    Dp = np.diag([cmath.exp(1j * TH / 2), cmath.exp(-1j * TH / 2)])
+    Aabs = c * (Dp @ Kl[np.ix_(idx, idx)])
+    Aabs_m = c * (Dp.conj() @ Km[np.ix_(idx, idx)])
+    herm = abs(Aabs_m - Aabs.conj().T).max()
+    v0, w0 = np.array([1, 1]) / math.sqrt(2), np.array([1, -1]) / math.sqrt(2)
+    lam0 = 1 + 1j
+    A0 = np.diag([cmath.exp(1j * TH / 2), cmath.exp(-1j * TH / 2)]) @ tblock(s, n0, nu)[np.ix_(idx, idx)]
+    mabs = w0.conj() @ Aabs @ v0
+    contrib = 1j * mabs / lam0
+    print(f"  T3. the absorptive part of the link operator at s = 3, 120 degrees, in units of alpha/pi (factor -(s - 1)/(16 s) = {c:.6f}):")
+    print("      A_abs = [[" + ", ".join(f"{z.real:+.6f}{z.imag:+.6f}i" for z in Aabs[0]) + "], [" + ", ".join(f"{z.real:+.6f}{z.imag:+.6f}i" for z in Aabs[1]) + "]];"
+          + f"  A_abs(-u) = A_abs(u)^+ to {herm:.0e};  half-trace {np.trace(Aabs) / 2:.6f}.")
+    print(f"      Its element between the two equal-weight states: <w|A_abs|v> = {mabs.real:+.6f}{mabs.imag:+.6f}i; contribution to m1/lambda0 (A1 = A_disp + i A_abs): {contrib.real:+.6f}{contrib.imag:+.6f}i.")
+    print(f"      For the measured angle the whole m1/lambda0 would have to be about -tan^2(psi) pi/alpha = {-math.tan(psi) ** 2 * PI / AE:+.4f}; the Pauli-term model gives -0.5.")
+    # the echo alone: A = A0 + i (alpha/pi) A_abs; the dispersive combination is A0 itself
+    A = A0 + 1j * (AE / PI) * Aabs
+    lam, vec = np.linalg.eig(A)
+    rows = []
+    for k in range(2):
+        v = vec[:, k] / np.linalg.norm(vec[:, k])
+        te = v.conj() @ A0 @ v
+        rows.append((PI / 3 - cmath.phase(te), PI / 3 - cmath.phase(lam[k]), (1 + abs(te) ** 2 / 2) / 3))
+    rows.sort()
+    print("  T4. the echo ALONE (no dispersive part, which needs the loop integrals): link A0 + i (alpha/pi) A_abs; its two eigenvectors give the angles")
+    print("      " + " and ".join(f"{r[0]:.6f} (from the eigenvalue {r[1]:.6f}; Koide number - 2/3 = {r[2] - 2 / 3:+.2e})" for r in rows) + f"; measured {DL:.7f}.")
+    print(f"      Leading-order estimate Im sqrt((alpha/pi) i <w|A_abs|v>/lambda0) = {cmath.sqrt((AE / PI) * contrib).imag:+.6f} rad against the missing turn {psi:.6f} rad.")
+    fw = c * Kf[np.ix_(idx, idx)]
+    print("      Forward (on-site) absorptive block: [[" + ", ".join(f"{z.real:+.6f}{z.imag:+.6f}i" for z in fw[0]) + "], [" + ", ".join(f"{z.real:+.6f}{z.imag:+.6f}i" for z in fw[1])
+          + f"]]: the levels acquire imaginary parts of the order {AE / PI * np.trace(fw).real / 2:+.1e} (they become resonances with a width).")
+    print("-> this is one part of the one-loop correction, fixed by unitarity and by the tree amplitude alone; the dispersive part is computed separately (part 2) and only the sum is meaningful.")
+
+
 def write_svg_echo(path):
     """Passes 83-85: the echo levels in the cusp of the triangle and the arc on Koide's circle (English labels)."""
     W_, H_ = 1500, 900
@@ -9234,4 +9330,5 @@ if __name__ == "__main__":
     audit_corrections()
     sceptic_checks()
     eigen_channel()
+    unitarity_echo()
     summary()
