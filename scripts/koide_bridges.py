@@ -8343,6 +8343,55 @@ def zero_origin():
     print("   cases with a zero level: " + ", ".join(f"(N = {k[0]}, d = {k[1]})" for k in res if res[k]))
 
 
+def partial_waves():
+    section("CG. Hundred-and-sixth pass: the physical version - the amplitude on ALL directions at s = 3 (eigen-phases of the partial waves, Born level)")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 92.  K(n' <- n) = T0 with the quadrature weights of a product grid on the sphere (Gauss-Legendre x uniform);")
+    print("eigenvalues of W^(1/2) T W^(1/2), grouped by multiplicity; two grids for convergence.")
+    import itertools
+    np, restricted, clusters, unit, site = _ring_tools()
+    _, g0, ID, slash, mink, spinor = _dirac_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    QL = (ME + MMU + MTAU) / (math.sqrt(ME) + math.sqrt(MMU) + math.sqrt(MTAU)) ** 2
+    s = 3.0
+
+    def spectrum(nth, nph):
+        xs, ws = np.polynomial.legendre.leggauss(nth)
+        dirs, wts = [], []
+        for x, w in zip(xs, ws):
+            st = math.sqrt(1 - x * x)
+            for j in range(nph):
+                ph = 2 * PI * (j + 0.5) / nph
+                dirs.append((st * math.cos(ph), st * math.sin(ph), float(x)))
+                wts.append(w * 2 * PI / nph)
+        H = restricted(s, dirs)
+        Wh = np.repeat(np.sqrt(np.array(wts)), 4)
+        K = (Wh[:, None] * H) * Wh[None, :]
+        return np.linalg.eigvalsh((K + K.conj().T) / 2), abs(K - K.conj().T).max()
+    e1, h1 = spectrum(10, 20)
+    e2, h2 = spectrum(14, 28)
+    top1 = sorted(e1, key=lambda v: -abs(v))[:60]
+    top2 = sorted(e2, key=lambda v: -abs(v))[:60]
+    c1, c2 = clusters(top1, tol=2e-3), clusters(top2, tol=2e-3)
+    print(f"  grid 10 x 20 (Hermitian to {h1:.0e}) and 14 x 28 (to {h2:.0e}); largest eigenvalues by modulus, value x multiplicity:")
+    print("      10 x 20: " + ", ".join(f"{v:+.4f} x{m}" for v, m in sorted(c1, key=lambda x: -abs(x[0]))[:12]))
+    print("      14 x 28: " + ", ".join(f"{v:+.4f} x{m}" for v, m in sorted(c2, key=lambda x: -abs(x[0]))[:12]))
+    lev = [(v, m) for v, m in sorted(c2, key=lambda x: -abs(x[0])) if m >= 2][:8]
+    rows = []
+    for tr in itertools.combinations(lev, 3):
+        vals = sorted((abs(v) for v, m in tr), reverse=True)
+        q_, d_ = qd(vals)
+        rows.append((abs(q_ - QL) + abs(d_ - DL), q_, d_, [f"{v:+.4f} x{m}" for v, m in tr]))
+    rows.sort()
+    print(f"  {len(rows)} triples from the eight largest multiplets (moduli read as square roots of masses); nearest to the leptons:")
+    for r in rows[:3]:
+        print(f"      {', '.join(r[3])}: Koide number {r[1]:.5f}, angle {r[2]:.5f}")
+    big3 = sorted((abs(v) for v, m in lev[:3]), reverse=True)
+    q3, d3 = qd(big3)
+    print(f"  (a) the three largest multiplets: Koide number {q3:.5f}, angle {d3:.5f};  measured {QL:.6f}, {DL:.6f}.")
+    print("  Poles: the tree amplitude has poles only at s = m^2 and u = m^2 (the electron itself); masses of other leptons cannot appear in it.")
+
+
 def write_svg_echo(path):
     """Passes 83-85: the echo levels in the cusp of the triangle and the arc on Koide's circle (English labels)."""
     W_, H_ = 1500, 900
@@ -10250,4 +10299,5 @@ if __name__ == "__main__":
     pair_in_dimensions()
     geometric_flux()
     zero_origin()
+    partial_waves()
     summary()

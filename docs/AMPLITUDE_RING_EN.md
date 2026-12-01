@@ -6,6 +6,20 @@ for the measured phase is derived.*
 
 ## 0. What is claimed, and with what status
 
+**Bottom line (added after a review "as a scattering specialist would read it").** The computations
+below are correct; the bridge from them to lepton masses is not built. Three links are unproven:
+the three photon directions are identified with three generations; numbers of the restricted
+amplitude are read as `√m`, whereas masses in scattering theory are poles (and `γe → γe` has no
+pole but the electron itself); the forward amplitude enters with weight one, and with any other
+weight the result disappears. In the physically meaningful object — the amplitude on all
+directions, whose spectrum gives the partial-wave eigenphases — there is no Koide triple
+(`scripts/koide_bridges.py`, section CG). What is a rigorous statement about scattering: along
+`ε·tan(θ/2) = 1` (photon energy `ε` in units of `m`, rest-frame angle `θ`), in particular at
+`ε = 1` and a right angle, the spin–polarisation transfer operator between two directions is
+defective — it has a single eigenstate (item 9 of section 2). The ideal triple of section 2 is
+the elementary identity `2² = 2·2`: the Thomson forward amplitude `2` and `|t|² = 1 + ε = 2` at a
+right angle.
+
 The tree-level amplitude of Compton scattering, restricted to three photon directions at the
 energy `s = 3m²`, reproduces the *ideal* Koide configuration: three numbers `0`, `3 − √3`,
 `3 + √3` with Koide's number `2/3` and Brannen's phase `π/12`. It does not give the lepton
