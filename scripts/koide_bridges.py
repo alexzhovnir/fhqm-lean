@@ -5151,6 +5151,103 @@ def genetic_code_counts():
     print("   half split in two), they change with the convention, and nothing connects them to the lepton numbers beyond the same small arithmetic.")
 
 
+def echo_and_fourth():
+    section("BG. Eighty-third pass: the echo (two back-scatterings), a leak into a fourth stage, the angle as a count")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 68.")
+    import numpy as np
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    PSI, SIG = PI / 12 - DL, 6.3e-6
+    AL = 1 / 137.035999084
+    A3 = (0.0, 2 * PI / 3, 4 * PI / 3)
+
+    def roots(psi):
+        return sorted(1 + R2 * math.cos(PI / 12 - psi + a) for a in A3)
+    print("  E-1. back-scattering of a photon with the electron's rest energy, repeated in the electron's frame of the moment:")
+    g, p, out = 1.0, 0.0, []
+    for k in range(1, 4):
+        # one back-scattering at eps = 1 in the rest frame gives gamma = 5/3, p = 4/3; compose the boosts
+        g, p = g * 5 / 3 + p * 4 / 3, g * 4 / 3 + p * 5 / 3
+        D = g - p
+        # half-plane: the sides through the photon's vertex are the verticals x = -1 and x = 1; the horocycle at the height 1/D
+        arc = 2 / (1 / D)
+        out.append(f"after {k}: level D = {D:.9f} = 1/{round(1 / D)}, arc between the sides {arc:.9f} = 2/{round(2 / arc)}")
+    print("      " + ";  ".join(out))
+    print(f"      so the round trip of the light (two back-scatterings) lands on the level 1/9, where the arc is 2/9 = {2 / 9:.7f}; measured delta = {DL:.7f} +- {SIG:.1e}.")
+    print("  E-2. after one back-scattering the arc is 2/3: the same number as 3 delta and Koide's ratio, but it is a length, the loop phase is an angle; no relation is derived.")
+    print("  E-3. the line through the electron's state after the echo, perpendicular to the axis, seen from the three vertices:")
+    for k, lvl in ((1, 3.0), (2, 9.0), (3, 27.0)):
+        pd = math.log(lvl / R3)
+        x = sorted(abs(-math.sinh(pd) + math.cosh(pd) * math.cos(a)) for a in A3)
+        q = sum(v * v for v in x) / sum(x) ** 2
+        _, _, dd = brannen([v * v for v in x])
+        print(f"      after {k} back-scattering(s): distance from the centre {pd:.6f} (Koide's circle is at {math.log(1 + R2):.6f}); roots in the ratio {x[0] / x[2]:.5f} : {x[1] / x[2]:.5f} : 1; Koide number {q:.6f}; angle {dd:.6f}")
+    print("      -> the echo line is not on Koide's circle: the level 1/9 gives the number 2/9 as an arc, not the lepton line.")
+    print("  E-4. further echoes give 2/27, 2/81, ...: the multiples tested earlier on the quarks (2/27, 4/27) and not confirmed there.")
+    print("  F-1. a leak into a fourth stage: a directed ring 1->2->3->1 with the link amplitude beta = 1 + i (stage gain sqrt2, lag 45 deg), where the")
+    print("       link 3->1 is weakened to (1 - k) and the path 3->4->1 opened with the weight k; modes: lambda^4 - beta^3 (1 - k) lambda - beta^4 k = 0.")
+    beta = 1 + 1j
+
+    def rates(k):
+        lam = np.roots([1, 0, 0, -beta ** 3 * (1 - k), -beta ** 4 * k])
+        return sorted(1 - lam.real)
+    chk3 = sorted(1 - (beta * np.exp(2j * PI * np.arange(3) / 3)).real)
+    print(f"       check: k = 0 gives the ideal {', '.join(f'{v:.6f}' for v in rates(0.0)[:4])} (the ring of three: {', '.join(f'{v:.6f}' for v in chk3)}, plus the idle stage at 1);")
+    print(f"              k = 1 gives the ring of four {', '.join(f'{v:.6f}' for v in rates(1.0))}.")
+
+    def solve_k(xe, sign):
+        lo, hi = 0.0, sign * 0.5
+        f = lambda k: min(abs(v) for v in rates(k)) - xe
+        if f(lo) * f(hi) > 0:
+            return None
+        for _ in range(200):
+            m = (lo + hi) / 2
+            if f(lo) * f(m) <= 0:
+                hi = m
+            else:
+                lo = m
+        return (lo + hi) / 2
+    simple = [("1/2", 0.5), ("1/3", 1 / 3), ("1/4", 0.25), ("1/sqrt2", 1 / R2), ("sqrt2 - 1", R2 - 1), ("1/pi", 1 / PI), ("alpha", AL), ("alpha/pi", AL / PI), ("alpha/2pi", AL / (2 * PI)),
+              ("2alpha/3pi", 2 * AL / (3 * PI)), ("alpha^2", AL ** 2), ("1/9", 1 / 9), ("2/9", 2 / 9), ("1/27", 1 / 27)]
+    comp = hits = 0
+    found = {}
+    for sign in (1, -1):
+        k = solve_k(roots(PSI)[0], sign)
+        if k is None:
+            print(f"       k {'> 0' if sign > 0 else '< 0'}: the slowest mode stays at zero - lambda = beta is a root for every k (beta^4 - beta^4 (1 - k) - beta^4 k = 0),")
+            print("         so this leak never gives the electron a mass; it only moves the other modes.")
+            continue
+        k1 = solve_k(roots(PSI + SIG)[0], sign)
+        s = abs(k1 - k)
+        r = rates(k)
+        lep = roots(PSI)
+        cn, cv = min(simple, key=lambda c: abs(c[1] - abs(k)))
+        comp += len(simple)
+        h = abs(cv - abs(k)) < 3 * s
+        hits += h
+        found[sign] = k
+        others = sorted(r, key=lambda v: abs(v - lep[1]))[0], sorted(r, key=lambda v: abs(v - lep[2]))[0]
+        print(f"       k = {k:+.6f} +- {s:.1e} gives the electron's root {min(abs(v) for v in r):.6f}; the other modes: {', '.join(f'{v:.6f}' for v in r)}")
+        print(f"         against the muon's and the tau's roots {lep[1]:.6f}, {lep[2]:.6f}: nearest modes {others[0]:.6f}, {others[1]:.6f} ({(others[0] - lep[1]) / 6.5e-6:+.0f} and {(others[1] - lep[2]) / 6.5e-6:+.0f} errors);")
+        print(f"         nearest simple value to |k|: {cn} = {cv:.6f} ({(cv - abs(k)) / s:+.0f} errors){'  HIT' if h else ''}")
+    print("  C-1. the angle as a count: a Hermitian N x N matrix has N^2 real parameters; a ring leaves N; a Koide-type condition leaves N - 1:")
+    print("       " + ";  ".join(f"N={n}: (N-1)/N^2 = {(n - 1) / n ** 2:.4f}, 2/N^2 = {2 / n ** 2:.4f}" for n in range(2, 7)) + ".  They agree, and give 2/9, at N = 3 only.")
+    rng = random.Random(83)
+    N, ch = 400, 0
+    for _ in range(N):
+        pf = rng.uniform(0.02, 0.06)
+        ok = False
+        for sign in (1, -1):
+            k = solve_k(roots(pf)[0], sign)
+            if k is None:
+                continue
+            s = abs(solve_k(roots(pf + SIG)[0], sign) - k)
+            ok = ok or any(abs(c - abs(k)) < 3 * s for _, c in simple)
+        ch += ok
+    print(f"  control: of {N} foreign turns between 0.02 and 0.06, {ch / N * 100:.1f} per cent get a simple leak.")
+    print(f"-> {comp} comparisons, {hits} inside the tolerance.  Exact: two back-scatterings reach the level 1/9, where the arc is 2/9; the ideal ring has")
+    print("   the link amplitude 1 + i, and its massless mode survives a leak into a fourth stage.  Neither the echo line nor the leak reproduces the lepton roots.")
+
+
 def write_svg_compton(path):
     """Pass 61: the triangle and the square of the lepton figure as one Compton event (photon energy = electron rest energy)."""
     W_, H_ = 1500, 900
@@ -6898,4 +6995,5 @@ if __name__ == "__main__":
     feedback_loop()
     ring_threshold()
     genetic_code_counts()
+    echo_and_fourth()
     summary()
