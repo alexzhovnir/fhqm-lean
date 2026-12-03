@@ -111,6 +111,19 @@ singular-value ratio is **[exact]** (sympy) and numerical (`2·10⁻¹⁵`). The
 
 ## Related work [literature]
 
+**Closest work.** M. Blasone, S. De Siena, G. Lambiase, B. Micciola, K. Simonov, "Characterizing
+entanglement dynamics in QED scattering processes", arXiv:2604.10136 (April 2026), model tree-level
+QED processes at fixed momenta as maps on the helicity states, iterate them, and discuss
+exceptional points (defective `2 × 2` blocks, the `n λⁿ⁻¹` term) in detail for fermion–fermion
+scattering. For Compton scattering they report oscillating iterations and no conservation of
+maximal entanglement; the full text (searched for "Compton", "Jordan", "defective",
+"exceptional") does not mention a defective point of the Compton map. Their helicity states for the
+outgoing particles are, in the Jacob–Wick convention, the incoming ones turned by the scattering
+angle — the same identification as our co-rotating frame — so we expect, **without having checked
+against their explicit matrices**, that their Compton map has the line `μ · tan(u/2) = 1` of
+exceptional points in their variables `(θ, μ)`. Our contribution relative to theirs would be this
+line, its Lean proof at 511 keV, and the geometric forms above.
+
 Exceptional points and the square-root splitting near them are standard (W. D. Heiss,
 arXiv:1210.7536; review arXiv:2609.01239). Defective Jones matrices are known in polarisation
 optics. Two broad searches found no description of an exceptional point in the Compton amplitude;
