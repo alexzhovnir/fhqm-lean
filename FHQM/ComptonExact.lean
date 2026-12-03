@@ -264,6 +264,47 @@ theorem golden_sq_add_inv (φ : ℝ) (hφ : φ = (1 + Real.sqrt 5) / 2) :
   nlinarith [hφ2]
 
 
+/-! ### The Compton map in the Jacob–Wick helicity basis at 511 keV / 90° (record 100)
+
+In the helicity basis `RR, RL, LR, LL` of Blasone et al. (arXiv:2604.10136), with the photon as
+particle `a` and the electron as particle `b`, the tree-level Compton map at `s = 3`, `u = 120°`
+is `M = ½ · jwTwice` (computed numerically in `scripts/ep_jacob_wick.py`; only its algebra is
+proved here). With `q(x) = x² − 2x + 2 = (x − (1 + i))(x − (1 − i))`, irreducible over `ℚ`:
+`q(M) ≠ 0` and `q(M)² = 0`, so the minimal polynomial of `M` is `q²` (degree 4). Over `ℂ` each of
+`1 ± i` therefore carries one Jordan block of size 2: two exceptional points at once. -/
+
+def jwTwice : Matrix (Fin 4) (Fin 4) ℤ :=
+  !![3, -1, 1, -1; 1, 1, 3, 1; 1, -3, 1, -1; 1, 1, 1, 3]
+
+/-- `4 q(M) = (2M)² − 4(2M) + 8`. -/
+def jwN : Matrix (Fin 4) (Fin 4) ℤ :=
+  jwTwice * jwTwice - (4 : ℤ) • jwTwice + Matrix.diagonal (fun _ => (8 : ℤ))
+
+theorem jwN_eq : jwN = !![4, -4, -4, -4; 4, -4, -4, -4; -4, 4, -4, -4; 4, -4, 4, 4] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [jwN, jwTwice, Matrix.mul_apply, Fin.sum_univ_four, Matrix.diagonal_apply]
+
+theorem jwN_sq : jwN * jwN = 0 := by
+  rw [jwN_eq]; ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four]
+
+theorem jwN_ne : jwN ≠ 0 := by
+  rw [jwN_eq]; intro h; have := congrFun (congrFun h 0) 0; simp at this
+
+/-- The map itself, over `ℂ`. -/
+def jwMap : Matrix (Fin 4) (Fin 4) ℂ := (1 / 2 : ℂ) • jwTwice.map (Int.cast)
+
+/-- `(M − (1 + i))(M − (1 − i)) = q(M) = ¼ jwN`. -/
+theorem jwMap_factor :
+    (jwMap - (1 + I) • (1 : Matrix (Fin 4) (Fin 4) ℂ)) *
+        (jwMap - (1 - I) • (1 : Matrix (Fin 4) (Fin 4) ℂ))
+      = (1 / 4 : ℂ) • jwN.map (Int.cast) := by
+  rw [jwN_eq]; ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [jwMap, jwTwice, Matrix.mul_apply, Fin.sum_univ_four, Matrix.one_apply, Matrix.sub_apply] <;>
+    ring_nf <;> simp <;> ring
+
+
 end
 
 end FHQM.ComptonExact

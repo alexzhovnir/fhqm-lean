@@ -52,3 +52,12 @@ example : epRatio 1 = 3 := epRatio_one
 
 /-- info: 'FHQM.ComptonExact.golden_sq_add_inv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms golden_sq_add_inv
+
+example : jwN * jwN = 0 := jwN_sq
+example : jwN ≠ 0 := jwN_ne
+
+/-- info: 'FHQM.ComptonExact.jwN_sq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms jwN_sq
+
+/-- info: 'FHQM.ComptonExact.jwMap_factor' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms jwMap_factor

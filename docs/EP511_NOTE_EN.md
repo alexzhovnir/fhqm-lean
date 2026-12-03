@@ -133,6 +133,11 @@ Jordan blocks; the same holds at every tested point of `μ · tan(u/2) = 1`
 (`μ = 0.2, 0.5, 1/√3, 1, 2, 5`) and fails off it. Phases that depend on helicity in the same way for
 incoming and outgoing states are a similarity and cannot change this; direction-dependent phases
 vanish at `φ = 0`. So the line is present in their framework, in their variables `(θ, μ)`.
+**[Lean]** For this matrix: with `q(x) = x² − 2x + 2 = (x − (1 + i))(x − (1 − i))` (irreducible
+over `ℚ`), `q(M) ≠ 0` and `q(M)² = 0` (`jwN_ne`, `jwN_sq`, `jwMap_factor` in
+`FHQM/ComptonExact.lean`). Hence the minimal polynomial of `M` is `q²`, of degree 4, and over `ℂ`
+each of `1 ± i` carries exactly one Jordan block of size 2. That `M` *is* the Compton map in their
+basis is numerical (the Dirac equation for every spinor is checked inside the script).
 Our contribution relative to theirs would be this
 line, its Lean proof at 511 keV, and the geometric forms above.
 
