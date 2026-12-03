@@ -38,6 +38,20 @@ A(u; s) = diag(e^{iu/2}, e^{−iu/2}) · T_block(0 → u; s).
    Lean: `link_matrix`, `link_jordan_feynman` (no `sorry`, no extra axioms). The single
    eigenvector is the equal-weight state `((up, N) + (down, P))/√2`.
 
+3. **The same line is Lobachevsky's angle of parallelism [exact; it is the hypothesis of
+   `link_jordan`].** Let `y` be the rapidity of the electron in the centre-of-mass frame
+   (`sinh y = (s − 1)/(2√s)`, a distance in the hyperbolic velocity space) and `u` the
+   centre-of-mass scattering angle. The line is
+
+   ```
+   u/2 = Π(y),        tan Π(y) = 1/sinh y        (Lobachevsky's angle of parallelism),
+   ```
+
+   because `(r² − 1)² sin²(u/2) = 4 r² cos²(u/2)` with `r = √s` is `sinh y · tan(u/2) = 1`. At
+   511 keV: `sinh y = 1/√3`, `Π = 60°`, `u = 120°`. Checked numerically on 400 points of the line
+   (`< 3·10⁻¹⁶`). The angle of parallelism is familiar in relativity (aberration of light), so this
+   is a reformulation, not a new effect.
+
 ## What is and is not observable (record 96 of `PREDICTIONS.md`; `scripts/ep_observables.py`)
 
 Expectations were written down before the computation.
@@ -50,7 +64,13 @@ Expectations were written down before the computation.
   4.27, 0`. The rotation is a relative phase between the two states of the block, so the degeneracy
   could only show up in interference of `(up, N)` with `(down, P)`, i.e. in correlations of the
   transverse electron spin with photon linear polarisation at `45°`. Those correlations were not
-  computed here.
+  computed in record 96; record 97 does it by full process tomography: from probabilities with
+  **unentangled** input and output states only (six electron-spin states × six photon
+  polarisations) the block is recovered up to a global phase (error `10⁻¹⁵`) and
+  `R ≡ (A₁₁ − A₂₂)/A₂₁ = 2` exactly — the exceptional point is `R = ±2`. Without transverse electron
+  spin, or without `45°`/circular photon polarisation, the rank drops from `256` to `64` and `R`
+  cannot be recovered. In the fixed lab frame `R = −2.5 − 2.598i`. So: measurable in principle,
+  with a polarised electron and full spin–polarisation tomography.
 * **Repetition [numerical].** For `n` identical steps, `(A/λ₀)ⁿ = 1 + nN` grows linearly at the
   point and exponentially nearby (`u = 100°`: `0.37, 2.4, 11, 271` at `n = 1, 5, 10, 20`). No
   physical process repeating the same step on one electron–photon pair is known to us.
@@ -58,11 +78,20 @@ Expectations were written down before the computation.
 So the point is an exact property of the amplitude in a natural frame, **not** a single-scattering
 effect and not a basis for a sensor.
 
-## Remark after the computation (not a prediction)
+* **Annihilation-photon pairs [numerical].** With the electron spin averaged, the photon
+  polarisation map at the point is diagonalisable (eigenvalues `0, 0, 0.438, 4.562`; the two zeros
+  are the Klein–Nishina factor `2 cos θ` at `90°`, present at every energy). The PET
+  perpendicular/parallel ratio peaks at `81.66°` (`2.836`) and is `2.600` at `90°`. The point plays
+  no role for unpolarised targets.
+
+## Remarks after the computation (not predictions)
 
 The ratio of the two singular values at the 511 keV point is `(√5 + 1)/(√5 − 1) = φ² = 2.618…`
 (`φ` the golden ratio), because the integer matrix `[[3, −1], [1, 1]]` has singular values
-`√5 ± 1`. It was noticed after the computation; no meaning is claimed.
+`√5 ± 1`. Along the whole line the ratio varies (`1.200, 1.505, 2.030, 2.618, 2.030, 1.505, 1.200`
+at `ε = 0.1, 0.25, 0.5, 1, 2, 4, 10`): `φ²` is its maximum, at 511 keV, and the ratio is symmetric
+under `ε ↔ 1/ε` (on the line, `θ ↔ π − θ`). Both were noticed after the computation; no meaning is
+claimed and the symmetry is not explained here.
 
 ## Related work [literature]
 
@@ -78,4 +107,5 @@ polarimetry of annihilation photons (e.g. arXiv:2611.09738, arXiv:2604.25034).
 lake build FHQM.ComptonExact                 # Lean statements
 python3 scripts/compton_ring_symbolic.py     # exact closed forms (sympy), item 2.x
 python3 scripts/ep_observables.py            # record 96 (numpy)
+python3 scripts/ep_continuations.py          # record 97 (numpy)
 ```

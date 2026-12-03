@@ -53,48 +53,54 @@ def link(s, u):
     return np.diag([np.exp(1j * u / 2), np.exp(-1j * u / 2)]) @ T[:2, :2], T
 
 
-S, U = 3.0, 2 * np.pi / 3
-A, T = link(S, U)
-expect = (1 + 1j) / 2 * np.array([[3, -1], [1, 1]])
-print("check: A(120 deg; s=3) = (1+i)/2 [[3,-1],[1,1]] :", np.allclose(A, expect, atol=1e-12))
-print("check: off-block elements vanish:", np.allclose(T[:2, 2:], 0) and np.allclose(T[2:, :2], 0))
-ev = np.linalg.eigvals(A); print("eigenvalues of A:", np.round(ev, 10))
 
-# H1 singular values of the block (what |M|^2 sees)
-sv = np.linalg.svd(T[:2, :2], compute_uv=False)
-print("H1 singular values of T_block:", np.round(sv, 6), " ratio", round(sv[0] / sv[1], 6))
+def main():
+    S, U = 3.0, 2 * np.pi / 3
+    A, T = link(S, U)
+    expect = (1 + 1j) / 2 * np.array([[3, -1], [1, 1]])
+    print("check: A(120 deg; s=3) = (1+i)/2 [[3,-1],[1,1]] :", np.allclose(A, expect, atol=1e-12))
+    print("check: off-block elements vanish:", np.allclose(T[:2, 2:], 0) and np.allclose(T[2:, :2], 0))
+    ev = np.linalg.eigvals(A); print("eigenvalues of A:", np.round(ev, 10))
 
-# H2 Klein-Nishina: unpolarised cross-section shape and linear-polarisation asymmetry at 511 keV vs theta
-eps = 1.0
-th = np.radians(np.linspace(1, 179, 17801))
-w = 1 / (1 + eps * (1 - np.cos(th)))                     # omega'/omega
-kn = w**2 * (w + 1 / w - np.sin(th)**2)
-asym = np.sin(th)**2 / (w + 1 / w - np.sin(th)**2)
-print("H2 KN asymmetry max at theta = %.2f deg (value %.4f); at 90 deg: %.4f" %
-      (np.degrees(th[asym.argmax()]), asym.max(), asym[np.argmin(abs(th - np.pi / 2))]))
-d_kn = np.gradient(kn, th); i90 = np.argmin(abs(th - np.pi / 2))
-print("H2 d(dsigma/dOmega)/dtheta at 90 deg = %.4f (nonzero -> no extremum)" % d_kn[i90])
+    # H1 singular values of the block (what |M|^2 sees)
+    sv = np.linalg.svd(T[:2, :2], compute_uv=False)
+    print("H1 singular values of T_block:", np.round(sv, 6), " ratio", round(sv[0] / sv[1], 6))
 
-# H3: the degeneracy condition in terms of bilinears. disc = (A11 - A22)^2 + 4 A12 A21.
-def disc(Am):
-    return (Am[0, 0] - Am[1, 1])**2 + 4 * Am[0, 1] * Am[1, 0]
-print("H3 discriminant in co-rotating frame:", np.round(disc(A), 12))
-Tb = T[:2, :2]
-print("H3 discriminant of the bare block (no rotation, fixed lab axes):", np.round(disc(Tb), 6))
-# The rotation phase is a relative phase between the two states of the block: measurable only through
-# interference of (up,N) and (down,P), i.e. correlations of transverse electron spin with 45-deg photon polarisation.
-for ang in (0.0, np.pi / 6, np.pi / 3, U / 2, U):
-    Ar = np.diag([np.exp(1j * ang / 2), np.exp(-1j * ang / 2)]) @ Tb
-    print("   frame turned by %6.1f deg: |disc| = %.6f" % (np.degrees(ang), abs(disc(Ar))))
+    # H2 Klein-Nishina: unpolarised cross-section shape and linear-polarisation asymmetry at 511 keV vs theta
+    eps = 1.0
+    th = np.radians(np.linspace(1, 179, 17801))
+    w = 1 / (1 + eps * (1 - np.cos(th)))                     # omega'/omega
+    kn = w**2 * (w + 1 / w - np.sin(th)**2)
+    asym = np.sin(th)**2 / (w + 1 / w - np.sin(th)**2)
+    print("H2 KN asymmetry max at theta = %.2f deg (value %.4f); at 90 deg: %.4f" %
+          (np.degrees(th[asym.argmax()]), asym.max(), asym[np.argmin(abs(th - np.pi / 2))]))
+    d_kn = np.gradient(kn, th); i90 = np.argmin(abs(th - np.pi / 2))
+    print("H2 d(dsigma/dOmega)/dtheta at 90 deg = %.4f (nonzero -> no extremum)" % d_kn[i90])
 
-# H4 chain
-lam = (1 + 1j); Nn = A / lam - np.eye(2)
-for n in (1, 2, 5, 10):
-    An = np.linalg.matrix_power(A / lam, n)
-    print("H4 n=%2d: |offdiag of (A/lam0)^n| = %.3f, expected n/2 = %.3f, N^2 = 0: %s" %
-          (n, abs(An[0, 1]), n / 2, np.allclose(Nn @ Nn, 0)))
-A2, _ = link(3.0, np.radians(100))
-lam2 = np.linalg.eigvals(A2)
-for n in (1, 5, 10, 20):
-    An = np.linalg.matrix_power(A2 / np.sqrt(lam2[0] * lam2[1]), n)
-    print("H4 control u=100 deg n=%2d: |offdiag| = %.3f" % (n, abs(An[0, 1])))
+    # H3: the degeneracy condition in terms of bilinears. disc = (A11 - A22)^2 + 4 A12 A21.
+    def disc(Am):
+        return (Am[0, 0] - Am[1, 1])**2 + 4 * Am[0, 1] * Am[1, 0]
+    print("H3 discriminant in co-rotating frame:", np.round(disc(A), 12))
+    Tb = T[:2, :2]
+    print("H3 discriminant of the bare block (no rotation, fixed lab axes):", np.round(disc(Tb), 6))
+    # The rotation phase is a relative phase between the two states of the block: measurable only through
+    # interference of (up,N) and (down,P), i.e. correlations of transverse electron spin with 45-deg photon polarisation.
+    for ang in (0.0, np.pi / 6, np.pi / 3, U / 2, U):
+        Ar = np.diag([np.exp(1j * ang / 2), np.exp(-1j * ang / 2)]) @ Tb
+        print("   frame turned by %6.1f deg: |disc| = %.6f" % (np.degrees(ang), abs(disc(Ar))))
+
+    # H4 chain
+    lam = (1 + 1j); Nn = A / lam - np.eye(2)
+    for n in (1, 2, 5, 10):
+        An = np.linalg.matrix_power(A / lam, n)
+        print("H4 n=%2d: |offdiag of (A/lam0)^n| = %.3f, expected n/2 = %.3f, N^2 = 0: %s" %
+              (n, abs(An[0, 1]), n / 2, np.allclose(Nn @ Nn, 0)))
+    A2, _ = link(3.0, np.radians(100))
+    lam2 = np.linalg.eigvals(A2)
+    for n in (1, 5, 10, 20):
+        An = np.linalg.matrix_power(A2 / np.sqrt(lam2[0] * lam2[1]), n)
+        print("H4 control u=100 deg n=%2d: |offdiag| = %.3f" % (n, abs(An[0, 1])))
+
+
+if __name__ == "__main__":
+    main()
