@@ -117,11 +117,23 @@ QED processes at fixed momenta as maps on the helicity states, iterate them, and
 exceptional points (defective `2 × 2` blocks, the `n λⁿ⁻¹` term) in detail for fermion–fermion
 scattering. For Compton scattering they report oscillating iterations and no conservation of
 maximal entanglement; the full text (searched for "Compton", "Jordan", "defective",
-"exceptional") does not mention a defective point of the Compton map. Their helicity states for the
-outgoing particles are, in the Jacob–Wick convention, the incoming ones turned by the scattering
-angle — the same identification as our co-rotating frame — so we expect, **without having checked
-against their explicit matrices**, that their Compton map has the line `μ · tan(u/2) = 1` of
-exceptional points in their variables `(θ, μ)`. Our contribution relative to theirs would be this
+"exceptional") does not mention a defective point of the Compton map. Their helicity states follow Jacob and Wick with
+`D(φ, θ, −φ)`; for scattering in a plane (`φ = 0`) the outgoing states are the incoming ones turned
+by the scattering angle about the normal, the same identification as our co-rotating frame.
+**[numerical, record 100; `scripts/ep_jacob_wick.py`]** Built in their basis (`RR, RL, LR, LL`;
+photon = particle `a`, electron = particle `b` with the Jacob–Wick second-particle phase), the
+Compton map at `s = 3`, `u = 120°` is real and exactly
+
+```
+M = ½ · [[3, −1, 1, −1], [1, 1, 3, 1], [1, −3, 1, −1], [1, 1, 1, 3]],
+```
+
+with eigenvalues `1 ± i`, each of algebraic multiplicity 2 and geometric multiplicity 1 — two
+Jordan blocks; the same holds at every tested point of `μ · tan(u/2) = 1`
+(`μ = 0.2, 0.5, 1/√3, 1, 2, 5`) and fails off it. Phases that depend on helicity in the same way for
+incoming and outgoing states are a similarity and cannot change this; direction-dependent phases
+vanish at `φ = 0`. So the line is present in their framework, in their variables `(θ, μ)`.
+Our contribution relative to theirs would be this
 line, its Lean proof at 511 keV, and the geometric forms above.
 
 Exceptional points and the square-root splitting near them are standard (W. D. Heiss,
@@ -136,5 +148,6 @@ polarimetry of annihilation photons (e.g. arXiv:2611.09738, arXiv:2604.25034).
 lake build FHQM.ComptonExact                 # Lean statements
 python3 scripts/compton_ring_symbolic.py     # exact closed forms (sympy), item 2.x
 python3 scripts/ep_observables.py            # record 96 (numpy)
-python3 scripts/ep_continuations.py          # record 97 (numpy)
+python3 scripts/ep_continuations.py          # records 97-98 (numpy)
+python3 scripts/ep_jacob_wick.py             # record 100: the map in the Jacob-Wick helicity basis
 ```
