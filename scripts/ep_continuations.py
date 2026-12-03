@@ -98,3 +98,32 @@ w_ = 1 / (1 + eps * (1 - np.cos(th))); g = w_ + 1 / w_
 ratio = 1 + 2 * np.sin(th)**4 / (g**2 - 2 * g * np.sin(th)**2)
 k = ratio.argmax(); i90 = np.argmin(abs(th - np.pi / 2))
 print("   PET perpendicular/parallel ratio: max %.4f at %.2f deg; at 90 deg %.4f" % (ratio[k], np.degrees(th[k]), ratio[i90]))
+
+# ---------------- record 98: closed form along the line and tangency in the hyperboloid model
+print("R98 closed form rho + 1/rho = 2 + 4 e^2 (e^2+1)/((e+1)^2 (e^4+1)) along the line (e = eps)")
+worst = 0
+for eps in np.linspace(0.05, 20, 300):
+    th = 2 * np.arctan(1 / eps); s, u = eps_theta_to_s_u(eps, th)
+    sv = np.linalg.svd(T_matrix(s, u)[:2, :2], compute_uv=False); rho = sv[0] / sv[1]
+    worst = max(worst, abs(rho + 1 / rho - (2 + 4 * eps**2 * (eps**2 + 1) / ((eps + 1)**2 * (eps**4 + 1)))))
+print("   max deviation over 300 points: %.1e" % worst)
+print("R98 tangency: distance from the CM point to the geodesic joining the photon ideal points vs electron rapidity y")
+def geod_dist(u):
+    # hyperboloid model, O = (1,0,0); light-like n1 = (1,1,0), n2 = (1,cos u, sin u); closest point alpha=beta
+    n1, n2 = np.array([1, 1, 0.]), np.array([1, np.cos(u), np.sin(u)])
+    mink = lambda a, b: a[0] * b[0] - a[1] * b[1] - a[2] * b[2]
+    al = 1 / np.sqrt(2 * mink(n1, n2)); x = al * (n1 + n2)
+    best = np.arccosh(x[0])
+    for t in np.linspace(-3, 3, 2001):               # brute-force check that alpha = beta is the minimum
+        a, b = al * np.exp(t), al * np.exp(-t); best = min(best, np.arccosh((a * n1 + b * n2)[0]))
+    return np.arccosh(x[0]), best
+worst = 0
+for eps in np.linspace(0.05, 20, 60):
+    th = 2 * np.arctan(1 / eps); s, u = eps_theta_to_s_u(eps, th)
+    d, dmin = geod_dist(u); y = np.arccosh((s + 1) / (2 * np.sqrt(s)))
+    worst = max(worst, abs(d - y), abs(dmin - d))
+print("   max |d - y| on the line (60 points): %.1e" % worst)
+d, _ = geod_dist(2 * np.pi / 3)
+print("   511 keV: d = %.6f, ln sqrt3 = %.6f (inradius of the ideal triangle)" % (d, np.log(3**.5)))
+s, u = eps_theta_to_s_u(1.0, np.radians(70)); d, _ = geod_dist(u)
+print("   control eps=1, theta=70: d - y = %.4f" % (d - np.arccosh((s + 1) / (2 * np.sqrt(s)))))

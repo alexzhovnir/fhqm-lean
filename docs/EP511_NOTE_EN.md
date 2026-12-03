@@ -50,7 +50,13 @@ A(u; s) = diag(e^{iu/2}, e^{−iu/2}) · T_block(0 → u; s).
    because `(r² − 1)² sin²(u/2) = 4 r² cos²(u/2)` with `r = √s` is `sinh y · tan(u/2) = 1`. At
    511 keV: `sinh y = 1/√3`, `Π = 60°`, `u = 120°`. Checked numerically on 400 points of the line
    (`< 3·10⁻¹⁶`). The angle of parallelism is familiar in relativity (aberration of light), so this
-   is a reformulation, not a new effect.
+   is a reformulation, not a new effect. Equivalently (**[Lean]** `ep_line_tangency`):
+   `E · sin(u/2) = 1`, `E = cosh y` — **the geodesic joining the incoming and outgoing photon
+   directions is tangent to the circle of radius `y` on which the electron velocities lie**
+   (checked in the hyperboloid model to `5·10⁻¹⁶`). At 511 keV that circle is the inscribed circle of
+   the ideal triangle of the three directions `0°, 120°, 240°` (radius `ln √3`). Why the degeneracy
+   of the amplitude coincides with tangency is not explained here; the two conditions are the same
+   equation.
 
 ## What is and is not observable (record 96 of `PREDICTIONS.md`; `scripts/ep_observables.py`)
 
@@ -90,8 +96,18 @@ The ratio of the two singular values at the 511 keV point is `(√5 + 1)/(√5 �
 (`φ` the golden ratio), because the integer matrix `[[3, −1], [1, 1]]` has singular values
 `√5 ± 1`. Along the whole line the ratio varies (`1.200, 1.505, 2.030, 2.618, 2.030, 1.505, 1.200`
 at `ε = 0.1, 0.25, 0.5, 1, 2, 4, 10`): `φ²` is its maximum, at 511 keV, and the ratio is symmetric
-under `ε ↔ 1/ε` (on the line, `θ ↔ π − θ`). Both were noticed after the computation; no meaning is
-claimed and the symmetry is not explained here.
+under `ε ↔ 1/ε` (on the line, `θ ↔ π − θ`). Both were noticed after the computation (record 97); record 98 then
+derived the closed form
+
+```
+ρ + 1/ρ = 2 + 4ε²(ε² + 1)/((ε + 1)²(ε⁴ + 1)) = 2 + 4x/((x + 2)(x² − 2)),   x = ε + 1/ε ≥ 2,
+```
+
+which depends on `ε` only through `x = ε + 1/ε` (hence the symmetry) and is largest, `3`, at `ε = 1`;
+`ρ + 1/ρ = 3` means `ρ = φ²`. **[Lean]** `epRatio_symm`, `epRatio_le_three`, `epRatio_one`,
+`golden_sq_add_inv` prove these properties of the closed form; that the closed form is the
+singular-value ratio is **[exact]** (sympy) and numerical (`2·10⁻¹⁵`). The eigenvalue on the line is
+`λ = 2(ε² + i)/(ε² + 1)`. No physical meaning is claimed for `φ`.
 
 ## Related work [literature]
 

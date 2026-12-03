@@ -217,6 +217,52 @@ theorem gamma8_charpoly (r t x : ℝ) (ht : t ^ 2 = 2) :
   simp [gamma8]
   linear_combination (-8*r^6 + 2*r^4*x + 56*r^4 - 64*r^3 + 4*r^2*x - 24*r^2 - 16*r*x + 64*r + 10*x - 24) * ht
 
+/-! ### The line of exceptional points: tangency form and the singular-value ratio (record 98) -/
+
+/-- On the unit circle `c² + q² = 1` (`c = cos(u/2)`, `q = sin(u/2)`, `r = √s`) the condition of
+`link_jordan` is equivalent to `(r² + 1)² q² = 4 r²`, i.e. `E · sin(u/2) = 1` with
+`E = (r² + 1)/(2r) = cosh y`: in velocity space the geodesic joining the two photon directions is
+tangent to the circle of radius `y` on which the electron velocities lie. -/
+theorem ep_line_tangency (r c q : ℝ) (h : c ^ 2 + q ^ 2 = 1) :
+    (r ^ 2 - 1) ^ 2 * q ^ 2 = 4 * r ^ 2 * c ^ 2 ↔ (r ^ 2 + 1) ^ 2 * q ^ 2 = 4 * r ^ 2 := by
+  constructor
+  · intro hh; linear_combination hh + 4 * r ^ 2 * h
+  · intro hh; linear_combination hh - 4 * r ^ 2 * h
+
+/-- `ρ + 1/ρ` for the two singular values of the link operator along the line of exceptional
+points, as a function of the photon energy `ε = ω/m` (closed form derived by computer algebra in
+`scripts/ep_continuations.py`; only its algebraic properties are proved here). -/
+def epRatio (e : ℝ) : ℝ := 2 + 4 * e ^ 2 * (e ^ 2 + 1) / ((e + 1) ^ 2 * (e ^ 4 + 1))
+
+theorem epRatio_symm (e : ℝ) (he : 0 < e) : epRatio (1 / e) = epRatio e := by
+  unfold epRatio
+  have h1 : (e + 1) ^ 2 * (e ^ 4 + 1) ≠ 0 := by positivity
+  have h2 : (1 / e + 1) ^ 2 * ((1 / e) ^ 4 + 1) ≠ 0 := by positivity
+  field_simp
+  ring
+
+theorem epRatio_one : epRatio 1 = 3 := by norm_num [epRatio]
+
+theorem epRatio_le_three (e : ℝ) (he : 0 < e) : epRatio e ≤ 3 := by
+  unfold epRatio
+  have hD : 0 < (e + 1) ^ 2 * (e ^ 4 + 1) := by positivity
+  rw [← sub_nonneg]
+  have key : (3 : ℝ) - (2 + 4 * e ^ 2 * (e ^ 2 + 1) / ((e + 1) ^ 2 * (e ^ 4 + 1)))
+      = (e - 1) ^ 2 * (e ^ 4 + 4 * e ^ 3 + 4 * e ^ 2 + 4 * e + 1) / ((e + 1) ^ 2 * (e ^ 4 + 1)) := by
+    field_simp
+    ring
+  rw [key]
+  positivity
+
+/-- The value `3` at `ε = 1` is `φ² + φ⁻²` for the golden ratio `φ = (1 + √5)/2`. -/
+theorem golden_sq_add_inv (φ : ℝ) (hφ : φ = (1 + Real.sqrt 5) / 2) :
+    φ ^ 2 + 1 / φ ^ 2 = 3 := by
+  have h5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
+  have hpos : 0 < φ := by rw [hφ]; positivity
+  have hφ2 : φ ^ 2 = φ + 1 := by rw [hφ]; linear_combination h5 / 4
+  field_simp
+  nlinarith [hφ2]
+
 
 end
 

@@ -39,3 +39,16 @@ example (r t x : ℝ) (ht : t ^ 2 = 2) :
 
 /-- info: 'FHQM.ComptonExact.gamma8_charpoly' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms gamma8_charpoly
+
+example (e : ℝ) (he : 0 < e) : epRatio (1 / e) = epRatio e := epRatio_symm e he
+example (e : ℝ) (he : 0 < e) : epRatio e ≤ 3 := epRatio_le_three e he
+example : epRatio 1 = 3 := epRatio_one
+
+/-- info: 'FHQM.ComptonExact.ep_line_tangency' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms ep_line_tangency
+
+/-- info: 'FHQM.ComptonExact.epRatio_le_three' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms epRatio_le_three
+
+/-- info: 'FHQM.ComptonExact.golden_sq_add_inv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms golden_sq_add_inv
