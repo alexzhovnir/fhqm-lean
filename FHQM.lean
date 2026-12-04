@@ -49,6 +49,7 @@ import FHQM.KoideUnitCell
 import FHQM.KoideExtremal
 import FHQM.KoideSquare
 import FHQM.KoideDirac
+import FHQM.KoideChiral
 import FHQM.KoideAlgebraic
 import FHQM.KoideConic
 import FHQM.KoideNeutrino

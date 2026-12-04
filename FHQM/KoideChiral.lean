@@ -1,3 +1,6 @@
+/-
+Copyright (c) 2026 Oleksandr Zhovnirovych. All rights reserved.
+-/
 import Mathlib
 
 /-!
@@ -16,7 +19,7 @@ namespace FHQM.KoideChiral
 
 open Matrix
 
-variable {n : Type*} [Fintype n] [DecidableEq n]
+variable {n : Type*} [Fintype n]
 
 /-- Nonzero modes of an operator anticommuting with `K` have zero `K`-expectation. -/
 theorem chiral_balance (K H : Matrix n n ℝ) (hH : Hᵀ = H)
@@ -33,7 +36,7 @@ theorem chiral_balance (K H : Matrix n n ℝ) (hH : Hᵀ = H)
   · exact h
 
 /-- The Koide chirality on three flavours. -/
-def koideK : Matrix (Fin 3) (Fin 3) ℝ :=
+noncomputable def koideK : Matrix (Fin 3) (Fin 3) ℝ :=
   !![-1/3, 2/3, 2/3; 2/3, -1/3, 2/3; 2/3, 2/3, -1/3]
 
 theorem koideK_transpose : koideK.transpose = koideK := by
