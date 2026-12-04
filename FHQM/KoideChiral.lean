@@ -66,4 +66,11 @@ the `K`-expectations over an orthonormal basis sum to `Tr K = -1`. -/
 theorem koideK_trace : koideK.trace = -1 := by
   simp [koideK, Matrix.trace, Fin.sum_univ_three]; norm_num
 
+/-- Koide's relation is equivalent to "spread = mean" for the three square roots:
+population variance `Σx²/3 − μ²` equals `μ²`, where `μ = Σx/3`. -/
+theorem koide_iff_variance_eq_mean_sq (x y z : ℝ) :
+    x ^ 2 + y ^ 2 + z ^ 2 = 2 / 3 * (x + y + z) ^ 2 ↔
+      (x ^ 2 + y ^ 2 + z ^ 2) / 3 - ((x + y + z) / 3) ^ 2 = ((x + y + z) / 3) ^ 2 := by
+  constructor <;> intro h <;> nlinarith [h]
+
 end FHQM.KoideChiral

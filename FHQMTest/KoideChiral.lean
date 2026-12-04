@@ -21,3 +21,10 @@ example : koideK * koideK = 1 := koideK_sq
 
 /-- info: 'FHQM.KoideChiral.koide_of_chiral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms koide_of_chiral
+
+example (x y z : ℝ) (h : x ^ 2 + y ^ 2 + z ^ 2 = 2 / 3 * (x + y + z) ^ 2) :
+    (x ^ 2 + y ^ 2 + z ^ 2) / 3 - ((x + y + z) / 3) ^ 2 = ((x + y + z) / 3) ^ 2 :=
+  (koide_iff_variance_eq_mean_sq x y z).mp h
+
+/-- info: 'FHQM.KoideChiral.koide_iff_variance_eq_mean_sq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms koide_iff_variance_eq_mean_sq
