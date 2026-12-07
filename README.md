@@ -12,7 +12,9 @@ together with the numerical scripts and a pre-registered record of every hypothe
 
 Nothing in this repository derives a particle mass from first principles, and nothing claims to.
 Everything called a theorem is proved in full: no `sorry`, no added axioms, no `native_decide`.
-Physical assumptions appear as explicit hypotheses in the signatures of the theorems.
+Physical assumptions appear as explicit hypotheses in the signatures of the theorems; the one
+exception is the later part of `FHQM/KoideCompton.lean`, whose statements are arithmetic and
+algebra on closed forms obtained by computer algebra or numerically, as its docstrings say.
 
 ## The paper
 
@@ -45,6 +47,34 @@ Summary of what the paper states (each claim is marked there as known, ours, or 
 
 A longer technical note with further material (a no-go statement, a chance estimate, neutrinos,
 radiative corrections) is [`docs/NOTE_EN.md`](docs/NOTE_EN.md).
+
+An addendum written after the paper was circulated, and revised after an independent audit,
+[`docs/AMPLITUDE_RING_EN.md`](docs/AMPLITUDE_RING_EN.md), looks at the tree-level Compton
+amplitude at the same kinematic point. Restricted to three photon directions, with the forward
+amplitude as the on-site term and the means over symmetry types read as `√m`, it gives the ideal
+configuration (`0`, `3 − √3`, `3 + √3`: `Q = 2/3`, phase `π/12`): at any energy the two non-zero
+centres are in the ratio `(√s + m)/(√s − m)`, with Koide's number `(1 + m²/s)/2`, and the third
+is proportional to `s − 3m²`. This is
+one real condition met at an energy fixed beforehand, plus discrete choices — not a derivation,
+and the vanishing number is a mean of two levels, not a massless state. Several natural
+deformations (an anomalous magnetic moment, a second-order "echo") move the result along the
+tangent to Koide's circle and miss the lepton point by `5·10⁻⁴`. At that point the scattering
+operator between two directions is defective (an exceptional point): it has a single
+self-reproducing internal state, on which the ideal ring is built, and a small correction moves
+it by its square root — with the electron's anomalous moment `α/2π` by `0.034` rad, the order of
+the missing `0.0396` rad, though not equal to it. The measured phase is still not derived. A later review of the whole line (section 0 of the
+addendum) concludes that the bridge from these amplitudes to masses is not built: on all
+directions, where the spectrum has a physical meaning, there is no Koide triple, and `γe → γe`
+has no pole but the electron. The rigorous part is a statement about scattering: a defective
+spin–polarisation transfer operator along `ε·tan(θ/2) = 1`. At `ε = 1` and a right angle this
+is proved in Lean from the Feynman rules themselves (`FHQM/ComptonExact.lean`).
+
+**Found after the paper was circulated** (literature review of December 2026; details and
+references in section 6 of the addendum): the ideal circulant with the phase `π/12` and one
+vanishing eigenvalue is Brannen's (arXiv:1006.3114); the angle by which the leptons are turned
+away from it is Koide's `ε = 2.2676°` (arXiv:0706.2534); the incompatibility of the two exact
+fractions, with the same two values of the τ mass, was stated by Żenczykowski
+(arXiv:1210.4125). The paper does not cite these three; it should.
 
 ## The FHQM core
 
@@ -83,8 +113,9 @@ theorems and prints the axioms they depend on.
 
 ## How the search was run
 
-* A hypothesis, its tolerance and the expected outcome were written to a dated pre-registration
-  log and committed **before** the computation.
+* A hypothesis, its tolerance and the expected outcome were written to
+  [`docs/PREDICTIONS.md`](docs/PREDICTIONS.md) (in Russian) and committed **before** the
+  computation; the commit history shows the order.
 * Failed checks are kept. "Not found" means not found in a limited search; it is never a claim of
   novelty.
 * A numerical agreement is not called a result unless it survives a control: the same procedure
@@ -95,13 +126,16 @@ theorems and prints the axioms they depend on.
 | path | content |
 |---|---|
 | `FHQM/`, `FHQMTest/` | Lean sources and tests |
-| `scripts/` | numerical checks; `koide_bridges.py` is the main one |
+| `scripts/` | numerical checks; `koide_bridges.py` is the main one; `compton_ring_symbolic.py` and `compton_groups_exact.py` check the closed forms of the addendum exactly |
 | `docs/paper/` | the paper: PDF, LaTeX source, figures |
 | `docs/PAPER_EN.md`, `docs/NOTE_EN.md` | paper source and the longer technical note |
+| `docs/AMPLITUDE_RING_EN.md` | addendum: the ideal ring from the tree-level Compton amplitude |
+| `docs/PREDICTIONS.md` | the pre-registration log (in Russian) |
+| `docs/figures/` | figures for later sections of the main script; not part of the paper |
 | `tools/` | a small formula checker |
 
-The day-by-day working log of the search, including the pre-registration log, is in Russian and
-lives in the branch `working-notes`; the paper does not depend on it.
+The day-by-day working log of the search is in Russian and lives in the branch `working-notes`;
+the paper does not depend on it.
 
 ## Citing
 

@@ -419,6 +419,14 @@ present error is `90` keV, so about a hundredfold improvement is needed.
   such textures is arXiv:2610.28143 (we read only its abstract). Our version without free phases
   (108 variants fixed in advance) gives no acceptable variant, which does not contradict Strumia. The eigenvectors of a circulant do not depend on its
   entries, so the phase `δ` cannot enter the mixing (Lean: `circulant_fourier_row₁`–`₃`).
+* Found in a literature review after this note was written (December 2026): the angle
+  `π/12 − δ = 2.27°` by which the lepton line misses the vertex is Koide's `ε = 2.2676°`
+  (arXiv:0706.2534, eq. 3.6), who also says of the phase `π/6 + 2/9` that "at present, there is
+  no reason" for it; the circulant with the phase `π/12` and eigenvalues `1 : (2 − √3) : 0` — the
+  ideal configuration with a massless electron — is Brannen's (arXiv:1006.3114, eqs. 29, 47); and
+  the statement that the τ-mass predictions of exact `Q = 2/3` (`1776.9689` MeV) and of exact
+  `δ = 2/9` (`1776.9664` MeV) are mutually incompatible is Żenczykowski's (arXiv:1210.4125).
+  Section 8 of this note gives the same two numbers without that reference.
 * No second instance of the angle `2/9` was found (quarks, neutrinos).
 * "Not found" in this note means not found in a limited search, not a claim of novelty.
 
@@ -447,5 +455,8 @@ sources contain no `sorry`, no added axioms and no `native_decide`.
 * A. Strumia, arXiv:2610.10696.
 * "A Catalog of Lepton Mass Textures from Koide and Alikhanov Relations", arXiv:2610.28143.
 * K. Shulga, arXiv:2605.10245.
+* C. Brannen, arXiv:1006.3114 (Found. Phys. 40 (2010) 1681).
+* Y. Koide, arXiv:0706.2534.
+* P. Żenczykowski, arXiv:1210.4125.
 * Running masses at `M_Z`: arXiv:2009.04851.
 * Particle Data Group, Review of Particle Physics 2024 (electroweak review, summary tables).

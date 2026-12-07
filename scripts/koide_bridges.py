@@ -4892,6 +4892,3637 @@ def write_svg_rule(path):
         fh.write("\n".join(out))
 
 
+def feedback_loop():
+    section("BD. Eightieth pass: a feedback loop - a turn that reproduces itself")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 64.  The turn psi = pi/12 - delta is taken from the masses; a loop is an equation")
+    print("psi = F(psi) built from what the turned figure itself produces.  psi = 0 (the massless electron) is always a solution.")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    PSI, SIG = PI / 12 - DL, 6.3e-6
+    AL = 1 / 137.035999084
+    A3 = (0.0, 2 * PI / 3, 4 * PI / 3)
+
+    def roots(psi):
+        return sorted(1 + R2 * math.cos(PI / 12 - psi + a) for a in A3)
+
+    def shares(psi):
+        pl = [(1 - math.cos(a - psi)) / 3 for a in A3]
+        pr = [(1 - math.cos(a - psi - PI / 2)) / 3 for a in A3]
+        k = min(range(3), key=lambda i: pl[i] * pr[i])
+        return pl[k], pr[k]
+
+    def dot(x, y):
+        return x[0] * y[0] - x[1] * y[1] - x[2] * y[2]
+
+    def comb(*terms):
+        return tuple(sum(c * v[i] for c, v in terms) for i in range(3))
+
+    def act(fr, a, e):
+        u, e1, e2 = fr
+        e_out = e / (1 + e)
+        kout = comb((e_out, u), (-e_out * math.sin(a), e1), (e_out * math.cos(a), e2))
+        g = 1 + e - e_out
+        p1, p2 = e * math.cos(a) + e_out * math.sin(a), e * math.sin(a) - e_out * math.cos(a)
+        un = comb((g, u), (p1, e1), (p2, e2))
+        f1 = comb((1, e1), (p1 / (g + 1), u), (p1 / (g + 1), un))
+        f2 = comb((1, e2), (p2 / (g + 1), u), (p2 / (g + 1), un))
+        return (un, f1, f2), kout
+
+    F0 = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
+
+    def round_of_three(e):
+        """Three right-angle acts at photon energy e, each using the photon just created: (axis turn per round, angle per step seen from the centre)."""
+        fr, a = F0, 0.0
+        fr1, kout = act(fr, a, e)
+        a1 = math.atan2(-dot(kout, fr1[2]), -dot(kout, fr1[1]))
+        tau = (a1 - a + PI) % (2 * PI) - PI
+        d = math.acosh(dot(F0[0], fr1[0]))
+        c = math.cosh(d / 2) * math.cos(tau / 2)
+        if c < 1:
+            th = 2 * math.acos(c)
+            return 3 * (abs(tau) - th), th
+        return 3 * abs(tau), 0.0
+
+    def fixed_points(F, lo=1e-4, hi=PI / 12, n=20000):
+        out, prev = [], None
+        for i in range(n + 1):
+            x = lo + (hi - lo) * i / n
+            g = x - F(x)
+            if prev is not None and prev[1] * g < 0 and abs(prev[1] - g) < 0.05:
+                a, b = prev[0], x
+                for _ in range(80):
+                    m = (a + b) / 2
+                    if (a - F(a)) * (m - F(m)) <= 0:
+                        b = m
+                    else:
+                        a = m
+                out.append((a + b) / 2)
+            prev = (x, g)
+        return out
+
+    xe = roots(PSI)[0]
+    print(f"    measured turn psi = {PSI:.6f} +- {SIG:.1e} rad; electron's root there {xe:.6f}; slope dx_e/dpsi near the ideal = {(roots(1e-6)[0]) / 1e-6:.4f}")
+    w1, th1 = round_of_three(1.0)
+    print(f"    exact: x_e = sin(psi) + 1 - cos(psi) (difference {abs(xe - (math.sin(PSI) + 1 - math.cos(PSI))):.1e}), so the loop psi = x_e is tangent to the ideal: marginal, not selecting.")
+    print(f"    check of the round at eps = 1: axis turn {w1:.6f} (0.359707 expected), angle per step {th1 * 180 / PI:.4f} deg")
+    loops, comp = [], 0
+    for nm, F in (("psi = x_e", lambda p: roots(p)[0]), ("psi = x_e^2", lambda p: roots(p)[0] ** 2), ("psi = x_e/2", lambda p: roots(p)[0] / 2), ("psi = x_e/3", lambda p: roots(p)[0] / 3)):
+        loops.append((nm, fixed_points(F)))
+    for nm, E in (("eps = m_mu/m_tau", lambda p: (roots(p)[1] / roots(p)[2]) ** 2), ("eps = m_e/m_mu", lambda p: (roots(p)[0] / roots(p)[1]) ** 2), ("eps = 1/(1 + x_e)", lambda p: 1 / (1 + roots(p)[0]))):
+        loops.append(("psi = W(" + nm[6:] + ") mod pi/6", fixed_points(lambda p, E=E: round_of_three(E(p))[0] % (PI / 6))))
+    for nm, F in (("psi = pL_e", lambda p: shares(p)[0]), ("psi = pi pL_e", lambda p: PI * shares(p)[0]), ("psi = 2 pi pL_e", lambda p: 2 * PI * shares(p)[0]), ("psi = pL_e/pR_e", lambda p: shares(p)[0] / shares(p)[1])):
+        loops.append((nm, fixed_points(F)))
+    hits = 0
+    print("  L1, L3, L5. loops through the electron's root, through the axis turn of a round (mod pi/6), through the electron's share:")
+    for nm, fp in loops:
+        comp += max(1, len(fp))
+        if fp:
+            best = min(fp, key=lambda v: abs(v - PSI))
+            h = abs(best - PSI) < 3 * SIG
+            hits += h
+            print(f"      {nm:34s} non-trivial solutions: {', '.join(f'{v:.6f}' for v in fp[:4])}; nearest is {(best - PSI) / SIG:+.1f} errors from the measured turn{'  HIT' if h else ''}")
+        else:
+            print(f"      {nm:34s} no solution other than psi = 0")
+    print("  L2. the act on the turned figure, light measured in electron masses (eps = 1/x_e^2):")
+    e_l = 1 / xe ** 2
+    w_l, th_l = round_of_three(e_l)
+    print(f"      at the measured turn eps = {e_l:.1f}; recoil circle th r = {e_l / (1 + e_l):.6f}; angle per step {th_l * 180 / PI:.3f} deg (a closed round of three needs 120)")
+    lo, hi = 0.3, 30.0
+    for _ in range(100):
+        m = math.sqrt(lo * hi)
+        if round_of_three(m)[1] > 2 * PI / 3:
+            hi = m
+        else:
+            lo = m
+    print(f"      the round of three closes at eps = {math.sqrt(lo * hi):.6f} only, i.e. x_e = 1 - not at the leptons.")
+    print("  L4. a gap equation x_e = lam x_e ln(...): the coupling it needs, against simple numbers:")
+    cands = [("alpha", AL), ("alpha/2", AL / 2), ("alpha/pi", AL / PI), ("alpha/2pi", AL / (2 * PI)), ("alpha/3pi", AL / (3 * PI)), ("alpha/4pi", AL / (4 * PI)),
+             ("2alpha/3pi", 2 * AL / (3 * PI)), ("alpha^2", AL ** 2), ("alpha^2/2", AL ** 2 / 2), ("(alpha/pi)^2", (AL / PI) ** 2), ("(alpha/2pi)^2", (AL / (2 * PI)) ** 2),
+             ("alpha^3", AL ** 3), ("1/6", 1 / 6), ("1/2pi", 1 / (2 * PI))]
+
+    def lam_needed(psi):
+        r = roots(psi)
+        return 1 / math.log(1 / r[0] ** 2), 1 / math.log((r[2] / r[0]) ** 2)
+
+    def lam_hit(psi):
+        n = 0
+        for j in range(2):
+            v = lam_needed(psi)[j]
+            s = abs(lam_needed(psi + SIG)[j] - v)
+            n += any(abs(c - v) < 3 * s for _, c in cands)
+        return n
+    for j, nm in enumerate(("ln(1/x_e^2)", "ln(m_tau/m_e)")):
+        v = lam_needed(PSI)[j]
+        s = abs(lam_needed(PSI + SIG)[j] - v)
+        cn, cv = min(cands, key=lambda c: abs(c[1] - v))
+        comp += len(cands)
+        print(f"      with {nm:14s} lam = {v:.6f} +- {s:.1e}; nearest in the list: {cn} = {cv:.6f} ({(cv - v) / s:+.0f} errors);  pi/20 = {PI / 20:.6f} ({(PI / 20 - v) / s:+.0f} errors)")
+    hits += lam_hit(PSI)
+    rng = random.Random(80)
+    allfp = [v for _, fp in loops for v in fp]
+    N, ch = 2000, 0
+    for _ in range(N):
+        p = rng.uniform(0.02, 0.06)
+        ch += any(abs(v - p) < 3 * SIG for v in allfp) or lam_hit(p) > 0
+    print(f"  L6. control: of {N} foreign turns between 0.02 and 0.06, {ch / N * 100:.1f} per cent get a hit from the same loops.")
+    print(f"-> {comp} comparisons, {hits} inside the tolerance.")
+
+
+def ring_threshold():
+    section("BE. Eighty-first pass: a ring with a threshold of self-excitation; visibility and distinguishability")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 66.  A ring of n identical lagging stages, each with the response g e^{i theta}/(1 + s):")
+    print("its modes are s_k = -1 + g e^{i(theta + 2 pi k/n)}; the ring sustains itself when the largest real part reaches zero.")
+    import cmath
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    PSI, SIG = PI / 12 - DL, 6.3e-6
+    A3 = (0.0, 2 * PI / 3, 4 * PI / 3)
+
+    def roots(psi):
+        return sorted(1 + R2 * math.cos(PI / 12 - psi + a) for a in A3)
+    print("  R2. threshold gain of an inverting ring (theta = pi): g = 1/cos(pi/n), lag per stage pi/n:")
+    row = []
+    for n in range(3, 9):
+        modes = [-1 + (1 / math.cos(PI / n)) * cmath.exp(1j * (PI + 2 * PI * k) / n) for k in range(n)]
+        top = max(m.real for m in modes)
+        row.append(f"n={n}: g={1 / math.cos(PI / n):.6f} (largest real part {top:+.0e})")
+    print("      " + ";  ".join(row))
+    print(f"      g = 2 only for n = 3;  g = sqrt2 = {R2:.6f} only for n = 4.")
+    print("  R1. the three square roots as the decay rates of a ring of three:")
+    for nm, d in (("ideal (delta = pi/12)", PI / 12), ("leptons", DL)):
+        modes = [-1 + R2 * cmath.exp(1j * (PI + d + a)) for a in A3]
+        rates = sorted(-m.real for m in modes)
+        z = (R2 ** 3) * cmath.exp(1j * 3 * (PI + d))
+        chk = max(abs((1 + m) ** 3 - z) for m in modes)
+        print(f"      {nm:22s} stage gain sqrt2, stage phase pi + {d:.6f}: decay rates {rates[0]:.6f}, {rates[1]:.6f}, {rates[2]:.6f}; roots {', '.join(f'{v:.6f}' for v in roots(PI / 12 - d))}; (1+s)^3 = loop gain to {chk:.0e}")
+    print(f"      loop gain: modulus 2 sqrt2 = {R2 ** 3:.6f}, phase 3 pi + 3 delta; 3 delta = {3 * DL:.6f} (leptons), pi/4 = {PI / 4:.6f} (ideal).")
+    print("  R3. the ideal is the ring exactly at its threshold: with an extra phase t per stage the threshold gain of three is 1/cos(pi/3 - t);")
+    print(f"      t = pi/12 gives 1/cos(pi/4) = {1 / math.cos(PI / 3 - PI / 12):.6f} = sqrt2: a ring of three whose stages lag by 45 degrees, the lag of a ring of four.")
+    print(f"      for the leptons the stage lag is 45 deg + psi, so psi = {PSI:.6f} rad = {PSI * 180 / PI:.4f} deg is the phase margin of the ring per stage.")
+    xe = roots(PSI)[0]
+
+    def quantities(psi):
+        x = 1 - R2 * math.cos(PI / 4 + psi)
+        w = R2 * math.sin(PI / 4 + psi)
+        return [("decay rate of the slowest mode", x), ("its frequency", w), ("frequency shift from the threshold", w - 1), ("quality factor w/(2x)", w / (2 * x)),
+                ("gain margin 1/(1 - x)", 1 / (1 - x)), ("gain margin in dB", 20 * math.log10(1 / (1 - x))), ("phase margin per stage", psi), ("phase margin of the loop", 3 * psi),
+                ("periods per decay time w/(2 pi x)", w / (2 * PI * x))]
+    simple = [("1/2", 0.5), ("1/3", 1 / 3), ("2/3", 2 / 3), ("1/pi", 1 / PI), ("1/2pi", 1 / (2 * PI))] + [(str(k), float(k)) for k in range(1, 31)]
+
+    def hits_at(psi, show=False):
+        h = 0
+        q0, q1 = quantities(psi), quantities(psi + SIG)
+        for (nm, v), (_, v1) in zip(q0, q1):
+            s = abs(v1 - v)
+            cn, cv = min(simple, key=lambda c: abs(c[1] - v))
+            ok = abs(cv - v) < 3 * s
+            h += ok
+            if show:
+                print(f"      {nm:36s} {v:11.6f} +- {s:.1e}; nearest simple value {cn:5s} ({(cv - v) / s:+10.1f} errors){'  HIT' if ok else ''}")
+        return h
+    print("  R4. the ring just below its threshold, at the measured turn:")
+    hits = hits_at(PSI, True)
+    comp = len(quantities(PSI)) * len(simple)
+    print("  R5. complementarity: V_k = |cos(a_k - psi)|, D_k = |sin(a_k - psi)| for the three generations:")
+
+    def sums(psi):
+        V = [abs(math.cos(a - psi)) for a in A3]
+        D = [abs(math.sin(a - psi)) for a in A3]
+        return [("sum V^2", sum(v * v for v in V)), ("sum D^2", sum(d * d for d in D)), ("sum V D", sum(v * d for v, d in zip(V, D))), ("sum V", sum(V)), ("sum D", sum(D)),
+                ("product V", V[0] * V[1] * V[2]), ("product D", D[0] * D[1] * D[2])]
+    grid = [PI / 12 * i / 2000 for i in range(1, 2000)]
+    for j, (nm, v) in enumerate(sums(PSI)):
+        vals = [sums(p)[j][1] for p in grid]
+        const = max(vals) - min(vals) < 1e-12
+        ext = [grid[i] for i in range(1, len(vals) - 1) if (vals[i] - vals[i - 1]) * (vals[i + 1] - vals[i]) < 0]
+        print(f"      {nm:10s} at the leptons {v:.6f}: " + ("does not depend on psi" if const else ("monotonic on (0, pi/12)" if not ext else "extremum at " + ", ".join(f"{e:.4f}" for e in ext))))
+    print("  R6. partial measurement: the electron's distinguishability D_e = sin(psi) against simple values:")
+    De = math.sin(PSI)
+    targ = [("1/sqrt2", 1 / R2), ("1/2", 0.5), ("sqrt3/2", R3 / 2), ("1/3", 1 / 3)]
+    cn, cv = min(targ, key=lambda c: abs(c[1] - De))
+    comp += len(targ)
+    print(f"      D_e = {De:.6f}; nearest {cn} = {cv:.6f} - not close; the electron's visibility V_e = {math.cos(PSI):.6f}.")
+    rng = random.Random(81)
+    N, ch = 2000, 0
+    for _ in range(N):
+        p = rng.uniform(0.02, 0.06)
+        ch += hits_at(p) > 0 or any(abs(c - math.sin(p)) < 3 * SIG for _, c in targ)
+    print(f"  R7. control: of {N} foreign turns between 0.02 and 0.06, {ch / N * 100:.1f} per cent get a hit from the same lists.")
+    print(f"-> {comp} comparisons, {hits} inside the tolerance.  Exact: the ideal is a ring of three at its threshold with the stage lag of a ring of four;")
+    print("   the turn is the phase margin.  The threshold reading restates the structure; it does not fix the margin.")
+
+
+def genetic_code_counts():
+    section("BF. Eighty-second pass: the genetic code table - how much each of the three positions of a codon matters")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 67.  Standard code; a substitution of one letter is 'silent' if the amino acid (or stop) is unchanged.")
+    B = "UCAG"
+    AA = "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG"
+    code = {a + b + c: AA[16 * i + 4 * j + k] for i, a in enumerate(B) for j, b in enumerate(B) for k, c in enumerate(B)}
+    print(f"    {len(code)} codons, {len(set(AA)) - 1} amino acids and stop ({AA.count('*')} stop codons); 9 one-letter substitutions per codon (3 positions x 3 letters).")
+    for label, keep in (("all codons, stop counted as a class", lambda c, d: True), ("sense codons only, changes to stop excluded", lambda c, d: code[c] != "*" and code[d] != "*")):
+        tot, sil = [0, 0, 0], [0, 0, 0]
+        for c in code:
+            for pos in range(3):
+                for b in B:
+                    if b == c[pos]:
+                        continue
+                    d = c[:pos] + b + c[pos + 1:]
+                    if not keep(c, d):
+                        continue
+                    tot[pos] += 1
+                    sil[pos] += code[c] == code[d]
+        print(f"    {label}: silent share by position {sil[0]}/{tot[0]} = {sil[0] / tot[0]:.4f}, {sil[1]}/{tot[1]} = {sil[1] / tot[1]:.4f}, {sil[2]}/{tot[2]} = {sil[2] / tot[2]:.4f};"
+              f" overall {sum(sil)}/{sum(tot)} = {sum(sil) / sum(tot):.4f}  (2/9 = {2 / 9:.4f}, 1/4 = 0.2500)")
+    full = sum(1 for a in B for b in B if len({code[a + b + c] for c in B}) == 1)
+    per_box = {}
+    for a_ in B:
+        for b_ in B:
+            n = sum(code[a_ + b_ + c] == code[a_ + b_ + d] for c in B for d in B if c != d)
+            per_box[n] = per_box.get(n, 0) + 1
+    print("    third position, silent substitutions per box (of 12): " + ", ".join(f"{k} in {v} box(es)" for k, v in sorted(per_box.items(), reverse=True))
+          + f"; total {sum(k * v for k, v in per_box.items())} of 192.")
+    print("    a code with 8 full boxes and 8 boxes split two and two gives 8 x 12 + 8 x 4 = 128 of 192 = 2/3 = the mean of 1 and 1/3;")
+    print("    the standard code reaches the same 128 because the box Ile/Ile/Ile/Met (6) and the box Cys/Cys/stop/Trp (2) compensate each other.")
+    mito = dict(code)
+    mito.update({"AUA": "M", "UGA": "W", "AGA": "*", "AGG": "*"})
+    sm = sum(mito[c] == mito[c[:2] + b] for c in mito for b in B if b != c[2])
+    print(f"    vertebrate mitochondrial code (every box full or split two and two): {sm} of 192 = {sm / 192:.4f}.")
+    print(f"    hence the third-position silent substitutions are 128 of all 576 = {128 / 576:.6f} = 2/9 exactly, in this convention; counted over sense codons only it is 126/526 = {126 / 526:.4f}.")
+    print(f"    boxes (first two letters fixed) in which the third letter does not matter: {full} of 16.")
+    print("-> the third position is the free one, as in Crick's wobble.  The shares 2/3 and 2/9 are exact counts with a plain cause (half the boxes full,")
+    print("   half split in two), they change with the convention, and nothing connects them to the lepton numbers beyond the same small arithmetic.")
+
+
+def echo_and_fourth():
+    section("BG. Eighty-third pass: the echo (two back-scatterings), a leak into a fourth stage, the angle as a count")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 68.")
+    import numpy as np
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    PSI, SIG = PI / 12 - DL, 6.3e-6
+    AL = 1 / 137.035999084
+    A3 = (0.0, 2 * PI / 3, 4 * PI / 3)
+
+    def roots(psi):
+        return sorted(1 + R2 * math.cos(PI / 12 - psi + a) for a in A3)
+    print("  E-1. back-scattering of a photon with the electron's rest energy, repeated in the electron's frame of the moment:")
+    g, p, out = 1.0, 0.0, []
+    for k in range(1, 4):
+        # one back-scattering at eps = 1 in the rest frame gives gamma = 5/3, p = 4/3; compose the boosts
+        g, p = g * 5 / 3 + p * 4 / 3, g * 4 / 3 + p * 5 / 3
+        D = g - p
+        # half-plane: the sides through the photon's vertex are the verticals x = -1 and x = 1; the horocycle at the height 1/D
+        arc = 2 / (1 / D)
+        out.append(f"after {k}: level D = {D:.9f} = 1/{round(1 / D)}, arc between the sides {arc:.9f} = 2/{round(2 / arc)}")
+    print("      " + ";  ".join(out))
+    print(f"      so the round trip of the light (two back-scatterings) lands on the level 1/9, where the arc is 2/9 = {2 / 9:.7f}; measured delta = {DL:.7f} +- {SIG:.1e}.")
+    print("  E-2. after one back-scattering the arc is 2/3: the same number as 3 delta and Koide's ratio, but it is a length, the loop phase is an angle; no relation is derived.")
+    print("  E-3. the line through the electron's state after the echo, perpendicular to the axis, seen from the three vertices:")
+    for k, lvl in ((1, 3.0), (2, 9.0), (3, 27.0)):
+        pd = math.log(lvl / R3)
+        x = sorted(abs(-math.sinh(pd) + math.cosh(pd) * math.cos(a)) for a in A3)
+        q = sum(v * v for v in x) / sum(x) ** 2
+        _, _, dd = brannen([v * v for v in x])
+        print(f"      after {k} back-scattering(s): distance from the centre {pd:.6f} (Koide's circle is at {math.log(1 + R2):.6f}); roots in the ratio {x[0] / x[2]:.5f} : {x[1] / x[2]:.5f} : 1; Koide number {q:.6f}; angle {dd:.6f}")
+    print("      -> the echo line is not on Koide's circle: the level 1/9 gives the number 2/9 as an arc, not the lepton line.")
+    print("  E-4. further echoes give 2/27, 2/81, ...: the multiples tested earlier on the quarks (2/27, 4/27) and not confirmed there.")
+    print("  F-1. a leak into a fourth stage: a directed ring 1->2->3->1 with the link amplitude beta = 1 + i (stage gain sqrt2, lag 45 deg), where the")
+    print("       link 3->1 is weakened to (1 - k) and the path 3->4->1 opened with the weight k; modes: lambda^4 - beta^3 (1 - k) lambda - beta^4 k = 0.")
+    beta = 1 + 1j
+
+    def rates(k):
+        lam = np.roots([1, 0, 0, -beta ** 3 * (1 - k), -beta ** 4 * k])
+        return sorted(1 - lam.real)
+    chk3 = sorted(1 - (beta * np.exp(2j * PI * np.arange(3) / 3)).real)
+    print(f"       check: k = 0 gives the ideal {', '.join(f'{v:.6f}' for v in rates(0.0)[:4])} (the ring of three: {', '.join(f'{v:.6f}' for v in chk3)}, plus the idle stage at 1);")
+    print(f"              k = 1 gives the ring of four {', '.join(f'{v:.6f}' for v in rates(1.0))}.")
+
+    def solve_k(xe, sign):
+        lo, hi = 0.0, sign * 0.5
+        f = lambda k: min(abs(v) for v in rates(k)) - xe
+        if f(lo) * f(hi) > 0:
+            return None
+        for _ in range(200):
+            m = (lo + hi) / 2
+            if f(lo) * f(m) <= 0:
+                hi = m
+            else:
+                lo = m
+        return (lo + hi) / 2
+    simple = [("1/2", 0.5), ("1/3", 1 / 3), ("1/4", 0.25), ("1/sqrt2", 1 / R2), ("sqrt2 - 1", R2 - 1), ("1/pi", 1 / PI), ("alpha", AL), ("alpha/pi", AL / PI), ("alpha/2pi", AL / (2 * PI)),
+              ("2alpha/3pi", 2 * AL / (3 * PI)), ("alpha^2", AL ** 2), ("1/9", 1 / 9), ("2/9", 2 / 9), ("1/27", 1 / 27)]
+    comp = hits = 0
+    found = {}
+    for sign in (1, -1):
+        k = solve_k(roots(PSI)[0], sign)
+        if k is None:
+            print(f"       k {'> 0' if sign > 0 else '< 0'}: the slowest mode stays at zero - lambda = beta is a root for every k (beta^4 - beta^4 (1 - k) - beta^4 k = 0),")
+            print("         so this leak never gives the electron a mass; it only moves the other modes.")
+            continue
+        k1 = solve_k(roots(PSI + SIG)[0], sign)
+        s = abs(k1 - k)
+        r = rates(k)
+        lep = roots(PSI)
+        cn, cv = min(simple, key=lambda c: abs(c[1] - abs(k)))
+        comp += len(simple)
+        h = abs(cv - abs(k)) < 3 * s
+        hits += h
+        found[sign] = k
+        others = sorted(r, key=lambda v: abs(v - lep[1]))[0], sorted(r, key=lambda v: abs(v - lep[2]))[0]
+        print(f"       k = {k:+.6f} +- {s:.1e} gives the electron's root {min(abs(v) for v in r):.6f}; the other modes: {', '.join(f'{v:.6f}' for v in r)}")
+        print(f"         against the muon's and the tau's roots {lep[1]:.6f}, {lep[2]:.6f}: nearest modes {others[0]:.6f}, {others[1]:.6f} ({(others[0] - lep[1]) / 6.5e-6:+.0f} and {(others[1] - lep[2]) / 6.5e-6:+.0f} errors);")
+        print(f"         nearest simple value to |k|: {cn} = {cv:.6f} ({(cv - abs(k)) / s:+.0f} errors){'  HIT' if h else ''}")
+    print("  C-1. the angle as a count: a Hermitian N x N matrix has N^2 real parameters; a ring leaves N; a Koide-type condition leaves N - 1:")
+    print("       " + ";  ".join(f"N={n}: (N-1)/N^2 = {(n - 1) / n ** 2:.4f}, 2/N^2 = {2 / n ** 2:.4f}" for n in range(2, 7)) + ".  They agree, and give 2/9, at N = 3 only.")
+    rng = random.Random(83)
+    N, ch = 400, 0
+    for _ in range(N):
+        pf = rng.uniform(0.02, 0.06)
+        ok = False
+        for sign in (1, -1):
+            k = solve_k(roots(pf)[0], sign)
+            if k is None:
+                continue
+            s = abs(solve_k(roots(pf + SIG)[0], sign) - k)
+            ok = ok or any(abs(c - abs(k)) < 3 * s for _, c in simple)
+        ch += ok
+    print(f"  control: of {N} foreign turns between 0.02 and 0.06, {ch / N * 100:.1f} per cent get a simple leak.")
+    print(f"-> {comp} comparisons, {hits} inside the tolerance.  Exact: two back-scatterings reach the level 1/9, where the arc is 2/9; the ideal ring has")
+    print("   the link amplitude 1 + i, and its massless mode survives a leak into a fourth stage.  Neither the echo line nor the leak reproduces the lepton roots.")
+
+
+def echo_resonance():
+    section("BH. Eighty-fourth pass: echo and resonance - the angle as the phase 'momentum x length' on a link of the ring")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 69.  Units m = c = hbar = 1: the reduced Compton wavelength is 1, the full one is 2 pi.")
+    import numpy as np
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SIG = 6.3e-6
+    A3 = (0.0, 2 * PI / 3, 4 * PI / 3)
+    dp, a = 2 / 9, 1.0
+    phi = dp * a
+    H = np.zeros((3, 3), dtype=complex)
+    for i in range(3):
+        H[i, i] = 1
+        H[(i + 1) % 3, i] = np.exp(1j * phi) / R2
+        H[i, (i + 1) % 3] = np.exp(-1j * phi) / R2
+    ev = sorted(np.linalg.eigvalsh(H))
+    rt = sorted(1 + R2 * math.cos(phi + x) for x in A3)
+    print(f"  F1. ring of three sites, hopping (1/sqrt2) e^(i phi), phi = dp a = {phi:.7f}: eigenvalues {', '.join(f'{v:.6f}' for v in ev)};")
+    print(f"      the roots at delta = phi: {', '.join(f'{v:.6f}' for v in rt)} (largest difference {max(abs(u - v) for u, v in zip(ev, rt)):.0e}).")
+    print("  F2. the two choices in the chain (link length: reduced or full wavelength; momentum: full width between the sides or half of it):")
+    for nm, v in (("reduced wavelength, full width", 2 / 9), ("reduced wavelength, half width", 1 / 9), ("full wavelength, full width", 2 * PI * 2 / 9), ("full wavelength, half width", 2 * PI / 9)):
+        vv = v % (2 * PI / 3)
+        vv = min(vv, 2 * PI / 3 - vv)
+        print(f"      {nm:32s} phase {v:.6f} (as an angle of the triple {vv:.6f}): {(vv - DL) / SIG:+10.1f} errors from the measured {DL:.7f}")
+    print("      -> one of four choices gives the measured angle; the freedom of choice is a factor of four.")
+    print("  F3. rule in N: echo level ((1 - c)/(1 + c))^2 with c = cos(pi/N), phase per link = twice the level; is N x phase = 2/N?")
+    row = []
+    for n in range(3, 8):
+        c = math.cos(PI / n)
+        d = 2 * ((1 - c) / (1 + c)) ** 2
+        row.append(f"N={n}: phase {d:.6f}, N x phase = {n * d:.6f}, 2/N = {2 / n:.6f}")
+    print("      " + ";  ".join(row))
+    print("      -> the equality holds at N = 3 only.")
+    # Barkhausen: the loop gain (sqrt2 e^{i(pi + delta)}/(1 + i w))^3 equals 1 for a real w exactly when a root vanishes (the ideal).
+    # Phase margin = what the loop phase lacks to a multiple of 2 pi at unit loop gain (|1 + i w| = sqrt2, w = -1 for the slow mode).
+    w = -1.0
+    lp = 3 * (PI + DL) - 3 * math.atan2(w, 1.0)
+    margin = min(abs(lp - 2 * PI * k) for k in range(0, 5))
+    lp0 = 3 * (PI + PI / 12) - 3 * math.atan2(w, 1.0)
+    print(f"  F4. resonance in the sense of Barkhausen (loop gain exactly 1): at the ideal the loop phase at unit gain is {lp0 / PI:.6f} pi, a multiple of 2 pi;")
+    print(f"      for the leptons it falls short by the phase margin pi/4 - 3 delta = {margin:.6f} +- {3 * SIG:.1e} rad; with the echo phase it would be pi/4 - 2/3 = {PI / 4 - 2 / 3:.6f} ({(PI / 4 - 2 / 3 - margin) / (3 * SIG):+.1f} errors).")
+    print(f"      per link: psi = pi/12 - 2/9 = (3 pi - 8)/36 = {(3 * PI - 8) / 36:.7f}; the electron's root is then sin(psi) + 1 - cos(psi) = {math.sin((3 * PI - 8) / 36) + 1 - math.cos((3 * PI - 8) / 36):.6f}"
+          f" (from the masses: {math.sqrt(ME) / ((math.sqrt(ME) + math.sqrt(MMU) + math.sqrt(MTAU)) / 3):.6f}).")
+    print("      -> the resonance alone asks for pi/12 per link, the echo supplies 2/9; the electron's mass is the detuning between the two.")
+    print("  F5. consequences are those of pass 79: with Koide's relation exact m_mu/m_e is 452 errors off; with the phase alone exact m_tau = 1776.9665 MeV.")
+    print("  Remarks added after the computation (not in the list fixed beforehand; nothing here counts as a hit):")
+    k1, k2 = (1.0, 1.0, 0.0), (1.0, 0.0, 1.0)
+    mdot = lambda x, y: x[0] * y[0] - x[1] * y[1] - x[2] * y[2]
+    worst = 0.0
+    for D in (1.0, 0.5, 1 / 3, 1 / 9, 1 / 27):
+        b, a_ = D, 1 / (2 * D)
+        u = tuple(a_ * k1[i] + b * k2[i] for i in range(3))
+        s1 = tuple(k1[i] - mdot(k1, u) * u[i] for i in range(3))
+        s2 = tuple(k2[i] - mdot(k2, u) * u[i] for i in range(3))
+        cosang = -mdot(s1, s2) / math.sqrt(mdot(s1, s1) * mdot(s2, s2))
+        worst = max(worst, abs(mdot(u, u) - 1), abs((u[0] - u[1]) - D), abs(u[2] - D), abs(cosang + 1))
+    print(f"      a) a side of the triangle is the set of frames in which the incoming photon and the photon scattered through a right angle are exactly")
+    print(f"         opposite (the scattering looks like a reflection); there the transverse momentum equals the level D (checked at five levels to {worst:.0e}).")
+    print("         So the arc between the two sides is the momentum of the 'left reflection' frame minus that of the 'right reflection' frame.")
+    alt = 2.0 % (2 * PI / 3)
+    alt = min(alt, 2 * PI / 3 - alt)
+    print(f"      b) a fifth choice of the link: the wavelength of the incoming light as seen at the echo level (nine times longer) gives the phase 2 rad,")
+    print(f"         as an angle of the triple {alt:.6f}: {(alt - DL) / SIG:+.0f} errors.  The freedom of choice is at least a factor of five.")
+    print("-> exact: the phase of a Bloch wave on a link is momentum x length; with the echo's width 2/9 mc and a link of one reduced Compton wavelength")
+    print("   it is 2/9 rad, and the electron's root is the detuning of this phase from the resonance value pi/12.  The choices are natural, not derived.")
+
+
+def echo_resonance_developed():
+    section("BI. Eighty-fifth pass: echo and resonance developed - the arc on Koide's circle, a fourth variant, the electron in a wave")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 70.  Units m = c = 1.")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SIG = 6.3e-6
+    A3 = (0.0, 2 * PI / 3, 4 * PI / 3)
+    C = math.log(1 + R2)
+    xe, xm = math.sqrt(ME), math.sqrt(MMU)
+
+    def roots(d, mod=R2):
+        return sorted(1 + mod * math.cos(d + a) for a in A3)
+
+    def mdot(x, y):
+        return x[0] * y[0] - x[1] * y[1] - x[2] * y[2]
+    print("  C1. the length of an arc of a circle of radius p that subtends the angle theta = 2/9 at the centre (summed over 20000 chords):")
+    th = 2 / 9
+    for nm, p in (("Koide's circle, p = ln(1 + sqrt2)", C), ("the incircle, p = (ln 3)/2", math.log(3) / 2), ("p = 1", 1.0)):
+        n, L = 20000, 0.0
+        prev = (math.cosh(p), math.sinh(p), 0.0)
+        for i in range(1, n + 1):
+            f = th * i / n
+            cur = (math.cosh(p), math.sinh(p) * math.cos(f), math.sinh(p) * math.sin(f))
+            dv = tuple(c_ - q_ for c_, q_ in zip(cur, prev))
+            L += math.sqrt(-mdot(dv, dv))
+            prev = cur
+        print(f"      {nm:34s} arc {L:.7f} = sh p x theta = {math.sinh(p) * th:.7f}; arc/theta = {L / th:.6f}")
+    print("      -> an arc equals its angle on Koide's circle only (sh p = 1, momentum mc); the arc is a change of momentum in units of mc.")
+    print("  C2. four ways of making the numbers exact (electron and muon masses fixed):")
+
+    def ratio(d, mod):
+        x = roots(d, mod)
+        return x[1] / x[0]
+
+    def tau(d, mod):
+        x = roots(d, mod)
+        mt = (xe / x[0] * x[2]) ** 2
+        return mt, (ME + MMU + mt) / (xe + xm + math.sqrt(mt)) ** 2
+
+    def bis(f, lo, hi):
+        flo = f(lo)
+        for _ in range(200):
+            mid = (lo + hi) / 2
+            fm = f(mid)
+            if flo * fm <= 0:
+                hi = mid
+            else:
+                lo, flo = mid, fm
+        return (lo + hi) / 2
+    tgt = xm / xe
+    dK = bis(lambda d: ratio(d, R2) - tgt, 0.2, 0.25)
+    m9 = bis(lambda m: ratio(2 / 9, m) - tgt, 1.40, 1.43)
+
+    def q_of(mod):
+        return (1 + mod * mod / 2) / 3
+    dS = bis(lambda d: 3 * d - q_of(bis(lambda m: ratio(d, m) - tgt, 1.40, 1.43)), 0.2222, 0.22223)
+    mS = bis(lambda m: ratio(dS, m) - tgt, 1.40, 1.43)
+    pA = bis(lambda p: ratio((2 / 9) / math.sinh(p), 1 / math.tanh(p)) - tgt, C - 1e-3, C + 1e-3)
+    dA, mA = (2 / 9) / math.sinh(pA), 1 / math.tanh(pA)
+    rows = [("Koide's relation exact", dK, R2), ("3 delta = Q", dS, mS), ("the arc 2/9 mc exact, the distance free", dA, mA), ("the angle 2/9 exact", 2 / 9, m9)]
+    for nm, d, m in rows:
+        mt, q = tau(d, m)
+        print(f"      {nm:40s} delta - 2/9 = {d - 2 / 9:+.3e}; modulus/sqrt2 - 1 = {m / R2 - 1:+.3e}; Q - 2/3 = {q - 2 / 3:+.3e}; m_tau = {mt:.4f} MeV ({(mt - MTAU) / DMTAU:+.2f} sigma)")
+    print(f"      the new variant: distance p - ln(1 + sqrt2) = {pA - C:+.3e}; measured m_tau = {MTAU} +- {DMTAU}: the four are {1e3 * (tau(dK, R2)[0] - tau(2 / 9, m9)[0]):.1f} keV apart at most.")
+    print("  C3. the cusp above the horocycle of the points of contact (area 1) cut by the echo levels:")
+    areas = [2 * (1 / (2 * 3 ** n) - 1 / (2 * 3 ** (n + 1))) for n in range(40)]
+    print(f"      strips {areas[0]:.6f}, {areas[1]:.6f}, {areas[2]:.6f}, ...; sum of forty {sum(areas):.12f}")
+    row = []
+    for n in range(2, 9):
+        c = math.cos(PI / n)
+        row.append(f"n={n}: {(1 + c) / (1 - c):.4f}")
+    print("      echo factor (1 + c)/(1 - c), c = cos(pi/n): " + ";  ".join(row) + "  -> it equals n at n = 3 only.")
+    print("  C4. a charge in a circularly polarised plane wave of unit strength (a0 = 1), started in the frame where it is at rest on average:")
+    for w in (1.0, 2.7):
+        a0 = 1.0
+
+        def force(t, st):
+            x, y, z, px, py, pz = st
+            g = math.sqrt(1 + px * px + py * py + pz * pz)
+            vx, vy, vz = px / g, py / g, pz / g
+            ph = w * (t - z)
+            Ex, Ey = a0 * w * math.sin(ph), -a0 * w * math.cos(ph)
+            Bx, By = a0 * w * math.cos(ph), a0 * w * math.sin(ph)
+            return (vx, vy, vz, Ex + (vy * 0.0 - vz * By), Ey + (vz * Bx - vx * 0.0), vx * By - vy * Bx)
+        st, t, dt = (0.0, 0.0, 0.0, -a0, 0.0, 0.0), 0.0, 2e-3
+        dev = [0.0, 0.0, 0.0, 0.0]
+        steps = int(3 * 2 * PI / w / dt)
+        for _ in range(steps):
+            k1 = force(t, st)
+            k2 = force(t + dt / 2, tuple(s + dt / 2 * k for s, k in zip(st, k1)))
+            k3 = force(t + dt / 2, tuple(s + dt / 2 * k for s, k in zip(st, k2)))
+            k4 = force(t + dt, tuple(s + dt * k for s, k in zip(st, k3)))
+            st = tuple(s + dt / 6 * (a + 2 * b + 2 * c_ + d) for s, a, b, c_, d in zip(st, k1, k2, k3, k4))
+            t += dt
+            px, py, pz = st[3], st[4], st[5]
+            g = math.sqrt(1 + px * px + py * py + pz * pz)
+            ph = w * (t - st[2])
+            lag = (math.atan2(py, px) - ph - PI + PI) % (2 * PI) - PI
+            dev = [max(dev[0], abs(g - R2)), max(dev[1], abs(math.hypot(px, py) - 1)), max(dev[2], abs(pz)), max(dev[3], abs(lag))]
+        print(f"      frequency {w}: over three periods gamma = sqrt2 to {dev[0]:.0e}, |p| = 1 to {dev[1]:.0e}, p along the wave = 0 to {dev[2]:.0e}, direction of p = phase of the wave + pi to {dev[3]:.0e};")
+    print(f"      distance of the velocity from the mean frame = arch(sqrt2) = {math.acosh(R2):.6f} = ln(1 + sqrt2) = {C:.6f}: the velocity runs round Koide's circle in step with the wave,")
+    print("      whatever the frequency.  The angle on the circle is the phase of the light.")
+    print("  C5. the roots as Doppler factors: the electron at the angle pi - delta on that circle sees the three beams with D_k = sqrt2 - cos(a_k - (pi - delta)):")
+    D = [R2 - math.cos(a - (PI - DL)) for a in A3]
+    x = [1 + R2 * math.cos(DL + a) for a in A3]
+    print(f"      D = {', '.join(f'{v:.6f}' for v in sorted(D))};  sqrt2 D - 1 = {', '.join(f'{v:.6f}' for v in sorted(R2 * v - 1 for v in D))};  roots {', '.join(f'{v:.6f}' for v in sorted(x))}"
+          f" (largest difference {max(abs(R2 * d - 1 - r) for d, r in zip(D, x)):.0e}).")
+    print("-> exact: no Planck constant is needed - on Koide's circle (momentum mc, the resonance) an arc is an angle, and the echo's width is the arc 2/9 mc;")
+    print("   a wave of unit strength makes the electron run round this circle, so the angle is a phase of light.  What stops it at 2/9 is not derived.")
+
+
+def _dirac_tools():
+    """Dirac matrices, slashed vectors, the Minkowski product and spinors with the spin along z in the rest frame."""
+    import numpy as np
+    I2 = np.eye(2, dtype=complex)
+    sx = np.array([[0, 1], [1, 0]], dtype=complex)
+    sy = np.array([[0, -1j], [1j, 0]], dtype=complex)
+    sz = np.array([[1, 0], [0, -1]], dtype=complex)
+    Z2 = np.zeros((2, 2), dtype=complex)
+    g0 = np.block([[I2, Z2], [Z2, -I2]])
+    gs = [np.block([[Z2, s_], [-s_, Z2]]) for s_ in (sx, sy, sz)]
+    ID = np.eye(4, dtype=complex)
+
+    def slash(a):
+        return a[0] * g0 - a[1] * gs[0] - a[2] * gs[1] - a[3] * gs[2]
+
+    def mink(a, b):
+        return a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3]
+
+    def spinor(p, up):
+        E = math.sqrt(1 + p[1] ** 2 + p[2] ** 2 + p[3] ** 2)
+        n = math.sqrt(E + 1)
+        chi = np.array([1, 0], dtype=complex) if up else np.array([0, 1], dtype=complex)
+        low = (p[1] * sx + p[2] * sy + p[3] * sz) @ chi / n
+        return np.concatenate([n * chi, low])
+    return np, g0, ID, slash, mink, spinor
+
+
+def _compton_tools():
+    """Tree-level Compton scattering with Dirac matrices: electron spin along the normal to the plane, linear photon polarisations."""
+    np, g0, ID, slash, mink, spinor = _dirac_tools()
+
+    def states(s, a):
+        """Photon along the angle a in the plane, electron opposite (centre-of-mass frame); polarisations: normal, in-plane."""
+        kap, E = (s - 1) / (2 * math.sqrt(s)), (s + 1) / (2 * math.sqrt(s))
+        k = (kap, kap * math.cos(a), kap * math.sin(a), 0.0)
+        p = (E, -kap * math.cos(a), -kap * math.sin(a), 0.0)
+        return k, p, ((0.0, 0.0, 0.0, 1.0), (0.0, -math.sin(a), math.cos(a), 0.0))
+    BASIS = ((True, 0), (False, 1), (True, 1), (False, 0))   # (spin up?, polarisation index): the two parity blocks are (0, 1) and (2, 3)
+    NAMES = ("spin up, normal", "spin down, in-plane", "spin up, in-plane", "spin down, normal")
+
+    def tmat(s, a1, a2, eps1=None):
+        k1, p1, pol1 = states(s, a1)
+        k2, p2, pol2 = states(s, a2)
+        P = tuple(x + y for x, y in zip(p1, k1))
+        q = tuple(x - y for x, y in zip(p1, k2))
+        den_s, den_u = mink(P, P) - 1, mink(q, q) - 1
+        T = np.zeros((4, 4), dtype=complex)
+        for f, (upf, jf) in enumerate(BASIS):
+            ub = spinor(p2, upf).conj() @ g0
+            for i, (upi, ji) in enumerate(BASIS):
+                e1 = slash(eps1 if eps1 is not None else pol1[ji])
+                e2 = slash(pol2[jf])
+                G = e2 @ (slash(P) + ID) @ e1 / den_s + e1 @ (slash(q) + ID) @ e2 / den_u
+                T[f, i] = ub @ G @ spinor(p1, upi)
+        return T, (mink(P, P), mink(tuple(x - y for x, y in zip(k1, k2)), tuple(x - y for x, y in zip(k1, k2))), mink(q, q)), (k1, p1, k2, p2, q)
+    return np, tmat, states, BASIS, NAMES, mink
+
+
+def qed_ring():
+    section("BJ. Eighty-sixth pass: the missing link - the phase of the quantum amplitude of the act (tree-level Compton scattering with spin)")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 71.  Units m = 1; the amplitude is M = -e^2 T; the effective hopping is H = -M = e^2 T.")
+    np, tmat, states, BASIS, NAMES, mink = _compton_tools()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SIG = 6.3e-6
+    TH = 2 * PI / 3
+    T, (s_, t_, u_), (k1, p1, k2, p2, q) = tmat(3.0, 0.0, TH)
+    print(f"  Y1. the special point: s = {s_:.6f}, t = {t_:.6f}, u = {u_:.6f} (in units of m^2).  With three null vectors n_j of energy 1/sqrt3 at 120 degrees:")
+    nv = [states(3.0, a)[0] for a in (0.0, TH, 2 * TH)]
+    d1 = max(abs(x - (y + z)) for x, y, z in zip(p1, nv[1], nv[2]))
+    d2 = max(abs(x - (y + z)) for x, y, z in zip(p2, nv[0], nv[2]))
+    d3 = max(abs(x - y) for x, y in zip(q, nv[2]))
+    print(f"      the electron before = n2 + n3 ({d1:.0e}), after = n1 + n3 ({d2:.0e}); the virtual electron of the crossed diagram = n3, a null vector ({d3:.0e}).")
+    tot = float((abs(T) ** 2).sum())
+    Tg, _, _ = tmat(3.0, 0.0, TH, eps1=k1)
+    zeros = sorted(abs(T[f, i]) for f in range(4) for i in range(4) if (f < 2) != (i < 2))
+    print(f"  Y2. checks: sum of |T|^2 over the sixteen elements = {tot:.6f} (Klein-Nishina: 12); gauge invariance (polarisation -> photon momentum): {abs(Tg).max():.0e};")
+    print(f"      the eight elements forbidden by reflection in the plane: at most {zeros[-1]:.0e}.")
+    print("      link matrix T (rows: final state, columns: initial state), modulus and phase in degrees:")
+    for f in range(4):
+        print("        " + f"{NAMES[f]:20s}" + "  ".join(f"{abs(T[f, i]):.6f} @ {math.degrees(cmath.phase(T[f, i])) if abs(T[f, i]) > 1e-12 else 0.0:+9.4f}" for i in range(4)))
+    t00 = T[0, 0]
+    rot = t00 * cmath.exp(1j * TH / 2)
+    print(f"  Y3. spin up, polarisation along the normal, no flip: modulus {abs(t00):.9f} (3/sqrt2 = {3 / R2:.9f}), phase {cmath.phase(t00):+.9f} (-pi/12 = {-PI / 12:.9f});")
+    print(f"      in the basis turning with the particles: {rot.real:.9f} + {rot.imag:.9f} i = (3/2)(1 + i): the stage lag of 45 degrees, gain sqrt2.")
+    rng = random.Random(86)
+    worst = 0.0
+    for _ in range(6):
+        s = rng.uniform(1.2, 6.0)
+        th = rng.uniform(0.3, 2.8)
+        Tr, _, _ = tmat(s, 0.0, th)
+        lab = 2 * math.atan(math.tan(th / 2) / math.sqrt(s))
+        worst = max(worst, abs(cmath.phase(Tr[0, 0]) + (th - lab) / 2))
+    print(f"  Y4. six random energies and angles: phase of this element = -(theta_cm - theta_rest)/2, tan(theta_rest/2) = tan(theta_cm/2)/sqrt(s): largest deviation {worst:.0e}.")
+    print("      -> the phase of the link is the spin-1/2 phase of the Wigner rotation between the centre-of-mass frame and the rest frame (half the aberration angle).")
+    print("  Y5. the family of regular n-gons (s = (1 + c)/(1 - c), c = cos(pi/n), a step of 1/n of a turn):")
+    row = []
+    for n in range(3, 9):
+        c = math.cos(PI / n)
+        s = (1 + c) / (1 - c)
+        Tn, _, _ = tmat(s, 0.0, 2 * PI / n)
+        dn = -cmath.phase(Tn[0, 0])
+        per = 2 * PI / n
+        ideal = abs(((3 * PI / 4 + per / 2) % per) - per / 2)
+        row.append(f"n={n}: link {math.degrees(dn):.4f}, ideal {math.degrees(ideal):.4f}")
+    print("      phase of the link against the phase that gives a zero level at the modulus sqrt2 (degrees): " + ";  ".join(row))
+    print("      -> they agree at n = 3 only (there the angle in the rest frame is a right angle, and half of it is 45 degrees).")
+    w = cmath.exp(2j * PI / 3)
+    print("  Y6. the ring of three with the mixing of the two channels kept.  In the basis turning with the particles (|site j+1> = R |site j>, R = the turn")
+    print("      by 120 degrees; three turns make a full turn, which changes the sign of a state with one electron) the link operator is A = D T,")
+    print("      D = diag(e^{+-i 60 deg}) for spin up/down; levels in units of e^2, on-site energy left out:")
+    T2, _, _ = tmat(3.0, TH, 2 * TH)
+    for nm, idx, unit in (("block 'spin up, normal' + 'spin down, in-plane'", (0, 1), (1 + 1j) / 2), ("block 'spin up, in-plane' + 'spin down, normal'", (2, 3), (1 - 1j) / 2)):
+        Tb = T[np.ix_(idx, idx)]
+        sg = [1 if BASIS[i][0] else -1 for i in idx]
+        Dm = np.diag([cmath.exp(1j * s_ * TH / 2) for s_ in sg])
+        A = Dm @ Tb
+        cov = max(abs(T2[idx[a_], idx[b_]] - cmath.exp(-1j * (sg[a_] - sg[b_]) * TH / 2) * Tb[a_, b_]) for a_ in range(2) for b_ in range(2))
+        R_ = A / unit
+        ev = np.linalg.eigvals(A)
+        print(f"      {nm}: covariance of the next link {cov:.0e};")
+        print(f"        A = ({unit.real:+.1f}{unit.imag:+.1f}i) x [[{R_[0, 0].real:+.4f}, {R_[0, 1].real:+.4f}], [{R_[1, 0].real:+.4f}, {R_[1, 1].real:+.4f}]] (imaginary parts at most {abs(R_.imag).max():.0e});"
+              f" eigenvalues of A: {ev[0].real:+.5f}{ev[0].imag:+.5f}i, {ev[1].real:+.5f}{ev[1].imag:+.5f}i")
+        lev = []
+        for k in range(3):
+            ph = PI / 3 + 2 * PI * k / 3
+            h = A * cmath.exp(-1j * ph) + A.conj().T * cmath.exp(1j * ph)
+            lev.append(sorted(np.linalg.eigvalsh(h)))
+        print("        levels for the three allowed Bloch phases: " + ";  ".join(f"{lev[k][0]:+.6f}, {lev[k][1]:+.6f}" for k in range(3)))
+        for band, lab_ in ((0, "lower branch"), (1, "upper branch")):
+            vals = [lev[k][band] for k in range(3)]
+            c1 = sum(v * w ** (-k) for k, v in enumerate(vals))
+            a_, g_ = sum(vals) / 3, 2 * abs(c1) / 3
+            per = 2 * PI / 3
+            dlt = abs(((cmath.phase(c1) + per / 2) % per) - per / 2)
+            print(f"        {lab_}: mean {a_:+.6f}, amplitude {g_:.6f}, phase of the first harmonic {dlt:.9f} (pi/12 = {PI / 12:.9f}; measured delta = {DL:.7f}: {(dlt - DL) / SIG:+.0f} errors)")
+    print("      -> each block is (1 +- i)/2 times an integer matrix with the double eigenvalue 2: the link operator has the single eigenvalue 1 +- i,")
+    print("         and both branches of the ring have exactly the ideal angle pi/12; the mixing only shifts the branches by +-sqrt2.")
+    print("  Y7. arctangent-type angles against the measured delta (a linear response gives such angles):")
+    for nm, v in (("arctan(2/9)", math.atan(2 / 9)), ("2 arctan(1/9)", 2 * math.atan(1 / 9)), ("arcsin(2/9)", math.asin(2 / 9)), ("arctan(2/3)/3", math.atan(2 / 3) / 3), ("arcsin(2/3)/3", math.asin(2 / 3) / 3)):
+        print(f"      {nm:14s} = {v:.7f}: {(v - DL) / SIG:+8.0f} errors")
+    print("-> exact: the tree amplitude of the act for an electron with spin 1/2 has the phase of the ideal, pi/12 (45 degrees per stage in the turning basis);")
+    print("   a ring with this link and a zero level has the modulus sqrt2, Koide's relation.  The turn of 2.27 degrees away from the ideal is not produced.")
+
+
+def qed_ring_levels():
+    section("BK. Eighty-seventh pass: the whole ring from the amplitudes - the forward amplitude as the on-site term")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 72.  Units m = 1, amplitudes in units of e^2 (M = -e^2 T, H = e^2 T).")
+    np, tmat, states, BASIS, NAMES, mink = _compton_tools()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SIG = 6.3e-6
+    TH = 2 * PI / 3
+    BLOCKS = ((0, 1), (2, 3))
+
+    def link_blocks(s, th):
+        T = tmat(s, 0.0, th)[0]
+        out = []
+        for idx in BLOCKS:
+            sg = [1 if BASIS[i][0] else -1 for i in idx]
+            out.append(np.diag([cmath.exp(1j * q * th / 2) for q in sg]) @ T[np.ix_(idx, idx)])
+        return out
+    dev = max(abs(tmat(s, 0.0, 0.0)[0] - 2 * np.eye(4)).max() for s in (3.0, 1.5, 2.2, 5.0))
+    print(f"  S1. the forward amplitude at s = 3, 1.5, 2.2, 5: T(0) = 2 x identity to {dev:.0e} (Thomson's value, for every spin and polarisation).")
+    print("  S2. ring of three at the special point: levels of 2 + A e^{-i phi} + A^+ e^{i phi}, phi = 60, 180, 300 degrees:")
+    centres = []
+    for nm, A in zip(("block 'spin up, normal' + 'spin down, in-plane'", "block 'spin up, in-plane' + 'spin down, normal'"), link_blocks(3.0, TH)):
+        lev = [sorted(np.linalg.eigvalsh(2 * np.eye(2) + A * cmath.exp(-1j * ph) + A.conj().T * cmath.exp(1j * ph))) for ph in (PI / 3, PI, 5 * PI / 3)]
+        cen = [(a + b) / 2 for a, b in lev]
+        centres.append(cen)
+        print(f"      {nm}:")
+        print("        branches " + ";  ".join(f"{a:+.6f}, {b:+.6f}" for a, b in lev) + "   centres " + ", ".join(f"{c:+.6f}" for c in cen) + f"   half-splitting {', '.join(f'{(b - a) / 2:.6f}' for a, b in lev)}")
+    cen = sorted(centres[0])
+    ideal = sorted(2 * (1 + R2 * math.cos(PI / 12 + a)) for a in (0.0, TH, 2 * TH))
+    q = sum(c * c for c in cen) / sum(cen) ** 2
+    w3 = cmath.exp(2j * PI / 3)
+    c1 = sum(v * w3 ** (-k) for k, v in enumerate(centres[0]))
+    dlt = abs(((cmath.phase(c1) + TH / 2) % TH) - TH / 2)
+    print(f"  S3. the centres {', '.join(f'{c:.9f}' for c in cen)} against twice the ideal triple {', '.join(f'{c:.9f}' for c in ideal)}: largest difference {max(abs(a - b) for a, b in zip(cen, ideal)):.0e};")
+    print(f"      Koide number of the centres {q:.12f} (2/3), angle {dlt:.12f} (pi/12 = {PI / 12:.12f}), modulus {2 * abs(c1) / 3 / (sum(centres[0]) / 3):.12f} (sqrt2 = {R2:.12f}).")
+    print("      -> the centre of gravity of each doublet follows the ideal ring exactly, with an exact zero level; the doublet is split by +-sqrt2.")
+    rng = random.Random(87)
+    w_ = [0.0, 0.0, 0.0]
+    for _ in range(6):
+        s = rng.uniform(1.2, 6.0)
+        th = rng.uniform(0.3, 2.8)
+        A = link_blocks(s, th)[0]
+        lab = 2 * math.atan(math.tan(th / 2) / math.sqrt(s))
+        ww = 1 + (s - 1) / 2 * (1 - math.cos(lab))
+        w_[0] = max(w_[0], abs(abs(A[0, 0]) - (math.sqrt(ww) + 1 / math.sqrt(ww))))
+        w_[1] = max(w_[1], abs(abs(A[1, 1]) - math.sqrt((math.sqrt(ww) - 1 / math.sqrt(ww)) ** 2 + 4 * math.cos(lab) ** 2)))
+        w_[2] = max(w_[2], abs(cmath.phase(A[0, 0]) - lab / 2))
+    print(f"  S4. six random points: |A(up, normal)| = sqrt(w) + 1/sqrt(w) to {w_[0]:.0e}; |A(down, in-plane)| = sqrt((sqrt(w) - 1/sqrt(w))^2 + 4 cos^2) to {w_[1]:.0e}"
+          f" (w = omega/omega', cos of the angle in the rest frame); phase of the first = half that angle to {w_[2]:.0e}.")
+    print("      at a right angle the two moduli add up to 2 sqrt(w) = 2 sqrt(1 + eps): Koide's sqrt2 is the square root of the photon's energy loss, a factor of two.")
+    print("  S5. regular n-gons: the smallest |centre level| of the ring (zero means a vanishing centre: a mean of levels, see BQ), for two ways of fixing the energy:")
+    rows = []
+    for n in range(3, 9):
+        th = 2 * PI / n
+        c = math.cos(PI / n)
+        s_in = (1 + c) / (1 - c)
+        lo, hi = 1.0 + 1e-9, 60.0
+        f = lambda s: 2 * ((s - 1) / (2 * math.sqrt(s))) * ((s + 1) / (2 * math.sqrt(s)) + (s - 1) / (2 * math.sqrt(s)) * math.cos(th)) - 1
+        for _ in range(200):
+            mid = (lo + hi) / 2
+            if f(lo) * f(mid) <= 0:
+                hi = mid
+            else:
+                lo = mid
+        s_u0 = (lo + hi) / 2
+        res = []
+        for s in (s_in, s_u0):
+            tr = np.trace(link_blocks(s, th)[0])
+            res.append(min(abs(2 + (tr * cmath.exp(-1j * (PI / n + 2 * PI * k / n))).real) for k in range(n)))
+        rows.append(f"n={n}: incircle s={s_in:.4f} -> {res[0]:.4f};  u=0 s={s_u0:.4f} -> {res[1]:.4f}")
+    print("      " + "\n      ".join(rows))
+    print("      -> an exact zero at n = 3 (both conditions, s = 3) and, on the incircle family, at n = 4 as well; none for n = 5..8.")
+    print("  Noticed while checking S5 (not in the list fixed beforehand):")
+    dd = [0.0, 0.0, 0.0]
+    for n in range(3, 9):
+        th = 2 * PI / n
+        c = math.cos(PI / n)
+        s = (1 + c) / (1 - c)
+        A = link_blocks(s, th)[0]
+        tr = np.trace(A)
+        lab = 2 * math.atan(math.tan(th / 2) / math.sqrt(s))
+        mu = (1 + math.cos(lab)) + 1j * (1 - math.cos(lab))
+        cen_n = [2 + (tr * cmath.exp(-1j * (PI / n + 2 * PI * k / n))).real for k in range(n)]
+        qn = sum(v * v for v in cen_n) / sum(cen_n) ** 2
+        dd = [max(dd[0], abs(tr * tr - 4 * np.linalg.det(A))), max(dd[1], abs(tr / 2 - mu)), max(dd[2], abs(qn - (2 + math.cos(lab) ** 2) / n))]
+    print(f"      a) on the incircle family (n = 3..8) the link operator has one double eigenvalue: discriminant at most {dd[0]:.0e}; the eigenvalue is")
+    print(f"         (1 + cos) + i (1 - cos) of the angle in the rest frame (to {dd[1]:.0e}); the Koide number of the n centres is (2 + cos^2)/n (to {dd[2]:.0e}): 2/3 for three.")
+    worst_on, least_off = 0.0, 1e9
+    for _ in range(8):
+        th = rng.uniform(0.4, 2.7)
+        kap = 1 / math.tan(th / 2)
+        s = (kap + math.sqrt(1 + kap * kap)) ** 2
+        A = link_blocks(s, th)[0]
+        worst_on = max(worst_on, abs(np.trace(A) ** 2 - 4 * np.linalg.det(A)))
+        s2 = rng.uniform(1.2, 6.0)
+        A2 = link_blocks(s2, th)[0]
+        least_off = min(least_off, abs(np.trace(A2) ** 2 - 4 * np.linalg.det(A2)))
+    print(f"      b) the same on the whole curve (momentum in the centre of mass) x tan(theta_cm/2) = m, at eight random angles: discriminant at most {worst_on:.0e};")
+    print(f"         off the curve (eight random points) it is at least {least_off:.2f}.  The recoil circle inscribed in the ideal polygon = an exceptional point of the link operator.")
+    print("  S6. the ring of three at other energies: the centres as 2 (1 + r cos(delta + 2 pi k/3)):")
+
+    def r_delta(s):
+        tr = np.trace(link_blocks(s, TH)[0])
+        vals = [2 + (tr * cmath.exp(-1j * (PI / 3 + 2 * PI * k / 3))).real for k in range(3)]
+        cc = sum(v * w3 ** (-k) for k, v in enumerate(vals))
+        return 2 * abs(cc) / 3 / 2, abs(((cmath.phase(cc) + TH / 2) % TH) - TH / 2)
+    print("      " + ";  ".join(f"s={s}: r={r_delta(s)[0]:.4f}, delta={r_delta(s)[1]:.4f}" for s in (1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 6.0)))
+    lo, hi = 2.0, 3.0
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if (r_delta(lo)[1] - 2 / 9) * (r_delta(mid)[1] - 2 / 9) <= 0:
+            hi = mid
+        else:
+            lo = mid
+    sl = (lo + hi) / 2
+    rl = r_delta(sl)[0]
+    print(f"      the angle equals 2/9 at s = {sl:.6f} (photon energy {(sl - 1) / 2:.6f}); there r = {rl:.6f}, not sqrt2 = {R2:.6f}; Koide number {(1 + rl * rl / 2) / 3:.6f} against 2/3.")
+    print("      -> changing the energy leaves Koide's relation; the family does not pass through the lepton point.")
+    print("  S7. a particle without spin (scalar electrodynamics) at the same point:")
+
+    def scal(s, a1, a2):
+        k1, p1, pol1 = states(s, a1)
+        k2, p2, pol2 = states(s, a2)
+        q = tuple(x - y for x, y in zip(p1, k2))
+        den_u = mink(q, q) - 1
+        return [[-2 * mink(pol1[j], pol2[i]) + 4 * mink(p1, pol2[i]) * mink(p2, pol1[j]) / den_u for j in range(2)] for i in range(2)]
+    f0, l0 = scal(3.0, 0.0, 0.0), scal(3.0, 0.0, TH)
+    for j, nm in enumerate(("polarisation along the normal", "polarisation in the plane")):
+        lev = [f0[j][j] + 2 * l0[j][j] * math.cos(2 * PI * k / 3) for k in range(3)]
+        print(f"      {nm}: forward {f0[j][j]:+.6f}, link {l0[j][j]:+.6f} (real), cross terms {abs(l0[0][1]) + abs(l0[1][0]):.0e}; levels {', '.join(f'{v:+.6f}' for v in lev)}")
+    print("      -> without spin the link is real: the angle is 0 (two equal levels).  The angle pi/12 is the mark of spin 1/2.")
+    print("-> exact: at the special point the tree amplitudes alone give the whole ideal ring - on-site 2 (forward), link trace 2 (1 + i) - with the levels")
+    print("   2 (1 + sqrt2 cos(pi/12 + 2 pi k/3)) = 0, 3 - sqrt3, 3 + sqrt3 for the centre of each doublet.  The lepton point (the turn by 2.27 degrees) is not reached.")
+
+
+def ring_symbol():
+    section("BL. Eighty-eighth pass: a closed form for the ring from the amplitudes; the special point as a pure half-wave; the hexagon of two triangles")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 73.  Units m = 1, amplitudes in units of e^2.  u = angle in the centre-of-mass frame,")
+    print("theta = angle in the rest frame, w = omega/omega'.  A(u) = link operator in the turning basis (block 'spin up, normal' + 'spin down, in-plane'),")
+    print("t(u) = Tr A(u)/2 = the symbol of the ring: the centres of a ring of n directions are the sums of t(2 pi d/n) e^{-i d phi}, phi = (2k+1) pi/n.")
+    np, tmat, states, BASIS, NAMES, mink = _compton_tools()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SIG = 6.3e-6
+    TH = 2 * PI / 3
+    R3 = math.sqrt(3.0)
+    idx = (0, 1)
+    sg = [1 if BASIS[i][0] else -1 for i in idx]
+
+    def link(s, u):
+        T = tmat(s, 0.0, u)[0]
+        return np.diag([cmath.exp(1j * q * u / 2) for q in sg]) @ T[np.ix_(idx, idx)]
+
+    def sym(s, u):
+        return complex(np.trace(link(s, u))) / 2
+
+    def formula(s, u):
+        den = (s + 1) + (s - 1) * math.cos(u)
+        return (math.cos(u / 2) * ((3 * s - 1) + (s + 1) * math.cos(u)) + 2j * (s + 1) * math.sin(u / 2) ** 3 / math.sqrt(s)) / den
+
+    def rest(s, u):
+        """Angle in the rest frame, continuous in u on (0, 2 pi), and w."""
+        th = 2 * math.atan2(math.sin(u / 2), math.sqrt(s) * math.cos(u / 2))
+        return th, 1 + (s - 1) / 2 * (1 - math.cos(th))
+    rng = random.Random(88)
+    pts = [(rng.uniform(1.1, 10.0), rng.uniform(0.05, 2 * PI - 0.05)) for _ in range(12)]
+    d1 = max(abs(sym(s, u) - formula(s, u)) for s, u in pts)
+    d1b = 0.0
+    for s, u in pts:
+        th, w = rest(s, u)
+        d1b = max(d1b, abs(sym(s, u) - (math.sqrt(w) * cmath.exp(1j * th / 2) + math.cos(th) / math.sqrt(w) * cmath.exp(-1j * th / 2))))
+    herm = max(abs(link(s, -u) - link(s, u).conj().T).max() for s, u in pts)
+    anti = max(abs(link(s, u + 2 * PI) + link(s, u)).max() for s, u in pts)
+    print(f"  C1. twelve random points (1.1 < s < 10, 0 < u < 2 pi): t(u; s) from the Dirac matrices against")
+    print("        t = { cos(u/2) [(3s - 1) + (s + 1) cos u] + i 2 (s + 1) sin^3(u/2)/sqrt(s) } / [(s + 1) + (s - 1) cos u]")
+    print(f"      largest difference {d1:.0e}; in the rest-frame form sqrt(w) e^(i theta/2) + (cos theta/sqrt(w)) e^(-i theta/2): {d1b:.0e};")
+    print(f"      A(-u) = A(u)^+ to {herm:.0e}; A(u + 2 pi) = -A(u) to {anti:.0e}.")
+    grid = [2 * PI * j / 360 for j in range(1, 360)]
+    d2 = max(abs(sym(3.0, u).real - 2 * math.cos(u / 2)) for u in grid)
+
+    def harm(s, J, part):
+        """Weight of cos(J u) in Re t (part = 0) or of sin(J u) in Im t (part = 1): rectangle rule on a periodic integrand."""
+        N = 720
+        tot = 0.0
+        for j in range(N):
+            u = 2 * PI * (j + 0.5) / N
+            v = sym(s, u)
+            tot += (v.real * math.cos(J * u)) if part == 0 else (v.imag * math.sin(J * u))
+        return tot * 2 / N
+    row = []
+    for s in (1.5, 2.0, 2.5, 3.0, 3.5, 5.0):
+        row.append(f"s={s}: {harm(s, 0.5, 0) / 2:+.6f}, {harm(s, 1.5, 0) / 2:+.6f}")
+    print(f"  C2. s = 3: Re t - 2 cos(u/2) on a grid of 359 angles: at most {d2:.0e}.")
+    print("      weights of the waves with angular momentum 1/2 and 3/2 in Re t (per sign of the momentum): " + ";  ".join(row))
+    lo, hi = 2.0, 4.0
+    f32 = lambda s: harm(s, 1.5, 0)
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if f32(lo) * f32(mid) <= 0:
+            hi = mid
+        else:
+            lo = mid
+    print(f"      the weight of the wave 3/2 changes sign at s = {(lo + hi) / 2:.9f}; condition in closed form: (3s - 1)(s - 1) = (s + 1)^2, i.e. s = 3.")
+    print("      -> s = 3 is the one energy at which the real part of the symbol (the trace with equal weights of both polarisations) is a single harmonic")
+    print("         of the in-plane angle: Re t = 2 cos(u/2).  Other polarisation combinations pick other energies (BR, R2); it is not a partial wave.")
+    d3 = 0.0
+    for s in (1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 6.0, 2.775773):
+        v = sym(s, TH)
+        d3 = max(d3, abs(v.real - (5 * s - 3) / (2 * (s + 3))), abs(v.imag - 3 * R3 * (s + 1) / (2 * math.sqrt(s) * (s + 3))))
+    sl = 2.775773
+    vl = formula(sl, TH)
+    print(f"  C3. the closed ring of three (u = 120 degrees): Re t = (5s - 3)/(2(s + 3)), Im t = 3 sqrt3 (s + 1)/(2 sqrt(s) (s + 3)): largest difference at eight energies {d3:.0e};")
+    print(f"      at s = {sl}: modulus {abs(vl):.6f}, angle {PI / 3 - cmath.phase(vl):.6f} (section BK: 1.387860 and 2/9 = {2 / 9:.6f});")
+    pol = lambda s: s * (5 * s - 3) ** 2 + 27 * (s + 1) ** 2 - 8 * s * (s + 3) ** 2
+    print(f"      zero level <=> Re t = 1 <=> s = 3; Koide <=> |t|^2 = 2 <=> s (5s-3)^2 + 27 (s+1)^2 - 8 s (s+3)^2 = (s - 3)(17 s^2 - 9) = 0:"
+          f" identity at s = 2, 5, 7.5: {max(abs(pol(s) - (s - 3) * (17 * s * s - 9)) for s in (2.0, 5.0, 7.5)):.0e}; the other roots are +-3/sqrt17 = +-{3 / math.sqrt(17):.4f} (below the threshold s = 1).")
+    h = 1e-5
+    dd_ = ((PI / 3 - cmath.phase(formula(3 + h, TH))) - (PI / 3 - cmath.phase(formula(3 - h, TH)))) / (2 * h)
+    dr2 = (abs(formula(3 + h, TH)) ** 2 - abs(formula(3 - h, TH)) ** 2) / (2 * h)
+    print(f"      near the ideal: d(delta)/ds = {dd_:.6f} (1/6), d(r^2)/ds = {dr2:.6f} (1/3): moving along the family changes the angle and breaks Koide at the same order.")
+    d4 = [0.0, 0.0, 0.0]
+    for s, u in pts:
+        A = link(s, u)
+        th, w = rest(s, u)
+        d4[0] = max(d4[0], abs(abs(A[0, 1]) - abs(math.sqrt(w) - 1 / math.sqrt(w))), abs(abs(A[1, 0]) - abs(math.sqrt(w) - 1 / math.sqrt(w))))
+        d4[1] = max(d4[1], abs(A[0, 1] * A[1, 0] - (w - 1) ** 2 / w * cmath.exp(-1j * th)))
+        d4[2] = max(d4[2], abs(np.trace(A) ** 2 - 4 * np.linalg.det(A) - 4 / w * ((w - 1) ** 2 - math.sin(th) ** 2) * cmath.exp(-1j * th)))
+    print(f"  C4. the same twelve points: |A12| = |A21| = sqrt(w) - 1/sqrt(w) to {d4[0]:.0e}; A12 A21 = ((w - 1)^2/w) e^(-i theta) to {d4[1]:.0e};")
+    print(f"      discriminant (Tr A)^2 - 4 det A = (4/w) ((w - 1)^2 - sin^2 theta) e^(-i theta) to {d4[2]:.0e}.")
+    ok4 = d4[1] < 1e-9 and d4[2] < 1e-9
+    if ok4:
+        print("      -> the guess holds: the link operator has a double eigenvalue exactly where w - 1 = sin theta, i.e. eps tan(theta/2) = 1 - the recoil circle inscribed in the ideal polygon;")
+        print("         eigenvalues in general: t +- e^(-i theta/2) sqrt((w - 1)^2 - sin^2 theta)/sqrt(w).")
+    else:
+        print("      -> the guess for the phase of A12 A21 is WRONG away from the curve; the closed form of the discriminant stays unknown.")
+
+    def centres(n, s):
+        ts = [sym(s, 2 * PI * d / n) for d in range(n)]
+        out = []
+        for k in range(n):
+            ph = (2 * k + 1) * PI / n
+            out.append(sum(ts[d] * cmath.exp(-1j * d * ph) for d in range(n)))
+        return out
+    print("  C5. rings of n directions with links between all pairs: the level at the Bloch phase pi (it exists for odd n), and the largest imaginary part of all the centres:")
+    for s in (3.0, 2.5, 3.5):
+        row = []
+        for n in (3, 5, 7, 9):
+            cs = centres(n, s)
+            row.append(f"n={n}: {cs[(n - 1) // 2].real:+.2e} (imag. {max(abs(c.imag) for c in cs):.0e})")
+        print(f"      s = {s}: " + ";  ".join(row))
+    for n in (5, 7):
+        cs = [c.real for c in centres(n, 3.0)]
+        print(f"      s = 3, n = {n}: centres " + ", ".join(f"{c:+.6f}" for c in cs) + f";  sum of squares/(sum)^2 = {sum(c * c for c in cs) / sum(cs) ** 2:.6f}")
+    print("      -> at s = 3 every odd ring has an exactly vanishing centre (a mean of levels, not a level: BQ); this is the single harmonic of C2 seen through the sum 2 + 4 sum (-1)^d cos(pi d/n) = 0.")
+    print("  C6. the hexagon (two triangles, links between all pairs) at s = 3:")
+    t60, t180 = sym(3.0, PI / 3), sym(3.0, PI)
+    lab60 = rest(3.0, PI / 3)[0]
+    print(f"      the act by 60 degrees: tan(theta/2) = {math.tan(lab60 / 2):.9f} (1/3), cos theta = {math.cos(lab60):.9f} (4/5): the 3-4-5 triangle in the rest frame;")
+    print(f"      t(60) = {t60.real:.9f} + {t60.imag:.9f} i (sqrt3 + i/(5 sqrt3) = {R3:.9f} + {1 / (5 * R3):.9f} i);  t(180) = {t180.real:+.1e} + {t180.imag:.9f} i (4i/sqrt3 = {4 / R3:.9f} i)")
+    cs6 = [c.real for c in centres(6, 3.0)]
+    pred = [6 + 2.4 * R3, -1.2 * R3, 0.4 * R3, -0.4 * R3, 1.2 * R3, 6 - 2.4 * R3]
+    print("      centres for phi = 30, 90, ..., 330 degrees: " + ", ".join(f"{c:+.6f}" for c in cs6))
+    print(f"      against 6 + (12/5) sqrt3, -(6/5) sqrt3, (2/5) sqrt3, -(2/5) sqrt3, (6/5) sqrt3, 6 - (12/5) sqrt3: largest difference {max(abs(a - b) for a, b in zip(cs6, pred)):.0e}")
+    w3 = cmath.exp(2j * PI / 3)
+    for nm, ks in (("even k (phi = 30, 150, 270)", (0, 2, 4)), ("odd k (phi = 90, 210, 330)", (1, 3, 5))):
+        tri = [cs6[k] for k in ks]
+        q = sum(v * v for v in tri) / sum(tri) ** 2
+        if min(tri) > 0:
+            _, rr, dl = brannen(tuple(v * v for v in tri))
+            print(f"      triple with {nm}: {', '.join(f'{v:+.6f}' for v in tri)}: Koide number {q:.6f}, modulus {rr:.6f}, angle {dl:.6f}  (leptons: 2/3, {R2:.6f}, {DL:.6f}; angle {(dl - DL) / SIG:+.0f} errors)")
+        else:
+            print(f"      triple with {nm}: {', '.join(f'{v:+.6f}' for v in tri)}: mixed signs, sum of squares/(sum)^2 = {q:.4f} - not a triple of masses")
+    print("      -> no lepton triple: the second triangle (with the back-scattering direction) spoils Koide's relation instead of turning the ring.")
+    N = 1440
+    cJ = {}
+    for J in (0.5, -0.5, 1.5, -1.5, 2.5, -2.5):
+        tot = 0j
+        for j in range(N):
+            u = 2 * PI * (j + 0.5) / N
+            tot += sym(3.0, u) * cmath.exp(-1j * J * u)
+        cJ[J] = tot / N
+    print("  C7. all directions (n -> infinity), s = 3: Fourier coefficients of the symbol, t(u) = sum of c_J e^(i J u):")
+    print(f"      c(+1/2) = {cJ[0.5].real:.9f} (4 - 4/sqrt3 = {4 - 4 / R3:.9f}), c(-1/2) = {cJ[-0.5].real:.9f} (4/sqrt3 - 2 = {4 / R3 - 2:.9f}),")
+    print(f"      c(+3/2) = {cJ[1.5].real:+.9f}, c(-3/2) = {cJ[-1.5].real:+.9f} (-+(9 - 5 sqrt3) = -+{9 - 5 * R3:.9f}), c(+5/2) = {cJ[2.5].real:+.9f}, c(-5/2) = {cJ[-2.5].real:+.9f}; imaginary parts at most {max(abs(v.imag) for v in cJ.values()):.0e}")
+    print("      -> no zero and no Koide triple in the continuum: the triple belongs to three directions, not to the amplitude as a whole.")
+
+    def tangent(p, x0):
+        """Unit tangent (Euclidean direction) at the point p of the geodesic from p to the ideal point (x0, 0) of the half-plane."""
+        c = (x0 * x0 - p[0] * p[0] - p[1] * p[1]) / (2 * (x0 - p[0]))
+        v = (p[1], c - p[0])            # perpendicular to the radius (p - centre)
+        if (x0 - p[0]) * v[0] < 0:
+            v = (-v[0], -v[1])
+        nrm = math.hypot(*v)
+        return (v[0] / nrm, v[1] / nrm)
+    d8 = 0.0
+    for _ in range(6):
+        s = rng.uniform(1.2, 6.0)
+        u = rng.uniform(0.3, 2.8)
+        th = rest(s, u)[0]
+        x0 = math.sqrt(s) / math.tan(u / 2)              # ideal point of the scattered photon; rest = (0, 1), centre of mass = (0, sqrt s)
+        tR, tC = tangent((0.0, 1.0), x0), tangent((0.0, math.sqrt(s)), x0)
+        angR = math.acos(max(-1.0, min(1.0, tR[1])))     # against the direction up (towards the centre of mass)
+        angC = math.acos(max(-1.0, min(1.0, -tC[1])))    # against the direction down (towards rest)
+        area = PI - angR - angC
+        d8 = max(d8, abs(area + 2 * cmath.phase(tmat(s, 0.0, u)[0][0, 0])), abs(angR - th), abs(angC - (PI - u)))
+    # the special point by brute force: the piece {0 < x < 1, above the circle of radius 2 about (1, 0)} of the ideal triangle
+    M = 200000
+    piece = sum(1 / math.sqrt(4 - ((j + 0.5) / M - 1) ** 2) for j in range(M)) / M
+    print(f"  C8. six random points: the triangle (rest, centre of mass, scattered photon) on the half-plane has the angles theta, pi - u, 0 and the area u - theta;")
+    print(f"      phase of the element 'spin up, normal' in the fixed basis = -area/2: largest deviation {d8:.0e}.")
+    print(f"      at the special point the area is pi/6 = {PI / 6:.9f}: one of the six pieces cut from the ideal triangle by its medians (direct integration {piece:.9f});")
+    print(f"      the ideal angle pi/12 is half of it - the spin-1/2 holonomy round that piece; twice the measured angle is {2 * DL:.7f}, short of pi/6 by {PI / 6 - 2 * DL:.7f}.")
+    print("  Corollaries of C1-C2 (written after the computation; they follow from the closed form and are not new tests):")
+    dc = 0.0
+    for eps in (0.3, 1.0, 2.5):
+        s = 1 + 2 * eps
+        dc = max(dc, abs(sym(s, 2 * math.atan(math.sqrt(s))) - math.sqrt(1 + eps) * cmath.exp(1j * PI / 4)))
+    print(f"      a) a right angle in the rest frame: the term with cos theta drops out and t = sqrt(1 + eps) e^(i pi/4) at any energy (eps = 0.3, 1, 2.5: to {dc:.0e}):")
+    print("         the stage lag of 45 degrees is half the right angle; three directions then fix eps = 1 and the gain sqrt2.")
+    dp = 0.0
+    for n in range(3, 10):
+        cs = [c.real for c in centres(n, 3.0)]
+        for k in range(n):
+            dp = max(dp, abs(cs[k] + cs[n - 1 - k] - (2 * n if k in (0, n - 1) else 0)))
+    print(f"      b) at s = 3 the centres of a ring of n directions (n = 3..9, all links) come in pairs of opposite sign, E(phi) + E(-phi) = 0, except the pair")
+    print(f"         phi = +-pi/n, whose sum is 2n (to {dp:.0e}); for three directions that leaves 0 and 3 +- sqrt3 Im t(120), and Koide's 2/3 is Im t(120) = 1.")
+    print("-> exact: the centres of any ring built from the tree amplitudes are fixed by one function, t(u; s), in closed form.  At s = 3 m^2, and only there,")
+    print("   Re t = 2 cos(u/2) for this trace; this is the same condition as the vanishing centre (BQ), it gives a vanishing centre in every odd ring, and in the")
+    print("   ring of three also Koide's 2/3.")
+    print("   The lepton point is not reached by the closed ring, by the hexagon or by the continuum; the turn of 2.27 degrees is still missing.")
+
+
+def _ring_tools():
+    """The tree-level matrix of Compton scattering restricted to a set of photon directions (centre-of-mass frame), with spin and polarisation."""
+    np, g0, ID, slash, mink, spinor = _dirac_tools()
+
+    def cross(a, b):
+        return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+    def unit(a):
+        n = math.sqrt(sum(x * x for x in a))
+        return tuple(x / n for x in a)
+
+    def site(s, n):
+        """Photon along n, electron opposite; polarisations: e1 = z x n (or x x n), e2 = n x e1."""
+        kap, E = (s - 1) / (2 * math.sqrt(s)), (s + 1) / (2 * math.sqrt(s))
+        e1 = unit(cross((0.0, 0.0, 1.0) if abs(n[2]) < 0.9 else (1.0, 0.0, 0.0), n))
+        e2 = cross(n, e1)
+        k = (kap,) + tuple(kap * x for x in n)
+        p = (E,) + tuple(-kap * x for x in n)
+        return k, p, ((0.0,) + e1, (0.0,) + e2), (spinor(p, True), spinor(p, False))
+
+    def restricted(s, dirs, gauge=False, kappa=0.0, parts=(1.0, 1.0), gauge_out=False):
+        """T restricted to the directions dirs; index = 4 site + 2 spin + polarisation (spin 0 = up along z, polarisation 0 = e1, 1 = e2).
+        kappa adds the Pauli term (anomalous magnetic moment) to both vertices; parts weighs the direct (s-channel) and the crossed
+        (u-channel) diagram; gauge / gauge_out replace the incoming / outgoing polarisation by the photon momentum."""
+        st = [site(s, n) for n in dirs]
+        N = len(dirs)
+        H = np.zeros((4 * N, 4 * N), dtype=complex)
+        for b in range(N):
+            k2, p2, pol2, sp2 = st[b]
+            ub = [x.conj() @ g0 for x in sp2]
+            for a in range(N):
+                k1, p1, pol1, sp1 = st[a]
+                P = tuple(x + y for x, y in zip(p1, k1))
+                q = tuple(x - y for x, y in zip(p1, k2))
+                den_s, den_u = mink(P, P) - 1, mink(q, q) - 1
+                for ji in range(2):
+                    e1m = slash(k1 if gauge else pol1[ji])
+                    if kappa:
+                        e1m = e1m - kappa / 2 * (e1m @ slash(k1))
+                    for jf in range(2):
+                        e2m = slash(k2 if gauge_out else pol2[jf])
+                        if kappa:
+                            e2m = e2m + kappa / 2 * (e2m @ slash(k2))
+                        G = parts[0] * (e2m @ (slash(P) + ID) @ e1m) / den_s + parts[1] * (e1m @ (slash(q) + ID) @ e2m) / den_u
+                        for sf in range(2):
+                            for si in range(2):
+                                H[4 * b + 2 * sf + jf, 4 * a + 2 * si + ji] = ub[sf] @ G @ sp1[si]
+        return H
+
+    def clusters(vals, tol=1e-7):
+        out = []
+        for v in sorted(vals):
+            if out and abs(v - out[-1][0]) < tol:
+                out[-1][1] += 1
+            else:
+                out.append([v, 1])
+        return [(v, m) for v, m in out]
+    return np, restricted, clusters, unit, site
+
+
+def tetra_ring():
+    section("BM. Eighty-ninth pass: the ring on the regular ideal tetrahedron - four light directions")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 74.  Units m = 1, amplitudes in units of e^2.  The matrix of tree-level Compton scattering is restricted")
+    print("to the states 'photon along one of N directions, electron opposite' (centre-of-mass frame), 4 N states with spin and polarisation; no turning basis is used.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    mink = _dirac_tools()[4]
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SIG = 6.3e-6
+    R3 = math.sqrt(3.0)
+    TH = 2 * PI / 3
+    w3 = cmath.exp(2j * PI / 3)
+
+    def qd(tri):
+        """Koide number, modulus and folded angle of a triple read as square roots of masses (signs kept)."""
+        a = sum(tri) / 3
+        c1 = sum(v * w3 ** (-k) for k, v in enumerate(tri))
+        q = sum(v * v for v in tri) / sum(tri) ** 2
+        return q, 2 * abs(c1) / 3 / abs(a), abs(((cmath.phase(c1 / a) + TH / 2) % TH) - TH / 2)
+    xl = [math.sqrt(m) for m in (ME, MMU, MTAU)]
+    QL = sum(m for m in (ME, MMU, MTAU)) / sum(xl) ** 2
+    dq = (MTAU + 0.09) / (xl[0] + xl[1] + math.sqrt(MTAU + 0.09)) ** 2 + (ME + MMU) / (xl[0] + xl[1] + math.sqrt(MTAU + 0.09)) ** 2 - QL
+    SQ = abs(dq)
+    print(f"  Leptons: Koide number {QL:.7f} +- {SQ:.7f} (from the error of the tau mass), angle {DL:.7f} +- {SIG:.7f}; the ideal: 2/3, pi/12 = {PI / 12:.7f}.")
+
+    # G0: the triangle by direct restriction
+    tri_dirs = [(math.cos(a), math.sin(a), 0.0) for a in (0.0, TH, 2 * TH)]
+    H3 = restricted(3.0, tri_dirs)
+    ev3 = np.linalg.eigvalsh(H3)
+    exp3 = sorted([3 + R3 + R2, 3 + R3 - R2, R2, -R2, 3 - R3 + R2, 3 - R3 - R2] * 2)
+    print(f"  G0. the triangle at s = 3, direct restriction (12 x 12): Hermitian to {abs(H3 - H3.conj().T).max():.0e}; levels (value x multiplicity): "
+          + ", ".join(f"{v:+.6f} x{m}" for v, m in clusters(ev3)))
+    print(f"      against 3 + sqrt3 +- sqrt2, +-sqrt2, 3 - sqrt3 +- sqrt2, each twice: largest difference {max(abs(a - b) for a, b in zip(sorted(ev3), exp3)):.0e}.")
+    # symmetry types of the triangle: the turn by 120 degrees about the normal (spin phases e^{-+i 60 deg}; e1 turns with the direction, e2 is the normal) and the parity block
+    g = np.zeros((12, 12), dtype=complex)
+    for a in range(3):
+        for sp in range(2):
+            for pl in range(2):
+                g[4 * ((a + 1) % 3) + 2 * sp + pl, 4 * a + 2 * sp + pl] = cmath.exp((-1j if sp == 0 else 1j) * TH / 2)
+    comm = abs(g @ H3 - H3 @ g).max()
+    row = []
+    for blk, nm in (((1, 2), "block 'up, normal' + 'down, in-plane'"), ((0, 3), "block 'up, in-plane' + 'down, normal'")):
+        Pb = np.diag([1.0 if (i % 4) in blk else 0.0 for i in range(12)])
+        means = []
+        for J in (0.5, 1.5, -0.5):
+            lam = cmath.exp(-1j * J * TH)
+            PJ = sum(lam ** (-k) * np.linalg.matrix_power(g, k) for k in range(3)) / 3
+            Pr = PJ @ Pb
+            means.append((np.trace(Pr @ H3) / np.trace(Pr)).real)
+        row.append(f"{nm}: " + ", ".join(f"{v:+.6f}" for v in means))
+    print(f"      the turn by 120 degrees commutes with the matrix to {comm:.0e}; means over each symmetry type (angular momentum 1/2, 3/2, -1/2 about the normal):")
+    print("        " + ";  ".join(row))
+    print(f"      -> the direct restriction reproduces passes 86-88: the centres 3 + sqrt3 = {3 + R3:.6f}, 0, 3 - sqrt3 = {3 - R3:.6f} are the means over the three symmetry types.")
+
+    # G1: the tetrahedron
+    tet = [unit(v) for v in ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))]
+    s4 = 2.0
+    k1, p1, _, _ = site(s4, tet[0])
+    k2, p2, _, _ = site(s4, tet[1])
+    P = tuple(x + y for x, y in zip(p1, k1))
+    dk = tuple(x - y for x, y in zip(k1, k2))
+    q = tuple(x - y for x, y in zip(p1, k2))
+    cu = sum(x * y for x, y in zip(tet[0], tet[1]))
+    lab = 2 * math.atan(math.sqrt((1 - cu) / (1 + cu)) / math.sqrt(s4))
+    others = tuple(sum(site(s4, tet[j])[0][i] for j in (1, 2, 3)) for i in range(4))
+    H4 = restricted(s4, tet)
+    onsite = max(abs(H4[4 * a:4 * a + 4, 4 * a:4 * a + 4] - 2 * np.eye(4)).max() for a in range(4))
+    gau = abs(restricted(s4, tet, gauge=True) * (1 - np.kron(np.eye(4), np.ones((4, 4))))).max()
+    print(f"  G1. the tetrahedron: four directions with cos u = {cu:.6f} (-1/3); s = {mink(P, P):.6f}, t = {mink(dk, dk):.6f} (-1/3), u = {mink(q, q):.6f} (1/3);")
+    print(f"      the angle in the rest frame {math.degrees(lab):.6f} degrees; photon energy there {(s4 - 1) / 2:.3f}, w = {1 + (s4 - 1) / 2 * (1 - math.cos(lab)):.6f} (3/2);")
+    print(f"      the electron = the sum of the other three photon vectors to {max(abs(x - y) for x, y in zip(p1, others)):.0e}; inscribed sphere: tanh(radius) = {k1[0] / p1[0]:.6f} (1/3), radius {math.atanh(k1[0] / p1[0]):.6f} = ln(2)/2 = {math.log(2) / 2:.6f};")
+    print(f"      the matrix 16 x 16 is Hermitian to {abs(H4 - H4.conj().T).max():.0e}; on-site blocks = 2 x identity to {onsite:.0e}; gauge invariance of the links {gau:.0e}.")
+    row = []
+    for N in (3, 4):
+        sN = N / (N - 2)
+        cN = -1 / (N - 1)
+        row.append(f"N={N}: s = {sN:.4f}, angle in the rest frame {math.degrees(2 * math.atan(math.sqrt((1 - cN) / (1 + cN)) / math.sqrt(sN))):.4f} degrees, eps = {1 / (N - 2):.4f}, radius {math.atanh(1 / (N - 1)):.6f}")
+    print("      regular simplex of N light directions, electron = sum of N - 1 of them: " + ";  ".join(row))
+    ev4 = np.linalg.eigvalsh(H4)
+    cl4 = clusters(ev4)
+    print("  G2. spectrum at s = 2 (value x multiplicity): " + ", ".join(f"{v:+.9f} x{m}" for v, m in cl4))
+    print(f"      sum of the levels {sum(ev4):.9f} (32), sum of their squares {sum(v * v for v in ev4):.9f} (176).")
+    dbl = [v for v, m in cl4 if m == 2]
+    qrt = [v for v, m in cl4 if m == 4]
+    ok = len(dbl) == 2 and len(qrt) == 3 and len(cl4) == 5
+    print(f"      pattern 2 + 2 + 4 + 4 + 4: {'yes' if ok else 'NO'}")
+    if ok:
+        bbar = sum(qrt) / 3
+        print(f"  G3. mean of the two two-fold levels {sum(dbl) / 2:.9f} (expected 3, 3.5 or 4); mean of the three four-fold levels {bbar:.9f} (5/3, 3/2 or 4/3).")
+        print("  G4. the two triples at s = 2, read as square roots of masses:")
+        for nm, tri in (("means over the symmetry types (a1, a2, mean b)", (dbl[0], dbl[1], bbar)), ("the three four-fold levels (b1, b2, b3)", tuple(qrt))):
+            q_, r_, d_ = qd(tri)
+            sgn = "same sign" if min(tri) * max(tri) > 0 else "mixed signs"
+            print(f"      {nm}: {', '.join(f'{v:+.6f}' for v in tri)} ({sgn}): Koide number {q_:.6f}, modulus {r_:.6f}, angle {d_:.6f};"
+                  f" against the leptons: {(q_ - QL) / SQ:+.0f} and {(d_ - DL) / SIG:+.0f} errors")
+            am = tuple(abs(v) for v in tri)
+            if sgn == "mixed signs":
+                q_, r_, d_ = qd(am)
+                print(f"        by moduli: Koide number {q_:.6f}, modulus {r_:.6f}, angle {d_:.6f}; against the leptons: {(q_ - QL) / SQ:+.0f} and {(d_ - DL) / SIG:+.0f} errors")
+
+    def triples(s):
+        cl = clusters(np.linalg.eigvalsh(restricted(s, tet)))
+        d_ = [v for v, m in cl if m == 2]
+        q_ = [v for v, m in cl if m == 4]
+        if len(d_) != 2 or len(q_) != 3 or len(cl) != 5:
+            return None
+        return (d_[0], d_[1], sum(q_) / 3), tuple(q_)
+    print("  G5. the family in energy, 1.05 <= s <= 10 (359 points): where the Koide number of a triple equals 2/3, and the angle there:")
+    grid = [1.05 + 8.95 * j / 358 for j in range(359)]
+    tab = [(s, triples(s)) for s in grid]
+    bad = sum(1 for _, t_ in tab if t_ is None)
+    for which, nm in ((0, "means over the symmetry types"), (1, "the three four-fold levels")):
+        for mode, mn in ((0, "signs kept"), (1, "moduli")):
+            f = lambda s: (qd(triples(s)[which])[0] if mode == 0 else qd(tuple(abs(v) for v in triples(s)[which]))[0]) - 2 / 3
+            hits = []
+            prev = None
+            for s, t_ in tab:
+                if t_ is None:
+                    prev = None
+                    continue
+                v = f(s)
+                if prev is not None and prev[1] * v < 0 and abs(prev[1]) < 5 and abs(v) < 5:
+                    lo, hi = prev[0], s
+                    flo = prev[1]
+                    for _ in range(60):
+                        mid = (lo + hi) / 2
+                        fm = f(mid) if triples(mid) is not None else flo
+                        if flo * fm <= 0:
+                            hi = mid
+                        else:
+                            lo, flo = mid, fm
+                    sm = (lo + hi) / 2
+                    tri = triples(sm)[which]
+                    if mode == 1:
+                        tri = tuple(abs(x) for x in tri)
+                    q_, r_, d_ = qd(tri)
+                    if abs(q_ - 2 / 3) < 1e-6:
+                        hits.append(f"s = {sm:.6f}: angle {d_:.6f} ({(d_ - DL) / SIG:+.0f} errors from the leptons, {(d_ - PI / 12) / SIG:+.0f} from pi/12)")
+                prev = (s, v)
+            rng_q = [f(s) + 2 / 3 for s, t_ in tab if t_ is not None]
+            print(f"      {nm}, {mn}: Koide number between {min(rng_q):.4f} and {max(rng_q):.4f}; " + ("crossings of 2/3: " + ";  ".join(hits) if hits else "no crossing of 2/3"))
+    print(f"      (points where the pattern of multiplicities was not 2 + 2 + 4 + 4 + 4: {bad})")
+    print("  G6. the star tetrahedron (eight directions - the vertices of a cube), for information only:")
+    cube = [unit((a, b, c)) for a in (1, -1) for b in (1, -1) for c in (1, -1)]
+    for s in (2.0, 4.0 / 3.0):
+        H8 = restricted(s, cube)
+        ev8 = np.linalg.eigvalsh(H8)
+        print(f"      s = {s:.6f}: Hermitian to {abs(H8 - H8.conj().T).max():.0e}; levels (value x multiplicity): " + ", ".join(f"{v:+.5f} x{m}" for v, m in clusters(ev8)))
+    print("  Noticed after the computation (not in the list fixed beforehand; closed forms fitted to the numbers, no derivation):")
+    worst = 0.0
+    for j in range(40):
+        s = 1.02 + 0.23 * j
+        ev = sorted(np.linalg.eigvalsh(restricted(s, tet)))
+        pred = sorted([-4 * (s - 1) / (s + 2)] * 4 + [0.0] * 4 + [4 * (s + 3) / (s + 2)] * 4
+                      + [8 / (s + 2) * (s - 1 / math.sqrt(s))] * 2 + [8 / (s + 2) * (s + 1 / math.sqrt(s))] * 2)
+        worst = max(worst, max(abs(x - y) for x, y in zip(ev, pred)))
+    print(f"      a) at every energy the levels of the tetrahedron are: four-fold -4(s - 1)/(s + 2), 0, 4(s + 3)/(s + 2); two-fold (8/(s + 2)) (s -+ 1/sqrt(s))")
+    print(f"         (40 energies from 1.02 to 9.99: largest deviation {worst:.0e}).  One four-fold level is exactly massless at every energy, not only at s = 2.")
+    sk = 2 * R3 - 1
+    print(f"      b) the moduli of the four-fold levels are in the ratio (s - 1) : 0 : (s + 3); their Koide number (s^2 + 2s + 5)/(2 (s + 1)^2) equals 2/3 at (s + 1)^2 = 12,")
+    print(f"         s = 2 sqrt3 - 1 = {sk:.6f} - the crossing found in G5; with a zero level Koide's 2/3 forces the angle pi/12, so that angle is not a second coincidence.")
+    print(f"         At the tetrahedral point s = 2 the ratio is 1 : 0 : 5 and the number is 13/18 = {13 / 18:.6f}; the ideal needs 1 : 0 : 2 + sqrt3 = {2 + R3:.6f}; the leptons have sqrt(m_tau/m_mu) = {math.sqrt(MTAU / MMU):.6f}.")
+    print("      c) the one grid point without the pattern 2 + 2 + 4 + 4 + 4 is s = 4, where a two-fold level meets a four-fold one (both 14/3).")
+
+    sig = (np.array([[0, 1], [1, 0]], dtype=complex), np.array([[0, -1j], [1j, 0]], dtype=complex), np.array([[1, 0], [0, -1]], dtype=complex))
+    cols = []
+    for a_, n in enumerate(tet):
+        w_, v_ = np.linalg.eigh(n[0] * sig[0] + n[1] * sig[1] + n[2] * sig[2])       # spin projection on n: -1/2, +1/2
+        for lam_, j in ((1, 1), (-1, 0)):                                               # photon helicity +-1 with the spin projection +-1/2
+            col = np.zeros(16, dtype=complex)
+            col[4 * a_:4 * a_ + 4] = np.kron(v_[:, j], np.array([1, 1j * lam_]) / R2)
+            cols.append(col)
+    B32 = np.array(cols).T                                                               # the eight states of total helicity +-3/2
+    wts = []
+    for s in (2.0, 3.0):
+        w_, V_ = np.linalg.eigh(restricted(s, tet))
+        V0 = V_[:, [i for i in range(16) if abs(w_[i]) < 1e-9]]
+        wts.append(f"{np.trace(V0.conj().T @ B32 @ B32.conj().T @ V0).real / V0.shape[1]:.6f} at s = {s:.0f} ({V0.shape[1]} states)")
+    print("         the zero-level states are a mixture: the share of total helicity +-3/2 in them is " + ", ".join(wts) + " (4/5, 5/6): exactly (s + 2)/(s + 3), by an independent exact derivation.")
+    e32 = np.linalg.eigvalsh(B32.conj().T @ restricted(2.0, tet) @ B32)
+    print(f"      d) a curiosity at s = 2: kept to the states with total helicity +-3/2 alone, the matrix has the levels {e32[0]:+.9f} and {e32[-1]:+.9f}, four times each:")
+    print(f"         2 -+ sqrt5 = {2 - math.sqrt(5):+.9f}, {2 + math.sqrt(5):+.9f}, the cube of the golden ratio and minus its inverse.  It does not bear on the leptons.")
+    lam = [cmath.exp(1j * PI / 4) * (math.sqrt(1.5) + sg * math.sqrt(0.5)) for sg in (1, -1)]
+    print("  Corollary of section BL (not in the list fixed beforehand): at the tetrahedral point the link operator of one act has the eigenvalues")
+    print(f"      (1 + i)(sqrt3 +- 1)/2 = {lam[0].real:.6f}(1 + i), {lam[1].real:.6f}(1 + i): the phase is again 45 degrees (a right angle in the rest frame), but the two eigenvalues are no longer equal.")
+
+
+def _triangle_types():
+    """The triangle (three coplanar directions at 120 degrees): the turn by 120 degrees about the normal, the projectors onto the three symmetry
+    types of the block 'spin up, normal' + 'spin down, in-plane' (angular momentum 1/2, 3/2, -1/2), means over these types, Koide number and angle."""
+    np, restricted, clusters, unit, site = _ring_tools()
+    TH = 2 * PI / 3
+    w3 = cmath.exp(2j * PI / 3)
+    tri_dirs = [(math.cos(a), math.sin(a), 0.0) for a in (0.0, TH, 2 * TH)]
+    g = np.zeros((12, 12), dtype=complex)
+    for a in range(3):
+        for sp in range(2):
+            for pl in range(2):
+                g[4 * ((a + 1) % 3) + 2 * sp + pl, 4 * a + 2 * sp + pl] = cmath.exp((-1j if sp == 0 else 1j) * TH / 2)
+    Pb = np.diag([1.0 if (i % 4) in (1, 2) else 0.0 for i in range(12)])
+    PJ = []
+    for J in (0.5, 1.5, -0.5):
+        lam = cmath.exp(-1j * J * TH)
+        PJ.append(sum(lam ** (-k) * np.linalg.matrix_power(g, k) for k in range(3)) / 3 @ Pb)
+
+    def type_means(H):
+        return [(np.trace(P @ H) / np.trace(P)).real for P in PJ]
+
+    def means(s, kap):
+        """Means over the three symmetry types of the restricted matrix at the energy s with the anomalous moment kap."""
+        return type_means(restricted(s, tri_dirs, kappa=kap))
+
+    def qd(tri):
+        a = sum(tri) / 3
+        c1 = sum(v * w3 ** (-k) for k, v in enumerate(tri))
+        return sum(v * v for v in tri) / sum(tri) ** 2, abs(((cmath.phase(c1 / a) + TH / 2) % TH) - TH / 2)
+    return tri_dirs, g, PJ, type_means, means, qd
+
+
+def pauli_ring():
+    section("BN. Ninetieth pass: does the vanishing centre (triangle) or the zero level (tetrahedron) rest on g = 2?  The rings with an anomalous magnetic moment")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 75.  Vertices with the Pauli term (m = 1): absorption eps-slash - (kappa/2) eps-slash k-slash,")
+    print("emission eps'-slash + (kappa/2) eps'-slash k'-slash; kappa = F2(0) is the anomalous moment (the electron: alpha/2 pi).  Both signs of kappa are shown.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SIG = 6.3e-6
+    R3 = math.sqrt(3.0)
+    TH = 2 * PI / 3
+    w3 = cmath.exp(2j * PI / 3)
+    AE = 1 / 137.035999084 / (2 * PI)
+    tet = [unit(v) for v in ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))]
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    K0 = 0.3
+    H3, H4 = restricted(3.0, tri_dirs, kappa=K0), restricted(2.0, tet, kappa=K0)
+    mask3, mask4 = 1 - np.kron(np.eye(3), np.ones((4, 4))), 1 - np.kron(np.eye(4), np.ones((4, 4)))
+    gau = max(abs(restricted(3.0, tri_dirs, gauge=True, kappa=K0) * mask3).max(), abs(restricted(2.0, tet, gauge=True, kappa=K0) * mask4).max())
+    comm = abs(g @ H3 - H3 @ g).max()
+    on3 = abs(H3[0:4, 0:4] - 2 * np.eye(4)).max()
+    print(f"  D0. kappa = {K0}: Hermitian to {max(abs(H3 - H3.conj().T).max(), abs(H4 - H4.conj().T).max()):.0e}; gauge invariance of the links {gau:.0e}; the turn by 120 degrees commutes to {comm:.0e};")
+    print(f"      the forward (on-site) block differs from 2 x identity by {on3:.4f} at s = 3: with kappa the forward amplitude depends on the spin.")
+    print("  D1. the triangle at s = 3: means over the three symmetry types, as kappa changes:")
+    for kap in (-0.1, -0.01, 0.0, 0.01, 0.1):
+        m_ = means(3.0, kap)
+        q_, d_ = qd(m_)
+        print(f"      kappa = {kap:+.2f}: {m_[0]:+.6f}, {m_[1]:+.6f}, {m_[2]:+.6f};  Koide number {q_:.6f}, angle {d_:.6f}")
+    h = 1e-5
+    mp, mm = means(3.0, h), means(3.0, -h)
+    dz = (mp[1] - mm[1]) / (2 * h)
+    dq = (qd(mp)[0] - qd(mm)[0]) / (2 * h)
+    dd = (qd(mp)[1] - qd(mm)[1]) / (2 * h)
+    d2q = (qd(mp)[0] - 2 * qd(means(3.0, 0.0))[0] + qd(mm)[0]) / h ** 2
+    print(f"      derivative of the vanishing centre with respect to kappa at 0: {dz:+.6f}")
+    print(f"  D2. derivatives at kappa = 0: Koide number {dq:+.6f}, angle {dd:+.6f}  (second derivative of the Koide number {d2q:+.3f})")
+    if abs(dq) < 1e-6 and abs(dd) > 1e-3:
+        print("      -> to first order the anomalous moment TURNS the ring without changing the Koide number.")
+    elif abs(dq) < 1e-6 and abs(dd) < 1e-6:
+        print("      -> to first order the anomalous moment changes neither the Koide number nor the angle.")
+    else:
+        print("      -> the anomalous moment changes the Koide number at first order: it is not a pure turn.")
+    f = lambda kap: qd(means(3.0, kap))[1] - 2 / 9
+    found = []
+    ks = [-1.0 + 0.01 * j for j in range(201)]
+    prev = None
+    for kap in ks:
+        v = f(kap)
+        if prev is not None and prev[1] * v < 0:
+            lo, hi, flo = prev[0], kap, prev[1]
+            for _ in range(60):
+                mid = (lo + hi) / 2
+                fm = f(mid)
+                if flo * fm <= 0:
+                    hi = mid
+                else:
+                    lo, flo = mid, fm
+            km = (lo + hi) / 2
+            if abs(f(km)) < 1e-9:
+                found.append(km)
+        prev = (kap, v)
+    print("  D3. s = 3: values of kappa between -1 and 1 at which the angle equals 2/9: " + (";  ".join(
+        f"kappa = {km:+.6f} ({km / AE:+.1f} x alpha/2 pi), Koide number {qd(means(3.0, km))[0]:.6f} ({(qd(means(3.0, km))[0] - 2 / 3):+.2e} from 2/3)" for km in found) if found else "none"))
+    # D4: two parameters (s, kappa): Koide number 2/3 and angle 2/9, Newton's method from several starts near (3, 0)
+    sols = []
+    for s0, k0 in ((2.9, 0.05), (2.9, -0.05), (3.1, 0.05), (3.1, -0.05), (2.8, 0.2), (2.8, -0.2)):
+        x = [s0, k0]
+        ok = True
+        for _ in range(60):
+            F = lambda s, k: (qd(means(s, k))[0] - 2 / 3, qd(means(s, k))[1] - 2 / 9)
+            f0 = F(*x)
+            e = 1e-6
+            fs, fk = F(x[0] + e, x[1]), F(x[0], x[1] + e)
+            a11, a12, a21, a22 = (fs[0] - f0[0]) / e, (fk[0] - f0[0]) / e, (fs[1] - f0[1]) / e, (fk[1] - f0[1]) / e
+            det = a11 * a22 - a12 * a21
+            if abs(det) < 1e-14:
+                ok = False
+                break
+            ds = (-f0[0] * a22 + f0[1] * a12) / det
+            dk = (-f0[1] * a11 + f0[0] * a21) / det
+            step = max(1.0, abs(ds) / 0.3, abs(dk) / 0.3)
+            x = [x[0] + ds / step, x[1] + dk / step]
+            if not (1.05 < x[0] < 10 and abs(x[1]) < 3):
+                ok = False
+                break
+            if abs(ds) + abs(dk) < 1e-12:
+                break
+        if ok and max(abs(v) for v in F(*x)) < 1e-9 and not any(abs(x[0] - y[0]) + abs(x[1] - y[1]) < 1e-6 for y in sols):
+            sols.append(tuple(x))
+    print("  D4. two parameters (s, kappa) fitted to the two lepton numbers (Koide 2/3, angle 2/9): " + (";  ".join(
+        f"s = {s_:.6f}, kappa = {k_:+.6f} ({k_ / AE:+.1f} x alpha/2 pi)" for s_, k_ in sols) if sols else "no solution found near (3, 0)"))
+    print(f"      (alpha/2 pi = {AE:.7f}; two numbers fitted by two parameters carry no information unless kappa is a known value.)")
+    print("  D5. the tetrahedron with kappa: levels (value x multiplicity):")
+    for s in (2.0, 3.0):
+        for kap in (-0.1, -0.01, 0.01, 0.1):
+            cl = clusters(np.linalg.eigvalsh(restricted(s, tet, kappa=kap)))
+            print(f"      s = {s:.0f}, kappa = {kap:+.2f}: " + ", ".join(f"{v:+.6f} x{m}" for v, m in cl))
+    zs = []
+    for s in (2.0, 3.0):
+        lev = lambda kap: min((abs(v), v) for v, m in clusters(np.linalg.eigvalsh(restricted(s, tet, kappa=kap))) if m == 4)[1]
+        zs.append(f"s = {s:.0f}: {(lev(1e-4) - lev(-1e-4)) / 2e-4:+.6f}")
+    print("      derivative with respect to kappa of the four-fold level that is massless at kappa = 0: " + ", ".join(zs))
+    print("  Noticed after the computation (closed forms fitted to the numbers; not derived, not counted as hits):")
+    wv = [0.0, 0.0, 0.0]
+    for kap in (-0.3, -0.2, -0.0826, -0.01, 0.05, 0.2, 0.3):
+        e = (1 - (1 + kap) ** 2) / 2
+        m_ = means(3.0, kap)
+        pred = (3 + R3 + e * (R3 - 1) / 2, e, 3 - R3 - e * (R3 + 1) / 2)
+        q_, d_ = qd(m_)
+        wv = [max(wv[0], max(abs(x - y) for x, y in zip(m_, pred))), max(wv[1], abs(q_ - (2 / 3 + e * e / 12))), max(wv[2], abs(d_ - (PI / 12 - math.atan(e / 2))))]
+    print(f"      a) the triangle at s = 3, seven values of kappa from -0.3 to 0.3: the level that is massless at kappa = 0 equals e = (1 - (1 + kappa)^2)/2 = (1 - (g/2)^2)/2,")
+    print(f"         the other two 3 +- sqrt3 + e (sqrt3 -+ 1)/2 * (+-1) (largest deviation {wv[0]:.0e}); Koide number 2/3 + e^2/12 (to {wv[1]:.0e}), angle pi/12 - arctan(e/2) (to {wv[2]:.0e}).")
+    print("         In terms of the symbol: t(120) = (1 + i)(1 + i e/2) - the anomalous moment moves the symbol along the TANGENT to the Koide circle:")
+    print("         a turn to first order, a stretch by e^2/8 at second order.  The vanishing centre exists exactly at g = 2 (or g = -2); it is a mean of two levels (BQ, Q4).")
+    psi = PI / 12 - DL
+    el = 2 * math.tan(psi)
+    kl = -1 + math.sqrt(1 - 2 * el)
+    print(f"      b) the lepton angle on this line: e = 2 tan(psi) = {el:.6f}, kappa = {kl:+.6f} (g = {2 * (1 + kl):.6f}), Koide number 2/3 + {el * el / 12:.2e}:")
+    print(f"         {el * el / 12 / 5.1e-6:.0f} errors of the measured number away - on the line of s = 3 the lepton point is not reached; the energy has to be re-tuned (D4).")
+    row = []
+    wt = 0.0
+    for s in (1.5, 2.0, 3.0, 4.5, 5.0, 7.0, 9.0):
+        lev = lambda kap: min((abs(v), v) for v, m in clusters(np.linalg.eigvalsh(restricted(s, tet, kappa=kap))) if m == 4)[1]
+        dv = (lev(1e-4) - lev(-1e-4)) / 2e-4
+        wt = max(wt, abs(dv + 4 * (s - 1) * (s + 7) / ((s + 2) * (s + 3))))
+        row.append(f"s = {s:g}: {dv:+.6f}")
+    print("      c) the tetrahedron: the derivative of its zero level with respect to kappa: " + ";  ".join(row))
+    print(f"         against -4 (s - 1)(s + 7)/((s + 2)(s + 3)), a form fitted to three of these energies: largest deviation {wt:.0e}.")
+    print("         -> it is not zero: the zero level of the tetrahedron is a property of g = 2 as well.")
+    if sols:
+        ks_ = min(sols, key=lambda x: abs(x[0] - 3))[1]
+
+        def angle_at(kap):
+            lo, hi = 2.8, 3.2
+            f_ = lambda s: qd(means(s, kap))[0] - 2 / 3
+            for _ in range(80):
+                mid = (lo + hi) / 2
+                if f_(lo) * f_(mid) <= 0:
+                    hi = mid
+                else:
+                    lo = mid
+            return (lo + hi) / 2, qd(means((lo + hi) / 2, kap))[1]
+        s4p, d4p = angle_at(-1 / (4 * PI))
+        print(f"      d) the fitted kappa of D4, {ks_:+.7f}, is close to -1/(4 pi) = {-1 / (4 * PI):+.7f} (relative difference {abs(ks_ + 1 / (4 * PI)) * 4 * PI:.1e}).  With kappa = -1/(4 pi) and the energy")
+        print(f"         tuned to Koide's 2/3 (s = {s4p:.6f}) the angle is {d4p:.7f}: {(d4p - DL) / SIG:+.1f} errors from the measured angle, {d4p - 2 / 9:+.1e} from 2/9.")
+        print("         A coincidence of one number at the level 1e-4, seen after the fit, in a scheme where the energy is the compensating parameter: not a finding.")
+    print("  Fixed beforehand: docs/PREDICTIONS.md, section 76 - the check of the coincidence kappa ~ -1/(4 pi) noticed above.")
+    K4 = -1 / (4 * PI)
+
+    def newton2(F, x0):
+        x = list(x0)
+        for _ in range(80):
+            f0 = F(*x)
+            e_ = 1e-7
+            fs, fk = F(x[0] + e_, x[1]), F(x[0], x[1] + e_)
+            a11, a12, a21, a22 = (fs[0] - f0[0]) / e_, (fk[0] - f0[0]) / e_, (fs[1] - f0[1]) / e_, (fk[1] - f0[1]) / e_
+            det = a11 * a22 - a12 * a21
+            ds, dk = (-f0[0] * a22 + f0[1] * a12) / det, (-f0[1] * a11 + f0[0] * a21) / det
+            x = [x[0] + ds, x[1] + dk]
+            if abs(ds) + abs(dk) < 1e-13:
+                break
+        return x
+
+    def ratios(s, kap):
+        m_ = means(s, kap)                      # tau, electron, muon
+        return (m_[2] / m_[1]) ** 2, (m_[0] / m_[2]) ** 2
+    lo, hi = 2.98, 3.0
+    fr = lambda s: ratios(s, K4)[0] - MMU / ME
+    for _ in range(100):
+        mid = (lo + hi) / 2
+        if fr(lo) * fr(mid) <= 0:
+            hi = mid
+        else:
+            lo = mid
+    s1 = (lo + hi) / 2
+    mt1 = MMU * ratios(s1, K4)[1]
+    q1, d1 = qd(means(s1, K4))
+    print(f"  E1. kappa = -1/(4 pi), the energy fitted to m_mu/m_e (bracket check {fr(2.98) * fr(3.0) < 0}): s = {s1:.7f}; predicted m_tau = {mt1:.4f} MeV")
+    print(f"      (measured {MTAU} +- {DMTAU}: {(mt1 - MTAU) / DMTAU:+.2f} errors); Koide number {q1:.7f} ({q1 - 2 / 3:+.1e} from 2/3), angle {d1:.7f} ({d1 - 2 / 9:+.1e} from 2/9).")
+    sol = {}
+    for nm, mt in (("central", MTAU), ("plus", MTAU + DMTAU), ("minus", MTAU - DMTAU)):
+        sol[nm] = newton2(lambda s, k: (ratios(s, k)[0] - MMU / ME, ratios(s, k)[1] - mt / MMU), (s1, K4))
+    kc = sol["central"][1]
+    sk = abs(sol["plus"][1] - sol["minus"][1]) / 2
+    print(f"  E2. the inverse problem, (s, kappa) from the three measured masses: s = {sol['central'][0]:.7f}, kappa = {kc:+.7f} +- {sk:.7f} (from the error of the tau mass);")
+    print(f"      -1/(4 pi) = {K4:+.7f} is {(K4 - kc) / sk:+.2f} errors away.")
+    dist = abs(K4 - kc)
+    lo_i, hi_i = abs(kc) / 2, 2 * abs(kc)
+    fam = sorted({p_ / (q_ * PI ** k_) for p_ in range(1, 5) for q_ in range(1, 17) for k_ in (0, 1, 2)})
+    segs = sorted((max(lo_i, v - dist), min(hi_i, v + dist)) for v in fam if v + dist > lo_i and v - dist < hi_i)
+    cov, cur = 0.0, None
+    for a_, b_ in segs:
+        if cur is None or a_ > cur[1]:
+            if cur is not None:
+                cov += cur[1] - cur[0]
+            cur = [a_, b_]
+        else:
+            cur[1] = max(cur[1], b_)
+    if cur is not None:
+        cov += cur[1] - cur[0]
+    nin = sum(1 for v in fam if lo_i < v < hi_i)
+    print(f"  E3. control: the family p/(q pi^k), p = 1..4, q = 1..16, k = 0, 1, 2 has {len(fam)} distinct members, {nin} of them between |kappa|/2 and 2 |kappa|;")
+    print(f"      a random number in that interval lies within the observed distance ({dist:.1e}) of some member with probability {cov / (hi_i - lo_i):.3f}.")
+    # E4: Koide exact - the angle from m_mu/m_e
+    lo, hi = 0.20, 0.25
+    fk_ = lambda d_: ((1 + R2 * math.cos(d_ + 2 * PI / 3)) / (1 + R2 * math.cos(d_ + 4 * PI / 3))) ** 2 - ME / MMU
+    for _ in range(100):
+        mid = (lo + hi) / 2
+        if fk_(lo) * fk_(mid) <= 0:
+            hi = mid
+        else:
+            lo = mid
+    dK = (lo + hi) / 2
+    solK = newton2(lambda s, k: (qd(means(s, k))[0] - 2 / 3, qd(means(s, k))[1] - dK), (s1, K4))
+    solK2 = newton2(lambda s, k: (qd(means(s, k))[0] - 2 / 3, qd(means(s, k))[1] - dK - 4e-10), (s1, K4))
+    sK = abs(solK2[1] - solK[1])
+    print(f"  E4. if Koide's relation is exact, m_mu/m_e fixes the angle, {dK:.9f} +- 4e-10; then kappa = {solK[1]:+.9f} +- {sK:.0e}, and -1/(4 pi) is {abs(K4 - solK[1]) / sK:.0f} errors away.")
+    verdict = "rejected" if abs(mt1 - MTAU) > 3 * DMTAU else ("a weak coincidence, not a finding" if cov / (hi_i - lo_i) > 0.01 else "an unlikely coincidence; still seen after the fit")
+    print(f"  -> the hypothesis kappa = -1/(4 pi): {verdict}.  It needs Koide's relation to be inexact ({q1 - 2 / 3:+.1e}) and predicts m_tau = {mt1:.4f} MeV.")
+
+
+def ring_deformations():
+    section("BO. Ninety-first pass: which deformations turn the ring - the tangent line and the circle")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 77.  Triangle at s = 3: the means of the restricted matrix over the three symmetry types are")
+    print("E = 3 + sqrt3, 0, 3 - sqrt3 (sum 6, sum of squares 24).  NOTE: the zero is a mean over a symmetry type (of the two levels +-sqrt2), not an eigenvalue.")
+    print("Measure M1 (tangency): a shift dE of the three means leaves the Koide number unchanged at first order iff F = sum (E_k - 4) dE_k = 0 (dQ = F/18).")
+    print("Measure M2 (exactness): the Koide number at the lepton angle.  Any motion along the tangent, t = (1 + i)(1 + i tau), gives 2/3 + tau^2/3.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SIG, SQ = 6.3e-6, 5.1e-6
+    R3 = math.sqrt(3.0)
+    TH = 2 * PI / 3
+    H0 = restricted(3.0, tri_dirs)
+    E0 = type_means(H0)
+    I12 = np.eye(12)
+    psi = PI / 12 - DL
+
+    def twisted(chi, phase):
+        """Each link a -> a+1 multiplied by diag(e^{i chi}, e^{-i chi}) on the spin index (a spin rotation about the normal) and by e^{i phase}; reverse links by the conjugate."""
+        S = np.kron(np.diag([cmath.exp(1j * chi), cmath.exp(-1j * chi)]), np.eye(2)) * cmath.exp(1j * phase)
+        H = H0.copy()
+        for a in range(3):
+            b = (a + 1) % 3
+            H[4 * b:4 * b + 4, 4 * a:4 * a + 4] = S @ H0[4 * b:4 * b + 4, 4 * a:4 * a + 4]
+            H[4 * a:4 * a + 4, 4 * b:4 * b + 4] = H0[4 * a:4 * a + 4, 4 * b:4 * b + 4] @ S.conj().T
+        return H
+
+    def F(dE):
+        return sum((e - 4) * d for e, d in zip(E0, dE))
+    h = 1e-5
+    diff = lambda fp, fm: [(a - b) / (2 * h) for a, b in zip(fp, fm)]
+    fams = (
+        ("the energy s", diff(means(3 + h, 0.0), means(3 - h, 0.0))),
+        ("the Pauli term kappa", diff(means(3.0, h), means(3.0, -h))),
+        ("the echo H + eps H^2", type_means(H0 @ H0)),
+        ("H + eps H^3", type_means(H0 @ H0 @ H0)),
+        ("a spin rotation on each link", diff(type_means(twisted(h, 0.0)), type_means(twisted(-h, 0.0)))),
+        ("a common phase on each link", diff(type_means(twisted(0.0, h)), type_means(twisted(0.0, -h)))),
+    )
+    print(f"  Z1. M1 at the special point (ideal means {E0[0]:.6f}, {E0[1]:+.6f}, {E0[2]:.6f}; hermiticity of the twisted matrices {abs(twisted(0.3, 0.2) - twisted(0.3, 0.2).conj().T).max():.0e}):")
+    for nm, dE in fams:
+        f_ = F(dE)
+        print(f"      {nm:30s}: dE = {dE[0]:+.6f}, {dE[1]:+.6f}, {dE[2]:+.6f};  F = {f_:+.6f}  -> {'tangent' if abs(f_) < 1e-6 else 'NOT tangent (dQ = ' + format(f_ / 18, '+.6f') + ' per unit)'}")
+
+    def solve(fam, lo, hi):
+        """The parameter at which the angle of the three means equals the measured angle (bisection; the bracket is checked)."""
+        f = lambda p: qd(fam(p))[1] - DL
+        if f(lo) * f(hi) > 0:
+            return None
+        for _ in range(100):
+            mid = (lo + hi) / 2
+            if f(lo) * f(mid) <= 0:
+                hi = mid
+            else:
+                lo = mid
+        return (lo + hi) / 2
+    sgn_chi = 1.0 if qd(type_means(twisted(1e-3, 0.0)))[1] < PI / 12 else -1.0
+    sgn_ph = 1.0 if qd(type_means(twisted(0.0, 1e-3)))[1] < PI / 12 else -1.0
+    series = lambda eps: type_means(H0 @ np.linalg.inv(I12 - eps * H0))
+    cases = (
+        ("the Pauli term, kappa = -p", lambda p: means(3.0, -p), 0.0, 0.3),
+        ("the echo H + p H^2", lambda p: type_means(H0 + p * (H0 @ H0)), 0.0, 0.3),
+        ("the echo series H/(1 - p H)", series, 0.0, 0.12),
+        ("a spin rotation, chi = p", lambda p: type_means(twisted(sgn_chi * p, 0.0)), 0.0, 0.5),
+        ("a common phase, psi = p", lambda p: type_means(twisted(0.0, sgn_ph * p)), 0.0, 0.3),
+    )
+    print(f"  Z2. M2 at the measured angle {DL:.7f} (psi = {psi:.7f}; tan^2(psi)/3 = {math.tan(psi) ** 2 / 3:.3e}; one error of the measured Koide number = {SQ:.1e}):")
+    for nm, fam, lo, hi in cases:
+        p = solve(fam, lo, hi)
+        if p is None:
+            print(f"      {nm:30s}: the measured angle is not reached for p between {lo} and {hi}")
+            continue
+        m_ = fam(p)
+        q_, d_ = qd(m_)
+        print(f"      {nm:30s}: p = {p:.6f}; means {m_[0]:.6f}, {m_[1]:+.6f}, {m_[2]:.6f}; Koide number - 2/3 = {q_ - 2 / 3:+.3e} ({(q_ - 2 / 3) / SQ:+.0f} errors)")
+    t_chi = lambda chi: (2 - type_means(twisted(chi, 0.0))[1]) / 2 + 1j * (type_means(twisted(chi, 0.0))[0] - type_means(twisted(chi, 0.0))[2]) / (2 * R3)
+    dev_chi = max(abs(t_chi(sgn_chi * c) - (1 + 1j) * (math.cos(c) + 0.5j * math.sin(c))) for c in (0.05, 0.2, 0.7))
+    dev_chi2 = max(abs(t_chi(-sgn_chi * c) - (1 + 1j) * (math.cos(c) + 0.5j * math.sin(c))) for c in (0.05, 0.2, 0.7))
+    print(f"      (the symbol under the spin rotation against (1 + i)(cos chi + (i/2) sin chi): {min(dev_chi, dev_chi2):.0e} for one of the two signs of chi)")
+    print("      -> the Pauli term and the echo move the symbol along the SAME straight line, the tangent; only a common phase follows the circle, and it has no mechanism here.")
+
+    # Z3: dependence on kappa only through (1 + kappa)^2 ?
+    def symbols(s, u, kap):
+        H = restricted(s, [(1.0, 0.0, 0.0), (math.cos(u), math.sin(u), 0.0)], kappa=kap)
+        idx = [1, 2]                                  # block 'spin up, normal' + 'spin down, in-plane' (index = 2 spin + polarisation; polarisation 0 = in-plane, 1 = normal)
+        link = H[np.ix_([4 + i for i in idx], idx)]
+        A = np.diag([cmath.exp(1j * u / 2), cmath.exp(-1j * u / 2)]) @ link
+        return complex(np.trace(A)) / 2, complex(np.trace(H[np.ix_(idx, idx)])) / 2
+    rng = random.Random(91)
+    pts = [(rng.uniform(1.1, 10.0), rng.uniform(0.05, 2 * PI - 0.05)) for _ in range(12)]
+    form = lambda s, u: (math.cos(u / 2) * ((3 * s - 1) + (s + 1) * math.cos(u)) + 2j * (s + 1) * math.sin(u / 2) ** 3 / math.sqrt(s)) / ((s + 1) + (s - 1) * math.cos(u))
+    same = max(abs(symbols(s, u, 0.0)[0] - form(s, u)) for s, u in pts)
+    w3_ = [0.0, 0.0, 0.0, 0.0]
+    for s, u in pts:
+        v = {k: symbols(s, u, k) for k in (-1.0, 0.0, 1.0, 2.0)}
+        for j in range(2):
+            c2 = (v[1.0][j] + v[-1.0][j]) / 2 - v[0.0][j]
+            b1 = (v[1.0][j] - v[-1.0][j]) / 2
+            cubic = v[2.0][j] - (v[0.0][j] + 2 * b1 + 4 * c2)
+            w3_[j] = max(w3_[j], abs(b1 - 2 * c2))
+            w3_[2 + j] = max(w3_[2 + j], abs(cubic))
+    v = {k: symbols(3.0, TH, k) for k in (-1.0, 0.0, 1.0)}
+    cM = (v[1.0][0] + v[-1.0][0]) / 2 - v[0.0][0]
+    cE = v[0.0][0] - cM
+    print(f"  Z3. the symbol with kappa, t = a + b kappa + c kappa^2, at twelve random (s, u) (the same object as in section BL at kappa = 0: {same:.0e}; no cubic term: {max(w3_[2:]):.0e}):")
+    print(f"      |b - 2c| is at most {w3_[0]:.0e} for the link symbol and {w3_[1]:.0e} for the forward (on-site) half-trace.")
+    if max(w3_[:2]) < 1e-9:
+        print("      -> the hypothesis holds: t = t_E + (1 + kappa)^2 t_M, an 'electric' part plus (g/2)^2 times a 'magnetic' part, at every energy and angle.")
+        print(f"         At the special point t_E = {cE.real:+.6f}{cE.imag:+.6f}i = (3 + 5i)/4 and t_M = {cM.real:+.6f}{cM.imag:+.6f}i = (1 - i)/4.")
+    else:
+        print("      -> the hypothesis FAILS: the dependence on kappa is not through (1 + kappa)^2 alone.")
+    print("  Z4. the Pauli term at other energies: derivatives of the Koide number and of the angle with respect to kappa at kappa = 0:")
+    row = []
+    for s in (2.0, 2.5, 3.0, 3.5, 4.0):
+        qp, qm = qd(means(s, h)), qd(means(s, -h))
+        row.append(f"s = {s}: {(qp[0] - qm[0]) / (2 * h):+.6f}, {(qp[1] - qm[1]) / (2 * h):+.6f}")
+    print("      " + ";  ".join(row))
+    tet = [unit(v_) for v_ in ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))]
+    sk = 2 * R3 - 1
+
+    def tq(kap):
+        lv = [abs(v_) for v_, m in clusters(np.linalg.eigvalsh(restricted(sk, tet, kappa=kap))) if m == 4]
+        return sum(x * x for x in lv) / sum(lv) ** 2 if len(lv) == 3 else float("nan")
+    hk = 1e-4
+    print(f"  Z5. the tetrahedron at s = 2 sqrt3 - 1 (moduli of the three four-fold levels): Koide number {tq(0.0):.9f} at kappa = 0; one-sided derivatives with respect to |kappa|:")
+    print(f"      {(tq(hk) - tq(0.0)) / hk:+.4f} (kappa > 0), {(tq(-hk) - tq(0.0)) / hk:+.4f} (kappa < 0): a first-order change - on the tetrahedron kappa is not a turn.")
+
+    def cross(a, b):
+        return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+    print("  Z6. the tetrahedron: are the four zero modes the kernel of the map 'state -> (eps, khat x eps) (x) spin' (a 12 x 16 matrix B)?")
+    for s, kap in ((1.5, 0.0), (2.0, 0.0), (3.0, 0.0), (5.0, 0.0), (2.0, 0.1)):
+        cols = []
+        for n in tet:
+            pol = site(s, n)[2]
+            for sp in range(2):
+                for e4 in pol:
+                    e = e4[1:]
+                    vv = np.zeros(12, dtype=complex)
+                    vv[6 * sp:6 * sp + 3] = e
+                    vv[6 * sp + 3:6 * sp + 6] = cross(n, e)
+                    cols.append(vv)
+        B = np.array(cols).T
+        sv = np.linalg.svd(B, compute_uv=False)
+        rank = int(sum(1 for x in sv if x > 1e-9))
+        _, _, Vh = np.linalg.svd(B)
+        N = Vh[rank:].conj().T                       # an orthonormal basis of the kernel of B
+        H = restricted(s, tet, kappa=kap)
+        w_, V_ = np.linalg.eigh(H)
+        V0 = V_[:, [i for i in range(16) if abs(w_[i]) < 1e-9]]
+        inv = abs(H @ N - N @ (N.conj().T @ H @ N)).max()
+        sub = np.linalg.eigvalsh(N.conj().T @ H @ N)
+        print(f"      s = {s}, kappa = {kap}: rank of B = {rank}, kernel of dimension {16 - rank}; zero modes of H: {V0.shape[1]}; |B V0| = {abs(B @ V0).max() if V0.shape[1] else float('nan'):.0e};"
+              f" |H on ker B| = {abs(H @ N).max():.1e}; ker B invariant under H to {inv:.0e}, levels of H there: {', '.join(f'{x:+.6f}' for x in sub)}")
+    print("-> the tangent line is common to several natural deformations (the anomalous moment, the echo H^2, a spin rotation); the lepton point lies on the circle,")
+    print("   5e-4 away in the Koide number, and only a common phase on the links follows the circle.  That phase is the missing piece.")
+
+
+def _twisted_triangle(np, H0, chi, phase):
+    """The 12 x 12 matrix of the triangle with each link a -> a+1 multiplied by diag(e^{i chi}, e^{-i chi}) on the spin index and by e^{i phase}; reverse links by the conjugate."""
+    S = np.kron(np.diag([cmath.exp(1j * chi), cmath.exp(-1j * chi)]), np.eye(2)) * cmath.exp(1j * phase)
+    H = H0.copy()
+    for a in range(3):
+        b = (a + 1) % 3
+        H[4 * b:4 * b + 4, 4 * a:4 * a + 4] = S @ H0[4 * b:4 * b + 4, 4 * a:4 * a + 4]
+        H[4 * a:4 * a + 4, 4 * b:4 * b + 4] = H0[4 * a:4 * a + 4, 4 * b:4 * b + 4] @ S.conj().T
+    return H
+
+
+def line_and_circle():
+    section("BP. Ninety-second pass: the straight line and the circle - two mirror rings, the electric and the magnetic part, Koide's relation as a balance")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 78.  Three pairs in the ring: the tangent line and the Koide circle; the two mirror blocks of states")
+    print("(phases +pi/12 and -pi/12); the 'electric' and the 'magnetic' part of the symbol, t = t_E + (g/2)^2 t_M.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    SQ = 5.1e-6
+    R3 = math.sqrt(3.0)
+    TH = 2 * PI / 3
+    psi = PI / 12 - DL
+    H0 = restricted(3.0, tri_dirs)
+    I12 = np.eye(12)
+    # the second (mirror) block
+    Pb2 = np.diag([1.0 if (i % 4) in (0, 3) else 0.0 for i in range(12)])
+    PJ2 = []
+    for J in (0.5, 1.5, -0.5):
+        lam = cmath.exp(-1j * J * TH)
+        PJ2.append(sum(lam ** (-k) * np.linalg.matrix_power(g, k) for k in range(3)) / 3 @ Pb2)
+    m1 = type_means(H0)
+    m2 = [(np.trace(P @ H0) / np.trace(P)).real for P in PJ2]
+    print(f"  P1. the two mirror blocks: means {m1[0]:.6f}, {m1[1]:+.6f}, {m1[2]:.6f} and {m2[0]:.6f}, {m2[1]:+.6f}, {m2[2]:.6f}.  Mixtures with weights (1 + eta)/2 and (1 - eta)/2:")
+    for eta in (1.0, 0.8, 0.5, 0.0):
+        mix = [(1 + eta) / 2 * a + (1 - eta) / 2 * b for a, b in zip(m1, m2)]
+        q_, d_ = qd(mix)
+        print(f"      eta = {eta}: means {mix[0]:.6f}, {mix[1]:+.6f}, {mix[2]:.6f}; Koide number {q_:.6f} ((3 + eta^2)/6 = {(3 + eta * eta) / 6:.6f}), angle {d_:.6f}")
+    print("      -> a vertical straight line, symbol 1 + i eta: the zero mean stays, Koide's relation holds only for a pure block.  No lepton point on it.")
+
+    def symbol(kap):
+        H = restricted(3.0, tri_dirs, kappa=kap)
+        m_ = type_means(H)
+        return (2 - m_[1]) / 2 + 1j * (m_[0] - m_[2]) / (2 * R3), sum(m_) / 3
+    tm1, t0, tp1 = symbol(-1.0)[0], symbol(0.0)[0], symbol(1.0)[0]
+    tM = (tp1 + tm1) / 2 - t0
+    tE = t0 - tM
+    tL = (1 + 1j) * cmath.exp(1j * psi)
+    det = tE.real * tM.imag - tE.imag * tM.real
+    a_ = (tL.real * tM.imag - tL.imag * tM.real) / det
+    b_ = (tE.real * tL.imag - tE.imag * tL.real) / det
+    print(f"  P2. t_E = {tE.real:+.6f}{tE.imag:+.6f}i, t_M = {tM.real:+.6f}{tM.imag:+.6f}i (the on-site mean stays 2: {symbol(0.7)[1]:.6f} at kappa = 0.7).")
+    print(f"      weights giving the lepton point (1 + i) e^(i psi): a = {a_:.6f} (cos psi = {math.cos(psi):.6f}), b = {b_:.6f} (cos psi - 4 sin psi = {math.cos(psi) - 4 * math.sin(psi):.6f});")
+    print(f"      the Pauli term alone has a = 1, b = (g/2)^2: the exact point is the same straight line shrunk by cos psi.  Two numbers for two numbers.")
+    rng = random.Random(92)
+    wb = 0.0
+    for _ in range(12):
+        a0 = rng.uniform(0.5, 3.0)
+        t = complex(rng.uniform(-2, 2), rng.uniform(-2, 2))
+        lev = [a0 + 2 * (t * cmath.exp(-1j * (PI / 3 + 2 * PI * k / 3))).real for k in range(3)]
+        wb = max(wb, abs(sum(x * x for x in lev) / sum(lev) ** 2 - (1 + 2 * abs(t) ** 2 / a0 ** 2) / 3))
+
+    def need_c(eps):
+        f = lambda c: qd(type_means(H0 + eps * (H0 @ H0) + c * I12))[0] - 2 / 3
+        lo, hi = -0.5, 0.5
+        for _ in range(100):
+            mid = (lo + hi) / 2
+            if f(lo) * f(mid) <= 0:
+                hi = mid
+            else:
+                lo = mid
+        return (lo + hi) / 2
+    wc = max(abs(need_c(e) - 2 * (math.sqrt((1 + 5 * e) ** 2 + e * e) - (1 + 5 * e))) for e in (0.01, 0.05, 0.1, 0.2))
+    print(f"  P3. Koide's relation as a balance: for any ring with on-site term t0 and link symbol t the Koide number is (1 + 2|t|^2/t0^2)/3 (twelve random rings: {wb:.0e}),")
+    print(f"      so it equals 2/3 exactly when t0^2 = 2 |t|^2: 'to stay' and 'to go to the neighbours' weigh the same.  Keeping this balance turns a tangent step into an arc:")
+    print(f"      for the echo H + eps H^2 the on-site term must grow by c(eps) = 2 [sqrt((1 + 5 eps)^2 + eps^2) - (1 + 5 eps)] (four values of eps: {wc:.0e}).")
+
+    def solve(fam, lo, hi):
+        f = lambda p: qd(fam(p))[1] - DL
+        if f(lo) * f(hi) > 0:
+            return None
+        for _ in range(100):
+            mid = (lo + hi) / 2
+            if f(lo) * f(mid) <= 0:
+                hi = mid
+            else:
+                lo = mid
+        return (lo + hi) / 2
+    fam4 = lambda p: type_means(H0 + p * (H0 @ H0) + p * p * I12)
+    p4 = solve(fam4, 0.0, 0.3)
+    q4 = qd(fam4(p4))[0]
+    print(f"  P4. the simplest completion H + eps H^2 + eps^2 at the measured angle: eps = {p4:.6f}; Koide number - 2/3 = {q4 - 2 / 3:+.3e} ({(q4 - 2 / 3) / SQ:+.0f} errors);")
+    print(f"      the plain echo gave +5.226e-04: the completion is exact through second order and fails at third (-(5/3) eps^3 = {-5 / 3 * p4 ** 3:+.3e}).")
+    print("  P5. is the echo tangent at other points of the circle?  The ring with a common link phase psi' (angle delta = pi/12 - psi'):")
+    row, wf = [], 0.0
+    for pp in (0.0, 0.02, psi, 0.1, 0.2):
+        Hp = _twisted_triangle(np, H0, 0.0, pp)
+        m_ = type_means(Hp)
+        d_ = qd(m_)[1]
+        if d_ > PI / 12 + 1e-12:
+            Hp = _twisted_triangle(np, H0, 0.0, -pp)
+            m_ = type_means(Hp)
+            d_ = qd(m_)[1]
+        dm = type_means(Hp @ Hp)
+        f_ = sum((x - 4) * y for x, y in zip(m_, dm))
+        wf = max(wf, abs(f_ - 12 * (R2 * math.cos(3 * d_) - 1)))
+        row.append(f"delta = {d_:.6f}: F = {f_:+.6f}")
+    print("      " + ";  ".join(row))
+    print(f"      against 12 (sqrt2 cos(3 delta) - 1): largest deviation {wf:.0e}.  The echo is tangent to the circle at the ideal point only (3 delta = pi/4);")
+    print("      repeated from the new position it leaves the circle.")
+    print("-> the three pairs are real structures of the ring, but none of the simple ways of turning the straight step into an arc selects the lepton angle:")
+    print("   keeping the balance t0^2 = 2 |t|^2 is Koide's relation itself, and the angle stays free.")
+
+
+def audit_corrections():
+    section("BQ. Audit of passes 86-90 by independent reviewers: the statements that had to be corrected, recomputed here")
+    print("The reviewers found no wrong number, but several statements were too strong.  Everything below is recomputed with the project's own matrices.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    R3 = math.sqrt(3.0)
+    TH = 2 * PI / 3
+    rng = random.Random(93)
+    idx = [1, 2]
+
+    def symbols(s, u, kap=0.0, parts=(1.0, 1.0)):
+        H = restricted(s, [(1.0, 0.0, 0.0), (math.cos(u), math.sin(u), 0.0)], kappa=kap, parts=parts)
+        A = np.diag([cmath.exp(1j * u / 2), cmath.exp(-1j * u / 2)]) @ H[np.ix_([4 + i for i in idx], idx)]
+        return complex(np.trace(A)) / 2, complex(np.trace(H[np.ix_(idx, idx)])) / 2
+    pts = [(rng.uniform(1.1, 10.0), rng.uniform(0.05, 2 * PI - 0.05)) for _ in range(12)]
+    d_s = max(abs(symbols(s, u, parts=(1.0, 0.0))[0] - (math.cos(u / 2) + 1j * math.sin(u / 2) / math.sqrt(s))) for s, u in pts)
+    d_u = max(abs(symbols(s, u, parts=(0.0, 1.0))[0].real - 2 * math.cos(u / 2) * (s - 1 + math.cos(u)) / ((s + 1) + (s - 1) * math.cos(u))) for s, u in pts)
+    d_f = max(max(abs(symbols(s, u, parts=p)[1] - 1) for p in ((1.0, 0.0), (0.0, 1.0))) for s, u in pts)
+    ts, tu = symbols(3.0, TH, parts=(1.0, 0.0))[0], symbols(3.0, TH, parts=(0.0, 1.0))[0]
+    print("  Q1. the two diagrams separately (in the gauge used here: transverse polarisations in the centre-of-mass frame; the split is gauge dependent, the sum is not):")
+    print(f"      direct (s-channel) symbol t_s = cos(u/2) + i sin(u/2)/sqrt(s): {d_s:.0e} at twelve random points - a pure half-wave at EVERY energy;")
+    print(f"      crossed (u-channel): Re t_u = 2 cos(u/2) (s - 1 + cos u)/((s+1) + (s-1) cos u): {d_u:.0e}; each diagram gives half of the forward amplitude ({d_f:.0e});")
+    print(f"      at the special point t_s = {ts.real:.6f}{ts.imag:+.6f}i and t_u = {tu.real:.6f}{tu.imag:+.6f}i: both equal (1 + i)/2.")
+    print("  Q2. the direct diagram alone, restricted to N directions whose unit vectors add up to zero: levels (value x multiplicity) against 0, N(1 - 1/sqrt s), N(1 + 1/sqrt s):")
+    figs = (("triangle", tri_dirs), ("square", [(1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (-1.0, 0.0, 0.0), (0.0, -1.0, 0.0)]),
+            ("tetrahedron", [unit(v) for v in ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))]))
+    for nm, dirs in figs:
+        row = []
+        for s in (3.0, 2.2):
+            cl = clusters(np.linalg.eigvalsh(restricted(s, dirs, parts=(1.0, 0.0))))
+            N = len(dirs)
+            want = sorted([(0.0, 4 * N - 4), (N * (1 - 1 / math.sqrt(s)), 2), (N * (1 + 1 / math.sqrt(s)), 2)])
+            ok = len(cl) == 3 and all(abs(a[0] - b[0]) < 1e-9 and a[1] == b[1] for a, b in zip(cl, want))
+            row.append(f"s = {s}: " + ", ".join(f"{v:+.6f} x{m}" for v, m in cl) + (" (as expected)" if ok else " (NOT as expected)"))
+        print(f"      {nm}: " + ";  ".join(row))
+    print(f"      Koide number of 0, 1 - a, 1 + a is (1 + a^2)/2 with a = m/sqrt(s): 2/3 exactly at s = 3 m^2, whatever the number of directions.  The zero is a selection rule:")
+    print("      one virtual electron at rest cannot carry the angular momentum 3/2.")
+    print("  Q3. the triangle: means over the symmetry types of each diagram separately:")
+    for s in (2.0, 3.0, 3.5):
+        ms = type_means(restricted(s, tri_dirs, parts=(1.0, 0.0)))
+        mu = type_means(restricted(s, tri_dirs, parts=(0.0, 1.0)))
+        print(f"      s = {s}: direct {ms[0]:.6f}, {ms[1]:+.6f}, {ms[2]:.6f};  crossed {mu[0]:.6f}, {mu[1]:+.6f}, {mu[2]:.6f}")
+    print("      -> the ideal triple 3 + sqrt3, 0, 3 - sqrt3 is twice the triple of the direct diagram; the one non-trivial fact is that at s = 3 the crossed diagram contributes the same.")
+    # Q4: the block of the symmetry type whose mean is 'the zero'
+    wP, vP = np.linalg.eigh((PJ[1] + PJ[1].conj().T) / 2)
+    Bz = vP[:, [i for i in range(12) if wP[i] > 0.5]]
+    w4 = [0.0, 0.0]
+    for kap in (-3.0, -2.0, -1.0, -0.0826, 0.0, 0.3, 1.0, 2.5):
+        blk = Bz.conj().T @ restricted(3.0, tri_dirs, kappa=kap) @ Bz
+        G = (1 + kap) ** 2
+        w4 = [max(w4[0], abs(np.trace(blk).real - (1 - G))), max(w4[1], abs(np.linalg.det(blk).real + 2 * G))]
+    lev0 = np.linalg.eigvalsh(restricted(3.0, tri_dirs))
+    levm1 = np.linalg.eigvalsh(Bz.conj().T @ restricted(3.0, tri_dirs, kappa=-1.0) @ Bz)
+    f0 = lambda s: min(abs(v) for v in np.linalg.eigvalsh(restricted(s, tri_dirs)))
+    sc = [3.0 + 0.01 * j for j in range(300)]
+    s_min = min(sc, key=f0)
+    lo, hi = s_min - 0.01, s_min + 0.01
+    fd = lambda s: min(np.linalg.eigvalsh(restricted(s, tri_dirs)), key=abs)       # the level nearest to zero, with its sign
+    assert fd(lo) * fd(hi) < 0
+    for _ in range(80):
+        mid = (lo + hi) / 2
+        if fd(lo) * fd(mid) <= 0:
+            hi = mid
+        else:
+            lo = mid
+    print(f"  Q4. the triangle's 'zero' is the MEAN of two levels.  In that symmetry type (dimension {Bz.shape[1]}) the 2 x 2 block has trace 1 - (g/2)^2 and determinant -2 (g/2)^2")
+    print(f"      (eight values of kappa from -3 to 2.5: {w4[0]:.0e}, {w4[1]:.0e}): its levels are +-sqrt2 at g = +-2 and {levm1[0]:+.6f}, {levm1[1]:+.6f} at g = 0.")
+    print(f"      The smallest |level| of the 12 x 12 matrix at g = 2, s = 3 is {min(abs(v) for v in lev0):.6f}; a true zero level appears at g = 0, and at g = 2 only at s = {(lo + hi) / 2:.6f}.")
+    print("      -> 'the massless level exists exactly at g = 2' holds for the centre of the doublet only.  Only the tetrahedron has a true zero level.")
+    # Q5: signed root versus masses
+    h = 1e-5
+    q0 = 2 / 3
+    qabs = lambda kap: qd([abs(v) for v in means(3.0, kap)])[0]
+    print(f"  Q5. for kappa > 0 the mean that vanishes at kappa = 0 is NEGATIVE ({means(3.0, 0.01)[1]:+.6f} at kappa = 0.01).  One-sided derivatives of the Koide number at kappa = 0:")
+    print(f"      with the sign kept: {(qd(means(3.0, h))[0] - q0) / h:+.6f} (kappa > 0), {(q0 - qd(means(3.0, -h))[0]) / h:+.6f} (kappa < 0);  from the masses (moduli): {(qabs(h) - q0) / h:+.6f} (kappa > 0, -4/9), {(q0 - qabs(-h)) / h:+.6f} (kappa < 0).")
+    print("      -> 'a turn that leaves Koide's relation intact' holds for g < 2, or if a negative square root of the mass is admitted; for g > 2 read through masses it fails at first order.")
+
+    def newton2(F, x0):
+        x = list(x0)
+        for _ in range(80):
+            f_ = F(*x)
+            e_ = 1e-7
+            fs, fk = F(x[0] + e_, x[1]), F(x[0], x[1] + e_)
+            a11, a12, a21, a22 = (fs[0] - f_[0]) / e_, (fk[0] - f_[0]) / e_, (fs[1] - f_[1]) / e_, (fk[1] - f_[1]) / e_
+            det = a11 * a22 - a12 * a21
+            ds, dk = (-f_[0] * a22 + f_[1] * a12) / det, (-f_[1] * a11 + f_[0] * a21) / det
+            x = [x[0] + ds, x[1] + dk]
+            if abs(ds) + abs(dk) < 1e-13:
+                break
+        return x, max(abs(v) for v in F(*x))
+
+    def ratios(s, kap):
+        m_ = means(s, kap)
+        return (m_[2] / m_[1]) ** 2, (m_[0] / m_[2]) ** 2
+    Fm = lambda s, k: (ratios(s, k)[0] - MMU / ME, ratios(s, k)[1] - MTAU / MMU)
+    x1, r1 = newton2(Fm, (2.99, -0.08))
+    x2, r2 = newton2(Fm, (3.6, -0.2))
+    m2 = means(x2[0], x2[1])
+    print(f"  Q6. the inverse problem (s, kappa) from the three measured masses has more than one solution: ({x1[0]:.6f}, {x1[1]:+.7f}) [residual {r1:.0e}] and ({x2[0]:.6f}, {x2[1]:+.7f}) [residual {r2:.0e}],")
+    print(f"      each with a mirror kappa -> -2 - kappa.  In the second the lightest mean is negative ({m2[1]:+.6f}) and the signed Koide number is {qd(m2)[0]:.6f}.  The values quoted before are for the branch")
+    print("      with three positive means near the ideal.")
+
+    def centres_all(n, s):
+        ts_ = [symbols(s, 2 * PI * d / n)[0] if d else 2.0 for d in range(n)]
+        return [sum(ts_[d] * cmath.exp(-1j * d * (2 * k + 1) * PI / n) for d in range(n)).real for k in range(n)]
+    c4 = (1 + math.cos(PI / 4)) / (1 - math.cos(PI / 4))
+    print(f"  Q7. two different 'rings of n directions' were used: links between neighbours only (section BK, S5) and links between all pairs (from section BL on).")
+    print(f"      The square at s = {c4:.4f} with all pairs has the centres " + ", ".join(f"{v:+.6f}" for v in centres_all(4, c4)) + ": no zero.  The 'exact zero of the square' belongs to the neighbour-only ring.")
+    ang = lambda s: PI / 3 - cmath.phase(symbols(s, TH)[0])
+    fold = lambda s: abs(((ang(s) + TH / 2) % TH) - TH / 2)
+    grid = [1.001 + 0.0005 * j for j in range(int((60 - 1.001) / 0.0005))]
+    cross = []
+    prev = fold(grid[0]) - 2 / 9
+    for a, b in zip(grid, grid[1:]):
+        cur = fold(b) - 2 / 9
+        if prev * cur < 0 and abs(prev) < 0.01 and abs(cur) < 0.01:
+            lo, hi, flo = a, b, prev
+            for _ in range(50):                      # bisection inside the bracket
+                mid = (lo + hi) / 2
+                fm = fold(mid) - 2 / 9
+                if flo * fm <= 0:
+                    hi = mid
+                else:
+                    lo, flo = mid, fm
+            cross.append((lo + hi) / 2)
+        prev = cur
+    print("  Q8. on the closed ring of three the angle 2/9 is reached at " + " and ".join(f"s = {c:.4f}" for c in cross) + " (the earlier search was bracketed to [2, 3] and reported one).")
+    w9 = [0.0, 0.0]
+    for _ in range(20):
+        eps, kap = rng.uniform(0.05, 20.0), rng.uniform(-2.5, 1.5)
+        s = 1 + 2 * eps
+        u = 2 * math.atan(math.sqrt(s))
+        t_, f_ = symbols(s, u, kap)
+        e = (1 - (1 + kap) ** 2) / 2
+        w9 = [max(w9[0], abs(t_ - cmath.exp(1j * PI / 4) * (math.sqrt(1 + eps) + 1j * e * eps / math.sqrt(1 + eps))) / abs(t_)), max(w9[1], abs(f_ - 2))]
+    print(f"  Q9. at ANY right angle in the rest frame, for every photon energy eps and every kappa: t = e^(i pi/4) [sqrt(1 + eps) + i e eps/sqrt(1 + eps)], e = (1 - (1 + kappa)^2)/2,")
+    print(f"      forward half-trace 2 (twenty random points: {w9[0]:.0e}, {w9[1]:.0e}).  The 'tangent' motion is a property of the right angle, not a further coincidence of s = 3.")
+    go = max(abs(restricted(3.0, tri_dirs, gauge_out=True, kappa=k)).max() for k in (0.0, 0.3))
+    gi = max(abs(restricted(3.0, tri_dirs, gauge=True, kappa=k)).max() for k in (0.0, 0.3))
+    fw = []
+    for s, kap in ((3.0, 0.3), (2.0, 0.5), (5.0, -0.2)):
+        Hf = restricted(s, tri_dirs, kappa=kap)[0:4, 0:4]
+        fw.append(f"s = {s}, kappa = {kap}: {abs(Hf - 2 * np.eye(4)).max():.6f} against kappa^2 omega = {kap * kap * (s - 1) / 2:.6f}")
+    print(f"  Q10. gauge substitution on all blocks, links and on-site: incoming photon {gi:.0e}, outgoing photon {go:.0e}.  (With eps -> k the Pauli term vanishes identically, so this test")
+    print("      does not see the kappa-dependent part.)  A physical test of the Pauli term: the spin-dependent part of the forward amplitude, " + ";  ".join(fw) + ".")
+    w11, w12 = 0.0, 0.0
+    for _ in range(12):
+        s_, u_, kap = rng.uniform(1.1, 10.0), rng.uniform(0.05, PI - 0.05), rng.uniform(-2.0, 1.5)
+        th = 2 * math.atan2(math.sin(u_ / 2), math.sqrt(s_) * math.cos(u_ / 2))
+        eps = (s_ - 1) / 2
+        w = 1 + eps * (1 - math.cos(th))
+        e = (1 - (1 + kap) ** 2) / 2
+        want = math.sqrt(w) * cmath.exp(1j * th / 2) + math.cos(th) / math.sqrt(w) * cmath.exp(-1j * th / 2) + 1j * e * eps * math.sin(th) / math.sqrt(w) * cmath.exp(1j * th / 2)
+        w11 = max(w11, abs(symbols(s_, u_, kap)[0] - want))
+        H2 = restricted(s_, [(1.0, 0.0, 0.0), (math.cos(u_), math.sin(u_), 0.0)], kappa=kap)
+        tot = float((abs(H2[4:8, 0:4]) ** 2).sum())
+        z = 1 - math.cos(th)
+        born = 8 * (w + 1 / w - math.sin(th) ** 2 + eps * (eps / w) * (2 * kap * z * z + kap ** 2 * (4 * z + z * z / 2) + kap ** 3 * (2 * z + math.sin(th) ** 2) + kap ** 4 / 2 * (1 + math.sin(th) ** 2 / 2)))
+        w12 = max(w12, abs(tot - born) / born)
+    print(f"  Q11. the symbol with the Pauli term at any energy and angle (derived by two independent computer-algebra runs and, separately, from the published Born amplitudes):")
+    print(f"      t = sqrt(w) e^(i th/2) + (cos th/sqrt(w)) e^(-i th/2) + i e (eps sin th/sqrt(w)) e^(i th/2), e = (1 - (g/2)^2)/2: twelve random (s, u, kappa): {w11:.0e}.")
+    print(f"  Q12. the sum of the sixteen squared amplitudes with the Pauli term against the published Born cross-section with an anomalous moment (odd powers of kappa included,")
+    print(f"      so the sign of kappa is tested): 8 {{w + 1/w - sin^2 + om om' [2 k z^2 + k^2 (4z + z^2/2) + k^3 (2z + sin^2) + (k^4/2)(1 + sin^2/2)]}}, z = 1 - cos th: relative deviation {w12:.0e}.")
+
+
+def sceptic_checks():
+    section("BR. Second round of the audit (sceptics): refinements of the corrected statements, recomputed here")
+    print("Each reviewer's finding was handed to an independent sceptic whose task was to refute it.  None was refuted; the sceptics added the exact statements below.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    R3 = math.sqrt(3.0)
+    TH = 2 * PI / 3
+    rng = random.Random(94)
+    idx = [1, 2]
+
+    def link(s, u, kap=0.0):
+        H = restricted(s, [(1.0, 0.0, 0.0), (math.cos(u), math.sin(u), 0.0)], kappa=kap)
+        return np.diag([cmath.exp(1j * u / 2), cmath.exp(-1j * u / 2)]) @ H[np.ix_([4 + i for i in idx], idx)]
+
+    def planar(n):
+        return [(math.cos(2 * PI * j / n), math.sin(2 * PI * j / n), 0.0) for j in range(n)]
+    tet = [unit(v) for v in ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))]
+    H3 = restricted(3.0, tri_dirs)
+
+    # R1: the full symmetry group of the triangle
+    Rf = np.zeros((12, 12), dtype=complex)          # reflection in the plane: spin -> -i sigma_z, e1 -> e1, e2 -> -e2
+    Uh = np.zeros((12, 12), dtype=complex)          # half-turn about the in-plane axis through direction 0: spin -> -i sigma_x, e1 -> -e1', e2 -> -e2'
+    perm = {0: 0, 1: 2, 2: 1}
+    for j in range(3):
+        for sp in range(2):
+            for pl in range(2):
+                Rf[4 * j + 2 * sp + pl, 4 * j + 2 * sp + pl] = (-1j if sp == 0 else 1j) * (1 if pl == 0 else -1)
+                Uh[4 * perm[j] + 2 * (1 - sp) + pl, 4 * j + 2 * sp + pl] = 1j
+    G = [np.eye(12, dtype=complex)]
+    grew = True
+    while grew:
+        grew = False
+        for A in list(G):
+            for B in (g, Rf, Uh):
+                C = A @ B
+                if not any(abs(C - X).max() < 1e-9 for X in G):
+                    G.append(C)
+                    grew = True
+    rows = []
+    for s, kap in ((3.0, 0.0), (2.0, 0.0), (4.2, 0.3)):
+        H = restricted(s, tri_dirs, kappa=kap)
+        comm = max(abs(X @ H - H @ X).max() for X in G)
+        X0 = np.array([[complex(rng.gauss(0, 1), rng.gauss(0, 1)) for _ in range(12)] for _ in range(12)])
+        X0 = X0 + X0.conj().T
+        M = sum(A @ X0 @ A.conj().T for A in G) / len(G)       # a generic element of the commutant: its eigenspaces are irreducible
+        w, V = np.linalg.eigh(M)
+        spaces = []
+        for i, x in enumerate(w):
+            if spaces and abs(x - w[spaces[-1][-1]]) < 1e-8:
+                spaces[-1].append(i)
+            else:
+                spaces.append([i])
+        types = []
+        for ix in spaces:
+            P = V[:, ix] @ V[:, ix].conj().T
+            ch = np.array([np.trace(P @ A) for A in G])
+            for t in types:
+                if abs(t[0] - ch).max() < 1e-7:
+                    t[2] += 1
+                    break
+            else:
+                types.append([ch, len(ix), 1])
+        comp = []
+        for ch, d, mult in types:
+            Pi = (d / len(G)) * sum(np.conj(c) * A for c, A in zip(ch, G))
+            comp.append((float(np.trace(Pi @ H).real / np.trace(Pi).real), d, mult))
+        comp.sort(reverse=True)
+        blk = sorted(type_means(H), reverse=True)
+        dev = max(abs(a[0] - b) for a, b in zip(comp, blk))
+        rows.append((s, kap, comm, [len(ix) for ix in spaces], comp, dev))
+    print(f"  R1. the full symmetry group of the three directions (third-turn about the normal, reflection in the plane, half-turn about an in-plane axis) has {len(G)} elements")
+    print("      on these states; the restricted matrix commutes with all of them, and the twelve states split into three irreducible types of dimension 2, each occurring twice:")
+    for s, kap, comm, dims, comp, dev in rows:
+        print(f"      s = {s}, kappa = {kap}: commutators {comm:.0e}; irreducible dimensions {dims}; means over the three types "
+              + ", ".join(f"{m:+.6f}" for m, d, mult in comp) + f"  (equal to the means over one mirror block to {dev:.0e})")
+    print("      -> the three centres are the means over the irreducible types of the full symmetry group; no mirror block has to be chosen.  The half-turn maps the type J of one")
+    print("         block to the type -J of the other.  Ignoring the reflection (the turn alone) merges them into 3, 0, 3 and discards an exact symmetry.")
+
+    # R2: the Hermitian part of the link operator
+    dev, sgn = 1e9, 0
+    pts = [(rng.uniform(1.1, 10.0), rng.uniform(0.05, PI - 0.05)) for _ in range(12)]
+    for sg in (+1, -1):
+        d_ = 0.0
+        for s, u in pts:
+            A = link(s, u)
+            KK = np.array([[s - 1, -sg * 1j * (s - 1)], [sg * 1j * (s - 1), s - 5]])
+            want = 2 * math.cos(u / 2) * np.eye(2) + math.cos(u / 2) * (1 - math.cos(u)) * KK / ((s + 1) + (s - 1) * math.cos(u))
+            d_ = max(d_, abs((A + A.conj().T) / 2 - want).max())
+        if d_ < dev:
+            dev, sgn = d_, sg
+    print(f"  R2. the Hermitian part of the link operator in the turning basis (up-normal, down-in-plane), twelve random (s, u): {dev:.0e} for")
+    print("      (A + A^+)/2 = 2 cos(u/2) 1 + cos(u/2)(1 - cos u) K(s)/((s+1) + (s-1) cos u),   K(s) = [[s - 1, " + ("-" if sgn > 0 else "+") + "i(s - 1)], [" + ("+" if sgn > 0 else "-") + "i(s - 1), s - 5]],")
+    print("      K independent of the angle, with the eigenvalues (s - 3) +- sqrt(s^2 - 2s + 5): one positive, one negative for every s > 1.  So 'real part = 2 cos(u/2) at all angles'")
+    print("      is ONE linear condition, Tr(rho K) = 0, on the polarisation state rho: the normal polarisation alone gives s = 1, the in-plane one s = 5, equal weights s = 3;")
+    print("      some state satisfies it at every energy.  At s = 3 the link operator itself is not a single harmonic (K has the eigenvalues +-2 sqrt2); only its trace is.")
+
+    # R3: one internal state per direction
+    def one_channel(H, dirs, vec):
+        N = len(dirs)
+        V = np.zeros((4 * N, N), dtype=complex)
+        for j, n in enumerate(dirs):
+            v = np.array(vec(j, n), dtype=complex)
+            V[4 * j:4 * j + 4, j] = v / np.linalg.norm(v)
+        return V, V.conj().T @ H @ V
+
+    def koide(v):
+        return sum(x * x for x in v) / sum(v) ** 2
+    _, Mc = one_channel(H3, tri_dirs, lambda j, n: [1, 1j, 0, 0])
+    ec = np.linalg.eigvalsh(Mc)
+    Vs, Ms = one_channel(H3, tri_dirs, lambda j, n: [0, 1, -cmath.exp(1j * 2 * PI * j / 3), 0])
+    es, vs = np.linalg.eigh(Ms)
+    bloch = Vs @ vs[:, 0]
+    resid = float(np.linalg.norm(H3 @ bloch - es[0] * bloch))
+    print("  R3. rings with ONE internal state per direction (their centres are true levels of an N x N matrix), s = 3:")
+    print(f"      a) spin up along the normal, circularly polarised photon: levels {ec[0]:+.6f}, {ec[1]:.6f}, {ec[2]:.6f} = 0, 3 -+ sqrt3/2; Koide number {koide(ec):.6f} = 13/24;")
+    print(f"      b) the equal-weight superposition of 'up, normal' and 'down, in-plane': levels {es[0]:+.6f}, {es[1]:.6f}, {es[2]:.6f} = 0, 3 -+ sqrt3; Koide number {koide(es):.6f}.")
+    print(f"         This is the centre rewritten as an expectation value: the state with the level 0 is not an eigenstate of the full 12 x 12 matrix (residual {resid:.6f} = sqrt2).")
+
+    def spin_state(n, sign):
+        sig = np.array([[n[2], n[0] - 1j * n[1]], [n[0] + 1j * n[1], -n[2]]])
+        w, v = np.linalg.eigh(sig)
+        return v[:, 0] if sign < 0 else v[:, 1]
+
+    def hel(j, n):                                   # photon helicity +1, electron spin against the photon direction: total helicity 1/2
+        return np.kron(spin_state(n, -1), np.array([1, 1j]) / math.sqrt(2))
+    rows = []
+    for nm, dirs in (("triangle", planar(3)), ("pentagon", planar(5)), ("tetrahedron", tet)):
+        e2 = np.linalg.eigvalsh(one_channel(restricted(2.0, dirs), dirs, hel)[1])
+        e3 = np.linalg.eigvalsh(one_channel(restricted(3.0, dirs), dirs, hel)[1])
+        rows.append(f"{nm}: s = 2: " + ", ".join(f"{abs(v) if abs(v) < 5e-10 else v:.4f}" for v in e2) + f";  s = 3: smallest |level| {min(abs(e3)):.4f}")
+    dh = 0.0
+    for _ in range(12):
+        s, u = rng.uniform(1.1, 10.0), rng.uniform(0.05, PI - 0.05)
+        dirs = [(1.0, 0.0, 0.0), (math.cos(u), math.sin(u), 0.0)]
+        a = one_channel(restricted(s, dirs), dirs, hel)[1][1, 0]
+        dh = max(dh, abs(abs(a) - 2 * math.cos(u / 2) * ((2 * s - 1) + math.cos(u)) / ((s + 1) + (s - 1) * math.cos(u))))
+    print(f"      c) one state of total helicity 1/2 per direction: the amplitude has the modulus 2 cos(u/2) ((2s - 1) + cos u)/((s + 1) + (s - 1) cos u) ({dh:.0e} at twelve random points);")
+    print("         at s = 2 it is 2 cos(u/2) exactly, a pure partial wave of angular momentum 1/2, so the N x N matrix has rank two and N - 2 zero levels for ANY set of directions:")
+    for r in rows:
+        print("         " + r)
+    print("      -> a zero at s = 3 is not confined to the read-out of the summary, and a third read-out gives zeros to odd rings and to the tetrahedron alike, but at s = 2, not at s = 3.")
+
+    # R4: the true zero levels of the full 12 x 12 matrix of the triangle
+    xr = [z.real for z in np.roots([1, -1, -1, -3]) if abs(z.imag) < 1e-9][0]
+    lev0 = float(min(abs(np.linalg.eigvalsh(restricted(xr * xr, tri_dirs)))))
+
+    def smallest(kap):
+        return float(min(abs(np.linalg.eigvalsh(restricted(3.0, tri_dirs, kappa=kap)))))
+
+    def argmin(lo, hi):
+        gr = (math.sqrt(5) - 1) / 2
+        for _ in range(70):
+            c, d = hi - gr * (hi - lo), lo + gr * (hi - lo)
+            if smallest(c) < smallest(d):
+                hi = d
+            else:
+                lo = c
+        return (lo + hi) / 2
+    zs = [argmin(*iv) for iv in ((-1.65, -1.55), (-1.05, -0.95), (3.1, 3.2))]
+    kn = argmin(-0.3, -0.1)
+    print(f"  R4. true zero levels of the full matrix of the triangle.  At g = 2: only at s = {xr * xr:.9f}, where sqrt(s) = {xr:.9f} is the real root of x^3 - x^2 - x - 3 (smallest |level| {lev0:.0e}).")
+    print("      At s = 3 with the Pauli term: at kappa = " + ", ".join(f"{k:+.6f} (g = {2 * (1 + k):+.4f}; {smallest(k):.0e})" for k in zs) + ";")
+    print(f"      near g = 2 the smallest |level| has a local minimum {smallest(kn):.6f} at kappa = {kn:+.6f}, and it is {smallest(0.0):.6f} at kappa = 0.  No level vanishes at g = 2.")
+
+    # R5: tangency if and only if the angle in the rest frame is a right angle
+    dt_, h = 0.0, 1e-6
+    for _ in range(12):
+        s, u = rng.uniform(1.1, 10.0), rng.uniform(0.05, PI - 0.05)
+        th = 2 * math.atan2(math.sin(u / 2), math.sqrt(s) * math.cos(u / 2))
+        eps = (s - 1) / 2
+        w = 1 + eps * (1 - math.cos(th))
+        t0 = np.trace(link(s, u)) / 2
+        dte = (np.trace(link(s, u, h)) - np.trace(link(s, u, -h))) / 2 / (2 * h) / (-1.0)       # de/dkappa = -1 at kappa = 0
+        dt_ = max(dt_, abs((np.conj(t0) * dte).real - (-eps * math.sin(th) ** 2 * math.cos(th) / w)))
+    row = []
+    for s in (2.0, 2.5, 3.0, 3.5, 4.0):
+        num = (qd(means(s, 1e-5))[0] - qd(means(s, -1e-5))[0]) / 2e-5
+        row.append(f"s = {s}: {num:+.6f} against {(s - 1) * (s - 3) / (2 * (s + 3) ** 2):+.6f}")
+    print(f"  R5. the Pauli term enters as t = t0 + e F with Re(conj(t0) F) = -eps sin^2(theta) cos(theta)/w ({dt_:.0e} at twelve random points): for 0 < u < pi the motion is tangent")
+    print("      to |t| = const if and only if the angle in the rest frame is a right angle.  On the closed ring of three dQ/dkappa at kappa = 0 is (s - 1)(s - 3)/(2 (s + 3)^2):")
+    print("      " + ";  ".join(row) + ".")
+    print("      -> tangency and the phase of 45 degrees have one cause (the term with cos(theta) drops out); neither is a further coincidence of s = 3.")
+    # R6: the split into two diagrams is gauge dependent, even under shifts that keep the turn by 120 degrees a symmetry
+    _, g0_, ID_, slash_, mink_, _sp = _dirac_tools()
+
+    def shifted(s, dirs, c, parts):
+        """As restricted(), with the in-plane polarisation vector of every site shifted by c k/|k| (a gauge transformation)."""
+        st = [site(s, n) for n in dirs]
+        N = len(dirs)
+        pols = []
+        for k, p, pol, sp in st:
+            kk = math.sqrt(k[1] ** 2 + k[2] ** 2 + k[3] ** 2)
+            pols.append((tuple(a + c * b / kk for a, b in zip(pol[0], k)), pol[1]))
+        H = np.zeros((4 * N, 4 * N), dtype=complex)
+        for b in range(N):
+            k2, p2, _, sp2 = st[b]
+            ub = [x.conj() @ g0_ for x in sp2]
+            for a in range(N):
+                k1, p1, _, sp1 = st[a]
+                P = tuple(x + y for x, y in zip(p1, k1))
+                q = tuple(x - y for x, y in zip(p1, k2))
+                for ji in range(2):
+                    e1m = slash_(pols[a][ji])
+                    for jf in range(2):
+                        e2m = slash_(pols[b][jf])
+                        G = parts[0] * (e2m @ (slash_(P) + ID_) @ e1m) / (mink_(P, P) - 1) + parts[1] * (e1m @ (slash_(q) + ID_) @ e2m) / (mink_(q, q) - 1)
+                        for sf in range(2):
+                            for si in range(2):
+                                H[4 * b + 2 * sf + jf, 4 * a + 2 * si + ji] = ub[sf] @ G @ sp1[si]
+        return H
+    c_ = 0.3
+    d_sum = abs(shifted(3.0, tri_dirs, c_, (1.0, 1.0)) - H3).max()
+    cl = [(v, m) for v, m in clusters(np.linalg.eigvalsh((lambda X: (X + X.conj().T) / 2)(shifted(3.0, tri_dirs, c_, (1.0, 0.0))))) if abs(v) > 1e-9]
+    herm = abs((lambda X: X - X.conj().T)(shifted(3.0, tri_dirs, c_, (1.0, 0.0)))).max()
+    nz = [v for v, m in cl]
+    print(f"  R6. the split into the two diagrams is not gauge invariant.  Shift of the in-plane polarisation vectors by {c_} k/|k| (the turn by 120 degrees stays a symmetry):")
+    print(f"      the sum changes by {d_sum:.0e}; the direct diagram alone (Hermitian to {herm:.0e}) now has the non-zero levels " + ", ".join(f"{v:.4f} x{m}" for v, m in cl)
+          + f" instead of 3 -+ sqrt3 (Koide number {sum(v * v for v in nz) / sum(nz) ** 2 if len(nz) == 2 else float('nan'):.4f} instead of 2/3).")
+    print("      -> 'the ideal triple is the spectrum of the electron-pole diagram' is a statement about one gauge (transverse polarisations in the centre-of-mass frame).")
+    d7 = 0.0
+    for _ in range(12):
+        s = rng.uniform(1.1, 10.0)
+        m_ = sorted(type_means(restricted(s, tri_dirs)), reverse=True)
+        want = sorted([9 * (s + 1) / (2 * (s + 3)) * (1 + 1 / math.sqrt(s)), 9 * (s + 1) / (2 * (s + 3)) * (1 - 1 / math.sqrt(s)), -3 * (s - 3) / (s + 3)], reverse=True)
+        d7 = max(d7, max(abs(a - b) for a, b in zip(m_, want)))
+    print(f"  R7. gauge-invariant form of the same fact: the centres of the full ring of three at ANY energy are E+- = [9(s + 1)/(2(s + 3))](1 +- 1/sqrt s), E0 = -3(s - 3)/(s + 3)")
+    print(f"      ({d7:.0e} at twelve random energies).  The two non-zero centres are always in the ratio (sqrt s + m)/(sqrt s - m); when E0 = 0 their Koide number is (1 + m^2/s)/2.")
+    print("      The single coincidence: E0 vanishes at the same s = 3 m^2 at which (1 + m^2/s)/2 = 2/3.")
+
+    # R8: the block of the symmetry type 3/2 at any energy and any kappa
+    P32 = PJ[1]
+    w32, V32 = np.linalg.eigh((P32 + P32.conj().T) / 2)
+    B32 = V32[:, [i for i in range(12) if w32[i] > 0.5]]
+    d8t, d8d = 0.0, 0.0
+    for _ in range(12):
+        s, kap = rng.uniform(1.1, 10.0), rng.uniform(-3.0, 2.0)
+        Gk = (1 + kap) ** 2
+        blk = B32.conj().T @ restricted(s, tri_dirs, kappa=kap) @ B32
+        d8t = max(d8t, abs(np.trace(blk).real / 2 - 3 * ((5 - s) - (s - 1) * Gk) / (2 * (s + 3))))
+        d8d = max(d8d, abs(np.linalg.det(blk).real - (-36 * (s - 1) * Gk / (s + 3) ** 2)))
+    z0 = [float(min(abs(np.linalg.eigvalsh(restricted(s, tri_dirs, kappa=-1.0))))) for s in (1.5, 2.0, 3.0, 5.0, 9.0)]
+    print(f"  R8. the 2 x 2 block of the symmetry type 3/2 at any energy and any kappa is (3/(s + 3)) [[-(s - 1) G, i (s - 1) g/2], [-i (s - 1) g/2, 5 - s]], G = (g/2)^2:")
+    print(f"      half-trace 3[(5 - s) - (s - 1) G]/(2 (s + 3)) ({d8t:.0e}), determinant -36 (s - 1) G/(s + 3)^2 ({d8d:.0e}) at twelve random (s, kappa).")
+    print("      A level of this doublet vanishes if and only if g = 0, and then at EVERY energy: smallest |level| of the full matrix at kappa = -1 for s = 1.5, 2, 3, 5, 9: "
+          + ", ".join(f"{v:.0e}" for v in z0) + ".")
+    print("      So at g = 2 the tetrahedron has a true zero level at every energy and the triangle only at s = 4.5386; at g = 0 the triangle has one at every energy")
+    print("      and the tetrahedron has none at the energies tried (R9).")
+    tz = [float(min(abs(np.linalg.eigvalsh(restricted(s, tet, kappa=-1.0))))) for s in (2.0, 3.0)]
+
+    def tsmall(kap, s=2.0):
+        return float(min(abs(np.linalg.eigvalsh(restricted(s, tet, kappa=kap)))))
+
+    def targmin(lo, hi):
+        gr = (math.sqrt(5) - 1) / 2
+        for _ in range(70):
+            c, d = hi - gr * (hi - lo), lo + gr * (hi - lo)
+            if tsmall(c) < tsmall(d):
+                hi = d
+            else:
+                lo = c
+        return (lo + hi) / 2
+    tk = [targmin(*iv) for iv in ((-1.65, -1.55), (2.6, 2.72), (5.35, 5.48))]
+    print(f"  R9. the tetrahedron at g = 0: smallest |level| {tz[0]:.4f} (s = 2), {tz[1]:.4f} (s = 3) - no zero level.  Its zero level of g = 2 comes back at isolated values of kappa that")
+    print("      move with the energy; at s = 2: " + ", ".join(f"{k:+.6f} ({tsmall(k):.0e})" for k in tk) + ".")
+    print("-> no reported number changes.  What changes is the reading: the centres need no choice of a block; 'the real part is a single harmonic' is one linear condition on the")
+    print("   polarisation state and picks every energy for some state (s = 3 for the unpolarised trace, s = 2 for total helicity 1/2); the ideal triple also appears as the true levels")
+    print("   of a ring with one entangled spin-polarisation state per direction; no level of the full matrix of the triangle vanishes at g = 2, s = 3; 'the spectrum of the")
+    print("   electron-pole diagram' holds in one gauge, the gauge-invariant statement being the closed form of the three centres at any energy (R7).")
+
+
+def eigen_channel():
+    section("BS. Ninety-third pass: the state that one act reproduces - rings with one internal state per direction and the exceptional point of the link operator")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 79.  Block 'spin up, normal' + 'spin down, in-plane', turning basis, s = 3, 120 degrees unless stated.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    QL = (ME + MMU + MTAU) / (math.sqrt(ME) + math.sqrt(MMU) + math.sqrt(MTAU)) ** 2
+    SIG = 5.1e-6
+    TH = 2 * PI / 3
+    AE = 1 / 137.035999084 / (2 * PI)
+    rng = random.Random(95)
+    psi = PI / 12 - DL
+    sx = np.array([[0, 1], [1, 0]], dtype=complex)
+    sy = np.array([[0, -1j], [1j, 0]], dtype=complex)
+    sz = np.array([[1, 0], [0, -1]], dtype=complex)
+
+    def link(s, u, kap=0.0, idx=(1, 2)):
+        H = restricted(s, [(1.0, 0.0, 0.0), (math.cos(u), math.sin(u), 0.0)], kappa=kap)
+        ph = [cmath.exp(1j * u / 2) if i < 2 else cmath.exp(-1j * u / 2) for i in idx]
+        return np.diag(ph) @ H[np.ix_([4 + i for i in idx], list(idx))]
+
+    def ring3(v, s=3.0, kap=0.0, idx=(1, 2)):
+        """True levels of the 3 x 3 matrix with the internal state v (turning basis) on every direction, cut out of the full 12 x 12 matrix."""
+        H = restricted(s, tri_dirs, kappa=kap)
+        V = np.zeros((12, 3), dtype=complex)
+        for j in range(3):
+            a = TH * j
+            for c, i in zip(v, idx):
+                V[4 * j + i, j] = c * (cmath.exp(-1j * a / 2) if i < 2 else cmath.exp(1j * a / 2))
+        M = V.conj().T @ H @ V
+        return np.linalg.eigvalsh(M), M
+
+    def qd3(ev):
+        """Koide number and folded angle of three levels read as square roots of masses (signs kept)."""
+        return qd([ev[2], ev[0], ev[1]]) if False else qd(sorted(ev, reverse=True))
+
+    def bloch(v):
+        v = np.array(v, dtype=complex) / np.linalg.norm(v)
+        return [float((v.conj() @ m @ v).real) for m in (sx, sy, sz)]
+
+    def state(n):
+        """A state with the Bloch vector n."""
+        th, ph = math.acos(max(-1.0, min(1.0, n[2]))), math.atan2(n[1], n[0])
+        return np.array([math.cos(th / 2), cmath.exp(1j * ph) * math.sin(th / 2)])
+    A0 = link(3.0, TH)
+    v0, w0 = np.array([1, 1]) / math.sqrt(2), np.array([1, -1]) / math.sqrt(2)
+
+    # E1
+    dev, sgn = 1e9, 0
+    sts = [state(unit((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1)))) for _ in range(200)]
+    for sg in (+1, -1):
+        d_ = 0.0
+        for v in sts:
+            n = bloch(v)
+            d_ = max(d_, abs(v.conj() @ A0 @ v - (1 + 1j) * (1 + (n[2] - sg * 1j * n[1]) / 2)))
+        if d_ < dev:
+            dev, sgn = d_, sg
+    d_ring, qs = 0.0, []
+    for v in sts[:40]:
+        ev, M = ring3(v)
+        tv = v.conj() @ A0 @ v
+        want = sorted(2 + 2 * (tv * cmath.exp(-1j * (2 * k + 1) * PI / 3)).real for k in range(3))
+        d_ring = max(d_ring, max(abs(a - b) for a, b in zip(sorted(ev), want)), abs(M[0, 0] - 2))
+    for v in sts:
+        tv = v.conj() @ A0 @ v
+        qs.append((1 + abs(tv) ** 2 / 2) / 3)
+    print(f"  E1. the link as a function of the internal state v with the Bloch vector n (200 random states): t_v = (1 + i)(1 + z), z = (n_z {'-' if sgn > 0 else '+'} i n_y)/2, to {dev:.0e};")
+    print(f"      the levels of the 3 x 3 matrix cut out of the full matrix are 2 + 2 Re(t_v e^(-i phi_k)), on-site 2 ({d_ring:.0e}).  Pure states fill the disc |z| <= 1/2:")
+    print(f"      Koide number (1 + |1 + z|^2)/3 between 5/12 = 0.4167 and 13/12 = 1.0833 (sample: {min(qs):.4f} .. {max(qs):.4f}); angle pi/12 - arg(1 + z), within pi/12 +- pi/6.")
+    ny_sign = -sgn                                   # z = (n_z - sgn i n_y)/2
+
+    # E2
+    def state_for(zc, branch=+1):
+        nz, ny = 2 * zc.real, -sgn * 2 * zc.imag
+        return state((branch * math.sqrt(max(0.0, 1 - nz * nz - ny * ny)), ny, nz))
+    zl = cmath.exp(1j * psi) - 1
+    rows = []
+    for br in (+1, -1):
+        vl = state_for(zl, br)
+        ev, _ = ring3(vl)
+        q_, d_ = qd3(ev)
+        n = bloch(vl)
+        tilt = math.degrees(math.acos(max(-1.0, min(1.0, br * n[0]))))
+        rows.append(f"n = ({n[0]:+.6f}, {n[1]:+.6f}, {n[2]:+.6f}), tilt {tilt:.4f} deg from n = {'+' if br > 0 else '-'}x: Koide number - 2/3 = {q_ - 2 / 3:+.1e}, angle {d_:.7f}")
+    dcurve = 0.0
+    for k in range(-12, 13):
+        ps_ = 2 * math.asin(0.25) * k / 12
+        zc = cmath.exp(1j * ps_) - 1
+        ev, _ = ring3(state_for(zc))
+        dcurve = max(dcurve, abs(qd3(ev)[0] - 2 / 3))
+    print(f"  E2. Koide's relation holds for the states with |1 + z| = 1, i.e. n_z = -(n_y^2 + n_z^2)/4: a curve on the Bloch sphere through n = +-x (the two equal-weight states);")
+    print(f"      along it the phase covers pi/12 +- 2 arcsin(1/4) = pi/12 +- {2 * math.asin(0.25):.4f} (25 states of the curve: Koide number - 2/3 within {dcurve:.0e}).  The measured triple:")
+    for r in rows:
+        print("      " + r)
+    print(f"      (measured angle {DL:.7f}).  An unremarkable point of the curve: two parameters of the state for two numbers.")
+
+    # E3, E4
+    def rot_state(m, om):
+        m = unit(m)
+        U = math.cos(om / 2) * np.eye(2) - 1j * math.sin(om / 2) * (m[0] * sx + m[1] * sy + m[2] * sz)
+        return U @ v0
+
+    def qd_state(v):
+        tv = v.conj() @ A0 @ v
+        zz = tv / (1 + 1j) - 1
+        return (1 + abs(1 + zz) ** 2) / 3, PI / 12 - cmath.phase(1 + zz)
+    print("  E3. a rigid rotation of the state about a fixed axis of the Bloch sphere, starting from the equal-weight state n = +x (closed list of axes):")
+    axes = (("z", (0, 0, 1)), ("y", (0, 1, 0)), ("(0, 1, 1)/sqrt2", (0, 1, 1)), ("(0, 1, -1)/sqrt2", (0, 1, -1)), ("(1, 0, -2)/sqrt5 [fitted]", (1, 0, -2)))
+    for nm, m in axes:
+        h = 1e-4
+        dq = (qd_state(rot_state(m, h))[0] - qd_state(rot_state(m, -h))[0]) / (2 * h)
+        dd = (qd_state(rot_state(m, h))[1] - qd_state(rot_state(m, -h))[1]) / (2 * h)
+        txt = f"dQ/d omega = {dq:+.6f}, d angle/d omega = {dd:+.6f}"
+        if abs(dq) < 1e-7 and abs(dd) > 1e-3:
+            lo, hi = (0.0, 0.3) if dd < 0 else (-0.3, 0.0)
+            f = lambda om: qd_state(rot_state(m, om))[1] - DL
+            flo = f(lo)
+            for _ in range(80):
+                mid = (lo + hi) / 2
+                fm = f(mid)
+                if flo * fm <= 0:
+                    hi = mid
+                else:
+                    lo, flo = mid, fm
+            om = (lo + hi) / 2
+            q_ = qd_state(rot_state(m, om))[0]
+            txt += f": tangent; measured angle at omega = {om:+.6f}, Koide number - 2/3 = {q_ - 2 / 3:+.3e} ({(q_ - 2 / 3) / SIG:+.2f} sigma)"
+            if "fitted" in nm:
+                txt += f"; closed form -(4/75)(1 - cos omega)^2 = {-(4 / 75) * (1 - math.cos(om)) ** 2:+.3e}"
+        elif abs(dd) < 1e-7:
+            txt += ": the angle does not move (radial motion)"
+        else:
+            txt += ": not tangent (measure M1 fails)"
+        print(f"      axis {nm}: {txt}")
+    rows, dform = [], 0.0
+    for a_deg in (0.0, 45.0, 90.0, math.degrees(math.atan2(-2, 1)) % 180, 135.0):
+        a = math.radians(a_deg)
+        m = (math.cos(a), 0.0, math.sin(a))
+        for om in (0.2, 0.5, 1.0):
+            want = math.sin(a) * (math.cos(a) + math.sin(a) / 2) * (1 - math.cos(om)) - math.sin(a) ** 4 / 4 * (1 - math.cos(om)) ** 2
+            dform = max(dform, abs(3 * (qd_state(rot_state(m, om))[0] - 2 / 3) - want))
+        worst = max(abs(qd_state(rot_state(m, om))[0] - 2 / 3) for om in (0.2, 0.5, 1.0))
+        rows.append(f"a = {a_deg:.2f} deg: {worst:.1e}")
+    print("  E4. no rigid rotation follows the circle exactly.  Only the axes m = (cos a, 0, sin a) are tangent, and for them the defect is")
+    print(f"      |1 + z|^2 - 1 = sin a (cos a + sin a / 2)(1 - cos omega) - (sin^4 a / 4)(1 - cos omega)^2   (to {dform:.0e}):")
+    print("      it vanishes identically only for a = 0 (the axis through the state itself: no motion); tan a = -2 removes the first term and leaves -(4/25)(1 - cos omega)^2.")
+    print("      Largest |Q - 2/3| at omega = 0.2, 0.5, 1.0 for " + ";  ".join(rows) + ".")
+
+    # E5
+    def eig_channels(s, kap, idx=(1, 2)):
+        A = link(s, TH, kap, idx)
+        lam, vec = np.linalg.eig(A)
+        out = []
+        for k in range(2):
+            v = vec[:, k] / np.linalg.norm(vec[:, k])
+            ev, M = ring3(v, s, kap, idx)
+            q_, d_ = qd3(ev)
+            out.append((lam[k], v, ev, q_, d_, M[0, 0].real))
+        out.sort(key=lambda t: t[4])
+        return out, abs(np.vdot(vec[:, 0] / np.linalg.norm(vec[:, 0]), vec[:, 1] / np.linalg.norm(vec[:, 1])))
+    lam0, vec0 = np.linalg.eig(A0)
+    ov0 = abs(np.vdot(vec0[:, 0], vec0[:, 1]))
+    print(f"  E5. the eigenvectors of the link operator (the internal states that one act returns to themselves).  kappa = 0: eigenvalues {lam0[0]:.6f}, {lam0[1]:.6f},")
+    print(f"      overlap of the two numerical eigenvectors {ov0:.8f}: ONE eigenvector, (1, 1)/sqrt2 (defect {np.linalg.norm(A0 @ v0 - (1 + 1j) * v0):.0e}); its partner (1, -1)/sqrt2 is the eigenvector of A^+ (defect {np.linalg.norm(A0.conj().T @ w0 - (1 - 1j) * w0):.0e}).")
+    print("      With the Pauli term the exceptional point splits (relative shift z = lambda/(1 + i) - 1; one-state ring of each eigenvector, on-site term included):")
+    for kap in (AE, 0.001, 0.01, -0.001, -0.01):
+        ch, ov = eig_channels(3.0, kap)
+        e = (1 - (1 + kap) ** 2) / 2
+        rk = math.sqrt(abs(kap))
+        lead = [1j * e / 2 + sg * (1j * rk * (1 + 0.75 * kap) + 0.375 * rk ** 3) for sg in (+1, -1)] if kap > 0 else [1j * e / 2 + sg * rk for sg in (+1, -1)]
+        zs = [c[0] / (1 + 1j) - 1 for c in ch]
+        dl = max(min(abs(z - l) for l in lead) for z in zs)
+        tag = "alpha/2pi" if kap == AE else f"{kap:+.3f}"
+        print(f"      kappa = {tag}: " + ";  ".join(f"z = {z.real:+.6f}{z.imag:+.6f}i, angle {c[4]:.6f}, Koide - 2/3 = {c[3] - 2 / 3:+.3e}, on-site {c[5]:.7f}" for z, c in zip(zs, ch))
+              + f"  (overlap of the two states {ov:.4f}; against the expansion: {dl:.0e})")
+    chS, _ = eig_channels(3.0, AE)
+    print(f"      Schwinger's value kappa = alpha/2pi = {AE:.8f}, sqrt(kappa) = {math.sqrt(AE):.6f}: angles {chS[0][4]:.5f} and {chS[1][4]:.5f}, Koide - 2/3 = {chS[0][3] - 2 / 3:+.2e} and {chS[1][3] - 2 / 3:+.2e};")
+    print(f"      measured {DL:.7f} and {(QL - 2 / 3):+.1e} +- {SIG:.1e}:  the angle is off by {chS[0][4] - DL:+.5f} ({(chS[0][4] - DL) / 6.3e-6:+.0f} sigma), Koide's number by {(chS[0][3] - QL) / SIG:+.0f} sigma.  NOT a hit.")
+    f = lambda kap: eig_channels(3.0, kap)[0][0][4] - DL
+    lo, hi = 0.0012, 0.0022
+    flo = f(lo)
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        fm = f(mid)
+        if flo * fm <= 0:
+            hi = mid
+        else:
+            lo, flo = mid, fm
+    ks = (lo + hi) / 2
+    cs_ = eig_channels(3.0, ks)[0][0]
+    print(f"      the measured angle would need kappa = {ks:.7f} = {ks / AE:.4f} x alpha/2pi, and then Koide - 2/3 = {cs_[3] - 2 / 3:+.3e} ({(cs_[3] - QL) / SIG:+.0f} sigma): near the tangent line again (tan^2(psi)/3 = {math.tan(psi) ** 2 / 3:.3e}).")
+
+    # E6
+    print("  E6. the eigenvalues of the link operator when the energy changes (kappa = 0, 120 degrees): the discriminant is proportional to 3(3s - 1)(s - 3)/(s + 3)^2;")
+    for s in (2.99, 3.01, 3.05):
+        A = link(s, TH)
+        lam = np.linalg.eigvals(A)
+        t = np.trace(A) / 2
+        w = 4 * s / (s + 3)
+        disc = (4 / w) * (3 * (3 * s - 1) * (s - 3) / (s + 3) ** 2) * cmath.exp(-1j * 2 * math.atan2(math.sin(TH / 2), math.sqrt(s) * math.cos(TH / 2)))
+        dd = abs((lam[0] - lam[1]) ** 2 - disc)
+        rel = (lam[0] - t) / (1 + 1j)
+        print(f"      s = {s}: splitting (lambda - t)/(1 + i) = +-({rel.real:+.6f}{rel.imag:+.6f}i), against sqrt(|s - 3|/6) = {math.sqrt(abs(s - 3) / 6):.6f} ({'tangent' if s > 3 else 'radial'}); discriminant formula to {dd:.0e}")
+    f = lambda s: eig_channels(s, 0.0)[0][0][4] - DL
+    lo, hi = 3.004, 3.03
+    flo = f(lo)
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        fm = f(mid)
+        if flo * fm <= 0:
+            hi = mid
+        else:
+            lo, flo = mid, fm
+    ss = (lo + hi) / 2
+    cE = eig_channels(ss, 0.0)[0][0]
+    print(f"      the measured angle at s = {ss:.5f}, and then Koide - 2/3 = {cE[3] - 2 / 3:+.3e}.")
+
+    # E7
+    print("  E7. the rule at an exceptional point: lambda = lambda0 +- sqrt(lambda0 m) + Tr(dA)/2, m = <w| dA |v> with v = (1, 1)/sqrt2, w = (1, -1)/sqrt2 (ONE matrix element):")
+    for kap in (AE, 0.001, -0.001):
+        dA = link(3.0, TH, kap) - A0
+        m = w0.conj() @ dA @ v0
+        lam = np.linalg.eigvals(link(3.0, TH, kap))
+        pred = [(1 + 1j) + sg * cmath.sqrt((1 + 1j) * m) + np.trace(dA) / 2 for sg in (+1, -1)]
+        dp = max(min(abs(l - p) for p in pred) for l in lam)
+        tag = "alpha/2pi" if kap == AE else f"{kap:+.3f}"
+        print(f"      kappa = {tag}: m/lambda0 = {(m / (1 + 1j)).real:+.7f}{(m / (1 + 1j)).imag:+.7f}i (expected -kappa = {-kap:+.7f}); rule against the exact eigenvalues: {dp:.1e}")
+    print(f"      for the measured angle the leading requirement is m/lambda0 = -tan^2(psi) = {-math.tan(psi) ** 2:.6f} = {-math.tan(psi) ** 2 / (2 * AE):.4f} x alpha/pi.")
+
+    # E8
+    ch2, _ = eig_channels(3.0, AE, idx=(0, 3))
+    d8 = max(abs(a - b) for c1, c2 in zip(chS, ch2) for a, b in zip(sorted(c1[2]), sorted(c2[2])))
+    print(f"  E8. the mirror block gives the same level sets (kappa = alpha/2pi: {d8:.0e}).")
+    print("-> the self-reproducing state exists, is unique at the special point and gives the ideal ring; a small correction moves it by its SQUARE ROOT, so the natural")
+    print(f"   size of a QED effect on this read-out is sqrt(alpha/2pi) = {math.sqrt(AE):.4f} rad against the missing turn {psi:.4f} rad - the same order, but Schwinger's term alone")
+    print("   does not give the measured angle, and the motion is along the tangent again.  No mechanism for 2/9; the question is reduced to one matrix element of the")
+    print("   correction to the link operator between the two equal-weight states.  The full one-loop amplitude is not computed here.")
+
+
+def unitarity_echo():
+    section("BT. Ninety-fourth pass, part 1: the absorptive part of the one-loop amplitude from unitarity - the echo through ALL intermediate directions")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 80 (check U3, item F4).  Normalisation M = -e^2 [T0 + (alpha/pi) T1]; unitarity with the two-body phase space gives")
+    print("[T1(f <- i) - conj T1(i <- f)]/(2i) = -((s - 1)/(16 s)) sum over spin'', pol'' of the integral over the full sphere of conj T0(n'' <- f) T0(n'' <- i).  Tree-level input only.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    _, g0, ID, slash, mink, _spinor = _dirac_tools()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    TH = 2 * PI / 3
+    AE = 1 / 137.035999084
+    psi = PI / 12 - DL
+    idx = [1, 2]
+
+    def tblock(s, n_in, n_out):
+        """T0[f, i] for the photon directions n_in -> n_out (index 2 spin + polarisation), as in restricted()."""
+        k1, p1, pol1, sp1 = site(s, n_in)
+        k2, p2, pol2, sp2 = site(s, n_out)
+        P = tuple(x + y for x, y in zip(p1, k1))
+        q = tuple(x - y for x, y in zip(p1, k2))
+        Sp, Sq = (slash(P) + ID) / (mink(P, P) - 1), (slash(q) + ID) / (mink(q, q) - 1)
+        ub = [x.conj() @ g0 for x in sp2]
+        T = np.zeros((4, 4), dtype=complex)
+        for ji in range(2):
+            e1m = slash(pol1[ji])
+            for jf in range(2):
+                e2m = slash(pol2[jf])
+                G = e2m @ Sp @ e1m + e1m @ Sq @ e2m
+                for sf in range(2):
+                    for si in range(2):
+                        T[2 * sf + jf, 2 * si + ji] = ub[sf] @ G @ sp1[si]
+        return T
+
+    def kernel(s, n_i, n_f, nth, nph):
+        """K(f <- i) = integral over the sphere of T0(n'' <- n_f)^+ T0(n'' <- n_i)."""
+        xs, ws = np.polynomial.legendre.leggauss(nth)
+        K = np.zeros((4, 4), dtype=complex)
+        for x, w in zip(xs, ws):
+            st = math.sqrt(1 - x * x)
+            for j in range(nph):
+                ph = 2 * PI * (j + 0.5) / nph
+                n2 = (st * math.cos(ph), st * math.sin(ph), float(x))
+                K += w * (2 * PI / nph) * (tblock(s, n_f, n2).conj().T @ tblock(s, n_i, n2))
+        return K
+    n0, nu, nm = (1.0, 0.0, 0.0), (math.cos(TH), math.sin(TH), 0.0), (math.cos(TH), -math.sin(TH), 0.0)
+    chk = max(abs(tblock(3.0, n0, nu) - restricted(3.0, [n0, nu])[4:8, 0:4]).max(), abs(tblock(2.2, n0, n0) - restricted(2.2, [n0])[0:4, 0:4]).max())
+    s = 3.0
+    Kf_lo, Kf = kernel(s, n0, n0, 16, 32), kernel(s, n0, n0, 32, 64)
+    Kl_lo, Kl = kernel(s, n0, nu, 16, 32), kernel(s, n0, nu, 32, 64)
+    Km = kernel(s, n0, nm, 32, 64)
+    conv = max(abs(Kf - Kf_lo).max(), abs(Kl - Kl_lo).max())
+    # the trace of the forward kernel against the closed form of the unpolarised sum, 8 (w + 1/w - sin^2 theta), integrated over the centre-of-mass angle
+    xs, ws = np.polynomial.legendre.leggauss(200)
+    tot = 0.0
+    for x, w in zip(xs, ws):
+        c2sq, s2sq = (1 + x) / 2, (1 - x) / 2
+        D = s * c2sq + s2sq
+        cth, ww = (s * c2sq - s2sq) / D, s / D
+        tot += w * 2 * PI * 8 * (ww + 1 / ww - (1 - cth * cth))
+    xk = (s - 1) / 2
+    kn = 2 * PI * ((1 + xk) / xk ** 3 * (2 * xk * (1 + xk) / (1 + 2 * xk) - math.log(1 + 2 * xk)) + math.log(1 + 2 * xk) / (2 * xk) - (1 + 3 * xk) / (1 + 2 * xk) ** 2)
+    cross = max(abs(Kl[np.ix_([0, 3], idx)]).max(), abs(Kl[np.ix_(idx, [0, 3])]).max())
+    print(f"  T1. the tree block used here equals the project's restricted() ({chk:.0e}); quadrature 32 x 64 against 16 x 32 on the sphere: {conv:.0e}; the kernel does not connect the two mirror blocks ({cross:.0e}).")
+    print(f"  T2. forward kernel, trace = integral of the sum of the sixteen squared amplitudes: {np.trace(Kf).real:.6f}; from the closed form 8 (w + 1/w - sin^2 theta): {tot:.6f};")
+    print(f"      from the Klein-Nishina total cross-section (formula quoted from memory), 16 s sigma/alpha^2: {16 * s * kn:.6f}.  The forward kernel is {abs(Kf - np.trace(Kf) / 4 * np.eye(4)).max():.1e} away from a multiple of the identity.")
+    c = -(s - 1) / (16 * s)
+    Dp = np.diag([cmath.exp(1j * TH / 2), cmath.exp(-1j * TH / 2)])
+    Aabs = c * (Dp @ Kl[np.ix_(idx, idx)])
+    Aabs_m = c * (Dp.conj() @ Km[np.ix_(idx, idx)])
+    herm = abs(Aabs_m - Aabs.conj().T).max()
+    v0, w0 = np.array([1, 1]) / math.sqrt(2), np.array([1, -1]) / math.sqrt(2)
+    lam0 = 1 + 1j
+    A0 = np.diag([cmath.exp(1j * TH / 2), cmath.exp(-1j * TH / 2)]) @ tblock(s, n0, nu)[np.ix_(idx, idx)]
+    mabs = w0.conj() @ Aabs @ v0
+    contrib = 1j * mabs / lam0
+    print(f"  T3. the absorptive part of the link operator at s = 3, 120 degrees, in units of alpha/pi (factor -(s - 1)/(16 s) = {c:.6f}):")
+    print("      A_abs = [[" + ", ".join(f"{z.real:+.6f}{z.imag:+.6f}i" for z in Aabs[0]) + "], [" + ", ".join(f"{z.real:+.6f}{z.imag:+.6f}i" for z in Aabs[1]) + "]];"
+          + f"  A_abs(-u) = A_abs(u)^+ to {herm:.0e};  half-trace {np.trace(Aabs) / 2:.6f}.")
+    print(f"      Its element between the two equal-weight states: <w|A_abs|v> = {mabs.real:+.6f}{mabs.imag:+.6f}i; contribution to m1/lambda0 (A1 = A_disp + i A_abs): {contrib.real:+.6f}{contrib.imag:+.6f}i.")
+    print(f"      For the measured angle the whole m1/lambda0 would have to be about -tan^2(psi) pi/alpha = {-math.tan(psi) ** 2 * PI / AE:+.4f}; the Pauli-term model gives -0.5.")
+    # the echo alone: A = A0 + i (alpha/pi) A_abs; the dispersive combination is A0 itself
+    A = A0 + 1j * (AE / PI) * Aabs
+    lam, vec = np.linalg.eig(A)
+    rows = []
+    for k in range(2):
+        v = vec[:, k] / np.linalg.norm(vec[:, k])
+        te = v.conj() @ A0 @ v
+        rows.append((PI / 3 - cmath.phase(te), PI / 3 - cmath.phase(lam[k]), (1 + abs(te) ** 2 / 2) / 3))
+    rows.sort()
+    print("  T4. the echo ALONE (no dispersive part, which needs the loop integrals): link A0 + i (alpha/pi) A_abs; its two eigenvectors give the angles")
+    print("      " + " and ".join(f"{r[0]:.6f} (from the eigenvalue {r[1]:.6f}; Koide number - 2/3 = {r[2] - 2 / 3:+.2e})" for r in rows) + f"; measured {DL:.7f}.")
+    print(f"      Leading-order estimate Im sqrt((alpha/pi) i <w|A_abs|v>/lambda0) = {cmath.sqrt((AE / PI) * contrib).imag:+.6f} rad against the missing turn {psi:.6f} rad.")
+    fw = c * Kf[np.ix_(idx, idx)]
+    print("      Forward (on-site) absorptive block: [[" + ", ".join(f"{z.real:+.6f}{z.imag:+.6f}i" for z in fw[0]) + "], [" + ", ".join(f"{z.real:+.6f}{z.imag:+.6f}i" for z in fw[1])
+          + f"]]: the levels acquire imaginary parts of the order {AE / PI * np.trace(fw).real / 2:+.1e} (they become resonances with a width).")
+    print("-> this is one part of the one-loop correction, fixed by unitarity and by the tree amplitude alone; the dispersive part is computed separately (part 2) and only the sum is meaningful.")
+
+
+def three_hints():
+    section("BU. Ninety-fifth pass: three hints - the octahedron and the rotating internal state (tree level, no free parameter)")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 81 (parts O and V).")
+    import itertools
+    np, restricted, clusters, unit, site = _ring_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    TH = 2 * PI / 3
+    octa = [(1.0, 0.0, 0.0), (-1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, -1.0, 0.0), (0.0, 0.0, 1.0), (0.0, 0.0, -1.0)]
+
+    def qdel(tri):
+        t = sorted(tri, reverse=True)
+        return qd(t)
+    ntr = 0
+    best = (9.0, None)
+    print("  O1. the octahedron (six directions +-x, +-y, +-z), levels x multiplicity:")
+    for s in (2.0, 3.0):
+        cl = clusters(np.linalg.eigvalsh(restricted(s, octa)))
+        cd = clusters(np.linalg.eigvalsh(restricted(s, octa, parts=(1.0, 0.0))))
+        print(f"      s = {s}: " + ", ".join(f"{v:+.6f} x{m}" for v, m in cl))
+        print(f"               direct diagram alone: " + ", ".join(f"{v:+.6f} x{m}" for v, m in cd))
+        vals = [v for v, m in cl]
+        rows = []
+        for tr in itertools.combinations(vals, 3):
+            if min(abs(x) for x in tr) < 1e-9 and sum(abs(x) < 1e-9 for x in tr) > 1:
+                continue
+            for sg in ((1, 1, 1),):
+                q_, d_ = qdel(list(tr))
+                ntr += 1
+                dist = abs(q_ - 2 / 3) + abs(d_ - DL)
+                rows.append((dist, q_, d_, tr))
+                if dist < best[0]:
+                    best = (dist, (s, q_, d_, tr))
+        rows.sort()
+        print(f"      O2. {len(rows)} triples of distinct levels; nearest to the leptons: " + ";  ".join(f"({', '.join(f'{x:+.4f}' for x in tr)}): Q = {q_:.5f}, angle {d_:.5f}" for _, q_, d_, tr in rows[:3]))
+    zs = []
+    grid = [1.02 + 0.02 * j for j in range(450)]
+    zmin = min((float(min(abs(np.linalg.eigvalsh(restricted(s, octa))))), s) for s in grid)
+    nz = [sum(1 for v in np.linalg.eigvalsh(restricted(s, octa)) if abs(v) < 1e-9) for s in (1.5, 2.0, 3.0, 5.0, 9.0)]
+    print(f"      zero levels at s = 1.5, 2, 3, 5, 9: {nz} of 24; smallest |level| over 1 < s <= 10: {zmin[0]:.2e} at s = {zmin[1]:.2f}.")
+    print("  V1. the rotating internal state on the ring of three at s = 3: state on the direction j is U^j v, U = exp(-i omega m.sigma/2), U^3 = +-1:")
+    sx = np.array([[0, 1], [1, 0]], dtype=complex)
+    sy = np.array([[0, -1j], [1j, 0]], dtype=complex)
+    sz = np.array([[1, 0], [0, -1]], dtype=complex)
+    H2 = restricted(3.0, [(1.0, 0.0, 0.0), (math.cos(TH), math.sin(TH), 0.0)])
+    A0 = np.diag([cmath.exp(1j * TH / 2), cmath.exp(-1j * TH / 2)]) @ H2[np.ix_([5, 6], [1, 2])]
+    for nm, m in (("x", sx), ("y", sy), ("z", sz)):
+        for om in (TH, 2 * TH):
+            U = math.cos(om / 2) * np.eye(2) - 1j * math.sin(om / 2) * m
+            sgn = (np.linalg.matrix_power(U, 3)[0, 0]).real          # +1 or -1
+            for vn, v in (("(1,1)", np.array([1, 1]) / math.sqrt(2)), ("(1,-1)", np.array([1, -1]) / math.sqrt(2))):
+                t = (U @ v).conj() @ A0 @ v
+                # circulant with the link t, on-site 2, and the wrap sign -sgn (the turn by 2 pi gives -1, U^3 gives sgn)
+                wrap = -sgn
+                lev = []
+                for k in range(3):
+                    ph = cmath.exp(1j * (2 * PI * k + (PI if wrap < 0 else 0.0)) / 3)
+                    lev.append(2 + 2 * (t * ph.conjugate()).real)
+                q_, d_ = qdel(lev)
+                ntr += 1
+                dist = abs(q_ - 2 / 3) + abs(d_ - DL)
+                if dist < best[0]:
+                    best = (dist, ("V", nm, om, vn, q_, d_))
+                print(f"      axis {nm}, omega = {om / PI:.4f} pi, v = {vn}/sqrt2: link {t.real:+.6f}{t.imag:+.6f}i, levels " + ", ".join(f"{x:+.6f}" for x in sorted(lev)) + f"; Q = {q_:.6f}, angle {d_:.6f}")
+    print(f"-> {ntr} triples examined; measured Q = 0.666665, angle {DL:.6f}; nearest overall: {best[1]}.  No hit expected by chance at this count (about {ntr}e-8).")
+
+
+def three_hints_2():
+    section("BV. Ninety-fifth pass, continued: three perpendicular spin axes, the octahedron scanned in energy, the channel with the positron")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 81 with its supplement.")
+    import itertools
+    np, restricted, clusters, unit, site = _ring_tools()
+    _, g0, ID, slash, mink, spinor = _dirac_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    QL = (ME + MMU + MTAU) / (math.sqrt(ME) + math.sqrt(MMU) + math.sqrt(MTAU)) ** 2
+    TH = 2 * PI / 3
+
+    def qdel(tri):
+        return qd(sorted(tri, reverse=True))
+    # O': spin along three perpendicular axes on the three directions
+    H3 = restricted(3.0, tri_dirs)
+    spin = {}
+    for ax, vec in (("x", (1, 0, 0)), ("y", (0, 1, 0)), ("z", (0, 0, 1))):
+        sig = np.array([[vec[2], vec[0] - 1j * vec[1]], [vec[0] + 1j * vec[1], -vec[2]]])
+        w, v = np.linalg.eigh(sig)
+        spin[ax, +1], spin[ax, -1] = v[:, 1], v[:, 0]
+    pols = {"normal": np.array([0, 1]), "in-plane": np.array([1, 0]), "circular +": np.array([1, 1j]) / math.sqrt(2), "circular -": np.array([1, -1j]) / math.sqrt(2)}
+    rows = []
+    for perm in itertools.permutations("xyz"):
+        for sg in itertools.product((1, -1), repeat=3):
+            for pn, pv in pols.items():
+                V = np.zeros((12, 3), dtype=complex)
+                for j in range(3):
+                    V[4 * j:4 * j + 4, j] = np.kron(spin[perm[j], sg[j]], pv)
+                ev = np.linalg.eigvalsh(V.conj().T @ H3 @ V)
+                q_, d_ = qdel(list(ev))
+                rows.append((abs(q_ - QL) + abs(d_ - DL), q_, d_, perm, sg, pn, ev))
+    rows.sort(key=lambda r: r[0])
+    nzero = sum(1 for r in rows if min(abs(r[6])) < 1e-9)
+    nid = sum(1 for r in rows if abs(r[1] - 2 / 3) < 1e-9 and abs(r[2] - PI / 12) < 1e-9)
+    dist = sorted({(round(r[1], 6), round(r[2], 6)) for r in rows})
+    print(f"  O'. spin along three perpendicular axes on the three directions (s = 3): {len(rows)} rings, {len(dist)} different (Q, angle) pairs; rings with a zero level: {nzero}; rings equal to the ideal: {nid}.")
+    print("      Koide numbers from %.4f to %.4f.  Nearest to the leptons:" % (min(r[1] for r in rows), max(r[1] for r in rows)))
+    for r in rows[:3]:
+        print(f"        axes {''.join(r[3])}, signs {r[4]}, polarisation {r[5]}: levels " + ", ".join(f"{x:+.5f}" for x in r[6]) + f"; Q = {r[1]:.6f}, angle {r[2]:.6f}")
+    # O3: the octahedron scanned in energy
+    octa = [(1.0, 0.0, 0.0), (-1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, -1.0, 0.0), (0.0, 0.0, 1.0), (0.0, 0.0, -1.0)]
+
+    def branches(s):
+        return [v for v, m in clusters(np.linalg.eigvalsh(restricted(s, octa)), tol=1e-6)]
+    grid = [1.1 + 0.05 * j for j in range(179)]
+    br = [branches(s) for s in grid]
+    hits = []
+    if all(len(b) == 8 for b in br):
+        for tr in itertools.combinations(range(8), 3):
+            f = [qdel([b[i] for i in tr])[0] - 2 / 3 for b in br]
+            for k in range(len(grid) - 1):
+                if f[k] * f[k + 1] < 0 and abs(f[k]) < 0.05:
+                    lo, hi, flo = grid[k], grid[k + 1], f[k]
+                    for _ in range(40):
+                        mid = (lo + hi) / 2
+                        fm = qdel([branches(mid)[i] for i in tr])[0] - 2 / 3
+                        if flo * fm <= 0:
+                            hi = mid
+                        else:
+                            lo, flo = mid, fm
+                    sm = (lo + hi) / 2
+                    hits.append((abs(qdel([branches(sm)[i] for i in tr])[1] - DL), sm, tr, qdel([branches(sm)[i] for i in tr])[1]))
+        hits.sort()
+        print(f"  O3. the octahedron, 1.1 <= s <= 10: eight level branches, 56 triples; Q = 2/3 is crossed {len(hits)} times; the angles there: "
+              + ", ".join(f"{h[3]:.4f} (s = {h[1]:.3f})" for h in hits[:8]) + (" ..." if len(hits) > 8 else "") + f"; measured {DL:.4f}.")
+    else:
+        print("  O3. the number of level branches of the octahedron changes on the grid (crossings): " + str(sorted({len(b) for b in br})) + "; scan not made.")
+    # A: annihilation e- e+ -> gamma gamma on three directions
+    def vspinor(p, up):
+        E = math.sqrt(1 + p[1] ** 2 + p[2] ** 2 + p[3] ** 2)
+        n = math.sqrt(E + 1)
+        chi = np.array([1, 0], dtype=complex) if up else np.array([0, 1], dtype=complex)
+        sp = np.array([[p[3], p[1] - 1j * p[2]], [p[1] + 1j * p[2], -p[3]]])
+        return np.concatenate([sp @ chi / n, n * chi])
+
+    def ann(s, dirs):
+        """M[photon state, pair state]: pair e-(p n_a) e+(-p n_a) -> photons along +n_b and -n_b, linear polarisations (shared frame of n_b)."""
+        E = math.sqrt(s) / 2
+        pm = math.sqrt(E * E - 1)
+        N = len(dirs)
+        M = np.zeros((4 * N, 4 * N), dtype=complex)
+        for a, na in enumerate(dirs):
+            pe = (E,) + tuple(pm * x for x in na)
+            pp = (E,) + tuple(-pm * x for x in na)
+            us = [spinor(pe, True), spinor(pe, False)]
+            vs = [vspinor(pp, True).conj() @ g0, vspinor(pp, False).conj() @ g0]
+            for b, nb in enumerate(dirs):
+                k1, _, pol, _ = site(s, nb)
+                k1 = (E,) + tuple(E * x for x in nb)
+                k2 = (E,) + tuple(-E * x for x in nb)
+                q1 = tuple(x - y for x, y in zip(pe, k1))
+                q2 = tuple(x - y for x, y in zip(pe, k2))
+                S1, S2 = (slash(q1) + ID) / (mink(q1, q1) - 1), (slash(q2) + ID) / (mink(q2, q2) - 1)
+                for j1 in range(2):
+                    for j2 in range(2):
+                        G = slash(pol[j2]) @ S1 @ slash(pol[j1]) + slash(pol[j1]) @ S2 @ slash(pol[j2])
+                        for si in range(2):
+                            for sj in range(2):
+                                M[4 * b + 2 * j1 + j2, 4 * a + 2 * si + sj] = vs[sj] @ G @ us[si]
+        return M
+    print("  A. the channel with the positron: pair e- e+ along one of three directions at 120 degrees -> two photons along one of the three axes; singular values x multiplicity:")
+    ntr, bestA = 0, (9.0, None)
+    for s in (5.0, 6.0, 8.0):
+        sv = np.linalg.svd(ann(s, tri_dirs), compute_uv=False)
+        cl = clusters(sv, tol=1e-7)
+        vals = [v for v, m in cl if v > 1e-9]
+        print(f"      s = {s}: " + ", ".join(f"{v:.6f} x{m}" for v, m in cl))
+        for tr in itertools.combinations(vals, 3):
+            q_, d_ = qdel(list(tr))
+            ntr += 1
+            dd = abs(q_ - QL) + abs(d_ - DL)
+            if dd < bestA[0]:
+                bestA = (dd, (s, tr, q_, d_))
+    if bestA[1]:
+        s_, tr, q_, d_ = bestA[1]
+        print(f"      {ntr} triples of distinct non-zero singular values; nearest to the leptons: s = {s_}, ({', '.join(f'{x:.4f}' for x in tr)}): Q = {q_:.5f}, angle {d_:.5f}.")
+    print(f"-> measured Q = {QL:.6f}, angle {DL:.6f}.  No ring of this section reproduces them.")
+
+
+def frames_view():
+    section("BW. Ninety-sixth pass: the same link seen from other reference frames (the spin turns by the Wigner rotation)")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 82.  s = 3, 120 degrees; the amplitude is invariant, the spin states 'up/down along the normal in the rest frame,")
+    print("reached by a pure boost from the frame of the observer' are not.  No free parameter.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    _, g0, ID, slash, mink, spinor = _dirac_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    QL = (ME + MMU + MTAU) / (math.sqrt(ME) + math.sqrt(MMU) + math.sqrt(MTAU)) ** 2
+    TH = 2 * PI / 3
+    s = 3.0
+
+    def boost(v, beta):
+        """Lorentz boost of the four-vector v to the frame moving with the velocity beta (a 3-vector)."""
+        b2 = sum(x * x for x in beta)
+        if b2 < 1e-30:
+            return tuple(v)
+        gam = 1 / math.sqrt(1 - b2)
+        bv = sum(x * y for x, y in zip(beta, v[1:]))
+        t = gam * (v[0] - bv)
+        sp = tuple(v[1 + i] + ((gam - 1) * bv / b2 - gam * v[0]) * beta[i] for i in range(3))
+        return (t,) + sp
+
+    def block(beta):
+        n_in, n_out = (1.0, 0.0, 0.0), (math.cos(TH), math.sin(TH), 0.0)
+        k1, p1, _, _ = site(s, n_in)
+        k2, p2, _, _ = site(s, n_out)
+        k1, p1, k2, p2 = (boost(v, beta) for v in (k1, p1, k2, p2))
+
+        def pols(k):
+            kn = math.sqrt(k[1] ** 2 + k[2] ** 2)
+            return ((0.0, -k[2] / kn, k[1] / kn, 0.0), (0.0, 0.0, 0.0, 1.0))       # e1 = z x k/|k| (in-plane), e2 = z (normal)
+        P = tuple(x + y for x, y in zip(p1, k1))
+        q = tuple(x - y for x, y in zip(p1, k2))
+        Sp, Sq = (slash(P) + ID) / (mink(P, P) - 1), (slash(q) + ID) / (mink(q, q) - 1)
+        sp1, sp2 = (spinor(p1, True), spinor(p1, False)), (spinor(p2, True), spinor(p2, False))
+        ub = [x.conj() @ g0 for x in sp2]
+        e_in, e_out = pols(k1), pols(k2)
+        T = np.zeros((4, 4), dtype=complex)
+        for ji in range(2):
+            for jf in range(2):
+                G = slash(e_out[jf]) @ Sp @ slash(e_in[ji]) + slash(e_in[ji]) @ Sq @ slash(e_out[jf])
+                for sf in range(2):
+                    for si in range(2):
+                        T[2 * sf + jf, 2 * si + ji] = ub[sf] @ G @ sp1[si]
+        return T
+    k1, p1, _, _ = site(s, (1.0, 0.0, 0.0))
+    k2, p2, _, _ = site(s, (math.cos(TH), math.sin(TH), 0.0))
+    vel = lambda p: tuple(x / p[0] for x in p[1:])
+    pm = tuple(x + y for x, y in zip(p1, p2))
+    frames = (("centre of mass (as before)", (0.0, 0.0, 0.0)), ("rest frame of the electron before the act", vel(p1)),
+              ("rest frame of the electron after the act", vel(p2)), ("Breit frame (electron momenta opposite)", vel(pm)))
+    T0 = block((0.0, 0.0, 0.0))
+    chk = abs(T0 - restricted(s, [(1.0, 0.0, 0.0), (math.cos(TH), math.sin(TH), 0.0)])[4:8, 0:4]).max()
+    print(f"  F0. the block built here in the centre-of-mass frame equals the project's ({chk:.0e}).")
+    Dp = np.diag([cmath.exp(1j * TH / 2), cmath.exp(-1j * TH / 2)])
+    A0 = Dp @ T0[np.ix_([1, 2], [1, 2])]
+    for nm, beta in frames:
+        T = block(beta)
+        A = Dp @ T[np.ix_([1, 2], [1, 2])]
+        t = np.trace(A) / 2
+        # the Wigner angle read from the phase of the element 'up, normal' relative to the centre-of-mass frame
+        a = cmath.phase(A[0, 0] / A0[0, 0])
+        lev = sorted(2 + 2 * (t * cmath.exp(-1j * (2 * k + 1) * PI / 3)).real for k in range(3))
+        q_, d_ = qd(sorted(lev, reverse=True))
+        mod = abs(abs(A) - abs(A0)).max()
+        print(f"  {nm}: phase of the spin-up element relative to the centre of mass {a:+.6f} rad ({math.degrees(a):+.3f} deg); moduli of the elements unchanged to {mod:.0e};")
+        print(f"      symbol t = {t.real:+.6f}{t.imag:+.6f}i; levels " + ", ".join(f"{x:+.6f}" for x in lev) + f"; Koide number {q_:.6f}, angle {d_:.6f}")
+    a = PI / 12
+    print(f"  expected in the head for the rest frame of the initial electron: relative phase pi/12 = {a:.6f}, Koide number {(1 + math.cos(a) ** 2 + math.sin(a) ** 2 / 4) / 3:.6f}, angle {PI / 12 - math.atan(math.tan(a) / 2):.6f} or {PI / 12 + math.atan(math.tan(a) / 2):.6f}.")
+    print(f"-> measured: Koide number {QL:.6f}, angle {DL:.6f}.")
+
+
+def around_the_point():
+    section("BX. Ninety-seventh pass: going around the exceptional point of the link operator - do the two self-reproducing states exchange?")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 83.  Link operator A(s, kappa) at 120 degrees with the Pauli term; branches followed continuously.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    TH = 2 * PI / 3
+    AE = 1 / 137.035999084 / (2 * PI)
+
+    def link(s, kap):
+        H = restricted(s, [(1.0, 0.0, 0.0), (math.cos(TH), math.sin(TH), 0.0)], kappa=kap)
+        return np.diag([cmath.exp(1j * TH / 2), cmath.exp(-1j * TH / 2)]) @ H[np.ix_([5, 6], [1, 2])]
+
+    def follow(path, turns, n=2000):
+        """Follow the two eigenvalues and one eigenvector continuously along the closed path, 'turns' times around."""
+        A = link(*path(0.0))
+        lam, vec = np.linalg.eig(A)
+        cur, v = [lam[0], lam[1]], vec[:, 0] / np.linalg.norm(vec[:, 0])
+        start, v0 = list(cur), v.copy()
+        wind, dprev, gap = 0.0, None, 9.0
+        track = []
+        for j in range(1, turns * n + 1):
+            ph = 2 * PI * j / n
+            A = link(*path(ph))
+            lam, vec = np.linalg.eig(A)
+            if abs(lam[0] - cur[0]) + abs(lam[1] - cur[1]) > abs(lam[1] - cur[0]) + abs(lam[0] - cur[1]):
+                lam, vec = lam[::-1], vec[:, ::-1]
+            cur = [lam[0], lam[1]]
+            w = vec[:, 0] / np.linalg.norm(vec[:, 0])
+            w = w * np.exp(-1j * np.angle(np.vdot(v, w)))          # parallel transport of the phase
+            v = w
+            d = np.trace(A) ** 2 - 4 * np.linalg.det(A)
+            if dprev is not None:
+                wind += cmath.phase(d / dprev)
+            dprev = d
+            gap = min(gap, abs(lam[0] - lam[1]))
+            if j % n == 0:
+                track.append((j // n, abs(cur[0] - start[0]), abs(cur[0] - start[1]), abs(np.vdot(v0, v)), np.vdot(v0, v)))
+        return track, wind / (2 * PI * turns), gap
+    rho = 0.01
+    tr, wn, gap = follow(lambda ph: (3.0 + 6 * rho * math.cos(ph), rho * math.sin(ph)), 2)
+    print(f"  P1. circle in the REAL plane (s - 3, kappa) = ({6 * rho:.2f} cos, {rho} sin): winding number of the discriminant per turn {wn:+.3f}; smallest gap between the two eigenvalues on the path {gap:.4f};")
+    print("      after one turn: " + ("the branches are EXCHANGED" if tr[0][2] < tr[0][1] else "each branch returns to itself") + f" (distances to the own / the other starting value: {tr[0][1]:.1e} / {tr[0][2]:.1e}).")
+    for rr in (0.01, AE):
+        tr, wn, gap = follow(lambda ph, rr=rr: (3.0, rr * cmath.exp(1j * ph)), 4)
+        print(f"  P2. circle in the COMPLEX plane kappa = {rr:.6f} e^(i phi), s = 3: winding number of the discriminant per turn {wn:+.3f}; smallest gap {gap:.4f};")
+        for k, d_own, d_other, ov, ovc in tr:
+            print(f"      after {k} turn(s): " + ("exchanged" if d_other < d_own else "returned  ") + f" (own {d_own:.1e}, other {d_other:.1e}); overlap of the transported eigenvector with the initial one {ovc.real:+.4f}{ovc.imag:+.4f}i")
+    # P3: the angle along the complex circle at rho = alpha/2pi
+    rr = AE
+    lam, _ = np.linalg.eig(link(3.0, rr))
+    cur = sorted(lam, key=lambda z: cmath.phase(z))
+    out = []
+    n = 720
+    for j in range(0, 2 * n + 1):
+        ph = 2 * PI * j / n
+        l2, _ = np.linalg.eig(link(3.0, rr * cmath.exp(1j * ph)))
+        if abs(l2[0] - cur[0]) + abs(l2[1] - cur[1]) > abs(l2[1] - cur[0]) + abs(l2[0] - cur[1]):
+            l2 = l2[::-1]
+        cur = [l2[0], l2[1]]
+        if j % (n // 4) == 0:
+            out.append((ph / PI, PI / 3 - cmath.phase(cur[0]), abs(cur[0]) ** 2 / 2))
+    print("  P3. the angle of the ring (pi/3 - arg lambda) along the complex circle at |kappa| = alpha/2pi, one branch followed through two turns:")
+    print("      " + ";  ".join(f"phi = {a:.1f} pi: {d:.5f} (|lambda|^2/2 = {m:.5f})" for a, d, m in out))
+    print("-> inside the real plane the two states only touch; they exchange only when the parameter leaves the real axis.")
+
+
+def face_of_tetrahedron():
+    section("BY. Ninety-eighth pass: the lower rung inside the higher - three of the four directions of the tetrahedron (a face)")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 84.  No free parameter.")
+    np, restricted, clusters, unit, site = _ring_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    QL = (ME + MMU + MTAU) / (math.sqrt(ME) + math.sqrt(MMU) + math.sqrt(MTAU)) ** 2
+    TH = 2 * PI / 3
+    face = [unit(v) for v in ((1, 1, 1), (1, -1, -1), (-1, 1, -1))]
+    ax = unit((1, 1, -1))
+    ca, sa = math.cos(TH), math.sin(TH)
+    K = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]])
+    Rm = np.eye(3) + sa * K + (1 - ca) * (K @ K)
+    sig = np.array([[ax[2], ax[0] - 1j * ax[1]], [ax[0] + 1j * ax[1], -ax[2]]])
+    U = math.cos(TH / 2) * np.eye(2) - 1j * math.sin(TH / 2) * sig
+    img = []
+    for n in face:
+        rn = Rm @ np.array(n)
+        img.append([j for j, m in enumerate(face) if abs(np.array(m) - rn).max() < 1e-9][0])
+    D = np.zeros((12, 12), dtype=complex)
+    for a, n in enumerate(face):
+        b = img[a]
+        pa, pb = site(2.0, n)[2], site(2.0, face[b])[2]
+        for l in range(2):
+            re = Rm @ np.array(pa[l][1:])
+            for lf in range(2):
+                c = float(np.dot(np.array(pb[lf][1:]), re))
+                for sp in range(2):
+                    for sf in range(2):
+                        D[4 * b + 2 * sf + lf, 4 * a + 2 * sp + l] = U[sf, sp] * c
+    best = (9.0, None)
+    for s in (2.0, 3.0):
+        H = restricted(s, face)
+        cm = abs(D @ H - H @ D).max()
+        cl = clusters(np.linalg.eigvalsh(H))
+        print(f"  G1. s = {s}: the turn by a third about the axis of the face commutes with the matrix ({cm:.0e}); D^3 = -1 to {abs(np.linalg.matrix_power(D, 3) + np.eye(12)).max():.0e}; levels: " + ", ".join(f"{v:+.6f} x{m}" for v, m in cl))
+        mns = []
+        for J in (0.5, 1.5, -0.5):
+            lam = cmath.exp(-1j * J * TH)
+            P = sum(lam ** (-k) * np.linalg.matrix_power(D, k) for k in range(3)) / 3
+            mns.append((np.trace(P @ H) / np.trace(P)).real)
+        q_, d_ = qd(sorted(mns, reverse=True))
+        print(f"  G2. means over the three types of the turn: " + ", ".join(f"{x:+.6f}" for x in mns) + f"; Koide number {q_:.6f}, angle {d_:.6f}")
+        a_, b_ = 0, img[0]
+        A = D[4 * b_:4 * b_ + 4, 4 * a_:4 * a_ + 4].conj().T @ H[4 * b_:4 * b_ + 4, 4 * a_:4 * a_ + 4]
+        lam, vec = np.linalg.eig(A)
+        on = H[0:4, 0:4]
+        rows = []
+        for k in range(4):
+            v = vec[:, k] / np.linalg.norm(vec[:, k])
+            t = v.conj() @ A @ v
+            a0 = (v.conj() @ on @ v).real
+            lev = [a0 + 2 * (t * cmath.exp(-1j * (2 * kk + 1) * PI / 3)).real for kk in range(3)]
+            q2, d2 = qd(sorted(lev, reverse=True))
+            rows.append((lam[k], q2, d2, sorted(lev)))
+            dist = abs(q2 - QL) + abs(d2 - DL)
+            if dist < best[0]:
+                best = (dist, (s, q2, d2))
+        print("  G3. eigenvalues of the 4 x 4 link operator of the face and the rings built on its eigenvectors:")
+        for lm, q2, d2, lev in rows:
+            print(f"        lambda = {lm.real:+.6f}{lm.imag:+.6f}i: levels " + ", ".join(f"{x:+.5f}" for x in lev) + f"; Koide number {q2:.6f}, angle {d2:.6f}")
+    print(f"-> measured: Koide number {QL:.6f}, angle {DL:.6f}; nearest ring of G3: s = {best[1][0]}, {best[1][1]:.6f}, {best[1][2]:.6f}.")
+
+
+def quark_ladder():
+    section("BZ. Ninety-ninth pass: a ladder of phases? The quark triples at one energy scale, with uncertainties")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 85.  Running masses: Xing, Zhang, Zhou, arXiv:1112.3112, Table I (read through the HTML version; the digits")
+    print("agree with the values remembered, but were not checked against the printed page).  tan(delta) = sqrt3 (sqrt m2 - sqrt m1)/(2 sqrt m3 - sqrt m2 - sqrt m1).")
+    rng = random.Random(99)
+    tab = {  # MeV: (central, +, -)
+        "2 GeV": {"u": (2.4, 0.7, 0.7), "d": (4.9, 0.8, 0.8), "s": (100, 30, 20), "c": (1110, 70, 140), "b": (5060, 290, 110), "t": (322200, 5000, 4900)},
+        "M_Z": {"u": (1.38, 0.42, 0.41), "d": (2.82, 0.48, 0.48), "s": (57, 18, 12), "c": (638, 43, 84), "b": (2860, 160, 60), "t": (172100, 1200, 1200)},
+        "1 TeV": {"u": (1.17, 0.35, 0.35), "d": (2.40, 0.42, 0.41), "s": (49, 15, 10), "c": (543, 37, 72), "b": (2410, 140, 50), "t": (148100, 1300, 1300)},
+    }
+
+    def draw(c, p, m):
+        while True:
+            z = rng.gauss(0, 1)
+            v = c + (p if z > 0 else m) * z
+            if v > 0:
+                return v
+
+    def dq(m1, m2, m3):
+        a, b, c = math.sqrt(m1), math.sqrt(m2), math.sqrt(m3)
+        return math.atan2(math.sqrt(3) * (b - a), 2 * c - b - a), (m1 + m2 + m3) / (a + b + c) ** 2
+    for scale, t in tab.items():
+        for nm, tr, step in (("up (u, c, t)", "uct", 2 / 27), ("down (d, s, b)", "dsb", 4 / 27)):
+            d0, q0 = dq(*(t[x][0] for x in tr))
+            ds, qs = [], []
+            for _ in range(20000):
+                d_, q_ = dq(*(draw(*t[x]) for x in tr))
+                ds.append(d_)
+                qs.append(q_)
+            ds.sort()
+            qs.sort()
+            lo, hi = ds[int(0.1587 * len(ds))], ds[int(0.8413 * len(ds))]
+            sig = (hi - d0) if step > d0 else (d0 - lo)
+            print(f"  {scale:6s} {nm:15s}: delta = {d0:.4f} (+{hi - d0:.4f} / -{d0 - lo:.4f}); step {step:.4f}: {(step - d0) / sig:+.1f} sigma;  Koide number {q0:.4f} ({qs[int(0.1587 * len(qs))]:.4f} .. {qs[int(0.8413 * len(qs))]:.4f})")
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    print(f"  leptons (e, mu, tau): delta = {DL:.7f}; 6/27 = {6 / 27:.7f}.")
+    # the same with the 2024 masses of the Particle Data Group, brought to M_Z with the ratios of the rows of the table above
+    f_l, f_c, f_b, f_t = 0.575, 0.638 / 1.29, 2.86 / 4.19, 172.1 / 163.3
+    pdg = {"u": (2.16, 0.07, 0.07, f_l), "d": (4.70, 0.07, 0.07, f_l), "s": (93.5, 0.8, 0.8, f_l), "c": (1273.0, 4.6, 4.6, f_c), "b": (4183.0, 7.0, 7.0, f_b), "t": (162500.0, 2100.0, 1500.0, f_t)}
+    print("  With the 2024 summary values of the Particle Data Group (u, d, s at 2 GeV; c, b at their own scale; t: MS-bar mass from cross-sections), brought to M_Z;")
+    print("  uncertainty: the quoted mass errors plus 3 % on each running factor (the 3 % is an assumption made here):")
+    for nm, tr, st2, st27 in (("up (u, c, t)", "uct", 2 / 9 / 4, 2 / 27), ("down (d, s, b)", "dsb", 2 / 9 / 2, 4 / 27)):
+        d0 = dq(*(pdg[x][0] * pdg[x][3] for x in tr))[0]
+        ds = sorted(dq(*(draw(*pdg[x][:3]) * pdg[x][3] * (1 + 0.03 * rng.gauss(0, 1)) for x in tr))[0] for _ in range(40000))
+        lo, hi = ds[int(0.1587 * len(ds))], ds[int(0.8413 * len(ds))]
+        print(f"      {nm:15s}: delta = {d0:.5f} (+{hi - d0:.5f} / -{d0 - lo:.5f}); doubling step {st2:.5f}: {(st2 - d0) / (hi - d0):+.1f} sigma; step {st27:.5f}: {(st27 - d0) / (hi - d0):+.1f} sigma")
+    print("-> see the summary in docs/PREDICTIONS.md, section 85.")
+
+
+def neutrino_ladder():
+    section("CA. Hundredth pass: the doubling ladder of phases and the neutrinos")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 86.  Dm21^2 = 7.49e-5 eV^2, |Dm31^2| = 2.513e-3 eV^2 (NuFIT 6.0); steps (2/9) 2^n, n = -3 .. 1.")
+    d21, d31 = 7.49e-5, 2.513e-3            # NuFIT 6.0 (arXiv:2410.05380, Table 1, with SK atmospheric data, normal ordering)
+
+    def delta(m, order, sgn):
+        ms = [m, math.sqrt(m * m + d21), math.sqrt(m * m + d31)] if order == "normal" else [m, math.sqrt(m * m + d31 - d21), math.sqrt(m * m + d31)]
+        a, b, c = sgn * math.sqrt(ms[0]), math.sqrt(ms[1]), math.sqrt(ms[2])
+        return math.atan2(math.sqrt(3) * (b - a), 2 * c - b - a), sum(ms), sum(ms) / (a + b + c) ** 2
+    for order in ("normal", "inverted"):
+        for sgn in (1, -1):
+            print(f"  {order} ordering, sign of the lightest root {sgn:+d}: phase from {delta(1e-9, order, sgn)[0]:.4f} (lightest mass 0) to {delta(1.0, order, sgn)[0]:.4f} (1 eV)")
+            for n in range(-3, 2):
+                step = 2 / 9 * 2 ** n
+                f = lambda m: delta(m, order, sgn)[0] - step
+                grid = [10 ** (-6 + 0.01 * j) for j in range(601)]
+                sols = []
+                for x, y in zip(grid, grid[1:]):
+                    if f(x) * f(y) < 0:
+                        lo, hi = x, y
+                        for _ in range(60):
+                            mid = (lo + hi) / 2
+                            if f(lo) * f(mid) <= 0:
+                                hi = mid
+                            else:
+                                lo = mid
+                        sols.append((lo + hi) / 2)
+                print(f"      step {step:.4f}: " + ("; ".join(f"lightest mass {m:.5f} eV, sum {delta(m, order, sgn)[1]:.4f} eV, Koide number {delta(m, order, sgn)[2]:.4f}" for m in sols) or "no solution"))
+    print("-> one free quantity (the lightest mass) for one number: a table of predictions, not a test.")
+
+
+def ladder_of_worlds():
+    section("CB. Hundred-and-first pass: the ladder of worlds - regular simplices of N light directions in N - 1 space dimensions")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 87.  Tree amplitude in d + 1 space-time dimensions (m = 1), s = N/(N - 2), N = d + 1.")
+    import itertools
+    import numpy as np
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    QL = (ME + MMU + MTAU) / (math.sqrt(ME) + math.sqrt(MMU) + math.sqrt(MTAU)) ** 2
+    sx = np.array([[0, 1], [1, 0]], dtype=complex)
+    sy = np.array([[0, -1j], [1j, 0]], dtype=complex)
+    sz = np.array([[1, 0], [0, -1]], dtype=complex)
+
+    def gammas(d):
+        """gamma^0 (Hermitian, square +1) and d anti-Hermitian gamma^i (square -1), mutually anticommuting."""
+        k = max(1, (d + 1) // 2)
+        mats = []
+        for j in range(k):                       # 2k anticommuting Hermitian matrices, plus their product
+            for m in (sx, sy):
+                fac = [sz] * j + [m] + [np.eye(2)] * (k - j - 1)
+                M = fac[0]
+                for f in fac[1:]:
+                    M = np.kron(M, f)
+                mats.append(M)
+        chi = sz
+        for _ in range(k - 1):
+            chi = np.kron(chi, sz)
+        mats.append(chi)
+        mats = mats[:d + 1]
+        return mats[0], [1j * m for m in mats[1:]]
+
+    def simplex(N):
+        d = N - 1
+        e = np.eye(N)
+        v = e - e.mean(axis=0)
+        q, _ = np.linalg.qr(np.vstack([v.T, np.ones((1, N))])[:N, :].T) if False else (None, None)
+        # coordinates of the vertices in the hyperplane sum = 0: orthonormal basis by SVD
+        u, sgl, vt = np.linalg.svd(v)
+        pts = v @ vt[:d].T
+        return [p / np.linalg.norm(p) for p in pts]
+
+    def matrix(N, s, parts=(1.0, 1.0)):
+        d = N - 1
+        g0, gi = gammas(d)
+        D = g0.shape[0]
+        ID = np.eye(D, dtype=complex)
+
+        def slash(v):
+            return v[0] * g0 - sum(v[1 + i] * gi[i] for i in range(d))
+
+        def mink(a, b):
+            return a[0] * b[0] - float(np.dot(a[1:], b[1:]))
+        K, E = (s - 1) / (2 * math.sqrt(s)), (s + 1) / (2 * math.sqrt(s))
+        w0, V0 = np.linalg.eigh(g0)
+        rest = [V0[:, i] for i in range(D) if w0[i] > 0]
+        dirs = simplex(N)
+        st = []
+        for n in dirs:
+            k = np.concatenate([[K], K * n])
+            p = np.concatenate([[E], -K * n])
+            sp = [(slash(p) + ID) @ w / math.sqrt(E + 1) for w in rest]
+            # d - 1 polarisation vectors orthogonal to n
+            u, sgl, vt = np.linalg.svd(n.reshape(1, d))
+            pol = [np.concatenate([[0.0], vt[1 + i]]) for i in range(d - 1)]
+            st.append((k, p, pol, sp))
+        ns, npol = len(rest), d - 1
+        blk = ns * npol
+        H = np.zeros((N * blk, N * blk), dtype=complex)
+        for b in range(N):
+            k2, p2, pol2, sp2 = st[b]
+            ub = [x.conj() @ g0 for x in sp2]
+            for a in range(N):
+                k1, p1, pol1, sp1 = st[a]
+                P, q = p1 + k1, p1 - k2
+                Sp, Sq = (slash(P) + ID) / (mink(P, P) - 1), (slash(q) + ID) / (mink(q, q) - 1)
+                for ji in range(npol):
+                    e1 = slash(pol1[ji])
+                    for jf in range(npol):
+                        e2 = slash(pol2[jf])
+                        G = parts[0] * (e2 @ Sp @ e1) + parts[1] * (e1 @ Sq @ e2)
+                        for sf in range(ns):
+                            for si in range(ns):
+                                H[b * blk + sf * npol + jf, a * blk + si * npol + ji] = ub[sf] @ G @ sp1[si]
+        return H
+
+    def clus(vals, tol=1e-7):
+        out = []
+        for v in sorted(vals):
+            if out and abs(v - out[-1][0]) < tol:
+                out[-1][1] += 1
+            else:
+                out.append([v, 1])
+        return out
+    ntr = 0
+    for N in (3, 4, 5, 6):
+        s = N / (N - 2)
+        H = matrix(N, s)
+        herm = abs(H - H.conj().T).max()
+        cl = clus(np.linalg.eigvalsh(H))
+        cd = clus(np.linalg.eigvalsh(matrix(N, s, parts=(1.0, 0.0))))
+        fw = abs(H[:H.shape[0] // N, :H.shape[0] // N] - 2 * np.eye(H.shape[0] // N)).max()
+        print(f"  N = {N} (space dimension {N - 1}, s = {s:.4f}), {H.shape[0]} states; Hermitian to {herm:.0e}; forward block = 2 x identity to {fw:.0e}")
+        print("      levels: " + ", ".join(f"{v:+.6f} x{m}" for v, m in cl))
+        print("      direct diagram alone: " + ", ".join(f"{v:+.6f} x{m}" for v, m in cd) + f"   [expected 0 and {N * (1 - 1 / math.sqrt(s)):.6f}, {N * (1 + 1 / math.sqrt(s)):.6f}; Koide number (N-1)/N = {(N - 1) / N:.4f}]")
+        vals = sorted({round(abs(v), 9) for v, m in cl})
+        rows = []
+        for tr in itertools.combinations(vals, 3):
+            a, b, c = sorted(tr)
+            if c <= 0:
+                continue
+            q_ = (a * a + b * b + c * c) / (a + b + c) ** 2
+            d_ = math.atan2(math.sqrt(3) * (b - a), 2 * c - b - a)
+            ntr += 1
+            rows.append((abs(q_ - QL) + abs(d_ - DL), q_, d_, (a, b, c)))
+        rows.sort()
+        print("      triples of distinct |levels| nearest to the leptons: " + ";  ".join(f"({', '.join(f'{x:.4f}' for x in t)}): Q = {q_:.4f}, angle {d_:.4f}" for _, q_, d_, t in rows[:2]))
+    print(f"-> {ntr} triples examined; measured Q = {QL:.6f}, angle {DL:.6f}.")
+
+
+def _dim_tools():
+    """Tree-level Compton matrix restricted to photon directions in d space dimensions (m = 1), and rotation operators on its states."""
+    import numpy as np
+    sx = np.array([[0, 1], [1, 0]], dtype=complex)
+    sy = np.array([[0, -1j], [1j, 0]], dtype=complex)
+    sz = np.array([[1, 0], [0, -1]], dtype=complex)
+
+    def gammas(d):
+        k = max(1, (d + 1) // 2)
+        mats = []
+        for j in range(k):
+            for m in (sx, sy):
+                fac = [sz] * j + [m] + [np.eye(2)] * (k - j - 1)
+                M = fac[0]
+                for f in fac[1:]:
+                    M = np.kron(M, f)
+                mats.append(M)
+        chi = sz
+        for _ in range(k - 1):
+            chi = np.kron(chi, sz)
+        mats.append(chi)
+        mats = mats[:d + 1]
+        return mats[0], [1j * m for m in mats[1:]]
+
+    def build(dirs, s, parts=(1.0, 1.0)):
+        d = len(dirs[0])
+        N = len(dirs)
+        g0, gi = gammas(d)
+        Dm = g0.shape[0]
+        ID = np.eye(Dm, dtype=complex)
+        slash = lambda v: v[0] * g0 - sum(v[1 + i] * gi[i] for i in range(d))
+        mink = lambda a, b: a[0] * b[0] - float(np.dot(a[1:], b[1:]))
+        K, E = (s - 1) / (2 * math.sqrt(s)), (s + 1) / (2 * math.sqrt(s))
+        w0, V0 = np.linalg.eigh(g0)
+        rest = [V0[:, i] for i in range(Dm) if w0[i] > 0]
+        st = []
+        for n in dirs:
+            n = np.array(n, dtype=float)
+            p = np.concatenate([[E], -K * n])
+            sp = [(slash(p) + ID) @ w / math.sqrt(E + 1) for w in rest]
+            u, sg, vt = np.linalg.svd(n.reshape(1, d))
+            pol = [np.concatenate([[0.0], vt[1 + i]]) for i in range(d - 1)]
+            st.append((np.concatenate([[K], K * n]), p, pol, sp))
+        ns, npol = len(rest), d - 1
+        blk = ns * npol
+        H = np.zeros((N * blk, N * blk), dtype=complex)
+        for b in range(N):
+            k2, p2, pol2, sp2 = st[b]
+            ub = [x.conj() @ g0 for x in sp2]
+            for a in range(N):
+                k1, p1, pol1, sp1 = st[a]
+                P, q = p1 + k1, p1 - k2
+                Sp, Sq = (slash(P) + ID) / (mink(P, P) - 1), (slash(q) + ID) / (mink(q, q) - 1)
+                for ji in range(npol):
+                    e1 = slash(pol1[ji])
+                    for jf in range(npol):
+                        e2 = slash(pol2[jf])
+                        G = parts[0] * (e2 @ Sp @ e1) + parts[1] * (e1 @ Sq @ e2)
+                        for sf in range(ns):
+                            for si in range(ns):
+                                H[b * blk + sf * npol + jf, a * blk + si * npol + ji] = ub[sf] @ G @ sp1[si]
+
+        def rotation(i, j, th, sign=1):
+            """The operator of the rotation by th in the plane (i, j) on the restricted states (it must map the set of directions to itself)."""
+            R = np.eye(d)
+            R[i, i], R[j, j], R[i, j], R[j, i] = math.cos(th), math.cos(th), -math.sin(th), math.sin(th)
+            S = math.cos(th / 2) * ID + sign * math.sin(th / 2) * (gi[i] @ gi[j])
+            Dop = np.zeros_like(H)
+            for a, n in enumerate(dirs):
+                rn = R @ np.array(n, dtype=float)
+                b = [k for k, m in enumerate(dirs) if abs(np.array(m, dtype=float) - rn).max() < 1e-9][0]
+                for sp in range(ns):
+                    for sf in range(ns):
+                        c = rest[sf].conj() @ S @ rest[sp]
+                        for l in range(npol):
+                            re = R @ st[a][2][l][1:]
+                            for lf in range(npol):
+                                Dop[b * blk + sf * npol + lf, a * blk + sp * npol + l] = c * float(np.dot(st[b][2][lf][1:], re))
+            return Dop
+        return H, rotation, blk
+
+    def simplex(N):
+        v = np.eye(N) - 1.0 / N
+        u, sg, vt = np.linalg.svd(v)
+        pts = v @ vt[:N - 1].T
+        return [p / np.linalg.norm(p) for p in pts]
+
+    def clus(vals, tol=1e-7):
+        out = []
+        for v in sorted(vals):
+            if out and abs(v - out[-1][0]) < tol:
+                out[-1][1] += 1
+            else:
+                out.append([v, 1])
+        return out
+    return np, build, simplex, clus
+
+
+def worlds_steps():
+    section("CC. Hundred-and-second pass: the triangle embedded in higher dimensions; where the zero of three dimensions comes from")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 88 (steps 1 and 2).")
+    np, build, simplex, clus = _dim_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    TH = 2 * PI / 3
+    print("  Step 1. the planar triangle (s = 3, 120 degrees) inside a space of d dimensions; sectors labelled by the turn in its plane (J) and, for d >= 4, by a turn in a perpendicular plane (m):")
+    for d in (2, 3, 4, 5):
+        dirs = [tuple([math.cos(TH * k), math.sin(TH * k)] + [0.0] * (d - 2)) for k in range(3)]
+        H, rotation, blk = build(dirs, 3.0)
+        cl = clus(np.linalg.eigvalsh(H))
+        D = None
+        for sign in (1, -1):
+            Dc = rotation(0, 1, TH, sign)
+            if abs(Dc @ H - H @ Dc).max() < 1e-9:
+                D = Dc
+                break
+        line = f"    d = {d}: {H.shape[0]} states; levels " + ", ".join(f"{v:+.5f} x{m}" for v, m in cl)
+        print(line)
+        if D is None:
+            print("      (no commuting turn operator found)")
+            continue
+        U = D
+        phi = 0.7
+        if d >= 4:
+            W = None
+            for sign in (1, -1):
+                Wc = rotation(2, 3, phi, sign)
+                if abs(Wc @ H - H @ Wc).max() < 1e-9 and abs(Wc @ D - D @ Wc).max() < 1e-9:
+                    W = Wc
+                    break
+            if W is not None:
+                U = D @ W
+        ev, vec = np.linalg.eig(U)
+        order = np.argsort(np.angle(ev))
+        groups = []
+        for i in order:
+            if groups and abs(ev[i] - ev[groups[-1][0]]) < 1e-6:
+                groups[-1].append(i)
+            else:
+                groups.append([i])
+        if len(groups) > 1 and abs(ev[groups[0][0]] - ev[groups[-1][0]]) < 1e-6:
+            groups[0] = groups[-1] + groups[0]
+            groups.pop()
+        sect = {}
+        for gix in groups:
+            Q, _ = np.linalg.qr(vec[:, gix])
+            mean = float(np.trace(Q.conj().T @ H @ Q).real / len(gix))
+            jph = cmath.phase(np.trace(Q.conj().T @ D @ Q) / len(gix))
+            J = round((-jph / TH) * 2) / 2
+            mm = 0.0
+            if d >= 4 and U is not D:
+                mm = round((-cmath.phase(np.trace(Q.conj().T @ W @ Q) / len(gix)) / phi) * 2) / 2
+            sect[(mm, J)] = (mean, len(gix))
+        for mm in sorted({k[0] for k in sect}):
+            tr = [(J, sect[(mm, J)]) for J in (0.5, 1.5, -0.5) if (mm, J) in sect]
+            if len(tr) == 3:
+                vals = [x[1][0] for x in tr]
+                q_, d_ = qd(sorted(vals, reverse=True))
+                print(f"      m = {mm:+.1f}: means for J = 1/2, 3/2, -1/2: " + ", ".join(f"{v:+.6f}" for v in vals) + f" (sector dimensions {[x[1][1] for x in tr]}); Koide number {q_:.6f}, angle {d_:.6f}")
+            else:
+                print(f"      m = {mm:+.1f}: " + ", ".join(f"J = {J:+.1f}: {v[0]:+.6f} (dim {v[1]})" for J, v in tr))
+    print(f"    for comparison: pi/12 = {PI / 12:.6f}, measured angle {DL:.6f}.")
+    print("  Step 2. the regular simplex of N directions: the levels at its own energy s = N/(N - 2) and at other energies:")
+    for N in (4, 5, 6, 7):
+        row = []
+        for s in (N / (N - 2), 2.0, 3.0):
+            H, _, _ = build(simplex(N), s)
+            cl = clus(np.linalg.eigvalsh(H))
+            row.append(f"s = {s:.4f}: " + ", ".join(f"{v:+.5f} x{m}" for v, m in cl))
+        print(f"    N = {N}: " + "\\n           ".join(row))
+        if N == 7:
+            print(f"           guessed beforehand for N = 7 at its own energy: {(N - 4) * 2 / (N - 2):+.4f} and {-2 / (N - 2):+.4f}")
+
+
+def pair_in_dimensions():
+    section("CD. Hundred-and-third pass: equal numbers of spin and polarisation states - the self-reproducing pair in d dimensions")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 89.  Triangle at s = 3, 120 degrees; link operator in the turning basis L = D10^+ H10.")
+    np, build, simplex, clus = _dim_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    TH = 2 * PI / 3
+    for d in (3, 4, 5, 6, 7):
+        dirs = [tuple([math.cos(TH * k), math.sin(TH * k)] + [0.0] * (d - 2)) for k in range(3)]
+        H, rotation, blk = build(dirs, 3.0)
+        D = None
+        for sign in (1, -1):
+            Dc = rotation(0, 1, TH, sign)
+            if abs(Dc @ H - H @ Dc).max() < 1e-9:
+                D = Dc
+                break
+        if D is None:
+            print(f"  d = {d}: no commuting turn found")
+            continue
+        ns = blk // (d - 1)
+        L = D[blk:2 * blk, 0:blk].conj().T @ H[blk:2 * blk, 0:blk]
+        F = H[0:blk, 0:blk]
+        ev = np.linalg.eigvals(L)
+        groups = []
+        for z in sorted(ev, key=lambda z: (round(z.real, 5), round(z.imag, 5))):
+            for gr in groups:
+                if abs(gr[0] - z) < 1e-5:
+                    gr[1] += 1
+                    break
+            else:
+                groups.append([z, 1])
+        desc = []
+        rings = set()
+        for z, mlt in groups:
+            geo = blk - np.linalg.matrix_rank(L - z * np.eye(blk), tol=1e-6)
+            desc.append(f"{z.real:+.5f}{z.imag:+.5f}i (x{mlt}, {geo} vector{'s' if geo != 1 else ''}; |z| = {abs(z):.5f}, phase {math.degrees(cmath.phase(z)):+.2f} deg)")
+            u, sv, vh = np.linalg.svd(L - z * np.eye(blk))
+            for k in range(geo):
+                v = vh[-1 - k].conj()
+                v = v / np.linalg.norm(v)
+                t = v.conj() @ L @ v
+                a0 = (v.conj() @ F @ v).real
+                lev = sorted(a0 + 2 * (t * cmath.exp(-1j * (2 * j + 1) * PI / 3)).real for j in range(3))
+                q_, dl = qd(sorted(lev, reverse=True))
+                rings.add((round(lev[0], 5), round(lev[1], 5), round(lev[2], 5), round(q_, 6), round(dl, 6)))
+        print(f"  d = {d}: {ns} spin states, {d - 1} polarisations; link operator {blk} x {blk}; eigenvalues: " + "; ".join(desc))
+        for r in sorted(rings):
+            print(f"      ring on an eigenvector: levels {r[0]:+.5f}, {r[1]:+.5f}, {r[2]:+.5f}; Koide number {r[3]:.6f}, angle {r[4]:.6f}")
+    print(f"  the ideal: 0, 3 - sqrt3 = {3 - math.sqrt(3):.5f}, 3 + sqrt3 = {3 + math.sqrt(3):.5f}; Koide 2/3, angle pi/12 = {PI / 12:.6f}.")
+
+
+def geometric_flux():
+    section("CE. Hundred-and-fourth pass: geometric flux - Thomas-Wigner holonomy of closed paths in velocity space (Lobachevsky geometry)")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 90.  Phase per link = (half the hyperbolic area for spin 1/2)/3; computed both from the area and as the holonomy")
+    print("of three pure boosts in SL(2, C).  Needed: psi = pi/12 - delta = 0.039575 rad per link.")
+    import numpy as np
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    psi = PI / 12 - DL
+    sig = [np.array([[0, 1], [1, 0]], dtype=complex), np.array([[0, -1j], [1j, 0]], dtype=complex), np.array([[1, 0], [0, -1]], dtype=complex)]
+
+    def L(v):
+        b = float(np.linalg.norm(v))
+        if b < 1e-15:
+            return np.eye(2, dtype=complex)
+        eta = math.atanh(b)
+        n = np.array(v) / b
+        ns = sum(n[i] * sig[i] for i in range(3))
+        return math.cosh(eta / 2) * np.eye(2) + math.sinh(eta / 2) * ns
+
+    def psd_sqrt(M):
+        w, V = np.linalg.eigh(M)
+        return V @ np.diag(np.sqrt(w)) @ V.conj().T
+
+    def holonomy(vs):
+        P = np.eye(2, dtype=complex)
+        for k in range(len(vs)):
+            a, b = L(vs[k]), L(vs[(k + 1) % len(vs)])
+            M = np.linalg.inv(a) @ b
+            H = psd_sqrt(M @ M.conj().T)
+            P = (a @ H @ np.linalg.inv(a)) @ P
+        R = np.linalg.inv(L(vs[0])) @ P @ L(vs[0])
+        return 2 * math.acos(max(-1.0, min(1.0, (np.trace(R) / 2).real)))
+
+    def area(vs):
+        """Hyperbolic area of the triangle with these velocities (curvature -1): pi minus the sum of the angles."""
+        import itertools
+        def dist(u, w):
+            g = lambda x: 1 / math.sqrt(1 - float(np.dot(x, x)))
+            return math.acosh(g(u) * g(w) * (1 - float(np.dot(u, w))))
+        a, b, c = dist(vs[1], vs[2]), dist(vs[0], vs[2]), dist(vs[0], vs[1])
+        ang = lambda x, y, z: math.acos((math.cosh(y) * math.cosh(z) - math.cosh(x)) / (math.sinh(y) * math.sinh(z)))
+        return PI - ang(a, b, c) - ang(b, c, a) - ang(c, a, b)
+
+    def boost_to(v, u):
+        """Velocity v seen from the rest frame of u (relativistic velocity subtraction)."""
+        gu = 1 / math.sqrt(1 - float(np.dot(u, u)))
+        uu = float(np.dot(u, u))
+        par = (float(np.dot(v, u)) / uu) * np.array(u) if uu > 0 else np.zeros(3)
+        perp = np.array(v) - par
+        den = 1 - float(np.dot(v, u))
+        return (par - np.array(u) + perp / gu) / den
+    TH = 2 * PI / 3
+    tri = [-0.5 * np.array([math.cos(TH * k), math.sin(TH * k), 0.0]) for k in range(3)]
+    seen = [boost_to(v, tri[0]) for v in tri]
+    t1 = np.array([1, 1, 1]) / math.sqrt(3)
+    tet = [-(1 / 3) * np.array(v) / np.linalg.norm(v) for v in ((1, 1, 1), (1, -1, -1), (-1, 1, -1))]
+    contact = [0.5 * np.array([math.cos(TH * k + PI / 3), math.sin(TH * k + PI / 3), 0.0]) for k in range(3)]
+    rows = (("G0 velocities of the three electrons of the ring (beta = 1/2, 120 deg)", tri),
+            ("G1 the same, seen from the rest frame of electron 0", seen),
+            ("G2 contact triangle of the incircle of the ideal triangle (beta = 1/2)", contact),
+            ("G3 a face of the tetrahedron (beta = 1/3)", tet))
+    for nm, vs in rows:
+        A = area(vs)
+        h = holonomy(vs)
+        print(f"  {nm}: area {A:.6f}; holonomy angle {h:.6f}; per link (half area)/3 = {A / 6:.6f}  against {psi:.6f} (ratio {psi / (A / 6):.4f})")
+    print(f"  G4 the ideal triangle of the paper (vertices at infinity): area pi, per link pi/6 = {PI / 6:.6f}.")
+    print("-> no path of the list gives the needed flux; the phases of G0 and G3 lie on either side of it.")
+
+
+def zero_origin():
+    section("CF. Hundred-and-fifth pass: where the factor N - 4 comes from - the same figure in spaces of more dimensions")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 91.  A level is called a zero level if |level| < 1e-9 at all four energies s = 1.5, 2, 3, 5.")
+    np, build, simplex, clus = _dim_tools()
+    TH = 2 * PI / 3
+    cases = [(3, d) for d in (2, 3, 4, 5, 6, 7)] + [(4, d) for d in (3, 4, 5, 6, 7)] + [(5, 4), (5, 5), (6, 5), (6, 6), (8, 7)]
+    res = {}
+    for N, d in cases:
+        base = [(math.cos(TH * k), math.sin(TH * k)) for k in range(3)] if N == 3 else [tuple(v) for v in simplex(N)]
+        dirs = [tuple(list(v) + [0.0] * (d - len(v))) for v in base]
+        mins, nzero, deg = [], [], []
+        for s in (1.5, 2.0, 3.0, 5.0):
+            H, _, _ = build(dirs, s)
+            ev = np.linalg.eigvalsh(H)
+            mins.append(float(min(abs(ev))))
+            nzero.append(int(sum(abs(ev) < 1e-9)))
+            if s == 2.0:
+                deg = clus(ev)
+        zero = all(m < 1e-9 for m in mins)
+        res[(N, d)] = zero
+        top = sorted(deg, key=lambda x: -x[1])[:3]
+        print(f"  N = {N}, d = {d} ({H.shape[0]} states): zero level at all energies: {'YES' if zero else 'no '}; zero levels per energy {nzero}; smallest |level| " + ", ".join(f"{m:.1e}" for m in mins)
+              + "; most degenerate at s = 2: " + ", ".join(f"{v:+.5f} x{m}" for v, m in top))
+    A = all(res[k] == (k[0] == 4) for k in res)
+    B = all(res[k] == (k[1] == 3) for k in res)
+    C = all(res[k] == (k[1] in (3, 7)) for k in res)
+    print(f"-> hypothesis (A) zero iff N = 4: {'consistent' if A else 'refuted'};  (B) iff d = 3: {'consistent' if B else 'refuted'};  (C) iff d = 3 or 7: {'consistent' if C else 'refuted'}.")
+    print("   cases with a zero level: " + ", ".join(f"(N = {k[0]}, d = {k[1]})" for k in res if res[k]))
+
+
+def partial_waves():
+    section("CG. Hundred-and-sixth pass: the physical version - the amplitude on ALL directions at s = 3 (eigen-phases of the partial waves, Born level)")
+    print("Fixed beforehand: docs/PREDICTIONS.md, section 92.  K(n' <- n) = T0 with the quadrature weights of a product grid on the sphere (Gauss-Legendre x uniform);")
+    print("eigenvalues of W^(1/2) T W^(1/2), grouped by multiplicity; two grids for convergence.")
+    import itertools
+    np, restricted, clusters, unit, site = _ring_tools()
+    _, g0, ID, slash, mink, spinor = _dirac_tools()
+    tri_dirs, g, PJ, type_means, means, qd = _triangle_types()
+    _, RL, DL = brannen((ME, MMU, MTAU))
+    QL = (ME + MMU + MTAU) / (math.sqrt(ME) + math.sqrt(MMU) + math.sqrt(MTAU)) ** 2
+    s = 3.0
+
+    def spectrum(nth, nph):
+        xs, ws = np.polynomial.legendre.leggauss(nth)
+        dirs, wts = [], []
+        for x, w in zip(xs, ws):
+            st = math.sqrt(1 - x * x)
+            for j in range(nph):
+                ph = 2 * PI * (j + 0.5) / nph
+                dirs.append((st * math.cos(ph), st * math.sin(ph), float(x)))
+                wts.append(w * 2 * PI / nph)
+        H = restricted(s, dirs)
+        Wh = np.repeat(np.sqrt(np.array(wts)), 4)
+        K = (Wh[:, None] * H) * Wh[None, :]
+        return np.linalg.eigvalsh((K + K.conj().T) / 2), abs(K - K.conj().T).max()
+    e1, h1 = spectrum(10, 20)
+    e2, h2 = spectrum(14, 28)
+    top1 = sorted(e1, key=lambda v: -abs(v))[:60]
+    top2 = sorted(e2, key=lambda v: -abs(v))[:60]
+    c1, c2 = clusters(top1, tol=2e-3), clusters(top2, tol=2e-3)
+    print(f"  grid 10 x 20 (Hermitian to {h1:.0e}) and 14 x 28 (to {h2:.0e}); largest eigenvalues by modulus, value x multiplicity:")
+    print("      10 x 20: " + ", ".join(f"{v:+.4f} x{m}" for v, m in sorted(c1, key=lambda x: -abs(x[0]))[:12]))
+    print("      14 x 28: " + ", ".join(f"{v:+.4f} x{m}" for v, m in sorted(c2, key=lambda x: -abs(x[0]))[:12]))
+    lev = [(v, m) for v, m in sorted(c2, key=lambda x: -abs(x[0])) if m >= 2][:8]
+    rows = []
+    for tr in itertools.combinations(lev, 3):
+        vals = sorted((abs(v) for v, m in tr), reverse=True)
+        q_, d_ = qd(vals)
+        rows.append((abs(q_ - QL) + abs(d_ - DL), q_, d_, [f"{v:+.4f} x{m}" for v, m in tr]))
+    rows.sort()
+    print(f"  {len(rows)} triples from the eight largest multiplets (moduli read as square roots of masses); nearest to the leptons:")
+    for r in rows[:3]:
+        print(f"      {', '.join(r[3])}: Koide number {r[1]:.5f}, angle {r[2]:.5f}")
+    big3 = sorted((abs(v) for v, m in lev[:3]), reverse=True)
+    q3, d3 = qd(big3)
+    print(f"  (a) the three largest multiplets: Koide number {q3:.5f}, angle {d3:.5f};  measured {QL:.6f}, {DL:.6f}.")
+    print("  Poles: the tree amplitude has poles only at s = m^2 and u = m^2 (the electron itself); masses of other leptons cannot appear in it.")
+
+
+def write_svg_echo(path):
+    """Passes 83-85: the echo levels in the cusp of the triangle and the arc on Koide's circle (English labels)."""
+    W_, H_ = 1500, 900
+    ink, grey, blue, red, green, gold = "#1f2933", "#7b8794", "#2b6cb0", "#c53030", "#2f855a", "#b7791f"
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" '
+           f'font-family="DejaVu Sans, Arial, sans-serif">', f'<rect width="{W_}" height="{H_}" fill="#ffffff"/>']
+    txt = lambda x, y, t, size=15, col=ink, anchor="start", weight="normal": out.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
+    halo = lambda x, y, t, size, col, anchor="start", weight="bold": out.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{col}" text-anchor="{anchor}" font-weight="{weight}" '
+        f'paint-order="stroke" stroke="#ffffff" stroke-width="5" stroke-linejoin="round">{t}</text>')
+
+    def arrow(x1, y1, x2, y2, col, w=2.2, dash=""):
+        d = math.hypot(x2 - x1, y2 - y1)
+        ux, uy = (x2 - x1) / d, (y2 - y1) / d
+        h = 10.0
+        da = f' stroke-dasharray="{dash}"' if dash else ""
+        out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2 - ux * h:.1f}" y2="{y2 - uy * h:.1f}" stroke="{col}" stroke-width="{w}"{da}/>')
+        out.append(f'<polygon points="{x2:.1f},{y2:.1f} {x2 - ux * h - uy * h * 0.45:.1f},{y2 - uy * h + ux * h * 0.45:.1f} '
+                   f'{x2 - ux * h + uy * h * 0.45:.1f},{y2 - uy * h - ux * h * 0.45:.1f}" fill="{col}"/>')
+    txt(50, 44, "Echo and resonance: where the two numbers sit in the figure", 21, weight="bold")
+    txt(50, 72, "Exact geometry of velocity space. The link between the two halves (dashed arrow) is an assumption, not a derivation.", 15, grey)
+    # ---- left: the cusp at the incoming light, unrolled (logarithmic height)
+    txt(50, 118, "Echo: the cusp at the incoming light, unrolled", 16, weight="bold")
+    txt(50, 140, "height: how many times the source light is reddened; width: transverse momentum", 13.5, grey)
+    cx, half, base, sc, top = 340, 150, 820, 180, 192
+    X = lambda x: cx + half * x
+    Y = lambda y: base - sc * math.log(y)
+    out.append(f'<rect x="{X(-1):.1f}" y="{top}" width="{2 * half}" height="{Y(9) - top:.1f}" fill="{gold}" fill-opacity="0.22"/>')
+    for sx in (-1, 1):
+        arrow(X(sx), Y(1), X(sx), top - 4, ink, 2.4)
+    txt(cx, top - 16, "to the incoming light (the vertex at infinity)", 13.5, grey, "middle")
+    for lvl, left, right in ((1, "rest: level 1", "arc 2"), (3, "1st echo: light ÷ 3", "arc 2/3"), (9, "2nd echo: light ÷ 9", "arc 2/9"), (27, "3rd echo: light ÷ 27", "arc 2/27")):
+        col, w = (gold, 4.5) if lvl == 9 else (blue, 2.0)
+        out.append(f'<line x1="{X(-1):.1f}" y1="{Y(lvl):.1f}" x2="{X(1):.1f}" y2="{Y(lvl):.1f}" stroke="{col}" stroke-width="{w}"/>')
+        halo(X(1) + 14, Y(lvl) + 5, right, 15 if lvl == 9 else 14, gold if lvl == 9 else ink, "start", "bold" if lvl == 9 else "normal")
+        halo(X(-1) - 14, Y(lvl) + 5, left, 13.5, ink, "end", "normal")
+    for a, b in ((1, 3), (3, 9), (9, 27)):
+        arrow(cx, Y(a) - 8, cx, Y(b) + 9, red, 2.4)
+    for lvl in (1, 3, 9, 27):
+        out.append(f'<circle cx="{cx}" cy="{Y(lvl):.1f}" r="5.5" fill="{blue}"/>')
+    halo(cx + 14, (Y(1) + Y(3)) / 2 - 2, "back-scattering", 13.5, red, "start", "normal")
+    halo(cx + 14, (Y(1) + Y(3)) / 2 + 16, "(rapidity ln 3)", 13.5, red, "start", "normal")
+    halo(cx - 76, (Y(27) + Y(9)) / 2 - 4, "area = arc", 14.5, gold, "middle")
+    halo(cx - 76, (Y(27) + Y(9)) / 2 + 16, "= 2/9", 14.5, gold, "middle")
+    txt(50, 858, "left and right sides: the frames in which scattering through a right angle", 13, grey)
+    txt(50, 876, "to the left (to the right) looks like an exact reflection", 13, grey)
+    # ---- right: Koide's circle in the disc
+    txt(690, 118, "Resonance: Koide's circle, momentum mc", 16, weight="bold")
+    txt(690, 140, "on this circle an arc equals its angle; a wave of unit strength drives the electron round it", 13.5, grey)
+    c2x, c2y, Rb = 930, 430, 245
+    P = lambda r, a: (c2x + Rb * r * math.cos(a), c2y - Rb * r * math.sin(a))
+    out.append(f'<circle cx="{c2x}" cy="{c2y}" r="{Rb}" fill="#f5f8fb" stroke="{ink}" stroke-width="2"/>')
+
+    def geod(a1, a2, col, w, dash=""):
+        bis, half_ = (a1 + a2) / 2, abs(a2 - a1) / 2
+        d, rho = 1 / math.cos(half_), math.tan(half_)
+        ccx, ccy = d * math.cos(bis), d * math.sin(bis)
+        t1 = math.atan2(math.sin(a1) - ccy, math.cos(a1) - ccx)
+        t2 = math.atan2(math.sin(a2) - ccy, math.cos(a2) - ccx)
+        dt = (t2 - t1 + PI) % (2 * PI) - PI
+        pts = []
+        for i in range(61):
+            t = t1 + dt * i / 60
+            x, y = ccx + rho * math.cos(t), ccy + rho * math.sin(t)
+            pts.append(f"{c2x + Rb * x:.1f},{c2y - Rb * y:.1f}")
+        da = f' stroke-dasharray="{dash}"' if dash else ""
+        out.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{col}" stroke-width="{w}"{da}/>')
+    DEG = PI / 180
+    va = (0.0, 120 * DEG, 240 * DEG)
+    for i in range(3):
+        geod(va[i], va[(i + 1) % 3] if i < 2 else 2 * PI, ink, 1.6)
+    rk = R2 - 1
+    out.append(f'<circle cx="{c2x}" cy="{c2y}" r="{Rb * rk:.1f}" fill="none" stroke="{blue}" stroke-width="2"/>')
+    out.append(f'<circle cx="{c2x}" cy="{c2y}" r="3.5" fill="{ink}"/>')
+    dl = 2 / 9
+    geod(PI - PI / 4, PI + PI / 4, grey, 1.8, "7 5")
+    geod(PI - dl - PI / 4, PI - dl + PI / 4, red, 3.2)
+    arc = " ".join("{:.1f},{:.1f}".format(*P(rk, PI - dl * i / 20)) for i in range(21))
+    out.append(f'<polyline points="{arc}" fill="none" stroke="{gold}" stroke-width="6"/>')
+    for a, col in ((PI, grey), (PI - dl, red)):
+        x, y = P(rk, a)
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="{col}"/>')
+    for a, nm in zip(va, ("tau", "electron", "muon")):
+        x, y = P(1, a)
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="{ink}"/>')
+        lx, ly = P(1.09, a)
+        halo(lx, ly + 5, nm, 14, ink, "start" if math.cos(a) > 0.5 else "end", "normal")
+    mx, my = P(rk, PI - dl / 2)
+    out.append(f'<line x1="{mx + 4:.1f}" y1="{my:.1f}" x2="{c2x - 44:.1f}" y2="{c2y - 30:.1f}" stroke="{gold}" stroke-width="1.4"/>')
+    halo(c2x + 8, c2y - 38, "arc = angle", 14, gold, "middle")
+    halo(c2x + 8, c2y - 20, "= 2/9 rad", 14, gold, "middle")
+    halo(c2x, c2y + Rb * rk + 22, "Koide's circle, |p| = mc", 13, blue, "middle", "normal")
+    x, y = P(0.80, 128 * DEG)
+    halo(x + 30, y + 30, "lepton line", 14, red, "start")
+    x, y = P(1.0, 225 * DEG)
+    halo(x - 10, y + 24, "symmetric line", 13, grey, "end", "normal")
+    arrow(X(1) + 86, Y(9), mx - 10, my + 1, gold, 1.8, "7 5")
+    halo((X(1) + 86 + mx) / 2 - 18, (Y(9) + my) / 2 - 10, "assumed: the same 2/9 mc", 13, gold, "middle", "normal")
+    # ---- ruler
+    rx, ry, s_ = 720, 770, 26.0
+    out.append(f'<line x1="{rx}" y1="{ry}" x2="{rx + 15 * s_:.1f}" y2="{ry}" stroke="{ink}" stroke-width="2"/>')
+    e = dl / DEG
+    out.append(f'<line x1="{rx}" y1="{ry}" x2="{rx + e * s_:.1f}" y2="{ry}" stroke="{gold}" stroke-width="6"/>')
+    out.append(f'<line x1="{rx + e * s_:.1f}" y1="{ry}" x2="{rx + 15 * s_:.1f}" y2="{ry}" stroke="{red}" stroke-width="6"/>')
+    for d in (0.0, e, 15.0):
+        out.append(f'<line x1="{rx + d * s_:.1f}" y1="{ry - 10}" x2="{rx + d * s_:.1f}" y2="{ry + 10}" stroke="{ink}" stroke-width="2"/>')
+    txt(rx, ry - 18, "0°: symmetric line", 13.5, grey)
+    txt(rx + e * s_, ry - 18, f"echo: 2/9 rad = {e:.2f}°", 13.5, gold, "end", "bold")
+    txt(rx + 15 * s_ + 8, ry - 18, "resonance: 15°", 13.5, ink, "start", "bold")
+    txt(rx + (e + 15) / 2 * s_, ry + 30, f"detuning {15 - e:.2f}°: the electron's mass", 13.5, red, "middle", "bold")
+    txt(rx, ry + 30, "turn of the line", 13, grey)
+    # ---- text column
+    x0, y0 = 1242, 190
+    txt(x0, y0, "Reading", 17, weight="bold")
+    rows = (("Resonance fixes the circle:", blue, "bold"), ("momentum mc, modulus √2,", ink, "normal"), ("a ring of three at its", ink, "normal"), ("threshold.", ink, "normal"),
+            ("", ink, "normal"),
+            ("Echo fixes the arc:", gold, "bold"), ("two back-scatterings redden", ink, "normal"), ("the light 9 times; the width", ink, "normal"), ("there is 2/9 mc.", ink, "normal"),
+            ("", ink, "normal"),
+            ("On this circle only, an arc", ink, "normal"), ("is an angle: 2/9 rad.", ink, "normal"),
+            ("", ink, "normal"),
+            ("Exact numbers, assumed link:", red, "bold"), ("why the line turns by the", red, "normal"), ("echo's width is not derived.", red, "normal"))
+    for i, (t, col, wt) in enumerate(rows):
+        if t:
+            txt(x0, y0 + 32 + 24 * i, t, 14, col, weight=wt)
+    out.append("</svg>")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(out))
+    print("figure:", path)
+
+
 def write_svg_compton(path):
     """Pass 61: the triangle and the square of the lepton figure as one Compton event (photon energy = electron rest energy)."""
     W_, H_ = 1500, 900
@@ -6542,13 +10173,16 @@ def summary():
 
 # ---------------------------------------------------------------------------------------------
 if __name__ == "__main__":
-    if len(sys.argv) > 2 and sys.argv[1] == "--svg-line":
+    if len(sys.argv) > 2 and sys.argv[1] in ("--svg-line", "--svg-line-en"):
         write_svg_line(sys.argv[2])
         sys.exit(0)
-    if len(sys.argv) > 2 and sys.argv[1] == "--svg-rule":
+    if len(sys.argv) > 2 and sys.argv[1] in ("--svg-rule", "--svg-rule-en"):
         write_svg_rule(sys.argv[2])
         sys.exit(0)
-    if len(sys.argv) > 2 and sys.argv[1] == "--svg-compton":
+    if len(sys.argv) > 2 and sys.argv[1] == "--svg-echo":
+        write_svg_echo(sys.argv[2])
+        sys.exit(0)
+    if len(sys.argv) > 2 and sys.argv[1] in ("--svg-compton", "--svg-compton-en"):
         write_svg_compton(sys.argv[2])
         sys.exit(0)
     three_phase()
@@ -6636,4 +10270,34 @@ if __name__ == "__main__":
     value_plus_correction()
     mechanism_constant()
     angle_as_constant()
+    feedback_loop()
+    ring_threshold()
+    genetic_code_counts()
+    echo_and_fourth()
+    echo_resonance()
+    echo_resonance_developed()
+    qed_ring()
+    qed_ring_levels()
+    ring_symbol()
+    tetra_ring()
+    pauli_ring()
+    ring_deformations()
+    line_and_circle()
+    audit_corrections()
+    sceptic_checks()
+    eigen_channel()
+    unitarity_echo()
+    three_hints()
+    three_hints_2()
+    frames_view()
+    around_the_point()
+    face_of_tetrahedron()
+    quark_ladder()
+    neutrino_ladder()
+    ladder_of_worlds()
+    worlds_steps()
+    pair_in_dimensions()
+    geometric_flux()
+    zero_origin()
+    partial_waves()
     summary()
